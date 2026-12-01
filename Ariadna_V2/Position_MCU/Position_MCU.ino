@@ -4114,9 +4114,10 @@ void loop()
     // looks at the inside of the airframe or along it, and what it reads
     // means nothing. So the lidar is FUSED only when all of these hold:
     //
-    //   * the Navigation MCU has fired the leg release (ARIADNA_EV_LEGS,
-    //     forwarded by the Master the instant it happens) at least
-    //     pos.lidar_delay_ms ago (500 ms): the leg has swung out and settled;
+    //   * the Navigation MCU has asked for the legs (ARIADNA_EV_LEGS - the
+    //     leg servo on the Master turns to deploy; forwarded by the Master
+    //     the instant it happens) at least pos.lidar_delay_ms ago (500 ms):
+    //     the servo has turned, the leg has swung out and settled;
     //   * the reading is not at the sensor's maximum: a TF-Luna that sees
     //     nothing reports its ceiling, which is "no ground", not "8 m";
     //   * the range is inside pos.lidar_max_m and the return strong enough;

@@ -302,7 +302,7 @@ int main()
         ariadna_params_t p; ariadna_params_default(&p);
         check(ariadna_param_find(228) && ariadna_param_find(228)->owner == 'M', "batt.learn exists (id 228, Master)");
         check(near(p.v[ARIADNA_P_BATT_LEARN], 1.0f, 1e-6f), "batt.learn defaults to 1.0 = nothing learned");
-        check(ARIADNA_PARAM_ID_MAX_V6 == 228 && ARIADNA_PARAM_LAYOUT == 7, "layout 7, layout-6 images trusted up to id 227");
+        check(ARIADNA_PARAM_ID_MAX_V6 == 228 && ARIADNA_PARAM_LAYOUT >= 7, "layout >= 7, layout-6 images trusted up to id 227");
 
         batt_t q; batt_init(&q);
         batt_set_learn(&q, NAN);  check(near(q.learn, BATT_LEARN_MIN, 1e-6f), "NaN learn -> floor");

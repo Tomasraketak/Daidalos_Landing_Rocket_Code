@@ -11,7 +11,7 @@ connected directly to the PC via USB simultaneously:
     gate and sends normal ariadna_nav_state_t packets to Master -> Navigation.
   * Master MCU and Navigation MCU run the real flight state machine, guidance,
     sequencer, and move the real PCA9685 actuators (TVC, clamp, fins,
-    aerocover). Physical pyro channels on Navigation MCU are INHIBITED by
+    aerocover, landing legs). Physical pyro channels on Navigation MCU are INHIBITED by
     default (ARIADNA_MST_PYRO_INHIBIT), with an explicit opt-in checkbox that
     also requires the hardware RBF pin removed.
   * Master MCU streams 50 Hz `H {..}` snapshots back to the PC with both the
@@ -306,7 +306,7 @@ class HilTab(QtWidgets.QWidget):
             "Připojte Master MCU (port v horní liště) i Position MCU (port níže) přímo k PC přes USB současně. "
             "Simulátor (6-DOF LandSim_Light) posílá syntetická data IMU, orientace, barometru, GPS, lidaru a UWB "
             "do Position MCU; všechny 3 desky běží reálný letový kód a skutečně hýbou servy (TVC, křidélka, "
-            "klapka, aerokryt). Po skončení se všechny vstupy i nastavené hodnoty aktuátorů automaticky uloží do CSV.",
+            "klapka, aerokryt, nohy). Po skončení se všechny vstupy i nastavené hodnoty aktuátorů automaticky uloží do CSV.",
             "muted",
         )
         intro.setWordWrap(True)
@@ -493,6 +493,7 @@ class HilTab(QtWidgets.QWidget):
             "Klapka (%  |  µs)",
             "Křidélka 1–4 (°)",
             "Aerokryt · Pyro aktivní / odpáleno",
+            "Nohy (servo)",
             "Tok dat (Pos TX / Master H)",
         ])
         ctrl.lay.addWidget(self.live_kv)
@@ -544,8 +545,8 @@ class HilTab(QtWidgets.QWidget):
                 f"QFrame {{ background: rgba(242, 119, 122, 0.16); border: 2px solid {BAD}; border-radius: 10px; }}"
             )
             self.lbl_pyro_warn.setText(
-                "POZOR — FYZICKÁ PYROTECHNIKA JE POVOLENA! Navigation MCU skutečně sepne výstupy PYRO 1–3 "
-                "(hlavní roznět, záložní roznět, nohy). Vyžaduje vytažený RBF pin; zasunutí RBF pinu "
+                "POZOR — FYZICKÁ PYROTECHNIKA JE POVOLENA! Navigation MCU skutečně sepne výstupy PYRO 1 a 2 "
+                "(hlavní a záložní roznět; PYRO 3 je od fw 3.37 rezerva, nohy jsou servo). Vyžaduje vytažený RBF pin; zasunutí RBF pinu "
                 "okamžitě odpojí pyrotechniku i uprostřed simulace."
             )
             self.lbl_pyro_warn.setStyleSheet(f"color: {BAD}; font-weight: 600;")
@@ -555,7 +556,7 @@ class HilTab(QtWidgets.QWidget):
             )
             self.lbl_pyro_warn.setText(
                 "BEZPEČNÝ REŽIM (výchozí): fyzické PYRO výstupy jsou blokovány příznakem "
-                "ARIADNA_MST_PYRO_INHIBIT. Logika zážehu, sekvencer, aerokryt i serva běží naplno a "
+                "ARIADNA_MST_PYRO_INHIBIT. Logika zážehu, sekvencer, aerokryt, nohy i serva běží naplno a "
                 "všechny pyro události se zaznamenají do telemetrie a CSV bez sepnutí MOSFETů."
             )
             self.lbl_pyro_warn.setStyleSheet(f"color: {GOOD};")
@@ -846,7 +847,7 @@ class HilTab(QtWidgets.QWidget):
             f"• Cílové apogeum: {cfg.target_apogee_m:.0f} m   |   Vítr: E {cfg.wind_e_mps:+.1f} / N {cfg.wind_n_mps:+.1f} m/s\n"
             f"• Pyrotechnika: {pyro_txt}\n\n"
             "UPOZORNĚNÍ: Během simulace se budou SKUTEČNĚ HÝBAT všechna serva "
-            "(TVC, křidélka, škrticí klapka i aerokryt)! Ujistěte se, že raketa je "
+            "(TVC, křidélka, škrticí klapka, aerokryt i servo nohou — nohy se VYSUNOU)! Ujistěte se, že raketa je "
             "bezpečně upevněna a nic nebrání pohybu aktuátorů.\n\n"
             "Po potvrzení začne 5sekundový odpočet (lze kdykoli zrušit tlačítkem ZASTAVIT / ABORT). "
             "Po skončení se všechna vstupní data a příkazy aktuátorů automaticky uloží do CSV."
@@ -1190,7 +1191,7 @@ class HilTab(QtWidgets.QWidget):
             st_names = {0: "BOOT", 1: "IDLE", 2: "ARMED", 3: "ASCENT", 4: "APOGEE", 5: "DESCENT",
                         6: "GUIDANCE", 7: "LANDED", 8: "RECOVERY", 9: "ABORT", 10: "TEST", 11: "ERROR"}
             ph_names = {0: "IDLE", 1: "ASCENT", 2: "DESCENT", 3: "IGNITING", 4: "BURN", 5: "DONE"}
-            us = hw.servo_us if len(hw.servo_us) >= 8 else (0,) * 8
+            us = tuple(hw.servo_us) + (0,) * max(0, 9 - len(hw.servo_us))
             self.live_kv.set(
                 "Fáze sim / Master / Nav",
                 f"{snap['sim_phase']}  /  {st_names.get(hw.mst_state, hw.mst_state)}  /  {ph_names.get(hw.nav_phase, hw.nav_phase)}",
@@ -1218,6 +1219,8 @@ class HilTab(QtWidgets.QWidget):
                 f"{cov_txt} ({us[3]} µs)  ·  aktivní: {pa_txt}  /  odpáleno: {pf_txt}",
                 BAD if hw.pyro_active else (WARN if hw.pyro_fired else None),
             )
+            self.live_kv.set("Nohy (servo)", f"{'VYSUNUTY' if hw.legs_open else 'složené'} ({us[8]} µs)",
+                             WARN if hw.legs_open else None)
             self.live_kv.set("Tok dat (Pos TX / Master H)", f"TX {tx_n} rámců  /  RX {rx_n} H-snímků")
 
     def _on_run_finished(self, ok: bool, reason: str, csv_path: str) -> None:

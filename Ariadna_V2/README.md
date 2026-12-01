@@ -17,12 +17,13 @@ written to be finished rather than admired.
 > | new | where |
 > |---|---|
 > | guidance v2 (LandSim_Light port), tables generated from the sim | `common/guidance.*`, `common/guidance_tables.h`, `../tools/gen_guidance_tables.py`, `make guid` |
-> | flight events: cover −0.6 s, PYRO1, PYRO2 backup (no bump in 150 ms), PYRO3 legs −1.7 s ≥ 0.5 s | `common/ariadna_seq.h`, `make seq` |
+> | flight events: cover −0.6 s, PYRO1, PYRO2 backup (no bump in 150 ms), legs −1.7 s (servo on the Master since 3.37; PYRO3 is a spare) | `common/ariadna_seq.h`, `make seq` |
 > | parameter table on the Master's W25Q128 flash (A/B sectors 0–1; the RP2350 has no EEPROM), streamed to the boards on the ground | `common/ariadna_params.h` |
 > | **3.10:** ignition height found in flight from the LandSim feasibility band and a fall propagated with the *measured* drag, recomputed 10×/s; band table computed from the diagnostic console via LandSim_Light | `common/guidance.cpp` `dg_ign_compute()`, `Diagnostics/diag_ignition.py` |
 > | **3.10:** lidar on the folding leg — fused only `pos.lidar_delay_ms` after the leg event, never when maxed out, beam tilt from attitude and a two-axis mount offset | `Position_MCU.ino` §lidar |
 > | **3.20:** gains re-fitted on LandSim_Light's second audit; clamp planner forecasts the thrust deviation decaying back to the table (`g.plan_ts_tau_s`); free-fall drag model follows the airbrake splay the mixer really gave; fin drag (`g.fin_dcd_zero/brake`) and the band come from `landsim_export.py`; flight log readout `LOG DUMP` + `tools/daidalos_log.py` | `common/guidance.cpp`, `Master_MCU.ino`, [`../CALIBRATION_MANUAL.md`](../CALIBRATION_MANUAL.md) |
 > | **3.21 (bench fixes):** inter-MCU UARTs get a 2 kB receive buffer (`ariadna_uart_begin()`; the arduino-pico default of 32 B lost ~99 % of frames) and are drained on every loop pass; the Position MCU no longer drains the IMU FIFO behind INSLIB's back (attitude ran at ~120 Hz on half the samples) and reports \|a\| in g correctly (was 0.10 g → no pad ZUPT, no launch-by-acceleration); provisional pad reference at boot (the barometer was not fused until arming, and arming needed it); barometer trusted through the burn; TF-Luna fresh-frame detection + 250 Hz | `common/ariadna_uart_dma.h`, `Position_MCU.ino` |
+> | **3.37:** the landing legs are released by a **servo** on the Master's PCA9685 (default channel 13, `srv.ch_legs`, `srv.legs_stow_us` / `srv.legs_deploy_us`; param layout 8, layout-7 images still load) instead of the PYRO3 burn wire. The Navigation MCU asks for it with `ARIADNA_ACT_LEGS_OPEN` like the aerocover; the Master honours it only in flight and keeps the legs deployed until power-off; PYRO3 is a spare the sequencer never fires; `seq.legs_pulse_s` (id 3) retired. Servo check, HIL, GUI (card *Přistávací nohy*) know the ninth servo | `common/ariadna_seq.h`, `Master_MCU.ino` §3, `Diagnostics/` |
 > | **3.35:** vibration spectrum 0.5–500 Hz in flight: IMU at 2 kHz, every sample tapped from the Voltino driver (no second FIFO read), multi-rate Welch FFT on the Position MCU's core 1 (~1.5 %), 31 1/3-octave bands + 3 strongest tones of axial/lateral acceleration and lateral/roll rate every 0.512 s, logged as 96 B records, USB `V` line, GUI card, `tools/daidalos_log.py --vib-plot`; `make vib` | `common/ariadna_vib.h`, `Position_MCU.ino` §7c, Voltino_TriSense ≥ 1.7.0, USER_MANUAL ch. 17 |
 > | **3.30:** battery: current and voltage are the mean of the 200 Hz ADC samples, air temperature read every 30 s, orange < 60 min / red < 20 min in the console, and the health corrects itself from the charge actually drawn (`batt.learn`, layout 7, saved to flash on the ground) | `common/ariadna_batt.h`, `Master_MCU.ino` §7 |
 > | **3.29:** battery state of charge and time until 20 % in the diagnostic console: 5-minute mean of voltage, current (ACS712) and air temperature, recomputed once a minute; I·R(T) sag added back, LiPo resting-voltage table, capacity derated for a worn pack, cold and high current (`batt.*` parameters, layout 6, layout-5 images still load); `make batt` | `common/ariadna_batt.h`, `Master_MCU.ino` §7, `Diagnostics/` |
@@ -1039,7 +1040,7 @@ Three channels on the Navigation MCU, with continuity sense on each.
 |---|---|
 | 1 | landing motor igniter |
 | 2 | landing motor igniter, **backup** |
-| 3 | landing-leg release (burn wire): 1.7 s before the planned touchdown, ≥ 0.5 s |
+| 3 | **spare** (until fw 3.36 the landing-leg burn wire; the legs are a servo on the Master's PCA9685 now, channel 13) |
 
 Channel 1 fires on the guidance module's ignition decision. Then the vehicle either
 accelerates or it does not: if axial acceleration has not risen above 2 g **250 ms** later,

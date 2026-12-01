@@ -8,8 +8,8 @@
 //  (115200 baud):
 //
 //    PCA9685        found on I2C, prescale written and read back
-//    SERVOS         all 8 flight channels stepped one at a time: TVC X,
-//                   TVC Y, fins 0-3, spare: trim -> +5 deg -> trim ->
+//    SERVOS         all 9 flight channels stepped one at a time: TVC X,
+//                   TVC Y, cover, fins 0-3, legs: trim -> +5 deg -> trim ->
 //                   -5 deg -> trim; the thrust clamp mid -> closed -> mid
 //                   -> open -> mid
 //    W25Q128        JEDEC ID, then erase / write / verify / erase of the
@@ -95,8 +95,11 @@ static const float   PCA_OSC_HZ = 25000000.0f;
 static const float   PCA_PWM_HZ = 339.0f;      // flight rate: DIGITAL servos only
 // Servo INDEX into s_counts, in channel order; channel = PCA_FIRST + index.
 // As wired on Daidalos (same as Master_MCU.ino): TVC X 5, TVC Y 6, clamp 7,
-// aerocover 8, fins 9..12.
-enum { PCA_FIRST = 5, CH_TVC_X = 0, CH_TVC_Y = 1, CH_CLAMP = 2, CH_COVER = 3, CH_FIN_0 = 4, PCA_N_USED = 8 };
+// aerocover 8, fins 9..12, landing legs 13 (fw 3.37). The cover and leg
+// servos are stepped +-50 us around 1500 us like a fin: check that neither
+// releases anything at that travel before running this test assembled.
+enum { PCA_FIRST = 5, CH_TVC_X = 0, CH_TVC_Y = 1, CH_CLAMP = 2, CH_COVER = 3, CH_FIN_0 = 4,
+       CH_LEGS = 8, PCA_N_USED = 9 };
 
 static const float TVC_TRIM_X_US   = 1500.0f;
 static const float TVC_TRIM_Y_US   = 1500.0f;
@@ -104,7 +107,7 @@ static const float TVC_US_PER_DEG  = 10.0f;
 static const float SERVO_TEST_DEG  = 5.0f;     // TVC travel used by the test
 static const float CLAMP_US_CLOSED = 1150.0f;
 static const float CLAMP_US_OPEN   = 1900.0f;
-static const float FIN_TRIM_US     = 1500.0f;   // fins 3-6 and spare 7, as in flight
+static const float FIN_TRIM_US     = 1500.0f;   // cover, fins and legs (indices 3..8)
 static const float FIN_US_PER_DEG  = 10.0f;
 static const float SERVO_US_MIN    = 900.0f;
 static const float SERVO_US_MAX    = 2100.0f;
@@ -307,7 +310,7 @@ static void servo_service(void)
 
     if (s_servo_test) {
         static const char *const NAME[PCA_N_USED] =
-            { "TVC_X", "TVC_Y", "CLAMP", "COVER", "FIN_0", "FIN_1", "FIN_2", "FIN_3" };
+            { "TVC_X", "TVC_Y", "CLAMP", "COVER", "FIN_0", "FIN_1", "FIN_2", "FIN_3", "LEGS" };
         static const float TVC_STEP[5]   = { 0.0f, +1.0f, 0.0f, -1.0f, 0.0f };
         float us;
         if (ch < 2) {

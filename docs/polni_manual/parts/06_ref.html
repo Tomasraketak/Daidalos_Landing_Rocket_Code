@@ -12,7 +12,6 @@
 <tr><td><code>seq.backup_win_s</code></td><td>0,15 s</td><td>okno pro záložní zážeh</td></tr>
 <tr><td><code>seq.ign_pulse_s</code></td><td>0,60 s</td><td>délka pulzu P1/P2</td></tr>
 <tr><td><code>seq.legs_lead_s</code></td><td>1,70 s</td><td>nohy před dosednutím</td></tr>
-<tr><td><code>seq.legs_pulse_s</code></td><td>0,50 s</td><td>pulz P3 (min. 0,5)</td></tr>
 <tr><td><code>seq.legs_h_max_m</code></td><td>60 m</td><td>nohy nikdy výš</td></tr>
 <tr><td><code>seq.apogee_min_m</code></td><td>40 m</td><td>nižší „apogeum“ = nebyl let</td></tr>
 <tr><td colspan="3" style="font-weight:800">Raketa, motor, zážeh</td></tr>
@@ -37,10 +36,11 @@
 <tr><td><code>fin.ctrl_lead_m</code></td><td>40 m</td><td>nad zážehem přebírá navedení</td></tr>
 <tr><td><code>fin.adapt</code> / <code>fin.brake</code></td><td>1 / 1</td><td>adaptace, aerobrzda</td></tr>
 <tr><td colspan="3" style="font-weight:800">Serva (Master, PCA9685 339 Hz)</td></tr>
-<tr><td><code>srv.ch_*</code></td><td>5,6,7,8,9–12</td><td>TVC X/Y, klapka, kryt, křidélka</td></tr>
+<tr><td><code>srv.ch_*</code></td><td>5,6,7,8,9–12,13</td><td>TVC X/Y, klapka, kryt, křidélka, nohy</td></tr>
 <tr><td><code>srv.*_sign</code></td><td>+1</td><td><b>znaménka – ověřit polaritním testem</b></td></tr>
 <tr><td><code>srv.clamp_closed/open_us</code></td><td>1150 / 1900</td><td>klapka 10 % … 100 % tahu</td></tr>
 <tr><td><code>srv.cover_lock/unlock_us</code></td><td>1200 / 1800</td><td>aerokryt</td></tr>
+<tr><td><code>srv.legs_stow/deploy_us</code></td><td>1200 / 1800</td><td>nohy složeno / vysunuto (seřídit!)</td></tr>
 <tr><td colspan="3" style="font-weight:800">Master a Position</td></tr>
 <tr><td><code>mst.auto_arm</code></td><td>1</td><td>zastrčit sám po vytažení RBF</td></tr>
 <tr><td><code>mst.launch_g</code></td><td>3 g</td><td>detekce startu zrychlením</td></tr>
@@ -77,7 +77,7 @@
 <tr><td>8/9</td><td>I²C0 → PCA9685</td><td></td><td></td></tr></table>
 <h4 style="color:var(--ari)">Navigation (XIAO RP2350)</h4>
 <table class="ARI" style="font-size:8pt"><tr><th>pin</th><th>funkce</th></tr>
-<tr><td>D3 / D8 / D9</td><td><b>PYRO 1 / 2 / 3</b> (hlavní, záložní, nohy)</td></tr>
+<tr><td>D3 / D8 / D9</td><td><b>PYRO 1 / 2 / 3</b> (hlavní, záložní, rezerva)</td></tr>
 <tr><td>D0 / D1 / D2</td><td>kontinuita 1 / 2 / 3 (ADC, práh 1200)</td></tr>
 <tr><td>D4 / D5</td><td>I²C k rampě (Wire1, NSDA / NSCL)</td></tr>
 <tr><td>D6 / D7</td><td>UART ↔ Master</td></tr></table>

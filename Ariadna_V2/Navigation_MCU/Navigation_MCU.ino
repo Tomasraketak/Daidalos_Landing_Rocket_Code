@@ -6,8 +6,9 @@
 //
 //  Role: flight path prediction and active control. This board decides
 //  WHEN the landing motor lights, WHERE the nozzle and the fins point, HOW
-//  MUCH thrust is kept, and when the three pyro channels fire. It is the
-//  only board in the vehicle that can fire a pyro.
+//  MUCH thrust is kept, when the pyro channels fire and when the aerocover
+//  and the landing legs go. It is the only board in the vehicle that can
+//  fire a pyro.
 //
 //  It owns no sensors. Everything it knows arrives as ariadna_nav_state_t
 //  from the Position MCU, routed through the Master.
@@ -20,7 +21,7 @@
 //                     planner, ignition altitude. Verified on a workstation
 //                     against the simulation: `cd ../../test && make guid`.
 //    ariadna_seq.h    the one-shot events: aerocover, main igniter, backup
-//                     igniter, leg release. `make seq`.
+//                     igniter, landing legs. `make seq`.
 //    this file        pins, the link, the failsafes, and nothing clever.
 //
 //  ---------------------------------------------------------------------
@@ -30,12 +31,14 @@
 //    PYRO 2  D8   backup igniter of the same motor. Fired only if no bump
 //                 in axial acceleration is felt at the ignition command or
 //                 within seq.backup_win_s (150 ms) of it.
-//    PYRO 3  D9   burns the band that holds the landing legs, 1.7 s before
-//                 the planned touchdown, held for at least 0.5 s.
+//    PYRO 3  D9   SPARE since fw 3.37. The sequencer never fires it; it
+//                 can still be fired by hand in TEST mode (bench).
 //
-//  The aerocover is NOT a pyro: it is a latch servo on the Master's
-//  PCA9685. This board asks for it 0.6 s before the ignition command with
-//  ARIADNA_ACT_COVER_OPEN in the actuator packet.
+//  The aerocover and the landing legs are NOT pyros: each is a servo on the
+//  Master's PCA9685. This board asks for the cover 0.6 s before the
+//  ignition command (ARIADNA_ACT_COVER_OPEN) and for the legs
+//  seq.legs_lead_s (1.7 s) before the planned touchdown
+//  (ARIADNA_ACT_LEGS_OPEN), both in the actuator packet.
 //
 //  ---------------------------------------------------------------------
 //  CORE ALLOCATION
@@ -82,7 +85,7 @@
 // =====================================================================
 static const uint8_t PIN_PYRO_1  = D3;   // landing motor igniter
 static const uint8_t PIN_PYRO_2  = D8;   // landing motor igniter, backup
-static const uint8_t PIN_PYRO_3  = D9;   // leg release (burn wire)
+static const uint8_t PIN_PYRO_3  = D9;   // spare (was the leg release until fw 3.37)
 
 static const uint8_t PIN_CONT_1  = D0;   // A0, continuity sense, channel 1
 static const uint8_t PIN_CONT_2  = D1;   // A1
@@ -268,7 +271,6 @@ static void params_apply(void)
     s_seq_cfg.cover_lead_s = v[ARIADNA_P_SEQ_COVER_LEAD];
     s_seq_cfg.backup_win_s = v[ARIADNA_P_SEQ_BACKUP_WIN];
     s_seq_cfg.legs_lead_s  = v[ARIADNA_P_SEQ_LEGS_LEAD];
-    s_seq_cfg.legs_pulse_s = v[ARIADNA_P_SEQ_LEGS_PULSE];
     s_seq_cfg.ign_pulse_s  = v[ARIADNA_P_SEQ_IGN_PULSE];
     s_seq_cfg.legs_h_max_m = v[ARIADNA_P_SEQ_LEGS_H_MAX];
     s_seq_cfg.cover_en     = v[ARIADNA_P_SEQ_COVER_EN]  > 0.5f;
@@ -476,7 +478,7 @@ static inline bool master_fresh(void)
     return s_have_master && (micros() - s_master_us) <= 500000u;
 }
 
-/** Flight logic armed: guidance, fins, TVC, aerocover and sequencer events. */
+/** Flight logic armed: guidance, fins, TVC, aerocover, legs and sequencer events. */
 static inline bool flight_armed(void)
 {
     if (!master_fresh())                                         return false;
@@ -999,6 +1001,7 @@ void loop()
             act.flags |= ARIADNA_ACT_TVC_PARK;
         }
         if (s_seq.cover_open) act.flags |= ARIADNA_ACT_COVER_OPEN;
+        if (s_seq.legs_open)  act.flags |= ARIADNA_ACT_LEGS_OPEN;
         act.events = s_seq.events;
         if ((s_fired_mask & 0x03) || (s_seq.events & (ARIADNA_EV_IGN1 | ARIADNA_EV_IGN2)))
             act.flags |= ARIADNA_ACT_IGNITE;

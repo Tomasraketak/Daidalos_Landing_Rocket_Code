@@ -471,10 +471,10 @@ def pyro():
         f.rect(114, mid - 10, 66, 20, INK, INK, 2.2, 0)
         f.text(118, mid - 3.5, out_title, 3.3, 800, "#fff")
         f.lines(118, mid + 1.8, out_rows, 2.7, 500, "#dbe4f0")
-    chain(4, "Raketa – PYRO 1 / 2 / 3 (Navigation MCU)", ARI, ARI_S,
+    chain(4, "Raketa – PYRO 1 / 2 (Navigation MCU)", ARI, ARI_S,
           ["Master je slyšet (< 0,5 s)", "Master hlásí ARMED (RBF venku)", "není TEST ani ABORT", "není HIL (PYRO_INHIBIT)",
            "sekvencer žádá (pád / hoření)"],
-          "pyro_write()", ["D3 / D8 / D9 → MOSFET", "kontrola znovu každý takt"])
+          "pyro_write()", ["D3 / D8 → MOSFET (D9 rezerva)", "kontrola znovu každý takt"])
     chain(54, "NADIR – zážeh hlavního motoru v T-0", NAD, NAD_S,
           ["stav COMMITTED (od T-0,1 s)", "raketa GO + ARMED při COMMIT", "klíč J4 sepnutý", "SW1 nestisknuto",
            "baterie ≥ 6,6 V", "kontinuita zvoleného kanálu", "čas ≥ T-0"],

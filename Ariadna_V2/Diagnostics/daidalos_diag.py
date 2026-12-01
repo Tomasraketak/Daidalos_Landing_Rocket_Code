@@ -123,13 +123,13 @@ PARAM_HELP = {
     "seq.cover_lead_s": "Kolik sekund PŘED příkazem k zážehu se odjistí aerokryt (servo, kanál 8).",
     "seq.backup_win_s": "Okno po příkazu k zážehu: když v něm palubní počítač necítí skok zrychlení, "
                         "odpálí záložní roznět na PYRO2.",
-    "seq.legs_lead_s": "Kolik sekund PŘED plánovaným dosednutím se pálí gumička nohou (PYRO3).",
-    "seq.legs_pulse_s": "Jak dlouho teče proud do přepalovacího drátku nohou (nejméně 0,5 s).",
+    "seq.legs_lead_s": "Kolik sekund PŘED plánovaným dosednutím se vysunou nohy (servo nohou na Masteru, "
+                       "výchozí kanál 13).",
     "seq.ign_pulse_s": "Délka proudového pulzu do roznětu (PYRO1 i PYRO2).",
     "seq.cover_enable": "1 = aerokryt se odjišťuje automaticky.",
     "seq.backup_enable": "1 = záložní roznět smí odpálit.",
-    "seq.legs_enable": "1 = nohy se uvolňují automaticky.",
-    "seq.legs_h_max_m": "Nad touto výškou se nohy nikdy neuvolní, ať odpočet říká cokoli.",
+    "seq.legs_enable": "1 = nohy se vysouvají automaticky (servo).",
+    "seq.legs_h_max_m": "Nad touto výškou se nohy nikdy nevysunou, ať odpočet říká cokoli.",
     "seq.apogee_min_m": "Apogeum se uzná, až když raketa byla aspoň takhle vysoko.",
     "g.mass_gross_kg": "Vzletová hmotnost přistávací části VČETNĚ paliva přistávacího motoru.",
     "g.mass_prop_kg": "Hmotnost paliva přistávacího motoru.",
@@ -183,6 +183,9 @@ PARAM_HELP = {
     "srv.fin4_sign": "Znaménko křidélka 4: kladná výchylka musí tlačit křidélko ve směru b × r (manuál).",
     "srv.cover_lock_us": "Pulz serva aerokrytu: ZAJIŠTĚNO.",
     "srv.cover_unlock_us": "Pulz serva aerokrytu: ODJIŠTĚNO.",
+    "srv.legs_stow_us": "Pulz serva nohou: SLOŽENO (nohy drží). V této poloze stojí od zapnutí až do "
+                        "příkazu k vysunutí. Servo se nikdy nepohne mimo rozsah složeno–vysunuto (±60 µs).",
+    "srv.legs_deploy_us": "Pulz serva nohou: VYSUNUTO (nohy uvolněné). Drží se až do vypnutí rakety.",
     "mst.launch_g": "Start se pozná i bez breakwiru, když zrychlení přesáhne tuto hodnotu.",
     "mst.auto_arm": "1 = zastrčí se samo po vytažení RBF; 0 = navíc potřeba tlačítko „Zastrčit“.",
     "pos.gps_latency_ms": "O kolik ms jsou data z GPS opožděná. Filtr je porovnává s minulým stavem.",
@@ -191,7 +194,8 @@ PARAM_HELP = {
     "pos.lidar_max_m": "Lidar se do výšky započítává jen pod touto vzdáleností.",
     "pos.att_gyro_only": "1 = za letu orientace jen z gyra (bez akcelerometru a magnetometru).",
     "pos.uwb_enable": "1 = UWB kotvy se používají.",
-    "pos.lidar_delay_ms": "Lidar je na vyklápěcí noze: do fúze se započítá až tolik ms po aktivaci nohou (PYRO3).",
+    "pos.lidar_delay_ms": "Lidar je na vyklápěcí noze: do fúze se započítá až tolik ms po příkazu k vysunutí "
+                          "nohou (servo se musí otočit a noha dosednout).",
     "pos.lidar_tilt_x_deg": "Statická odchylka montáže lidaru: náklon paprsku kolem tělesové osy X.",
     "imu.acc_off_x": "Offset akcelerometru (osa X desky), g. Z kalibrace v záložce Kalibrace.",
     "imu.acc_off_y": "Offset akcelerometru (osa Y desky), g.",
@@ -232,9 +236,9 @@ PARAM_HELP["imu.gyr_off_x"] = ("Nulový offset gyra (osa X desky), °/s. Uloží
 PARAM_HELP["imu.gyr_off_y"] = "Nulový offset gyra (osa Y desky), °/s."
 PARAM_HELP["imu.gyr_off_z"] = "Nulový offset gyra (osa Z desky), °/s."
 _SRV_NAMES = {"tvc_x": "TVC X", "tvc_y": "TVC Y", "clamp": "klapky", "cover": "aerokrytu",
-              **{f"fin{i}": f"křidélka {i}" for i in range(1, 5)}}
+              **{f"fin{i}": f"křidélka {i}" for i in range(1, 5)}, "legs": "nohou"}
 for _k, _n in _SRV_NAMES.items():
-    PARAM_HELP[f"srv.ch_{_k}"] = (f"Kanál PCA9685 (0–15) serva {_n}. Všech 8 letových serv musí mít různé kanály, "
+    PARAM_HELP[f"srv.ch_{_k}"] = (f"Kanál PCA9685 (0–15) serva {_n}. Všech 9 letových serv musí mít různé kanály, "
                                   "jinak Master použije výchozí zapojení a nahlásí chybu serv (nelze zastrčit). "
                                   "Nastavuje se i z tabulky serv v záložce Aktuátory.")
     PARAM_HELP[f"srv.{_k}_min_us"] = f"Tvrdé minimum pulzu serva {_n}, µs: žádný příkaz ani trim ho nepřekročí."
@@ -249,7 +253,7 @@ for _i in range(3):
 # prefix ending in "." or "_". Anything new lands in "Ostatní" until it is
 # given a home here.
 PARAM_GROUPS: list[tuple[str, str, tuple[str, ...]]] = [
-    ("Sekvence letu a pyro", "aerokryt, záložní roznět, nohy, apogeum (Navigation MCU)",
+    ("Sekvence letu a pyro", "aerokryt, záložní roznět, nohy (servo), apogeum (Navigation MCU)",
      ("seq.",)),
     ("Raketa a motor", "hmotnost, průměr, odpor, tah",
      ("g.mass_", "g.diameter_m", "g.cd_body", "g.fin_dcd_", "g.drag_adapt", "g.thrust_scale")),
@@ -259,7 +263,7 @@ PARAM_GROUPS: list[tuple[str, str, tuple[str, ...]]] = [
      ("g.wn_tvc", "g.zeta_tvc", "g.sched_tvc", "g.att_", "g.tilt_")),
     ("Křidélka", "smyčka na křidélkách, brzda, drift, rotace",
      ("g.wn_fin", "g.zeta_fin", "g.sched_fin", "g.roll_", "fin.")),
-    ("Serva – kalibrace", "trimy, µs/°, znaménka, klapka a aerokryt (Master)",
+    ("Serva – kalibrace", "trimy, µs/°, znaménka, klapka, aerokryt a nohy (Master)",
      ("srv.",)),
     ("Master – start a kontroly", "detekce startu, zastrčení, kontrola serv",
      ("mst.",)),
@@ -298,6 +302,8 @@ SERVO_PARAMS: dict[str, dict[str, str]] = {
     **{f"fin{i}": {"ch": f"srv.ch_fin{i}", "min_us": f"srv.fin{i}_min_us", "max_us": f"srv.fin{i}_max_us",
                    "center_us": f"srv.fin{i}_trim_us", "reverse": f"srv.fin{i}_sign",
                    "us_per_deg": "srv.fin_us_per_deg"} for i in range(1, 5)},
+    # fw 3.37: no min/max pair - the Master keeps it between stow and deploy
+    "legs": {"ch": "srv.ch_legs", "lock_us": "srv.legs_stow_us", "unlock_us": "srv.legs_deploy_us"},
 }
 
 
@@ -400,7 +406,7 @@ class FlightSimBoard(ag.SimBoard):
     def _idle_hil_out() -> dict:
         return {
             "mst_state": 1, "nav_phase": 0, "nav_events": 0,
-            "pyro_active": 0, "pyro_fired": 0, "cover_open": 0,
+            "pyro_active": 0, "pyro_fired": 0, "cover_open": 0, "legs_open": 0,
             "tvc_deg": (0.0, 0.0), "clamp": 1.0,
             "fin_deg": (0.0, 0.0, 0.0, 0.0), "act_flags": 1,
             "h_ign": 0.0, "thr_est": 0.0, "k_plan": 1.0,
@@ -421,6 +427,7 @@ class FlightSimBoard(ag.SimBoard):
             int(round(1500.0 + fin[1] * 10.0)),
             int(round(1500.0 + fin[2] * 10.0)),
             int(round(1500.0 + fin[3] * 10.0)),
+            1800 if out.get("legs_open", 0) else 1200,
         ]
 
     def _hil_pos_fresh(self, now: float) -> bool:
@@ -772,7 +779,7 @@ class FlightSimBoard(ag.SimBoard):
         d = {
             "t": int(t * 1000), "st": st, "ph": out["nav_phase"], "fl": fl,
             "ev": out["nav_events"], "pa": out["pyro_active"], "pf": out["pyro_fired"],
-            "cov": out["cover_open"],
+            "cov": out["cover_open"], "leg": out.get("legs_open", 0),
             "p": [round(pos[0], 2), round(pos[1], 2), round(pos[2], 2)],
             "v": [round(vel[0], 2), round(vel[1], 2), round(vel[2], 2)],
             "q": [round(q[0], 4), round(q[1], 4), round(q[2], 4), round(q[3], 4)],
@@ -795,13 +802,13 @@ class FlightSimBoard(ag.SimBoard):
             k = int((now - self.srv_t0) / 1.1)          # one servo per 1.1 s, as on the Master
             if k != self.srv_last:
                 self.srv_last = k
-                res = [1 if i < k else 0 for i in range(8)]
-                if k >= 8:
-                    res[6] = 2                           # demo: fin 4 "unplugged"
+                res = [1 if i < k else 0 for i in range(9)]
+                if k >= 9:
+                    res[6] = 2                           # demo: fin 3 "unplugged"
                 ma = [180 + 17 * i if r == 1 else (8 if r == 2 else 0) for i, r in enumerate(res)]
-                d = {"run": 0 if k >= 8 else 1, "done": 1 if k >= 8 else 0, "ch": min(k, 7),
+                d = {"run": 0 if k >= 9 else 1, "done": 1 if k >= 9 else 0, "ch": min(k, 8),
                      "res": res, "ma": ma, "thr": 60}
-                if k >= 8:
+                if k >= 9:
                     self.srv_t0 = None
                 return "SRVCHK " + json.dumps(d, separators=(",", ":"))
         if self.hil and now >= self.next_h:
@@ -946,7 +953,8 @@ class FlightSimBoard(ag.SimBoard):
                  "tl": 0, "vbat": round(7.9 - 0.002 * (t % 100), 2), "i": 0.42, "rbf": 1, "bw": 0, "post": 1,
                  "servo": 1, "flash": 1, "lora": 1, "log": 18432, "logdrop": 0, "tlm": [int(t * 10), 0],
                  "pos": [int(t * 260), 0, 1], "nav": [int(t * 220), 0, 1], "pcrc": crc, "psync": 1,
-                 "peep": 1, "cover": out["cover_open"] if hil_on else 0, "hl": 0xEF, "usbdrop": 0,
+                 "peep": 1, "cover": out["cover_open"] if hil_on else 0,
+                 "legs": out.get("legs_open", 0) if hil_on else 0, "hl": 0xEF, "usbdrop": 0,
                  "bat": self._demo_bat(t), "su": [1, 0], "hil": (2 if hil_pyro else 1) if hil_on else 0,
                  "pol": 1 if self.polarity else 0}
             return "M " + json.dumps(d, separators=(",", ":"))
@@ -1553,7 +1561,7 @@ class DiagWindow(ag.MainWindow):
             "M": ("Master MCU", "Pico 2 W · stav mise, serva, log, LoRa",
                   ["Online", "Firmware", "POST", "Stav", "Baterie", "Nabití baterie", "Výdrž do limitu",
                    "Kontrola po startu", "Proud", "RBF", "Breakwire", "PCA9685", "Flash log", "LoRa", "Spoj Position", "Spoj Navigation", "Aerokryt",
-                   "USB zahozeno"]),
+                   "Nohy", "USB zahozeno"]),
             "P": ("Position MCU", "XIAO RP2350 · senzory, odhad polohy",
                   ["Online", "Firmware", "Parametry", "Senzory", "Lidar kvalita", "Orientace", "Fúze Hz",
                    "IMU přetečení", "Kalibrace", "Rx Master"]),
@@ -1756,7 +1764,7 @@ class DiagWindow(ag.MainWindow):
     # ---------------------------------------------- servo table <-> params
     def _config_extra(self, card) -> None:
         b = button("Zapsat do rakety", "primary",
-                   "Kanály, limity, trimy, reverz (znaménko), µs/° a polohy aerokrytu jako parametry "
+                   "Kanály, limity, trimy, reverz (znaménko), µs/° a polohy aerokrytu a nohou jako parametry "
                    "Masteru: PARAM SET + PARAM SAVE (trvale ve flash)")
         b.clicked.connect(self.servo_params_write)
         card.head.addWidget(b)
@@ -2446,11 +2454,15 @@ class DiagWindow(ag.MainWindow):
                 if not v[2]:
                     problems.append((BAD, f"Master neslyší {nm.split()[1]} MCU."))
             kv.set("Aerokryt", "ODJIŠTĚN" if M.get("cover") else "zajištěn", WARN if M.get("cover") else GOOD)
+            if "legs" in M:                               # fw >= 3.37: leg servo on the Master
+                kv.set("Nohy", "VYSUNUTY" if M.get("legs") else "složené", WARN if M.get("legs") else GOOD)
+            else:
+                kv.set("Nohy", "— (firmware < 3.37)", DIM)
             kv.set("USB zahozeno", str(M.get("usbdrop", 0)))
             if not M.get("post"):
                 problems.append((BAD, "Master: POST selhal (viz Záznam)."))
             if not M.get("servo"):
-                problems.append((BAD, "PCA9685 neodpovídá: žádné TVC, křidélka ani aerokryt."))
+                problems.append((BAD, "PCA9685 neodpovídá: žádné TVC, křidélka, aerokryt ani nohy."))
             if 0.5 < vb < 7.0:
                 problems.append((BAD, f"Baterie {vb:.2f} V – nabijte (2S, plná 8,4 V)."))
             elif 0.5 < vb < 7.4:
@@ -2533,7 +2545,8 @@ class DiagWindow(ag.MainWindow):
             rx = G.get("rx", [0, 0])
             kv.set("Rx Master", f"{rx[0]} / chyb {rx[1]}")
             cont = G.get("cont", 0)
-            kv.set("Kontinuita", "  ".join(f"P{i + 1}:{'OK' if cont & (1 << i) else '—'}" for i in range(3)),
+            kv.set("Kontinuita", "  ".join(f"P{i + 1}:{'OK' if cont & (1 << i) else '—'}" for i in range(3))
+                   + "  (P3 rezerva)",
                    GOOD if cont & 1 else BAD)
             kv.set("Odpáleno", "  ".join(f"P{i + 1}" for i in range(3) if G.get("fired", 0) & (1 << i)) or "nic")
             kv.set("Proud teď", "  ".join(f"P{i + 1}" for i in range(3) if G.get("act", 0) & (1 << i)) or "nic",
@@ -2541,7 +2554,8 @@ class DiagWindow(ag.MainWindow):
             nfl = G.get("nfl", 0)
             if not nfl & 2:
                 problems.append((BAD, "Navigation MCU: POST selhal – nezastrčovat."))
-            for i, nm in enumerate(("hlavní roznět (PYRO1)", "záložní roznět (PYRO2)", "nohy (PYRO3)")):
+            # PYRO3 is a spare since fw 3.37 (the legs are a servo): no continuity expected there.
+            for i, nm in enumerate(("hlavní roznět (PYRO1)", "záložní roznět (PYRO2)")):
                 if not cont & (1 << i) and not G.get("fired", 0) & (1 << i):
                     problems.append((BAD if i == 0 else WARN, f"Bez kontinuity: {nm}."))
             if not nfl & 4:

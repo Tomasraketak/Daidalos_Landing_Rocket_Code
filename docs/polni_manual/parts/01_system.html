@@ -31,7 +31,7 @@
 
 <div class="fig narrow">
 <!--FIG:flight-->
-<div class="legend-row"><span><i style="background:#ea580c">1</i>T-0 – NADIR zapálí hlavní motor</span><span><i style="background:#7c3aed">2</i>apogeum, otočení špičkou dolů</span><span><i style="background:#d97706">3</i>aerokryt (t_ign − 0,6 s)</span><span><i style="background:#dc2626">4</i>zážeh PYRO1 (PYRO2 záloha)</span><span><i style="background:#0e9f6e">5</i>nohy PYRO3 (t_td − 1,7 s)</span><span><i style="background:#0e9f6e">6</i>dosednutí &lt; 4 m/s</span></div>
+<div class="legend-row"><span><i style="background:#ea580c">1</i>T-0 – NADIR zapálí hlavní motor</span><span><i style="background:#7c3aed">2</i>apogeum, otočení špičkou dolů</span><span><i style="background:#d97706">3</i>aerokryt (t_ign − 0,6 s)</span><span><i style="background:#dc2626">4</i>zážeh PYRO1 (PYRO2 záloha)</span><span><i style="background:#0e9f6e">5</i>nohy – servo (t_td − 1,7 s)</span><span><i style="background:#0e9f6e">6</i>dosednutí &lt; 4 m/s</span></div>
 <div class="cap"><b>Obr. 2</b> – Typický let. Výška zážehu se nepočítá předem: Navigation ji přepočítává 10× za sekundu z naměřeného odporu (kap. 14).</div>
 </div>
 
@@ -44,7 +44,7 @@
 <tr><td><b>Zážeh</b> (PYRO1)</td><td>navedení</td><td>výška ≤ výška zážehu, padá &gt; 3 m/s, osa tahu míří nahoru</td><td>IGN 1, fáze IGNITING</td></tr>
 <tr><td><b>Tah cítit</b></td><td>navedení</td><td>osové zrychlení +4 m/s² dva vzorky po sobě</td><td>THRUST, fáze BURN</td></tr>
 <tr><td><b>Záložní zážeh</b> (PYRO2)</td><td>sekvencer</td><td>150 ms po příkazu stále žádný tah</td><td>IGN 2</td></tr>
-<tr><td><b>Nohy</b> (PYRO3)</td><td>sekvencer</td><td>odpočet do dosednutí ≤ 1,7 s, výška ≤ <code>seq.legs_h_max_m</code></td><td>LEGS, pak LIDAR</td></tr>
+<tr><td><b>Nohy</b> (servo, kanál 13)</td><td>sekvencer → Master</td><td>odpočet do dosednutí ≤ 1,7 s, výška ≤ <code>seq.legs_h_max_m</code></td><td>LEGS, pak LIDAR</td></tr>
 <tr><td><b>Přistání</b></td><td>Master</td><td>výška &lt; 3 m a stojí, nebo Navigation hlásí DONE; po 5 s RECOVERY</td><td>LANDED → RECOVERY, maják 2,7 kHz</td></tr>
 </table>
 <div class="box warn"><span class="t">Obálka letu</span><p>S výchozí raketou (2,85 kg) existuje proveditelné pásmo zážehu jen do pádové rychlosti ~55 m/s, tj. apogeum zhruba <b>80–190 m</b>. Nad tím přistávací motor dopad neuzavře – software zapálí „nejlepší pokus“ a dosedne tvrdě. Hlavní motor a hmotnost volte tak, aby apogeum leželo uvnitř.</p></div>
@@ -62,7 +62,7 @@
 <li><b>Odpočet jde poslat jen s raketou ARMED</b> (fw 3.36). GUI do té doby hlásí NO-GO „ARM / RBF“. Raketa v IDLE by po zážehu letěla bez navedení a bez přistávacího motoru.</li>
 <li><b>Poslední možnost ABORT ze země je v T-1 s</b> (RX okno T-1,15 … T-0,85 s). Od T-100 ms je rampa „COMMITTED“ a zapálí i bez dalších zpráv – zastaví ji už jen <b>tlačítko SW1</b> nebo vytažení klíče.</li>
 <li><b>Při selhání zážehu (nic se nestalo v T-0)</b> čekej nejméně <b>5 minut</b>, než se kdokoli přiblíží. Pak vytáhni klíč rampy a zasuň RBF.</li>
-<li><b>Po přistání</b> je raketa v LANDED/RECOVERY a pyra jsou zablokovaná – i tak se k ní chodí zezadu a nejdřív se zasune RBF. Nevyhořelé zapalovače P2/P3 mohou být stále připojené.</li>
+<li><b>Po přistání</b> je raketa v LANDED/RECOVERY a pyra jsou zablokovaná – i tak se k ní chodí zezadu a nejdřív se zasune RBF. Nevyhořelý záložní zapalovač P2 může být stále připojený. Nohy zůstanou vysunuté až do vypnutí.</li>
 <li><b>TEST režim</b> (ruční odpalování pyra z diagnostiky) jen na stole, s žárovkou místo rozbušky.</li>
 <li><b>Rádio:</b> 10 Hz telemetrie zabírá ~49 % času vysílání; v EU platí pro 433 MHz typicky limit 10 % – ověř pravidla soutěže / ČTÚ (<code>ARIADNA_TLM_HZ</code>).</li>
 </ol>

@@ -43,7 +43,8 @@ boards:
 
   ariadna_navigation: # Netlist_Ariadna_V2 | XIAO RP2350 | Navigation_MCU/Navigation_MCU.ino
     uart_mst:  {tx: D6, rx: D7, baud: 921600}
-    pyro_out:  {ch1_ign1: D3, ch2_ign2: D8, ch3_legs: D9, fet: "AO3400A low-side, HIGH=FIRE"}
+    pyro_out:  {ch1_ign1: D3, ch2_ign2: D8, ch3_spare: D9, fet: "AO3400A low-side, HIGH=FIRE",
+                note: "ch3 was the leg burn wire until fw 3.37; legs = PCA9685 servo ch 13 on the Master"}
     pyro_cont: {ch1: D0, ch2: D1, ch3: D2, divider: "20k/10k 3:1 on PYRO1..3"}
     i2c1_umb:  {sda: D4, scl: D5, clk_khz: 100, conn: I2CN, devs: {rampa_umbilical: 0x2B},
                 note: "DEDICATED umbilical bus (isolated from servos!); Wire1.end()+Hi-Z at T-100ms; no PCB pull-ups (uses internal PU, 4.7k on harness recommended >15cm)"}
@@ -139,10 +140,11 @@ Pin numbers are raw `GPnn` GPIO numbers (`Master_MCU/Master_MCU.ino`).
 ### PCA9685 Servo Channels (`U33`, addr `0x40`, 339 Hz digital servos only)
 
 Default channel map (editable via `srv.ch_*` parameters in flash):
-- `0–4`, `13–15`: unused in flight (TEST mode only)
+- `0–4`, `14–15`: unused in flight (TEST mode only)
 - `5`: TVC axis 1 (`CH_TVC_X`), `6`: TVC axis 2 (`CH_TVC_Y`)
 - `7`: thrust clamp (`CH_CLAMP`), `8`: aerocover latch (`CH_COVER`)
 - `9–12`: fins 1–4 (`CH_FIN_0..3`)
+- `13`: landing-leg release servo (`SV_LEGS`, `srv.ch_legs`; stow/deploy `srv.legs_stow_us` / `srv.legs_deploy_us`; fw 3.37 — was PYRO 3)
 - Power rail jumpers on PCB: `S1-4` rail (`SP`) selectable via `J2S` (2S) or `J5V` (+5V LM1085); `S5-8`, `S9-13`, `SR1_2S2` powered from `2S`.
 
 ---
@@ -174,7 +176,7 @@ Default channel map (editable via `srv.ch_*` parameters in flash):
 | D5 | **I2C1 SCL (100 kHz)** | **`I2CN` uSup (`NSCL`) — DEDICATED Rampa umbilical (`0x2B`), detached Hi-Z at T-100 ms** | `PIN_UMB_SCL` |
 | D6–D7 | UART0 TX/RX | Master MCU (`GP5`/`GP4`), 921600 baud (also bridges `RAMPA_CMD`/`RAMPA_STATUS`) | `PIN_MASTER_TX/RX` |
 | D8 | digital out | **Pyro 2 — backup igniter** (`Q2` AO3400A, `R15` 10k PD) | `PIN_PYRO_2` |
-| D9 | digital out | **Pyro 3 — landing-leg release** (`Q3` AO3400A, `R18` 10k PD) | `PIN_PYRO_3` |
+| D9 | digital out | **Pyro 3 — spare** (`Q3` AO3400A, `R18` 10k PD); landing-leg burn wire until fw 3.36, the legs are a servo now | `PIN_PYRO_3` |
 | onboard | PIO | XIAO WS2812 (`PIN_NEOPIXEL = 22`, power `NEOPIXEL_POWER = 23`) | `ARIADNA_RGB_PIN` |
 
 ---

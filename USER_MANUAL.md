@@ -51,8 +51,8 @@ driftu vybere **výšku zážehu**, během pádu drží raketu křidélky svisle
 **0,6 s před zážehem** odjistí aerokryt, v pravou chvíli zapálí roznět (PYRO1), a když do
 150 ms necítí nárůst zrychlení, zapálí záložní roznět (PYRO2). Během hoření řídí směr tahu
 (TVC, dvě serva trysky), křidélka a klapku tak, aby raketa dosedla svisle, s nulovou
-vodorovnou rychlostí a pod 4 m/s. **1,7 s před plánovaným dosednutím** přepálí gumičku
-přistávacích nohou (PYRO3, alespoň 0,5 s).
+vodorovnou rychlostí a pod 4 m/s. **1,7 s před plánovaným dosednutím** pootočí **servo
+přistávacích nohou** (na Masteru, kanál 13) do polohy *vysunuto* a nohy se vyklopí.
 
 Celou dobu posílá telemetrii přes LoRa na pozemní stanici, kde ji ukazuje vizualizace.
 
@@ -81,13 +81,19 @@ přehled:
 | 7 | klapka (clamp) | `srv.clamp_closed_us` … `srv.clamp_open_us` |
 | 8 | **aerokryt** | `srv.cover_lock_us` / `srv.cover_unlock_us` |
 | 9–12 | křidélka 1–4 | křidélko 1 leží na tělesové ose 1 (strana serva TVC X), další po 90° |
-| 0–4, 13–15 | volné | letový software je nepoužívá; v GUI karta *Volné výstupy* (TEST režim) |
+| 13 | **přistávací nohy** | `srv.legs_stow_us` (složeno, nohy drží) / `srv.legs_deploy_us` (vysunuto); od fw 3.37, dřív PYRO3 |
+| 0–4, 14–15 | volné | letový software je nepoužívá; v GUI karta *Volné výstupy* (TEST režim) |
 
-Výchozí od fw 3.28 (dřív 0–7). **Kanál každého serva je parametr** (`srv.ch_*`) a mění se z
-diagnostického GUI: záložka *Aktuátory* → tabulka *Přiřazení kanálů a limity serv* → **Zapsat do
-rakety** (uloží trvale do flash Masteru; stejně i Min/Max, střed = trim, reverz = znaménko, µs/°,
-polohy aerokrytu). Osm letových serv musí mít různé kanály, jinak Master použije výchozí
-zapojení a hlásí chybu serv (nelze zastrčit). Master zapisuje jedním I²C přenosem rozsah od
+Výchozí od fw 3.28 (dřív 0–7), nohy od fw 3.37. **Kanál každého serva je parametr** (`srv.ch_*`,
+pro nohy `srv.ch_legs`) a mění se z diagnostického GUI: záložka *Aktuátory* → tabulka
+*Přiřazení kanálů a limity serv* → **Zapsat do rakety** (uloží trvale do flash Masteru; stejně
+i Min/Max, střed = trim, reverz = znaménko, µs/°, polohy aerokrytu a nohou). Devět letových
+serv musí mít různé kanály, jinak Master použije výchozí zapojení a hlásí chybu serv (nelze
+zastrčit). **Servo nohou se drží v kanálech 9–16 vedle křidélek**: na 13 je volno a sběrnice
+(rozsah 5–13) zůstane souvislá; přesunout ho jde na 14 nebo 15 (16 = GP22, ne PCA9685).
+Servo nohou nemá vlastní Min/Max — Master ho nikdy nepustí mimo rozsah
+*složeno–vysunuto* (± 60 µs pro kontrolu serv). Kanály 9–13 napájí stejná větev jako
+křidélka (**2S**), takže i servo nohou musí být **digitální HV** (339 Hz, až 8,4 V). Master zapisuje jedním I²C přenosem rozsah od
 nejnižšího po nejvyšší použitý kanál — serva vedle sebe = nejkratší zpoždění.
 
 ### Pyro kanály (Navigation MCU)
@@ -96,7 +102,7 @@ nejnižšího po nejvyšší použitý kanál — serva vedle sebe = nejkratší
 |---|---|---|---|
 | PYRO1 | D3 | **hlavní roznět** přistávacího motoru | D0 (A0) |
 | PYRO2 | D8 | **záložní roznět** téhož motoru | D1 (A1) |
-| PYRO3 | D9 | **přepálení gumičky nohou** | D2 (A2) |
+| PYRO3 | D9 | **rezerva** (do fw 3.36 přepálení gumičky nohou; teď nohy ovládá servo) | D2 (A2) |
 
 ### I²C sběrnice Position MCU (D4/D5, 400 kHz)
 
@@ -116,7 +122,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
             aerokryt odjištěn  t_ign − 0,6 s ─────┘           │        │
             PYRO1 hlavní roznět  = příkaz k zážehu ───────────┘        │
             PYRO2 záložní, když do 150 ms žádný skok zrychlení         │
-            PYRO3 nohy  t_dosed − 1,7 s, ≥ 0,5 s ──────────────────────┘
+            servo nohou → vysunuto  t_dosed − 1,7 s ───────────────────┘
 ```
 
 | okamžik | kdo rozhoduje | podle čeho |
@@ -128,7 +134,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
 | zážeh (IGNITING) | navedení | výška ≤ výška zážehu, padá > 3 m/s, osa tahu nahoru |
 | tah cítit (BURN) | navedení | osové zrychlení vzroste o ≥ `g.onset_bump` (4 m/s²) dva vzorky po sobě |
 | záložní roznět | sekvencer | po `seq.backup_win_s` (150 ms) od příkazu stále žádný tah |
-| nohy | sekvencer | odpočet do dosednutí ≤ `seq.legs_lead_s` (1,7 s), výška ≤ `seq.legs_h_max_m` |
+| nohy (servo) | sekvencer → Master | odpočet do dosednutí ≤ `seq.legs_lead_s` (1,7 s), výška ≤ `seq.legs_h_max_m`; Master servo pootočí jen za letu (ASCENT…GUIDANCE) |
 | GUIDANCE (Master) | Master | Navigation hlásí fázi ≥ IGNITING (záložně výška < 60 m) — od té chvíle Position MCU nevěří barometru |
 | LANDED | Master | výška < 3 m a stojí, nebo Navigation hlásí DONE |
 
@@ -202,10 +208,10 @@ okamžik (raketa se pohybuje), odražené signály chytí test reziduálu.
 Pod ~7 m je barometr v plamenu motoru a ukazuje až o metr vedle. Lidar vidí zem přímo.
 **Lidar je na noze**, takže dokud noha není vyklopená, míří kamkoli (do trupu, do boku).
 
-* **Hradlo nohou.** Navigation MCU při přepálení gumičky (PYRO3) nastaví událost
-  `LEGS`; Master ji okamžitě přepošle Position MCU (`master_state.nav_events`). Lidar se
-  do fúze započítá až **`pos.lidar_delay_ms` (500 ms) po aktivaci nohou** — noha musí
-  stihnout dopadnout do dorazu. V diagnostice svítí příznak **LIDAR povolen**.
+* **Hradlo nohou.** Navigation MCU ve chvíli, kdy požádá o vysunutí nohou (servo), nastaví
+  událost `LEGS`; Master ji okamžitě přepošle Position MCU (`master_state.nav_events`). Lidar se
+  do fúze započítá až **`pos.lidar_delay_ms` (500 ms) po příkazu k vysunutí** — servo se musí
+  otočit a noha stihnout dopadnout do dorazu (změřte, kap. „Zpoždění nohy“ v kalibračním manuálu). V diagnostice svítí příznak **LIDAR povolen**.
 * Čte se 50× za s po vyklopení nohou (5× za s jinak, jen aby bylo vidět, že žije).
 * **Vymaxovaná hodnota se ignoruje**: měření na stropu rozsahu senzoru (≥ 7,8 m), mimo
   rozsah signálu nebo nad `pos.lidar_max_m` (7,5 m) se nezapočte — „max“ neznamená
@@ -409,9 +415,10 @@ Kód `common/ariadna_seq.h` (bez Arduina, testovaný v `test/seq_test.cpp`).
 | **Aerokryt** | odjistí se `seq.cover_lead_s` (0,6 s) **před příkazem k zážehu**; když odpočet nikdy neplatil, nejpozději s příkazem. Je to **servo** (kanál 8), Master ho po odjištění drží odjištěný až do přistání. | `seq.cover_lead_s`, `seq.cover_enable`, `srv.cover_*_us` |
 | **PYRO1** hlavní roznět | v okamžiku příkazu k zážehu | `seq.ign_pulse_s` (0,6 s) |
 | **PYRO2** záložní roznět | jen když **v okamžiku příkazu ani do `seq.backup_win_s` (150 ms) po něm** palubní počítač necítí skok osového zrychlení ≥ `g.onset_bump` | `seq.backup_win_s`, `seq.backup_enable` |
-| **PYRO3** nohy | `seq.legs_lead_s` (1,7 s) **před plánovaným dosednutím**, proud **nejméně 0,5 s** (`seq.legs_pulse_s`, minimum vynuceno v kódu); nikdy nad `seq.legs_h_max_m`; když během hoření odpočet není platný, nohy jdou pod 10 m | `seq.legs_*` |
+| **Nohy** (servo) | `seq.legs_lead_s` (1,7 s) **před plánovaným dosednutím** Navigation MCU požádá Master (`ARIADNA_ACT_LEGS_OPEN`) a ten pootočí servo nohou (kanál 13) ze *složeno* do *vysunuto*; nikdy nad `seq.legs_h_max_m`; když během hoření odpočet není platný, nohy jdou pod 10 m. Jako aerokryt **není za pyro povolením** (vysunou se i po odvolání zastrčení), ale Master je pustí **jen za letu** (ASCENT…GUIDANCE) a pak je drží vysunuté přes přistání až do vypnutí. | `seq.legs_*`, `srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us` |
+| PYRO3 | **rezerva** — sekvencer ho nikdy nepálí (do fw 3.36 přepaloval gumičku nohou); ručně jde sepnout jen v TEST režimu | — |
 
-Každý kanál vystřelí **nejvýš jednou** za let. Když motor necítí ani po
+Každý pyro kanál vystřelí **nejvýš jednou** za let, aerokryt i nohy se pohnou jednou a zůstanou. Když motor necítí ani po
 `g.onset_timeout_s`, navedení **předpokládá** zážeh (`g.onset_assumed_s`) a letí dál
 (lepší řídit naslepo než neřídit); pozdější skok zrychlení hodiny hoření přesynchronizuje.
 
@@ -650,7 +657,7 @@ do USB se předá jen tolik, kolik USB právě vezme — kód nikdy na počíta�
 | **Grafy** | výška, rychlosti, náklon vs. příkaz, úhlové rychlosti, TVC + klapka, křidélka, napájení, doba smyčky Navigation MCU; okno 10–300 s, pauza |
 | **Surová data IMU** | po zapnutí tlačítkem (příkaz `RAW 1`, jen na zemi) posílá Position MCU ~25×/s akcelerometr [g], gyro [°/s], magnetometr surový i kalibrovaný [µT], tlak a teplotu — v osách desky TriSense, jak jsou natištěné; tabulka + grafy. Na rampě v klidu: akcelerometr ≈ (0, −1, 0) g, \|a\| ≈ 1,00, \|ω\| < 1 °/s. Řádky `R` se ukládají i do CSV při „Nahrávat“ |
 | **Kalibrace** | gyro (`CAL GYRO`; offset se sám uloží jako `imu.gyr_off_*` a slouží jako záloha, když se raketa při zapnutí hýbala); akcelerometr z 6+ libovolných poloh v klidu (offset + škála); magnetometr hard + soft iron z otáčení (s ukazatelem pokrytí směrů); **Rampa = tady** (10 s průměr GPS → `pos.pad_lat_deg/_lon_deg`, počátek navigace je pak pevně na rampě); **kontrola serv** — Master pohne každým servem o 5° a zpět a podle nárůstu proudu pozná, jestli je připojené (spouští se i po vytažení RBF, `mst.servo_check_on_rbf`, zastrčení počká; práh `mst.servo_check_ma`). Vše se ukládá jako parametry do flash |
-| **Aktuátory a pyro** | **celá původní Actuator Console**, beze změny funkcí: TVC pad, křidélka (i společně a test pohybu), klapka, aerokryt (zajistit/odjistit/uložit polohy), pyro (aktivace, podržení k odpálení), konfigurace serv, záznam a ruční příkazy; **volné výstupy** (kanály PCA9685 0–4 a 13–15, které letový software nepoužívá) |
+| **Aktuátory a pyro** | **celá původní Actuator Console**, beze změny funkcí: TVC pad, křidélka (i společně a test pohybu), klapka, aerokryt (zajistit/odjistit/uložit polohy), **přistávací nohy** (složit/vysunout/uložit polohy, fw 3.37), pyro (aktivace, podržení k odpálení), konfigurace serv, záznam a ruční příkazy; **volné výstupy** (kanály PCA9685 0–4 a 13–15, které letový software nepoužívá) |
 | **Parametry a časování** | celá tabulka parametrů s popisem, **rozdělená do skupin** (sekvence a pyro, raketa a motor, zážeh, TVC, křidélka, serva, Master, kalibrace senzorů a rampa, poloha a senzory); hledání v názvu i popisu, přepínač „Jen změněné“, hodnota se upravuje klepnutím; úprava, odeslání, uložení do flash, výchozí hodnoty, export/import profilu (včetně montážní odchylky lidaru `pos.lidar_tilt_*`) |
 | **Zážeh a LandSim** | parametry rakety (hmotnost, palivo, Cd, průměr, škála tahu, rezerva na zpoždění, brzda křidélek), výpočet pásma zážehu simulací LandSim_Light, graf pásma s křivkou pádu, náhled výšky zážehu pro apogea 80–240 m, odeslání do rakety a uložení do flash |
 
@@ -836,11 +843,11 @@ python Ground_Visualizer\ground_visualizer.py
 
 | skupina | čte ji | obsah |
 |---|---|---|
-| `seq.*` | Navigation | **časování událostí**: předstih aerokrytu, okno záložního roznětu, předstih a délka nohou, délka pulzu roznětu, povolení, výškové meze |
+| `seq.*` | Navigation | **časování událostí**: předstih aerokrytu, okno záložního roznětu, předstih nohou, délka pulzu roznětu, povolení, výškové meze (`seq.legs_pulse_s` od fw 3.37 neexistuje) |
 | `g.*` | Navigation | hmotnost, palivo, **Cd trupu, průměr, škála tahu, rezerva na zpoždění roznětu, adaptace odporu, odpor křidélek (neutrál / aerobrzda), předpověď tahu**, zisky smyček (fitované v simulaci), kužel náklonu, rezerva výšky, posun/přepis výšky zážehu, plánovač, detekce zážehu |
 | `tbl.*` | Navigation | pásmo zážehu z LandSim (`tbl.vz0`, `tbl.dvz`, `tbl.hmin_00…31`, `tbl.hmax_00…31`); v záložce Parametry skryté, upravuje se v záložce *Zážeh a LandSim* |
 | `fin.*` | Navigation | křidélka: povolení, mez, brzda, režim při stoupání, drift, adaptace |
-| `srv.*` | Master | kalibrace serv: střed, µs/°, **znaménka**, klapka, aerokryt; od fw 3.28 i **kanál každého serva** (`srv.ch_*`) a **tvrdé min/max pulzu** (`srv.*_min_us/_max_us`) — nejsnáz z tabulky serv v záložce *Aktuátory* tlačítky **Načíst z rakety** / **Zapsat do rakety** (PARAM SET + SAVE, trvale ve flash) |
+| `srv.*` | Master | kalibrace serv: střed, µs/°, **znaménka**, klapka, aerokryt, **nohy** (`srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`, fw 3.37); od fw 3.28 i **kanál každého serva** (`srv.ch_*`) a **tvrdé min/max pulzu** (`srv.*_min_us/_max_us`) — nejsnáz z tabulky serv v záložce *Aktuátory* tlačítky **Načíst z rakety** / **Zapsat do rakety** (PARAM SET + SAVE, trvale ve flash) |
 | `mst.*` | Master | práh detekce startu, automatické zastrčení |
 | `batt.*` | Master | model baterie pro odhad nabití a výdrže (kap. 9, „Baterie“): štítková kapacita, zdraví, vnitřní odpor, limit |
 | `pos.*` | Position | **zpoždění GPS**, lidar (povolení, offset, dosah, **zpoždění po vyklopení nohou**, **montážní odchylka X/Y**), orientace jen z gyra, UWB |
@@ -848,7 +855,9 @@ python Ground_Visualizer\ground_visualizer.py
 Tabulka se ukládá na flash čip W25Q128 (kap. 9); rozložení verze 3 (164 hodnot; verze 3
 vynutila nové zisky přefitované v LandSim po druhém auditu). Po
 nahrání firmwaru s jiným rozložením se načtou výchozí hodnoty — uložené profily
-(export z konzole) jde znovu importovat.
+(export z konzole) jde znovu importovat. Výjimka: **rozložení 8 (fw 3.37)** načte uložená data
+verzí 3–7 a jen servo nohou (`srv.ch_legs`, `srv.legs_*_us`) začne na výchozích hodnotách —
+po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b).
 
 Výchozí hodnoty v `ariadna_params.h` jsou **stejné jako v navedení** — test `make seq` to
 kontroluje, takže nemůže dojít k tomu, že by raketa letěla s jinými zisky, než jaké byly
@@ -895,11 +904,18 @@ Pořadí. Žádný krok nevynechávat.
    `CONT_THRESHOLD` v `Navigation_MCU.ino`.
 7. **Aerokryt** — TEST: Zajistit/Odjistit, uložit polohy (`srv.cover_lock_us`,
    `srv.cover_unlock_us`).
+7b. **Nohy** — servo nohou na kanálu 13 (nebo jiném volném 14–15, pak `srv.ch_legs`). TEST,
+   karta *Přistávací nohy*: **Složit** → nohy zajistit; **Vysunout** → nohy se musí spolehlivě
+   uvolnit a vyklopit (i s raketou na boku a s přidaným odporem — za letu proti nim jde vzduch).
+   Jemně doladit a uložit polohy *složeno* / *vysunuto*, pak **Zapsat do rakety**
+   (`srv.legs_stow_us`, `srv.legs_deploy_us`). Ověřit, že **kontrola serv** po vytažení RBF hlásí
+   u nohou „připojeno ✓“ — servo se při ní posune o ~50 µs **hlouběji do složené polohy**, nic se
+   neuvolní. Změřit dobu od *Vysunout* do ustálení nohy a podle ní `pos.lidar_delay_ms`.
 8. **UWB** — raketa na změřeném bodě, poloha souhlasí, reziduál < 20 cm; vytáhnout jednu,
    pak druhou kotvu — navigace musí zůstat platná.
 9. **Lidar** — noha vyklopená, držet nad zemí špičkou dolů: v záložce Senzory vzdálenost
    odpovídá. Změřit a nastavit montážní odchylku `pos.lidar_tilt_x/y_deg` (kap. 4.4).
-   Ověřit, že se lidar do fúze **nezapočte**, dokud nohy nejsou aktivované (příznak
+   Ověřit, že se lidar do fúze **nezapočte**, dokud nohy nedostaly příkaz k vysunutí (příznak
    „LIDAR povolen“ zhasnutý).
 10. **Parametry rakety** — zvážit raketu, v záložce *Zážeh a LandSim* přepočítat pásmo,
     odeslat, uložit do flash; po restartu zkontrolovat, že se načetlo z flash.
@@ -914,7 +930,8 @@ Pořadí. Žádný krok nevynechávat.
    (LED Position MCU **svítí zeleně** = UWB přijímáno filtrem).
 3. Odpojit USB kabel.
 4. Vytáhnout RBF → zastrčení (Master rychle červeně + pípání).
-5. Na pozemní stanici: Stav ARMED, P1/P2/P3 kontinuita, baterie > 7,4 V.
+5. Na pozemní stanici: Stav ARMED, P1/P2 kontinuita (P3 je rezerva), baterie > 7,4 V.
+   Nohy musí být **složené** (diagnostika, Master: „Nohy: složené“).
 
 ---
 
@@ -969,7 +986,7 @@ náhradní hlavičky neověří vše.
 | hradlo lidaru | kód Position MCU (`legs_ms`, `LIDAR_CEILING_M`) | ⚠️ jen kontrola kódu, ne test na počítači |
 | uložení parametrů | kód Mastera (A/B sektory, zpětné čtení) | ⚠️ ověřit na desce: SAVE → restart → LOAD |
 | navedení v letu | 6-DOF model v `guid_test.cpp`: 140–180 m, drift, zpoždění roznětu 0–300 ms, tah ±8 %, rotace ±90 °/s, vítr, chybná osa tahu, ±1 m chyba výškoměru, slabá/silná/nesouosá křidélka, bez křidélek, mrtvý akcelerometr | všechny přistanou pod 4 m/s, vh < 0,5 m/s, náklon < 3° |
-| sekvencer | `make seq`: časy aerokrytu/roznětů/nohou, záloha, ztráta povolení, minimum 0,5 s | 724 kontrol (spolu s parametry) |
+| sekvencer | `make seq`: časy aerokrytu/roznětů/nohou, záloha, ztráta povolení, nohy i bez povolení, PYRO3 nikdy, výchozí mapa 9 serv | 967 kontrol (spolu s parametry) |
 | parametry | výchozí = navedení, rozsahy, CRC | v `make seq` |
 | převod rámců INSLIB | self-test Position MCU při každém startu | — |
 | protokol, Kalman, UWB | `make link/est/uwb` | beze změny |
@@ -990,7 +1007,7 @@ náhradní hlavičky neověří vše.
 | Position LED žlutě 3× | baro trim na mezi → špatně zaměřené UWB kotvy |
 | „Baro trim na mezi“ | přeměřit polohy kotev (`s_uwb_anchors[]`) |
 | lidar „neodpovídá“ | adresa 0x10, kabel, napájení; `pos.lidar_enable` |
-| lidar měří, ale výška se nepřebírá | nohy ještě nejsou aktivované / neuplynulo `pos.lidar_delay_ms`; hodnota na stropu (nic nevidí); paprsek > 25° od svislice — zkontrolovat `pos.lidar_tilt_*` |
+| lidar měří, ale výška se nepřebírá | nohy ještě nedostaly příkaz k vysunutí / neuplynulo `pos.lidar_delay_ms`; hodnota na stropu (nic nevidí); paprsek > 25° od svislice — zkontrolovat `pos.lidar_tilt_*` |
 | po restartu výchozí parametry | flash bez platné kopie (nový čip, změna rozložení) — nahrát profil a Uložit do flash |
 | záložka Zážeh: „V … není tvc_sim.py“ | cesta ke klonu LandSim_Light; Python s numpy |
 | „Odpor měřený / model“ daleko od 1 | Cd nebo hmotnost v parametrech neodpovídá — opravit a přepočítat pásmo |
