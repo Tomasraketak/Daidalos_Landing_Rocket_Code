@@ -4,21 +4,7 @@
 <span class="pgmark">@@S18@@</span>
 <p class="lead">Postupuj od zdroje k cíli: <b>raketa sama → spoj rakety se stanicí → stanice → rampa</b>. Většinu otázek zodpoví tři věci: LED desek, horní lišta GUI a řádek „Chyba“ v GO/NO-GO.</p>
 <div class="fig">
-<svg viewBox="0 0 182 66" font-family="Inter" font-size="2.6">
-  <defs><marker id="a8" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#7c3aed"/></marker></defs>
-  <g font-weight="700">
-  <rect x="2" y="2" width="42" height="12" rx="2" fill="#f1eafe" stroke="#7c3aed" stroke-width=".4"/><text x="4" y="7">GO nesvítí / start nejde</text><text x="4" y="11" font-weight="400" font-size="2.3">začni tady</text>
-  <rect x="52" y="2" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="54" y="7">Chodí telemetrie?</text><text x="54" y="11" font-weight="400" font-size="2.3">GUI: paket &lt; 1 s, OLED ne „NO LINK“</text>
-  <rect x="100" y="2" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="7">Chyba ≠ „žádná“?</text><text x="102" y="11" font-weight="400" font-size="2.3">kód 1–7 → tabulka 19.1</text>
-  <rect x="148" y="2" width="32" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="150" y="7">ARM = ANO?</text><text x="150" y="11" font-weight="400" font-size="2.3">ne → „Proč se nezastrčí“</text>
-  <rect x="52" y="24" width="40" height="12" rx="2" fill="#fde8e8" stroke="#dc2626" stroke-width=".35"/><text x="54" y="29">NE: rádio</text><text x="54" y="33" font-weight="400" font-size="2.3">režim ARIADNA? anténa? raketa zap.?</text>
-  <rect x="100" y="24" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="29">Subsystémy 8/8?</text><text x="102" y="33" font-weight="400" font-size="2.3">POS NAV SOLN FLASH LOG SERVO GPS POST</text>
-  <rect x="148" y="24" width="32" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="150" y="29">Rampa READY?</text><text x="150" y="33" font-weight="400" font-size="2.3">ne → chyby rampy 19.4</text>
-  <rect x="100" y="46" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="51">Pyro C1, baterie, GPS,</text><text x="102" y="55" font-weight="400" font-size="2.3">UWB, svislost (řádky GO)</text>
-  <rect x="148" y="46" width="32" height="12" rx="2" fill="#e3f6ee" stroke="#0e9f6e" stroke-width=".35"/><text x="150" y="51">PŘÍPRAVA ACK OK?</text><text x="150" y="55" font-weight="400" font-size="2.3">ne → kód odmítnutí 19.3</text></g>
-  <g stroke="#7c3aed" stroke-width=".45" fill="none"><path d="M44 8 H52" marker-end="url(#a8)"/><path d="M92 8 H100" marker-end="url(#a8)"/><path d="M140 8 H148" marker-end="url(#a8)"/><path d="M72 14 V24" marker-end="url(#a8)"/><path d="M120 14 V24" marker-end="url(#a8)"/><path d="M164 14 V24" marker-end="url(#a8)"/><path d="M120 36 V46" marker-end="url(#a8)"/><path d="M164 36 V46" marker-end="url(#a8)"/></g>
-  <text x="74" y="20" font-size="2.2" fill="#dc2626">ne</text><text x="122" y="20" font-size="2.2">ano</text>
-</svg>
+<!--FIG:flow-->
 </div>
 
 <table class="D">
