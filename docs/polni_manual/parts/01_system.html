@@ -1,0 +1,151 @@
+<!-- ============================== 1 SYSTEM ============================== -->
+<section class="A">
+<h2 class="sec"><span class="no">1</span>Systém na jedné stránce<span class="tag">celý systém</span></h2>
+<span class="pgmark">@@S01@@</span>
+<p class="lead">Tři samostatné celky, které spolu mluví přes rádio a přes „pupeční šňůru“. Kdo velí, kdo jen poslouchá a kudy co teče – tohle je mapa, ke které se při hledání závady vždycky vrátíš.</p>
+
+<div class="fig">
+<svg viewBox="0 0 182 118" font-family="Inter" font-size="3">
+  <defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" fill="#334155"/></marker></defs>
+  <!-- Ariadna -->
+  <rect x="2" y="2" width="98" height="70" rx="3" fill="#e8effe" stroke="#2563eb" stroke-width=".5"/>
+  <text x="5" y="7.5" font-size="4.2" font-weight="800" fill="#2563eb">ARIADNA V2 · raketa Daidalos</text>
+  <g font-size="2.7">
+    <rect x="6" y="12" width="28" height="34" rx="2" fill="#fff" stroke="#2563eb" stroke-width=".35"/>
+    <text x="8" y="16.5" font-weight="800" font-size="3.2">POSITION</text><text x="8" y="20" fill="#64748b">XIAO RP2350</text>
+    <text x="8" y="25">• IMU ICM42688P</text><text x="8" y="28.5">• barometr BMP580</text><text x="8" y="32">• GPS LK76</text><text x="8" y="35.5">• UWB tag (I²C 0x2A)</text><text x="8" y="39">• lidar TF-Luna (0x10)</text><text x="8" y="43" font-weight="700" fill="#2563eb">„kde jsem?“ 240 Hz</text>
+
+    <rect x="38" y="12" width="28" height="34" rx="2" fill="#fff" stroke="#2563eb" stroke-width=".35"/>
+    <text x="40" y="16.5" font-weight="800" font-size="3.2">MASTER</text><text x="40" y="20" fill="#64748b">Pico 2 W</text>
+    <text x="40" y="25">• stav mise, ARM</text><text x="40" y="28.5">• serva (PCA9685)</text><text x="40" y="32">• flash log 16 MB</text><text x="40" y="35.5">• LoRa Ra-02</text><text x="40" y="39">• USB diagnostika</text><text x="40" y="43" font-weight="700" fill="#2563eb">„co dělá mise?“</text>
+
+    <rect x="70" y="12" width="27" height="34" rx="2" fill="#fff" stroke="#2563eb" stroke-width=".35"/>
+    <text x="72" y="16.5" font-weight="800" font-size="3.2">NAVIGATION</text><text x="72" y="20" fill="#64748b">XIAO RP2350</text>
+    <text x="72" y="25">• navedení 200 Hz</text><text x="72" y="28.5">• TVC, křidélka,</text><text x="72" y="31.7">   klapka</text><text x="72" y="35">• PYRO 1 / 2 / 3</text><text x="72" y="38.5">• I²C k rampě</text><text x="72" y="43" font-weight="700" fill="#2563eb">„kdy a kam?“</text>
+  </g>
+  <path d="M34 22 H38" stroke="#334155" stroke-width=".45" marker-end="url(#ar)"/>
+  <path d="M66 22 H70" stroke="#334155" stroke-width=".45" marker-end="url(#ar)"/>
+  <path d="M70 31 H66" stroke="#334155" stroke-width=".45" marker-end="url(#ar)"/>
+  <text x="32.5" y="10.5" font-size="2.4" fill="#475569">UART 921 600 Bd</text><text x="58" y="50" font-size="2.4" fill="#475569">nav_state 240 Hz → · ← akční členy 200 Hz</text>
+  <rect x="6" y="52" width="91" height="16" rx="2" fill="#fff" stroke="#94a3b8" stroke-width=".3" stroke-dasharray="1 .8"/>
+  <text x="8" y="56.5" font-size="2.7" font-weight="700">Výkonné členy (přes Master / Navigation)</text>
+  <text x="8" y="60.5" font-size="2.5">serva: TVC X/Y (kan. 5/6) · klapka 7 · aerokryt 8 · křidélka 9–12</text>
+  <text x="8" y="64.5" font-size="2.5">pyro: P1 hlavní zážeh · P2 záložní zážeh · P3 nohy (gumička)</text>
+
+  <!-- UWB anchors -->
+  <rect x="2" y="80" width="54" height="36" rx="3" fill="#f4f6fa" stroke="#94a3b8" stroke-width=".4"/>
+  <text x="5" y="85.5" font-size="3.6" font-weight="800">UWB kotvy ×4</text>
+  <text x="5" y="90" font-size="2.6" fill="#475569">XIAO + DWM1000, čtverec kolem rampy</text>
+  <g fill="#7c3aed"><circle cx="14" cy="98" r="1.8"/><circle cx="44" cy="98" r="1.8"/><circle cx="14" cy="110" r="1.8"/><circle cx="44" cy="110" r="1.8"/></g>
+  <rect x="26" y="101" width="6" height="6" fill="#ea580c" rx=".6"/>
+  <path d="M15 72 L18 80" stroke="#7c3aed" stroke-width=".45" stroke-dasharray="1.2 .8"/><text x="19" y="77" font-size="2.4" fill="#7c3aed">UWB měření vzdálenosti</text>
+
+  <!-- NADIR -->
+  <rect x="62" y="80" width="56" height="36" rx="3" fill="#fdeee4" stroke="#ea580c" stroke-width=".5"/>
+  <text x="65" y="85.5" font-size="3.8" font-weight="800" fill="#ea580c">NADIR · rampa (PCB1)</text>
+  <g font-size="2.6"><text x="65" y="90.5">Pico 2 · klíč J4 · tlačítko SW1</text><text x="65" y="94.5">zážeh J5/J6/J7 přes PYRO_ARM</text><text x="65" y="98.5">baterie (INA226) · kontinuita (ADS1115)</text><text x="65" y="102.5">LoRa vypnutá, když je raketa na pogu</text><text x="65" y="107" font-weight="700" fill="#ea580c">zapálí HLAVNÍ motor v T-0</text></g>
+  <path d="M84 72 L84 80" stroke="#ea580c" stroke-width=".8" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <text x="86" y="76.5" font-size="2.4" fill="#ea580c">pupeční I²C 0x2B, 20 Hz</text>
+
+  <!-- GS -->
+  <rect x="124" y="2" width="56" height="44" rx="3" fill="#e3f5f3" stroke="#0d9488" stroke-width=".5"/>
+  <text x="127" y="7.5" font-size="3.8" font-weight="800" fill="#0d9488">POZEMNÍ STANICE</text>
+  <g font-size="2.6"><text x="127" y="12.5">Pico 2 W · Ra-02 · OLED</text><text x="127" y="16.5">BL: stránky / 3 s přepnout raketu</text><text x="127" y="20.5">BC 1,5 s = ABORT · BR 2 s = restart</text><text x="127" y="25">režim ARIADNA = sync word 0x12</text></g>
+  <rect x="128" y="29" width="48" height="14" rx="2" fill="#fff" stroke="#0d9488" stroke-width=".35"/>
+  <text x="130" y="33.3" font-size="2.7" font-weight="800">Notebook · ground_station.py</text>
+  <text x="130" y="37" font-size="2.35">záložky LET · START · DIAGNOSTIKA</text><text x="130" y="40.6" font-size="2.35" fill="#475569">USB 115 200 Bd: $AT $AS $G $U</text>
+
+  <path d="M100 20 C 110 20, 112 16, 124 16" stroke="#0d9488" stroke-width=".7" fill="none" marker-end="url(#ar)"/>
+  <path d="M124 24 C 112 24, 110 28, 100 28" stroke="#0d9488" stroke-width=".7" fill="none" stroke-dasharray="1.6 1" marker-end="url(#ar)"/>
+  <text x="102" y="12" font-size="2.4" fill="#0d9488" font-weight="700">LoRa 433 MHz</text><text x="102" y="15" font-size="2.2" fill="#0d9488">SF7 · BW 250 kHz</text>
+  <text x="102" y="33" font-size="2.2" fill="#0d9488">↓ telemetrie 10 Hz</text><text x="102" y="36" font-size="2.2" fill="#0d9488">↓ sync 1–2 Hz</text><text x="102" y="39" font-size="2.2" fill="#0d9488">↑ příkazy jen</text><text x="102" y="42" font-size="2.2" fill="#0d9488">   v RX oknech</text>
+
+  <!-- legend -->
+  <rect x="124" y="52" width="56" height="64" rx="3" fill="#fff" stroke="#d6dde8" stroke-width=".3"/>
+  <text x="127" y="58" font-size="3.2" font-weight="800">Kdo o čem rozhoduje</text>
+  <g font-size="2.4">
+    <text x="127" y="64"><tspan font-weight="700">Master</tspan> – stav mise, zastrčení,</text><text x="127" y="67.5">  odpočet, COMMIT rampy v T-100 ms</text>
+    <text x="127" y="72.5"><tspan font-weight="700">Navigation</tspan> – apogeum, výška zážehu,</text><text x="127" y="76">  všechna 3 pyra rakety, TVC, klapka</text>
+    <text x="127" y="81"><tspan font-weight="700">Position</tspan> – jen měří, nerozhoduje</text>
+    <text x="127" y="86"><tspan font-weight="700">NADIR</tspan> – zapálí hlavní motor v T-0,</text><text x="127" y="89.5">  když platí klíč, baterie, kontinuita, GO</text>
+    <text x="127" y="94.5"><tspan font-weight="700">Stanice</tspan> – jen posílá žádosti,</text><text x="127" y="98">  raketa je smí odmítnout (kód ACK)</text>
+    <text x="127" y="104" fill="#dc2626" font-weight="700">ABORT ze země: do T-1 s</text><text x="127" y="107.5" fill="#dc2626" font-weight="700">  (poslední okno), SW1 do T-0.</text>
+  </g>
+</svg>
+<div class="cap">Obr. 1 – Architektura. Plné šipky = data, čárkovaně = příkazy. Barvy odpovídají barvám kapitol.</div>
+</div>
+
+<div class="cols">
+<div class="card ARI"><h4>Proč tři procesory v raketě</h4><p class="small">Pravidlo projektu: <b>nic, co může blokovat, nesdílí jádro s něčím, co blokovat nesmí</b>. Čtení barometru, mazání flash (až 400 ms) nebo vysílání LoRa (≈ 49 ms) by rozhodilo 200 Hz řízení. Proto má odhad polohy, mise a řízení každý svůj čip a dvě jádra.</p></div>
+<div class="card NAD"><h4>Proč rampa mluví přes raketu</h4><p class="small">Když raketa stojí na pogu, NADIR má rádio <b>vypnuté</b> a všechno ze země jde přes LoRa rakety. Pásmo 433 MHz tak patří jedinému vysílači a rampa vždy ví, že raketa je živá (20 Hz zprávy). Bez rakety rampa sama vysílá maják (protokol Zenith).</p></div>
+</div>
+</section>
+
+<!-- ============================== 2 FLIGHT ============================== -->
+<section class="A">
+<h2 class="sec"><span class="no">2</span>Let od startu po dosednutí<span class="tag">celý systém</span></h2>
+<span class="pgmark">@@S02@@</span>
+<p class="lead">Daidalos vzlétne na hlavním motoru, v apogeu se otočí špičkou dolů a padá. Pod špičkou má <b>přistávací motor na tuhé palivo</b> – nedá se vypnout ani přiškrtit, jen část tahu odklonit klapkou. Celý let je o jediném rozhodnutí: <b>kdy ho zapálit</b>.</p>
+
+<div class="fig narrow">
+<svg viewBox="0 0 182 92" font-family="Inter" font-size="2.8">
+  <defs><marker id="ar2" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#64748b"/></marker></defs>
+  <rect x="0" y="0" width="182" height="92" fill="#fbfcfe"/>
+  <path d="M14 80 H178" stroke="#64748b" stroke-width=".35" marker-end="url(#ar2)"/><path d="M14 80 V4" stroke="#64748b" stroke-width=".35" marker-end="url(#ar2)"/>
+  <text x="170" y="85" fill="#64748b">čas</text><text x="2" y="8" fill="#64748b">výška</text>
+  <!-- phases background -->
+  <rect x="14" y="4" width="22" height="76" fill="#fdeee4" opacity=".7"/><rect x="36" y="4" width="36" height="76" fill="#eef2f7"/><rect x="72" y="4" width="58" height="76" fill="#f1eafe" opacity=".7"/><rect x="130" y="4" width="34" height="76" fill="#e3f6ee"/>
+  <g font-weight="800" font-size="2.8" fill="#334155"><text x="16" y="9">ASCENT</text><text x="38" y="9">APOGEE → DESCENT</text><text x="74" y="9">volný pád, křidélka brzdí</text><text x="132" y="9">BURN (TVC + klapka)</text></g>
+  <path d="M16 80 C 26 50, 36 22, 54 16 C 66 13, 74 18, 86 30 C 102 46, 118 56, 132 61 C 146 67, 154 76, 160 80" fill="none" stroke="#2563eb" stroke-width=".9"/>
+  <!-- events -->
+  <g font-size="2.6">
+    <circle cx="16" cy="80" r="1.3" fill="#ea580c"/><text x="12" y="86" fill="#ea580c" font-weight="700">T-0 NADIR</text>
+    <circle cx="54" cy="16" r="1.3" fill="#7c3aed"/><text x="49" y="22.5">apogeum 80–190 m</text>
+    <circle cx="126" cy="59" r="1.3" fill="#d97706"/><path d="M126 59 V70" stroke="#d97706" stroke-width=".3"/><text x="104" y="73" fill="#d97706" font-weight="700">aerokryt  t_ign − 0,6 s</text>
+    <circle cx="132" cy="61" r="1.5" fill="#dc2626"/><path d="M132 61 V36" stroke="#dc2626" stroke-width=".3"/><text x="118" y="34" fill="#dc2626" font-weight="800">PYRO1 zážeh (~50 m)</text>
+    <text x="118" y="30" fill="#dc2626">PYRO2 jen když do 150 ms není tah</text>
+    <circle cx="152" cy="74" r="1.3" fill="#0e9f6e"/><path d="M152 74 V46" stroke="#0e9f6e" stroke-width=".3"/><text x="142" y="44" fill="#0e9f6e" font-weight="700">PYRO3 nohy  t_td − 1,7 s</text>
+    <text x="142" y="48" fill="#0e9f6e">lidar se započte +0,5 s</text>
+    <circle cx="160" cy="80" r="1.5" fill="#0e9f6e"/><text x="152" y="86" fill="#0e9f6e" font-weight="800">dosednutí &lt; 4 m/s</text>
+  </g>
+  <!-- small rocket glyphs -->
+  <g transform="translate(30 44) rotate(25)"><rect x="-1" y="-4" width="2" height="8" fill="#334155"/><path d="M-1 -4 L0 -6 L1 -4z" fill="#334155"/></g>
+  <g transform="translate(100 47) rotate(180)"><rect x="-1" y="-4" width="2" height="8" fill="#334155"/><path d="M-1 -4 L0 -6 L1 -4z" fill="#334155"/></g>
+  <g transform="translate(146 69) rotate(180)"><rect x="-1" y="-4" width="2" height="8" fill="#334155"/><path d="M-1 -4 L0 -6 L1 -4z" fill="#334155"/><path d="M-.8 -6 L0 -9 L.8 -6z" fill="#fb923c"/></g>
+</svg>
+<div class="cap">Obr. 2 – Typický let. Výška zážehu se nepočítá předem: Navigation ji přepočítává 10× za sekundu z naměřeného odporu (kap. 14).</div>
+</div>
+
+<table class="A">
+<tr><th>Okamžik</th><th>Kdo rozhoduje</th><th>Podle čeho</th><th>Kde to uvidíš</th></tr>
+<tr><td><b>Start</b> (ARMED → ASCENT)</td><td>Master</td><td>přetržený breakwire, NEBO |a| &gt; <code>mst.launch_g</code> (3 g), NEBO výška &gt; 15 m</td><td>GUI stav ASCENT, hlas „Liftoff“</td></tr>
+<tr><td><b>Apogeum</b></td><td>Navigation</td><td>klesá &gt; 3 m/s a je 1,5 m pod maximem; maximum ≥ <code>seq.apogee_min_m</code></td><td>událost APOGEE</td></tr>
+<tr><td><b>Výška zážehu</b></td><td>Navigation, 10×/s</td><td>pásmo z LandSim + pád s měřeným odporem; rezerva |vz|·0,4 s</td><td>dlaždice „Další událost“ = ZÁŽEH za …</td></tr>
+<tr><td><b>Aerokryt</b></td><td>sekvencer</td><td>odpočet do zážehu ≤ 0,6 s</td><td>událost COVER</td></tr>
+<tr><td><b>Zážeh</b> (PYRO1)</td><td>navedení</td><td>výška ≤ výška zážehu, padá &gt; 3 m/s, osa tahu míří nahoru</td><td>IGN 1, fáze IGNITING</td></tr>
+<tr><td><b>Tah cítit</b></td><td>navedení</td><td>osové zrychlení +4 m/s² dva vzorky po sobě</td><td>THRUST, fáze BURN</td></tr>
+<tr><td><b>Záložní zážeh</b> (PYRO2)</td><td>sekvencer</td><td>150 ms po příkazu stále žádný tah</td><td>IGN 2</td></tr>
+<tr><td><b>Nohy</b> (PYRO3)</td><td>sekvencer</td><td>odpočet do dosednutí ≤ 1,7 s, výška ≤ <code>seq.legs_h_max_m</code></td><td>LEGS, pak LIDAR</td></tr>
+<tr><td><b>Přistání</b></td><td>Master</td><td>výška &lt; 3 m a stojí, nebo Navigation hlásí DONE; po 5 s RECOVERY</td><td>LANDED → RECOVERY, maják 2,7 kHz</td></tr>
+</table>
+<div class="box warn"><span class="t">Obálka letu</span><p>S výchozí raketou (2,85 kg) existuje proveditelné pásmo zážehu jen do pádové rychlosti ~55 m/s, tj. apogeum zhruba <b>80–190 m</b>. Nad tím přistávací motor dopad neuzavře – software zapálí „nejlepší pokus“ a dosedne tvrdě. Hlavní motor a hmotnost volte tak, aby apogeum leželo uvnitř.</p></div>
+</section>
+
+<!-- ============================== 3 SAFETY ============================== -->
+<section class="A">
+<h2 class="sec"><span class="no">3</span>Bezpečnost<span class="tag">pravidla</span></h2>
+<span class="pgmark">@@S03@@</span>
+<p class="lead">Systém má čtyři nezávislé pojistky: <b>RBF kolíček</b> rakety, <b>klíč J4</b> rampy, <b>tlačítko SW1</b> na rampě a <b>ABORT</b> ze stanice. Žádná z nich se nesmí obcházet.</p>
+<ol style="font-size:9.6pt">
+<li><b>Rozbušky se připojují až nakonec</b> – po kontrole, že raketa je v IDLE (RBF zasunutý) a klíč rampy je vytažený.</li>
+<li><b>Klíč J4 má u sebe jediný člověk</b> (vedoucí rampy). Bez klíče rampa nezapálí nic – ani z USB diagnostiky.</li>
+<li><b>RBF se vytahuje poslední věcí u rampy.</b> Raketa se tím sama zastrčí (ARMED, Master rychle červeně, pípá 1× za s). Pak všichni odcházejí za bezpečnou čáru.</li>
+<li><b>Odpočet jde poslat jen s raketou ARMED</b> (fw 3.36). GUI do té doby hlásí NO-GO „ARM / RBF“. Raketa v IDLE by po zážehu letěla bez navedení a bez přistávacího motoru.</li>
+<li><b>Poslední možnost ABORT ze země je v T-1 s</b> (RX okno T-1,15 … T-0,85 s). Od T-100 ms je rampa „COMMITTED“ a zapálí i bez dalších zpráv – zastaví ji už jen <b>tlačítko SW1</b> nebo vytažení klíče.</li>
+<li><b>Při selhání zážehu (nic se nestalo v T-0)</b> čekej nejméně <b>5 minut</b>, než se kdokoli přiblíží. Pak vytáhni klíč rampy a zasuň RBF.</li>
+<li><b>Po přistání</b> je raketa v LANDED/RECOVERY a pyra jsou zablokovaná – i tak se k ní chodí zezadu a nejdřív se zasune RBF. Nevyhořelé zapalovače P2/P3 mohou být stále připojené.</li>
+<li><b>TEST režim</b> (ruční odpalování pyra z diagnostiky) jen na stole, s žárovkou místo rozbušky.</li>
+<li><b>Rádio:</b> 10 Hz telemetrie zabírá ~49 % času vysílání; v EU platí pro 433 MHz typicky limit 10 % – ověř pravidla soutěže / ČTÚ (<code>ARIADNA_TLM_HZ</code>).</li>
+</ol>
+<div class="box danger"><span class="t">Nikdy</span><p>nepřipojuj rozbušku hlavního motoru do rampy, když je klíč J4 zasunutý; nestoj v ose trysky přistávacího motoru (míří <b>nahoru</b>, když raketa stojí na rampě špičkou vzhůru, je u špičky); nenechávej raketu ARMED bez dozoru.</p></div>
+</section>

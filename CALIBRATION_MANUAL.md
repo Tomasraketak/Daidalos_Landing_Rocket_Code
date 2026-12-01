@@ -290,7 +290,11 @@ signálu je v normě. `pos.lidar_max_m` = tato výška − 0,5 m (výchozí 7,5 
    (`d = √(Δx² + Δy²)`).
 4. Výšku antény každé kotvy nad úrovní rampy (svahovaný terén!) změřte vodováhou s latí nebo
    nivelačním přístrojem.
-5. Zapište do `s_uwb_anchors[]` a nahrajte firmware Position MCU. **Číslo kotvy (ANCHOR_ID)
+5. **Výšku antény tagu UWB nad úrovní rampy, když raketa stojí na rampě**, zapište do
+   `UWB_TAG_PAD_H_M` (hned pod tabulkou kotev, fw 3.36). Barometr má nulu „raketa stojí na
+   rampě“, UWB měří výšku tagu nad zemí — bez této konstanty se oba lišily o výšku tagu,
+   barometrický trim se ji naučil jako chybu barometru a zanesl ji do letu.
+6. Zapište do `s_uwb_anchors[]` a nahrajte firmware Position MCU. **Číslo kotvy (ANCHOR_ID)
    napište na krabičku** — prohozené kotvy dají sebevědomě špatnou polohu.
 
 **Kontrola na místě:** raketa na rampě → v diagnostice poloha (0, 0) ± 0,2 m a **post-fit

@@ -432,6 +432,11 @@ static void process_rocket_cmd(const ariadna_rampa_cmd_t &c, uint32_t rx_ms)
                            (ARIADNA_RK_POST_OK | ARIADNA_RK_NAV_VALID |
                             ARIADNA_RK_POS_OK | ARIADNA_RK_NAV_OK |
                             ARIADNA_RK_NO_ABORT);
+    // Lighting the main motor needs the vehicle ARMED as well (fw 3.36): an
+    // unarmed Ariadna never leaves IDLE, so it would fly with no guidance
+    // and no landing burn. PREPARE does not need it - the crew pulls the
+    // RBF after the pad is prepared.
+    const bool rocket_armed = (c.rocket_flags & ARIADNA_RK_ARMED) != 0u;
 
     switch (c.cmd) {
     case RAMPA_CMD_ABORT:
@@ -469,7 +474,7 @@ static void process_rocket_cmd(const ariadna_rampa_cmd_t &c, uint32_t rx_ms)
         if (s_state == RAMPA_STATE_ABORT || s_state == RAMPA_STATE_FIRED) break;
         if (c.t_rem_ms <= 0 || c.t_rem_ms > (int32_t)ARIADNA_COUNTDOWN_MAX_MS) {
             enter_abort(ARIADNA_RMPF_CLOCK_SKEW);
-        } else if (!rocket_ok) {
+        } else if (!rocket_ok || !rocket_armed) {
             enter_abort(ARIADNA_RMPF_ROCKET);
         } else if (s_fault_mask != 0u) {
             enter_abort(0);
@@ -484,7 +489,7 @@ static void process_rocket_cmd(const ariadna_rampa_cmd_t &c, uint32_t rx_ms)
     case RAMPA_CMD_COMMIT:
         if (s_state != RAMPA_STATE_COUNTDOWN) {
             enter_abort(ARIADNA_RMPF_CLOCK_SKEW);
-        } else if (!rocket_ok) {
+        } else if (!rocket_ok || !rocket_armed) {
             enter_abort(ARIADNA_RMPF_ROCKET);
         } else if (s_fault_mask != 0u) {
             enter_abort(0);

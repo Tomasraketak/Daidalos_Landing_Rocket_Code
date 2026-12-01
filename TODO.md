@@ -65,3 +65,12 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 * Zisky se při změně hmotnosti nepřefitují samy (jen setrvačnost se škáluje) — `--gains`.
 * Pod 2 m UWB nevidí výšku; spoléhá se na lidar a barometr kalibrovaný přes UWB.
 * Mapování klapky µs → podíl tahu je lineární.
+* **Výšková nula (fw 3.36 audit).** Barometr má nulu „raketa stojí na rampě“, lidar „nohy na
+  zemi“. Raketa stojí na rampě ocasem dolů a přistává špičkou dolů, takže výška senzoru nad zemí
+  se v obou polohách liší (o výšku stojanu rampy a o geometrii rakety, typicky ±0,5 m). Pod ~7 m
+  to opraví lidar (má autoritu); bez lidaru zůstane rozdíl a kryje ho jen rezerva `g.alt_pad_m`
+  (1 m). Až bude známá geometrie, zvážit parametr posunu nuly.
+* **Uplink a flash (fw 3.36 audit).** Jádro 1 Masteru obsluhuje flash log i LoRa; mazání
+  sektoru (až 400 ms) může na zemi oddálit RX okno nebo časové razítko přijatého ODPOČTU. Raketa
+  a rampa zůstávají synchronní (T-0 určuje raketa), jen odpočet v GUI může být o tuto dobu
+  posunutý. Ověřit na stole: `LOG INFO` během odpočtu.
