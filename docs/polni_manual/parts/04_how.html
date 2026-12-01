@@ -4,33 +4,8 @@
 <span class="pgmark">@@S13@@</span>
 <p class="lead">Position MCU dělá jedinou věc: 240× za sekundu pošle <code>nav_state</code> – polohu, rychlost a zrychlení v rámci rampy (východ, sever, nahoru), orientaci jako kvaternion a osu tahu. Nikdy nic nerozhoduje.</p>
 <div class="fig">
-<svg viewBox="0 0 182 74" font-family="Inter" font-size="2.6">
-  <defs><marker id="a4" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#334155"/></marker></defs>
-  <g stroke="#2563eb" stroke-width=".35" fill="#fff">
-    <rect x="2" y="4" width="30" height="10" rx="1.5"/><rect x="2" y="18" width="30" height="8" rx="1.5"/><rect x="2" y="30" width="30" height="8" rx="1.5"/><rect x="2" y="42" width="30" height="8" rx="1.5"/><rect x="2" y="54" width="30" height="8" rx="1.5"/><rect x="2" y="64" width="30" height="8" rx="1.5"/></g>
-  <g font-size="2.5"><text x="4" y="8.5" font-weight="700">IMU ICM42688P</text><text x="4" y="12">2 kHz, gyro + akcelerometr</text>
-  <text x="4" y="23" font-weight="700">barometr 50 Hz</text><text x="4" y="35" font-weight="700">GPS (−50 ms)</text><text x="4" y="47" font-weight="700">UWB 25 Hz, 0–4 kotvy</text><text x="4" y="59" font-weight="700">lidar 50 Hz (po nohách)</text><text x="4" y="69" font-weight="700">ZUPT (jen na rampě)</text></g>
-  <rect x="44" y="2" width="38" height="18" rx="2" fill="#e8effe" stroke="#2563eb" stroke-width=".45"/>
-  <text x="46" y="7.5" font-weight="800" font-size="3">ORIENTACE · INSLIB</text><text x="46" y="11.5" font-size="2.4">15stavový ES-Kalman, opravy</text><text x="46" y="14.5" font-size="2.4">z rychlosti GPS, ZUPT na rampě</text><text x="46" y="17.7" font-size="2.4">→ matice R (tělo → rampa)</text>
-  <path d="M32 9 H44" stroke="#334155" stroke-width=".4" marker-end="url(#a4)"/>
-  <rect x="44" y="26" width="38" height="10" rx="2" fill="#fff" stroke="#2563eb" stroke-width=".4"/>
-  <text x="46" y="30.5" font-weight="700">a_rampa = R·a − g</text><text x="46" y="34" font-size="2.3">bez gravitace, v E/N/U</text>
-  <path d="M63 20 V26" stroke="#334155" stroke-width=".4" marker-end="url(#a4)"/>
-  <rect x="94" y="14" width="44" height="42" rx="2.5" fill="#e8effe" stroke="#2563eb" stroke-width=".6"/>
-  <text x="97" y="20" font-weight="800" font-size="3.2">3 × Kalman (E, N, U)</text>
-  <text x="97" y="24.5" font-size="2.45">stav: poloha · rychlost · bias akcel.</text>
-  <text x="97" y="29" font-size="2.45">predikce 240 Hz ze zrychlení</text>
-  <text x="97" y="34" font-size="2.45" font-weight="700">korekce:</text>
-  <text x="97" y="37.5" font-size="2.35">• baro → U (v hoření σ = 25 m)</text><text x="97" y="40.8" font-size="2.35">• GPS → E, N (zpětně o 50 ms)</text><text x="97" y="44.1" font-size="2.35">• UWB → E, N (+U při 4 kotvách)</text><text x="97" y="47.4" font-size="2.35">• lidar → U (má „autoritu“)</text><text x="97" y="50.7" font-size="2.35">• trim barometru z UWB (±1,5 m)</text>
-  <path d="M82 31 H94" stroke="#334155" stroke-width=".4" marker-end="url(#a4)"/>
-  <g stroke="#334155" stroke-width=".35" fill="none"><path d="M32 22 C 70 22, 70 38, 94 38" marker-end="url(#a4)"/><path d="M32 34 C 70 34, 70 41, 94 41"/><path d="M32 46 C 70 46, 70 44, 94 44"/><path d="M32 58 C 70 58, 70 47, 94 47"/><path d="M32 68 C 72 68, 72 50, 94 50"/></g>
-  <rect x="148" y="22" width="32" height="26" rx="2" fill="#0f1b2d"/>
-  <text x="150" y="28" fill="#fff" font-weight="800" font-size="3">nav_state</text><text x="150" y="32" fill="#93c5fd" font-size="2.4">240 Hz · 88 B</text>
-  <text x="150" y="36" fill="#cbd5e1" font-size="2.3">p, v, a (E/N/U)</text><text x="150" y="39.3" fill="#cbd5e1" font-size="2.3">q, osa tahu u</text><text x="150" y="42.6" fill="#cbd5e1" font-size="2.3">ω (přímo z gyra)</text><text x="150" y="45.9" fill="#cbd5e1" font-size="2.3">|a| v g, příznaky</text>
-  <path d="M138 35 H148" stroke="#334155" stroke-width=".5" marker-end="url(#a4)"/>
-  <path d="M82 11 C 120 8, 140 10, 160 22" stroke="#334155" stroke-width=".35" fill="none" stroke-dasharray="1 .8" marker-end="url(#a4)"/>
-</svg>
-<div class="cap">Obr. 5 – Fúze senzorů. Úhlové rychlosti jdou přímo z gyra (jen otočené do rámce rampy) – derivace orientace by zašuměla serva.</div>
+<!--FIG:fusion-->
+<div class="cap"><b>Obr. 5</b> – Fúze senzorů. Úhlové rychlosti jdou přímo z gyra (jen otočené do rámce rampy) – derivace orientace by zašuměla serva.</div>
 </div>
 <div class="cols">
 <div>
@@ -59,20 +34,8 @@
 <p class="lead">Algoritmus je port simulace LandSim_Light (<code>common/guidance.cpp</code>), ověřený testem proti číslům ze simulace. Zapálit <b>výš</b> se dá opravit přiškrcením klapkou – zapálit <b>níž</b> nejde opravit vůbec.</p>
 <div class="cols" style="grid-template-columns:1fr 1fr">
 <div class="fig" style="margin-top:0">
-<svg viewBox="0 0 90 70" font-family="Inter" font-size="2.6">
-  <defs><marker id="a5" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#64748b"/></marker></defs>
-  <path d="M10 62 H86" stroke="#64748b" stroke-width=".35" marker-end="url(#a5)"/><path d="M10 62 V4" stroke="#64748b" stroke-width=".35" marker-end="url(#a5)"/>
-  <text x="62" y="68">pádová rychlost |vz|</text><text x="1" y="5">h</text>
-  <path d="M12 58 C 30 52, 50 40, 80 18 L 80 8 C 55 24, 35 36, 12 44 Z" fill="#e3f6ee" stroke="#0e9f6e" stroke-width=".4"/>
-  <text x="44" y="26" fill="#0e9f6e" font-weight="800" font-size="3" transform="rotate(-27 44 26)">PÁSMO</text>
-  <text x="62" y="40" fill="#0e9f6e" font-size="2.3">h_min(|vz|)</text><text x="30" y="30" fill="#0e9f6e" font-size="2.3">h_max(|vz|)</text>
-  <path d="M14 6 C 24 10, 40 22, 56 35 C 62 40, 66 44, 70 48" fill="none" stroke="#2563eb" stroke-width=".7" stroke-dasharray="1.6 1"/>
-  <text x="16" y="12" fill="#2563eb" font-size="2.4">pád s naměřeným odporem</text>
-  <circle cx="64" cy="42.5" r="1.2" fill="#2563eb"/><text x="66" y="46" font-size="2.3">vstup do pásma</text>
-  <circle cx="58" cy="36.5" r="1.4" fill="#dc2626"/><text x="36" y="40" fill="#dc2626" font-weight="800" font-size="2.6">h_cmd = h_min + pad</text>
-  <text x="12" y="55" font-size="2.2" fill="#64748b">pad = |vz|·0,4 s + g·0,4²/2</text>
-</svg>
-<div class="cap">Obr. 6 – Výška zážehu. Pásmo počítá LandSim na PC (parametry <code>tbl.*</code>), raketa 10× za s simuluje vlastní pád a hledá, kde do pásma vletí.</div>
+<!--FIG:band-->
+<div class="cap"><b>Obr. 6</b> – Výška zážehu. Pásmo počítá LandSim na PC (parametry <code>tbl.*</code>), raketa 10× za s simuluje vlastní pád a hledá, kde do pásma vletí.</div>
 </div>
 <div>
 <h4>1 · Výška zážehu (10× za s, jádro 1)</h4>
@@ -97,20 +60,7 @@
 <h2 class="sec"><span class="no">15</span>TVC, křidélka a sekvence událostí<span class="tag">Navigation MCU</span></h2>
 <span class="pgmark">@@S15@@</span>
 <div class="fig">
-<svg viewBox="0 0 182 40" font-family="Inter" font-size="2.6">
-  <defs><marker id="a6" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#334155"/></marker></defs>
-  <g fill="#fff" stroke="#2563eb" stroke-width=".4">
-  <rect x="2" y="12" width="26" height="14" rx="2"/><rect x="34" y="12" width="26" height="14" rx="2"/><rect x="66" y="12" width="28" height="14" rx="2"/><rect x="100" y="12" width="30" height="14" rx="2"/><rect x="136" y="12" width="20" height="14" rx="2"/><rect x="162" y="12" width="18" height="14" rx="2"/></g>
-  <g font-size="2.5"><text x="4" y="17" font-weight="700">chyba náklonu</text><text x="4" y="21">e = asin|b×u|·n̂</text><text x="4" y="24.3" fill="#64748b">roll oddělen</text>
-  <text x="36" y="17" font-weight="700">úhel → rychlost</text><text x="36" y="21">k_θ = ωn/2ζ</text><text x="36" y="24.3" fill="#64748b">+ integrátor</text>
-  <text x="68" y="17" font-weight="700">rychlost → moment</text><text x="68" y="21">I·2ζωn·(…−ω)</text><text x="68" y="24.3" fill="#64748b">+ aero + gyro dopředně</text>
-  <text x="102" y="17" font-weight="700">dyn. inverze</text><text x="102" y="21">s = (b×τ)/(T·L)</text><text x="102" y="24.3" fill="#64748b">1 zisk pro 12–120 N</text>
-  <text x="138" y="17" font-weight="700">serva TVC</text><text x="138" y="21">±10°, 2:1</text><text x="138" y="24.3" fill="#64748b">krok 0,15°</text>
-  <text x="164" y="17" font-weight="700">křidélka</text><text x="164" y="21">zbytek</text><text x="164" y="24.3" fill="#64748b">momentu</text></g>
-  <g stroke="#334155" stroke-width=".4"><path d="M28 19 H34" marker-end="url(#a6)"/><path d="M60 19 H66" marker-end="url(#a6)"/><path d="M94 19 H100" marker-end="url(#a6)"/><path d="M130 19 H136" marker-end="url(#a6)"/><path d="M156 19 H162" marker-end="url(#a6)"/></g>
-  <text x="2" y="7" font-weight="800" font-size="3" fill="#2563eb">Smyčka náklonu 200 Hz</text><text x="60" y="7" fill="#64748b">ωn = <tspan font-family="JetBrains Mono">g.wn_tvc</tspan> 8,2 rad/s · ζ = 1,04 · škálováno tahem</text>
-  <text x="2" y="34" fill="#64748b" font-size="2.4">Rychlosti vždy z gyra. Celkové zpoždění řetězce gyro → servo ≈ 3–6 ms (UART + I²C PCA9685).</text>
-</svg>
+<!--FIG:tvc-->
 </div>
 <div class="cols">
 <div>
@@ -139,30 +89,8 @@
 <span class="pgmark">@@S16@@</span>
 <p class="lead">Pyro výstup sepne jen tehdy, když platí <b>všechno</b> současně. Podmínky se kontrolují znovu na výstupu každý takt – odebrání kterékoli z nich proud přeruší i uprostřed pulzu.</p>
 <div class="fig">
-<svg viewBox="0 0 182 100" font-family="Inter" font-size="2.6">
-  <defs><marker id="a7" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#334155"/></marker></defs>
-  <text x="2" y="6" font-weight="800" font-size="3.4" fill="#2563eb">Raketa – PYRO 1/2/3 (Navigation MCU)</text>
-  <g font-size="2.5"><g fill="#e8effe" stroke="#2563eb" stroke-width=".3">
-    <rect x="2" y="10" width="40" height="6" rx="1"/><rect x="2" y="18" width="40" height="6" rx="1"/><rect x="2" y="26" width="40" height="6" rx="1"/><rect x="2" y="34" width="40" height="6" rx="1"/><rect x="2" y="42" width="40" height="6" rx="1"/></g>
-    <text x="4" y="14">Master slyšet (&lt; 0,5 s)</text><text x="4" y="22">Master hlásí ARMED</text><text x="4" y="30">ne TEST, ne ABORT</text><text x="4" y="38">ne HIL (PYRO_INHIBIT)</text><text x="4" y="46">sekvencer žádá (pád/hoření)</text></g>
-  <path d="M60 12 H66 A 14 14 0 0 1 66 46 H60 Z" fill="#2563eb"/><text x="61" y="31" fill="#fff" font-weight="800" font-size="3.4">AND</text>
-  <g stroke="#334155" stroke-width=".35"><path d="M42 13 H60"/><path d="M42 21 H60"/><path d="M42 29 H60"/><path d="M42 37 H60"/><path d="M42 45 H60"/></g>
-  <path d="M80 29 H96" stroke="#334155" stroke-width=".5" marker-end="url(#a7)"/>
-  <rect x="96" y="22" width="30" height="14" rx="2" fill="#0f1b2d"/><text x="98" y="28" fill="#fff" font-weight="800">pyro_write()</text><text x="98" y="32" fill="#cbd5e1" font-size="2.3">D3 / D8 / D9 → MOSFET</text>
-  <text x="130" y="18" font-size="2.4" fill="#475569">ARMED vyžaduje (Master):</text>
-  <text x="130" y="22" font-size="2.3">• RBF venku</text><text x="130" y="25.5" font-size="2.3">• navigace platná, raketa stojí</text><text x="130" y="29" font-size="2.3">• breakwire celý</text><text x="130" y="32.5" font-size="2.3">• stejné parametry na 3 deskách</text><text x="130" y="36" font-size="2.3">• kontrola serv hotová</text><text x="130" y="39.5" font-size="2.3">• mst.auto_arm nebo „Zastrčit“</text>
-
-  <text x="2" y="60" font-weight="800" font-size="3.4" fill="#ea580c">NADIR – zážeh hlavního motoru v T-0</text>
-  <g stroke="#334155" stroke-width=".35"><path d="M42 67 H44 M82 67 H96"/><path d="M42 75 H44 M82 75 H96"/><path d="M82 83 H96"/><path d="M42 83 H96"/><path d="M42 91 H96"/></g>
-  <g font-size="2.5"><g fill="#fdeee4" stroke="#ea580c" stroke-width=".3">
-    <rect x="2" y="64" width="40" height="6" rx="1"/><rect x="2" y="72" width="40" height="6" rx="1"/><rect x="2" y="80" width="40" height="6" rx="1"/><rect x="2" y="88" width="40" height="6" rx="1"/><rect x="46" y="64" width="36" height="6" rx="1"/><rect x="46" y="72" width="36" height="6" rx="1"/><rect x="46" y="80" width="36" height="6" rx="1"/></g>
-    <text x="4" y="68">stav COMMITTED (T-100 ms)</text><text x="4" y="76">raketa GO + <tspan font-weight="800">ARMED</tspan> při COMMIT</text><text x="4" y="84">klíč J4 sepnutý</text><text x="4" y="92">tlačítko SW1 nestisknuto</text>
-    <text x="48" y="68">baterie ≥ 6,6 V</text><text x="48" y="76">kontinuita kanálu</text><text x="48" y="84">čas ≥ T-0</text></g>
-  <path d="M96 68 H102 A 13 13 0 0 1 102 94 H96 Z" fill="#ea580c"/><text x="97" y="82.5" fill="#fff" font-weight="800" font-size="3.4">AND</text>
-  <path d="M115 81 H124" stroke="#334155" stroke-width=".5" marker-end="url(#a7)"/>
-  <rect x="124" y="72" width="56" height="18" rx="2" fill="#0f1b2d"/><text x="126" y="78" fill="#fff" font-weight="800">GP19 PYRO_ARM (Q20 high-side)</text><text x="126" y="82" fill="#fff" font-weight="800">+ GP16/17/18 FIRE (J5/J6/J7)</text><text x="126" y="86.5" fill="#fdba74" font-size="2.3">a fyzicky klíč J4 + pojistka F2 v sérii</text>
-</svg>
-<div class="cap">Obr. 7 – Dva nezávislé řetězce. Rampa navíc nepřijme ODPOČET ani COMMIT od rakety, která není ARMED (fw 3.36).</div>
+<!--FIG:pyro-->
+<div class="cap"><b>Obr. 7</b> – Dva nezávislé řetězce. Rampa navíc nepřijme ODPOČET ani COMMIT od rakety, která není ARMED (fw 3.36).</div>
 </div>
 <div class="cols">
 <div class="card ARI"><h4>TEST režim rakety (stůl)</h4><p class="small">Jen na zemi, RBF venku, z diagnostiky: aktivace s potvrzením, vyprší za 60 s, odpálení <b>držením tlačítka 1,2 s</b>, pulz 20–1000 ms, ztráta spojení s GUI → odjištění. Let a TEST se vylučují konstrukcí.</p></div>
@@ -183,17 +111,8 @@
 <tr><td>Stanice ↔ notebook</td><td>USB CDC</td><td>115 200 Bd, textové řádky</td><td><code>$AT</code> telemetrie, <code>$AS</code> sync, <code>$G</code> stanice 1 Hz, <code>$U</code> uplink</td></tr>
 </table>
 <div class="fig">
-<svg viewBox="0 0 182 34" font-family="Inter" font-size="2.5">
-  <text x="2" y="5" font-weight="800" font-size="3.2">LoRa TDMA – 10 s cyklus rakety na zemi</text>
-  <path d="M4 22 H178" stroke="#334155" stroke-width=".3"/>
-  <g fill="#0d9488" opacity=".9"><rect x="4" y="15" width="1" height="7"/><rect x="21" y="15" width="1" height="7"/><rect x="38" y="15" width="1" height="7"/><rect x="55" y="15" width="1" height="7"/><rect x="72" y="15" width="1" height="7"/><rect x="89" y="15" width="1" height="7"/><rect x="106" y="15" width="1" height="7"/><rect x="123" y="15" width="1" height="7"/><rect x="140" y="15" width="1" height="7"/></g>
-  <g fill="#2563eb" opacity=".55"><path d="M6 18h.9v4h-.9zM8 18h.9v4h-.9zM10 18h.9v4h-.9zM12 18h.9v4h-.9zM14 18h.9v4h-.9zM16 18h.9v4h-.9zM18 18h.9v4h-.9zM23 18h.9v4h-.9zM25 18h.9v4h-.9zM27 18h.9v4h-.9zM29 18h.9v4h-.9zM31 18h.9v4h-.9zM33 18h.9v4h-.9zM35 18h.9v4h-.9zM40 18h.9v4h-.9zM42 18h.9v4h-.9zM44 18h.9v4h-.9zM46 18h.9v4h-.9zM48 18h.9v4h-.9zM50 18h.9v4h-.9zM52 18h.9v4h-.9zM57 18h.9v4h-.9zM59 18h.9v4h-.9zM61 18h.9v4h-.9zM63 18h.9v4h-.9zM65 18h.9v4h-.9zM67 18h.9v4h-.9zM69 18h.9v4h-.9zM74 18h.9v4h-.9zM76 18h.9v4h-.9zM78 18h.9v4h-.9zM80 18h.9v4h-.9zM82 18h.9v4h-.9zM84 18h.9v4h-.9zM86 18h.9v4h-.9zM91 18h.9v4h-.9zM93 18h.9v4h-.9zM95 18h.9v4h-.9zM97 18h.9v4h-.9zM99 18h.9v4h-.9zM101 18h.9v4h-.9zM103 18h.9v4h-.9zM108 18h.9v4h-.9zM110 18h.9v4h-.9zM112 18h.9v4h-.9zM114 18h.9v4h-.9zM116 18h.9v4h-.9zM118 18h.9v4h-.9zM120 18h.9v4h-.9zM125 18h.9v4h-.9zM127 18h.9v4h-.9zM129 18h.9v4h-.9zM131 18h.9v4h-.9zM133 18h.9v4h-.9zM135 18h.9v4h-.9zM137 18h.9v4h-.9z"/></g>
-  <rect x="148" y="11" width="6" height="11" fill="#dc2626" opacity=".3"/><rect x="146.8" y="11" width="1.2" height="11" fill="#f59e0b" opacity=".5"/>
-  <text x="141" y="9" fill="#dc2626" font-weight="700">RX okno 300 ms</text><text x="134" y="30" fill="#f59e0b">70 ms ochrana</text>
-  <path d="M155 18h.9v4h-.9z" fill="#0d9488"/><text x="157" y="16.5" fill="#0d9488" font-size="2.3">ACK sync</text>
-  <text x="4" y="30" fill="#2563eb">■ telemetrie 10 Hz</text><text x="40" y="30" fill="#0d9488">▮ sync paket 1 Hz (okno, ACK, rampa)</text>
-</svg>
-<div class="cap">Obr. 8 – Okna jsou zarovnaná na celé desítky sekund UTC (z GPS rakety, jinak z času notebooku). Stanice se zamyká na „za kolik ms je okno“ ze sync paketu s přesností ~2 ms.</div>
+<!--FIG:tdma-->
+<div class="cap"><b>Obr. 8</b> – Okna jsou zarovnaná na celé desítky sekund UTC (z GPS rakety, jinak z času notebooku). Stanice se zamyká na „za kolik ms je okno“ ze sync paketu s přesností ~2 ms.</div>
 </div>
 <div class="box info"><span class="t">Proč ABORT ze země může trvat až 10 s</span><p>Raketa naslouchá jen v RX oknech. Mimo odpočet je okno každých 10 s, v odpočtu navíc povinné okno T-1,15…T-0,85 s. Stanice ABORT pošle dvakrát v nejbližším okně a čeká na potvrzení. Okamžité zastavení na místě: tlačítko <b>SW1</b> na rampě nebo vytažení klíče J4.</p></div>
 </section>

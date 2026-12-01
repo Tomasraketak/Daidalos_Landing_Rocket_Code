@@ -62,12 +62,15 @@ td.c, th.c{ text-align:center; }
 .cols{ display:grid; grid-template-columns:1fr 1fr; gap:5mm; } .cols3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:4mm; }
 .card{ background:var(--cs,var(--soft)); border-radius:2.2mm; padding:3mm 3.4mm; break-inside:avoid; }
 .card h4{ margin-top:0; color:var(--c); }
-.fig{ margin:2mm 0 4mm; break-inside:avoid; text-align:center; }
+.fig{ margin:2mm 0 4mm; break-inside:avoid; text-align:center; border:.3mm solid #e2e8f0; border-radius:2.6mm; padding:3mm 3mm 2.2mm; background:#fff; }
 .fig svg{ width:100%; height:auto; }
 .fig.narrow svg{ max-width:86%; }
 .R table td code{ white-space:nowrap; font-size:7.3pt; }
 .R table{ font-size:7.8pt; } .R td{ padding:.9mm 1.5mm; } table.params{ table-layout:fixed; } table.params th:nth-child(1){ width:46%; } table.params th:nth-child(2){ width:19%; }
 .D td{ padding:1.05mm 1.8mm; } .D table{ font-size:8.1pt; }
+.legend-row{ display:flex; flex-wrap:wrap; gap:1.2mm 4mm; justify-content:center; margin:1.6mm 0 .6mm; font-size:8.2pt; }
+.legend-row span{ display:inline-flex; align-items:center; gap:1.3mm; }
+.legend-row i{ font-style:normal; display:inline-flex; align-items:center; justify-content:center; width:4.4mm; height:4.4mm; border-radius:50%; color:#fff; font:800 7.5pt Inter; }
 .fig .cap{ font-size:7.8pt; color:var(--mut); margin-top:1mm; text-align:left; }
 .pill{ display:inline-block; font:700 7.3pt Inter; padding:.3mm 1.8mm; border-radius:3mm; color:#fff; background:var(--c,var(--ink)); vertical-align:1px; }
 .dot{ display:inline-block; width:3.2mm; height:3.2mm; border-radius:50%; vertical-align:-.5mm; margin-right:1mm; border:.2mm solid rgba(0,0,0,.25); }
@@ -101,31 +104,7 @@ td.c, th.c{ text-align:center; }
 
 <!-- ============================== COVER ============================== -->
 <section class="cover">
-<svg class="bg" viewBox="0 0 210 297" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1526"/><stop offset="1" stop-color="#13233d"/></linearGradient>
-    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c" stop-opacity="0"/></linearGradient>
-  </defs>
-  <rect width="210" height="297" fill="url(#sky)"/>
-  <g stroke="#1e3a5f" stroke-width=".25" opacity=".7">
-    <path d="M0 220 H210 M0 235 H210 M0 250 H210 M0 265 H210"/>
-    <path d="M30 297 L95 205 M70 297 L102 205 M110 297 L108 205 M150 297 L114 205 M190 297 L121 205"/>
-  </g>
-  <!-- trajectory: up, apogee, nose-first fall, burn, touchdown -->
-  <path d="M58 214 C 62 150, 88 92, 128 84 C 160 80, 164 120, 160 170 C 158 192, 156 205, 156 214" fill="none" stroke="#3b82f6" stroke-width=".7" stroke-dasharray="2 1.6" opacity=".9"/>
-  <circle cx="128" cy="84" r="1.6" fill="#93c5fd"/><text x="132" y="80" font-family="Inter" font-size="3.2" fill="#93c5fd">APOGEUM</text>
-  <circle cx="160" cy="168" r="1.6" fill="#fb923c"/><text x="164" y="168" font-family="Inter" font-size="3.2" fill="#fdba74">ZÁŽEH</text>
-  <circle cx="156" cy="214" r="1.6" fill="#34d399"/><text x="160" y="214" font-family="Inter" font-size="3.2" fill="#6ee7b7">DOSEDNUTÍ</text>
-  <!-- rocket descending nose first with flame up -->
-  <g transform="translate(158 186)">
-    <path d="M-3 -16 L3 -16 L3 6 L0 11 L-3 6 Z" fill="#e2e8f0"/>
-    <path d="M-3 -16 L-6 -20 L-3 -12 Z M3 -16 L6 -20 L3 -12 Z" fill="#94a3b8"/>
-    <path d="M-1.6 11 L1.6 11 L0 22 Z" fill="url(#flame)" transform="rotate(180 0 11) translate(0 -22)"/>
-  </g>
-  <!-- pad -->
-  <g transform="translate(58 214)"><rect x="-7" y="0" width="14" height="2.2" fill="#ea580c"/><rect x="-.6" y="-22" width="1.2" height="22" fill="#475569"/></g>
-  <text x="50" y="224" font-family="Inter" font-size="3.2" font-weight="700" fill="#fdba74">NADIR</text>
-</svg>
+<!--FIG:cover-->
 <div class="in">
   <div class="kick">Polní manuál · příprava, start, diagnostika</div>
   <h1>DAIDALOS</h1>
