@@ -2,6 +2,8 @@
 
 > ## Start here
 >
+> * **[Polní manuál (PDF)](docs/polni_manual/Daidalos_polni_manual.pdf)** — pro start v terénu: Ariadna, pozemní
+>   stanice a rampa NADIR – postupy se zaškrtávacími seznamy, signalizace, hledání závad, kódy.
 > * **[`USER_MANUAL.md`](USER_MANUAL.md)** — uživatelský manuál (česky): jak funguje
 >   odhad polohy, navedení, křidélka a jejich adaptace, sekvence aerokrytu, roznětů a
 >   nohou, bezpečnostní pojistky, obě GUI, všechny parametry, předletové testy a

@@ -1,0 +1,135 @@
+<!-- ============================== 11 ARIADNA LEDs ============================== -->
+<section class="ARI">
+<h2 class="sec"><span class="no">11</span>Ariadna – LED a bzučák<span class="tag">Ariadna</span></h2>
+<span class="pgmark">@@S11@@</span>
+<p class="lead">Vzory: <b>trvale</b> · <b>pomalu</b> = 1 Hz · <b>rychle</b> = 5 Hz · <b>pulzuje</b> = plynule 2 s · <b>n× blik</b> = n záblesků 120 ms, pauza, cyklus 1,6 s (spočítáš i zpoza čáry). U Position a Navigation platí <b>první splněný řádek shora</b>.</p>
+<div class="cols3" style="grid-template-columns:1fr 1fr 1fr; gap:3mm">
+<div>
+<h4>Master · mise (SK6812, GP2)</h4>
+<table class="ARI" style="font-size:7.9pt">
+<tr><th>LED</th><th>stav</th></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá trvale</td><td>BOOT</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená pomalu</td><td>IDLE – bezpečno</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span><b>červená rychle</b></td><td><b>ARMED</b> + pípnutí 1×/s</td></tr>
+<tr><td><span class="dot" style="background:#f97316"></span>oranžová trvale</td><td>ASCENT</td></tr>
+<tr><td><span class="dot" style="background:#facc15"></span>žlutá trvale</td><td>APOGEE</td></tr>
+<tr><td><span class="dot" style="background:#a855f7"></span>fialová trvale</td><td>DESCENT</td></tr>
+<tr><td><span class="dot" style="background:#fff"></span>bílá trvale</td><td>GUIDANCE</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená trvale</td><td>LANDED</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená pomalu + maják</td><td>RECOVERY</td></tr>
+<tr><td><span class="dot" style="background:#f97316"></span>oranžová rychle</td><td>ABORT</td></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá pomalu</td><td>TEST</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená trvale</td><td>ERROR (POST) / TEST pálí</td></tr>
+</table>
+<p class="small">Master LED <b>nehlásí</b> poruchy spojů, flash, serv ani baterie – ty jsou v GUI a v chybovém kódu telemetrie.</p>
+</div>
+<div>
+<h4>Position · navigace (WS2812)</h4>
+<table class="ARI" style="font-size:7.9pt">
+<tr><th>LED</th><th>význam</th></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá trvale</td><td>start</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená 1×</td><td>POST selhal / IMU mlčí</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená 2×</td><td>chybí barometr</td></tr>
+<tr><td><span class="dot" style="background:#f59e0b"></span>oranžová pomalu</td><td>bez reference rampy</td></tr>
+<tr><td><span class="dot" style="background:#facc15"></span><b>žlutá 3×</b></td><td><b>trim barometru na mezi → kotvy/tag zaměřeny vedle</b></td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span><b>zelená trvale</b></td><td><b>filtr přijímá UWB – čekat na ni</b></td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená pulzuje</td><td>GPS + UWB živé, ale nepřijaté</td></tr>
+<tr><td><span class="dot" style="background:#06b6d4"></span>azurová pomalu</td><td>navigace na GPS</td></tr>
+<tr><td><span class="dot" style="background:#a855f7"></span>fialová pomalu</td><td>jen mrtvý výpočet</td></tr>
+</table>
+</div>
+<div>
+<h4>Navigation · pyro (WS2812)</h4>
+<table class="ARI" style="font-size:7.9pt">
+<tr><th>LED</th><th>význam</th></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená trvale</td><td>POST – <b>nezastrkávat</b></td></tr>
+<tr><td><span class="dot" style="background:#fff"></span>bílá trvale</td><td>pyro právě pálí</td></tr>
+<tr><td><span class="dot" style="background:#f97316"></span>oranžová rychle</td><td>TEST, bench pyro ozbrojeno</td></tr>
+<tr><td><span class="dot" style="background:#a855f7"></span>fialová rychle</td><td>stav zastaral, aktuátory zaparkované</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená rychle</td><td>běží přistávací zážeh</td></tr>
+<tr><td><span class="dot" style="background:#06b6d4"></span>azurová rychle</td><td>pád, zážeh ozbrojen</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span><b>červená 2×</b></td><td>ARMED, <b>P1 bez kontinuity</b></td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span><b>červená 3×</b></td><td>ARMED, parametry nedorazily</td></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá pomalu</td><td>čeká na navigační stav</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span>zelená pomalu</td><td>ARMED, vše OK</td></tr>
+<tr><td><span class="dot" style="background:#f59e0b"></span>oranžová pomalu</td><td>stav chodí, neozbrojeno</td></tr>
+</table>
+</div>
+</div>
+<div class="cols">
+<div>
+<h4>Bzučák (jen na Masteru, GP3)</h4>
+<table class="ARI">
+<tr><th>Zvuk</th><th>Význam</th></tr>
+<tr><td>4 stoupající tóny (1,6 s)</td><td>Master startuje</td></tr>
+<tr><td>2 stoupající + dlouhý vysoký</td><td>✅ start celé rakety OK</td></tr>
+<tr><td>3 klesající hluboké</td><td>❌ něco selhalo – nezastrkávat (do 30 s)</td></tr>
+<tr><td>krátké pípnutí 1,8 kHz 1×/s</td><td>ARMED</td></tr>
+<tr><td>delší tón 2,7 kHz 1×/s</td><td>RECOVERY – maják</td></tr>
+<tr><td>ticho</td><td>IDLE, TEST bez pyra, celý let</td></tr>
+</table>
+</div>
+<div>
+<h4>UWB kotvy a tag</h4>
+<table class="ARI">
+<tr><th>LED</th><th>Význam</th></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená trvale</td><td>DWM1000 nenaběhl</td></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá pomalu</td><td>běží, nikdo neměří</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span><b>zelená pulzuje</b></td><td><b>měří</b> (tak mají svítit všechny 4)</td></tr>
+<tr><td><span class="dot" style="background:#f97316"></span>oranžová rychle</td><td>měřilo, ale 5 s ticho</td></tr>
+<tr><td><span class="dot" style="background:#facc15"></span>žlutá pulzuje (tag)</td><td>měří, ale Position ho nečte po I²C</td></tr>
+</table>
+<div class="box tip" style="margin-top:1mm"><span class="t">Před zastrčením má platit</span><p>Master zelená pomalu · Position <b>zelená trvale</b> · Navigation oranžová pomalu → po RBF zelená pomalu · kotvy zelené pulzují · žádný červený záblesk.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ============================== 12 NADIR + GS ============================== -->
+<section class="NAD">
+<h2 class="sec"><span class="no">12</span>NADIR a pozemní stanice – signalizace<span class="tag">NADIR · stanice</span></h2>
+<span class="pgmark">@@S12@@</span>
+<div class="cols">
+<div>
+<h3><span class="k">NADIR</span> – RGB, červené světlo, bzučák</h3>
+<table class="NAD">
+<tr><th>Signál</th><th>Stav rampy</th></tr>
+<tr><td><span class="dot" style="background:#3b82f6"></span>modrá bliká</td><td>hledá raketu (střídá J3/J14)</td></tr>
+<tr><td><span class="dot" style="background:#00a0ff"></span><b>azurová trvale</b></td><td>IDLE, Daidalos připojen</td></tr>
+<tr><td><span class="dot" style="background:#0000ff"></span>modrá trvale</td><td>IDLE, Zenith připojen</td></tr>
+<tr><td><span class="dot" style="background:#22c55e"></span><b>zelená</b></td><td><b>READY</b> – vše splněno</td></tr>
+<tr><td><span class="dot" style="background:#facc15"></span>žlutá bliká 1 Hz</td><td>FAULT – viz maska chyb (kap. 19)</td></tr>
+<tr><td><span class="dot" style="background:#ffa000"></span>oranžová rychle + světlo/pípnutí</td><td>ODPOČET (1×/s, posledních 10 s 4×/s)</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená bliká + světlo + bzučák</td><td>COMMITTED (T-100 ms … T-0)</td></tr>
+<tr><td><span class="dot" style="background:#ef4444"></span>červená trvale + světlo + bzučák</td><td>FIRED – zapalovací pulz (1 s)</td></tr>
+<tr><td><span class="dot" style="background:#ff00ff"></span>fialová bliká + světlo</td><td>ABORT (zablokováno)</td></tr>
+</table>
+<div class="box info"><span class="t">USB konzole rampy (115 200 Bd)</span><p>1× za s řádek <code>RAMPA ARIADNA port 4 st 2 flags 0x83 faults 0x00 vbat … cont …/…/… key 1 btn 0 lora 0 conn J14</code>. Události: <code>ROCKET: …</code>, <code>COMMITTED</code>, <code>FIRE channel n</code>, <code>ABORT faults 0x..</code>.</p></div>
+</div>
+<div>
+<h3><span class="k" style="color:var(--gs)">Pozemní stanice</span> – tlačítka</h3>
+<table class="GS">
+<tr><th>Tlačítko</th><th>Krátce</th><th>Podržet</th></tr>
+<tr><td><b>BL</b> (GP3)</td><td>další stránka OLED</td><td><b>3 s</b>: přepnout ZENITH ↔ ARIADNA</td></tr>
+<tr><td><b>BC</b> (GP6)</td><td>–</td><td><b>1,5 s: ABORT</b> (i bez notebooku)</td></tr>
+<tr><td><b>BR</b> (GP10)</td><td>–</td><td>2 s: restart stanice</td></tr>
+</table>
+<h4>OLED v režimu ARIADNA</h4>
+<div class="fig" style="margin:1mm 0 2mm">
+<svg viewBox="0 0 128 64" style="max-width:70mm; background:#000; border-radius:2mm" font-family="JetBrains Mono">
+  <text x="2" y="7" fill="#7dd3fc" font-size="6">ARIADNA</text><text x="80" y="7" fill="#7dd3fc" font-size="5">-71 9.5</text>
+  <text x="2" y="22" fill="#fff" font-size="12" font-weight="700">T-12.4</text><text x="98" y="20" fill="#fff" font-size="6">ARM</text>
+  <text x="2" y="34" fill="#fff" font-size="5.5">vz:0.0 vh:0.2</text>
+  <text x="2" y="44" fill="#fff" font-size="5.5">B:8.02V 0.4A S:12</text>
+  <text x="2" y="56" fill="#fff" font-size="5.5">ARPNVFS py:123</text>
+</svg>
+<div class="cap">Strana 0: výška nebo T-odpočet, stav, rychlosti, baterie (v pádu IGN-t), příznaky <b>A</b>RM <b>R</b>BF <b>P</b>osition <b>N</b>avigation <b>V</b>alid <b>F</b>lash <b>S</b>erva, kontinuita pyra, E = chybový kód. Strana 1: GPS. Strana 2: rampa, uplink, RX okno.</div>
+</div>
+<table class="GS">
+<tr><th>OLED</th><th>Význam</th></tr>
+<tr><td><code>NO LINK</code></td><td>od zapnutí nepřišel žádný paket – špatný režim? anténa? raketa vypnutá?</td></tr>
+<tr><td><code>LOST n s</code></td><td>poslední telemetrie před n s (za letu normální v dálce)</td></tr>
+<tr><td>písmeno místo <code>-</code></td><td>subsystém v pořádku; pomlčka = chybí</td></tr>
+</table>
+</div>
+</div>
+</section>

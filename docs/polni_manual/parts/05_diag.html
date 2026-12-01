@@ -1,0 +1,115 @@
+<!-- ============================== 18 TROUBLESHOOT ============================== -->
+<section class="D">
+<h2 class="sec"><span class="no">18</span>Hledání závady podle příznaku<span class="tag">diagnostika</span></h2>
+<span class="pgmark">@@S18@@</span>
+<p class="lead">Postupuj od zdroje k cíli: <b>raketa sama → spoj rakety se stanicí → stanice → rampa</b>. Většinu otázek zodpoví tři věci: LED desek, horní lišta GUI a řádek „Chyba“ v GO/NO-GO.</p>
+<div class="fig">
+<svg viewBox="0 0 182 66" font-family="Inter" font-size="2.6">
+  <defs><marker id="a8" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#7c3aed"/></marker></defs>
+  <g font-weight="700">
+  <rect x="2" y="2" width="42" height="12" rx="2" fill="#f1eafe" stroke="#7c3aed" stroke-width=".4"/><text x="4" y="7">GO nesvítí / start nejde</text><text x="4" y="11" font-weight="400" font-size="2.3">začni tady</text>
+  <rect x="52" y="2" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="54" y="7">Chodí telemetrie?</text><text x="54" y="11" font-weight="400" font-size="2.3">GUI: paket &lt; 1 s, OLED ne „NO LINK“</text>
+  <rect x="100" y="2" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="7">Chyba ≠ „žádná“?</text><text x="102" y="11" font-weight="400" font-size="2.3">kód 1–7 → tabulka 19.1</text>
+  <rect x="148" y="2" width="32" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="150" y="7">ARM = ANO?</text><text x="150" y="11" font-weight="400" font-size="2.3">ne → „Proč se nezastrčí“</text>
+  <rect x="52" y="24" width="40" height="12" rx="2" fill="#fde8e8" stroke="#dc2626" stroke-width=".35"/><text x="54" y="29">NE: rádio</text><text x="54" y="33" font-weight="400" font-size="2.3">režim ARIADNA? anténa? raketa zap.?</text>
+  <rect x="100" y="24" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="29">Subsystémy 8/8?</text><text x="102" y="33" font-weight="400" font-size="2.3">POS NAV SOLN FLASH LOG SERVO GPS POST</text>
+  <rect x="148" y="24" width="32" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="150" y="29">Rampa READY?</text><text x="150" y="33" font-weight="400" font-size="2.3">ne → chyby rampy 19.4</text>
+  <rect x="100" y="46" width="40" height="12" rx="2" fill="#fff" stroke="#7c3aed" stroke-width=".35"/><text x="102" y="51">Pyro C1, baterie, GPS,</text><text x="102" y="55" font-weight="400" font-size="2.3">UWB, svislost (řádky GO)</text>
+  <rect x="148" y="46" width="32" height="12" rx="2" fill="#e3f6ee" stroke="#0e9f6e" stroke-width=".35"/><text x="150" y="51">PŘÍPRAVA ACK OK?</text><text x="150" y="55" font-weight="400" font-size="2.3">ne → kód odmítnutí 19.3</text></g>
+  <g stroke="#7c3aed" stroke-width=".45" fill="none"><path d="M44 8 H52" marker-end="url(#a8)"/><path d="M92 8 H100" marker-end="url(#a8)"/><path d="M140 8 H148" marker-end="url(#a8)"/><path d="M72 14 V24" marker-end="url(#a8)"/><path d="M120 14 V24" marker-end="url(#a8)"/><path d="M164 14 V24" marker-end="url(#a8)"/><path d="M120 36 V46" marker-end="url(#a8)"/><path d="M164 36 V46" marker-end="url(#a8)"/></g>
+  <text x="74" y="20" font-size="2.2" fill="#dc2626">ne</text><text x="122" y="20" font-size="2.2">ano</text>
+</svg>
+</div>
+
+<table class="D">
+<tr><th style="width:30%">Příznak</th><th style="width:33%">Pravděpodobná příčina</th><th>Co udělat</th></tr>
+<tr><td colspan="3" style="background:#f1eafe;font-weight:800;color:#7c3aed">Raketa</td></tr>
+<tr><td>3 klesající tóny po zapnutí</td><td>kontrola po startu selhala (POST, serva, flash, Position/Navigation nenaběhly do 30 s, parametry nesedí)</td><td>diagnostika: Přehled → Master → <b>Kontrola po startu</b>; maska v 19.2. Restart celé rakety v klidu.</td></tr>
+<tr><td>Position červená 1×</td><td>IMU nemluví / POST</td><td>konektor TriSense, SPI; restart</td></tr>
+<tr><td>Position oranžová pomalu</td><td>nemá referenci rampy (barometr ještě nenaběhl, nebo nedává tlak)</td><td>počkat 2 s po startu; PADREF ze stanice; jinak chybí barometr (2×)</td></tr>
+<tr><td>Position žlutá 3×</td><td>trim barometru na mezi ±1,5 m: UWB výška nesedí s barometrem</td><td>přeměřit z kotev a <code>UWB_TAG_PAD_H_M</code>, zkontrolovat čísla kotev</td></tr>
+<tr><td>Raketa se nezastrčí po vytažení RBF</td><td>navigace neplatná · raketa „nestojí“ (výška ≥ 5 m, |vz| ≥ 2 m/s) · breakwire přerušený · parametry nesynchronní (chyba 7) · běží kontrola serv · <code>mst.auto_arm = 0</code></td><td>po kontrole serv (~10 s) znovu; PADREF (výška se vynuluje); breakwire; v diagnostice „Zastrčit“</td></tr>
+<tr><td>Kontrola serv: „NEREAGUJE“</td><td>servo odpojené, nebo proud pod prahem <code>mst.servo_check_ma</code></td><td>konektor serva; při šumu proudu upravit práh</td></tr>
+<tr><td>Navigation červená 2×</td><td>ARMED, P1 bez kontinuity</td><td>zapalovač přistávacího motoru, konektor; GO řádek „Pyro C1“</td></tr>
+<tr><td>Navigation fialová rychle</td><td>nav_state nechodí &gt; 250 ms</td><td>UART Position→Master→Navigation; čítače rx_bad v diagnostice</td></tr>
+<tr><td>Verze desek se liší (GUI žlutě)</td><td>smíšený firmware</td><td>přeflashovat <b>všechny tři</b> desky na 3.36</td></tr>
+<tr><td colspan="3" style="background:#e3f5f3;font-weight:800;color:#0d9488">Spoj a pozemní stanice</td></tr>
+<tr><td>OLED „NO LINK“, GUI bez dat</td><td>stanice v režimu ZENITH (jiný sync word) · anténa · raketa vypnutá · <code>#ERR LoRa init failed</code></td><td>přepnout ARIADNA (GUI nebo BL 3 s); anténa; restart stanice (BR 2 s)</td></tr>
+<tr><td>Doručeno &lt; 90 %, RSSI &lt; −110 dBm</td><td>dosah, anténa ležící, rušení, druhý vysílač 433 MHz</td><td>anténu výš a svisle, přiblížit stanici; zkontrolovat rx_bad v <code>$G</code></td></tr>
+<tr><td>Příkaz „NEPOTVRZENO“</td><td>stanice není zamčená na RX okna (chybí sync pakety) · raketa za letu · ztracené ACK</td><td>počkat na sync (1 Hz), RX okno se musí odpočítávat; zopakovat (raketa duplikát pozná)</td></tr>
+<tr><td>„odmítnuto: špatný stav“ u startu</td><td><b>raketa není ARMED</b>, TEST/HIL/polarita, ABORT příznak, POST, spoj, navigace, serva</td><td>vytáhnout RBF; po ABORTu poslat DISARM; GO řádky</td></tr>
+<tr><td>„odmítnuto: rampa“</td><td>rampa offline/odpojená, klíč, kontinuita zvoleného kanálu, chyba rampy</td><td>řádek Rampa v GO; kanál v PŘÍPRAVĚ = kanál startu</td></tr>
+<tr><td>„odmítnuto: token / argument“</td><td>odpočet mimo 5–3600 s, nebo došel raketě s &lt; 5 s do T-0</td><td>delší odpočet (≥ 20 s – RX okno je až za 10 s)</td></tr>
+<tr><td colspan="3" style="background:#fdeee4;font-weight:800;color:#ea580c">NADIR</td></tr>
+<tr><td>RGB modře bliká, raketa zapnutá</td><td>rampa nevidí raketu na I²C (pogo, kabel, konektor) · Master v TEST/HIL (nepolluje rampu)</td><td>pogo na J14; kabel &lt; 15 cm bez pull-upů jen s J14; Master mimo TEST</td></tr>
+<tr><td>Rampa žlutě bliká (FAULT)</td><td>viz maska chyb (19.4) – nejčastěji klíč nebo kontinuita</td><td>USB konzole rampy / GUI „chyby: …“</td></tr>
+<tr><td>Rampa fialová (ABORT) po odpočtu</td><td>abort rakety, timeout &gt; 1,5 s, skok času, SW1</td><td>Ariadna ho zruší dalším PINGem; po SW1 vypnout/zapnout rampu nebo USB <code>SAFE</code></td></tr>
+<tr><td>Rampa nevysílá maják bez rakety</td><td>30 min po zážehu ticho (pásmo patří raketě) · stanice v režimu ARIADNA maják neslyší</td><td>pro diagnostiku samotné rampy: stanice v režimu ZENITH, nebo USB</td></tr>
+</table>
+</section>
+
+<!-- ============================== 19 CODES ============================== -->
+<section class="D">
+<h2 class="sec"><span class="no">19</span>Dekódování kódů a příznaků<span class="tag">diagnostika</span></h2>
+<span class="pgmark">@@S19@@</span>
+<div class="cols">
+<div>
+<h4>19.1 Chybový kód telemetrie (3 bity, „E“ na OLED)</h4>
+<table class="D"><tr><th class="c">kód</th><th>význam (nejzávažnější vyhrává)</th></tr>
+<tr><td class="c">0</td><td>žádná chyba</td></tr><tr><td class="c">1</td><td>POST některé desky selhal</td></tr><tr><td class="c">2</td><td>Position MCU nemluví (nav_state)</td></tr><tr><td class="c">3</td><td>Navigation MCU nemluví (aktuátory)</td></tr><tr><td class="c">4</td><td>flash (log, parametry)</td></tr><tr><td class="c">5</td><td>servo sběrnice / mapa kanálů <code>srv.ch_*</code></td></tr><tr><td class="c">6</td><td>nízká baterie (&lt; 7,0 V)</td></tr><tr><td class="c">7</td><td>parametry nejsou na všech deskách stejné (jen na zemi)</td></tr></table>
+<h4>19.2 Kontrola po startu – maska (USB <code># startup check FAIL … mask 0x..</code>)</h4>
+<table class="D"><tr><th>bit</th><th>význam</th></tr>
+<tr><td><code>0x01</code></td><td>POST Masteru</td></tr><tr><td><code>0x02</code></td><td>serva (PCA9685 / mapa)</td></tr><tr><td><code>0x04</code></td><td>flash</td></tr><tr><td><code>0x08</code></td><td>Position MCU nehlásí</td></tr><tr><td><code>0x10</code></td><td>Position: IMU / barometr / kalibrace gyra</td></tr><tr><td><code>0x20</code></td><td>Navigation MCU nehlásí</td></tr><tr><td><code>0x40</code></td><td>parametry nesynchronní</td></tr></table>
+<h4>Subsystémy (bity „health“ telemetrie)</h4>
+<p class="small"><code>POS</code> spoj Position · <code>NAV</code> spoj Navigation · <code>SOLN</code> navigace platná · <code>FLASH</code> · <code>LOG</code> záznam běží · <code>SERVO</code> PCA9685 + mapa · <code>GPS</code> 3D fix · <code>POST</code> všechny desky.</p>
+</div>
+<div>
+<h4>19.3 Výsledek příkazu (ACK, kód rc)</h4>
+<table class="D"><tr><th class="c">rc</th><th>význam</th></tr>
+<tr><td class="c">1</td><td>OK – provedeno</td></tr><tr><td class="c">2</td><td>odmítnuto: raketa letí</td></tr><tr><td class="c">3</td><td>odmítnuto: špatný stav (<b>není ARMED</b>, TEST, ABORT, POST, spoje, navigace, serva)</td></tr><tr><td class="c">4</td><td>odmítnuto: rampa (offline, klíč, kontinuita, chyba)</td></tr><tr><td class="c">5</td><td>odmítnuto: token / argument</td></tr><tr><td class="c">6</td><td>ABORT proveden</td></tr></table>
+<h4>Události letu (8 bitů)</h4>
+<table class="D"><tr><th>bit</th><th>událost</th><th>bit</th><th>událost</th></tr>
+<tr><td>0</td><td>APOGEE</td><td>4</td><td>IGN 2 (záložní)</td></tr><tr><td>1</td><td>COVER (aerokryt)</td><td>5</td><td>LEGS (nohy)</td></tr><tr><td>2</td><td>IGN 1 (hlavní)</td><td>6</td><td>LIDAR (výška z lidaru)</td></tr><tr><td>3</td><td>THRUST (tah cítit)</td><td>7</td><td>DOWN (dosednutí)</td></tr></table>
+<h4>Stavy a fáze</h4>
+<p class="small"><b>Master:</b> 0 BOOT · 1 IDLE · 2 ARMED · 3 ASCENT · 4 APOGEE · 5 DESCENT · 6 GUIDANCE · 7 LANDED · 8 RECOVERY · 9 ABORT · 10 TEST · 11 ERROR<br><b>Navigace:</b> 0 IDLE · 1 ASCENT · 2 DESCENT · 3 IGNITING · 4 BURN · 5 DONE<br><b>Rampa:</b> 0 OFFLINE · 1 IDLE · 2 READY · 3 COUNTDOWN · 4 COMMITTED · 5 FIRED · 6 ABORT · 7 FAULT</p>
+</div>
+</div>
+<div class="cols">
+<div>
+<h4>19.4 Rampa – chyby (<code>fault_mask</code>, GUI „chyby: …“)</h4>
+<table class="NAD"><tr><th>bit</th><th>hex</th><th>význam</th></tr>
+<tr><td>0</td><td><code>0x01</code></td><td>nízká baterie (&lt; 6,6 V)</td></tr><tr><td>1</td><td><code>0x02</code></td><td>klíč J4 vypnut</td></tr><tr><td>2</td><td><code>0x04</code></td><td>zvolená rozbuška bez kontinuity</td></tr><tr><td>3</td><td><code>0x08</code></td><td>raketa mlčí &gt; 1,5 s v odpočtu</td></tr><tr><td>4</td><td><code>0x10</code></td><td>raketa NO-GO / <b>není ARMED</b></td></tr><tr><td>5</td><td><code>0x20</code></td><td>HW rampy (TCA9534 / INA226 / ADS1115)</td></tr><tr><td>6</td><td><code>0x40</code></td><td>tlačítko SW1 (zablokuje se)</td></tr><tr><td>7</td><td><code>0x80</code></td><td>chyba časování / chybí COMMIT</td></tr></table>
+</div>
+<div>
+<h4>Rampa – příznaky (<code>flags</code>)</h4>
+<table class="NAD"><tr><th>bit</th><th>význam</th></tr>
+<tr><td><code>0x01</code></td><td>klíč sepnut</td></tr><tr><td><code>0x02 0x04 0x08</code></td><td>kontinuita kanálu 1 / 2 / 3</td></tr><tr><td><code>0x10</code></td><td>PYRO_ARM sepnut</td></tr><tr><td><code>0x20</code></td><td>LoRa rampy vypnutá</td></tr><tr><td><code>0x40</code></td><td>odpojování I²C (COMMITTED)</td></tr><tr><td><code>0x80</code></td><td>READY – vše splněno</td></tr></table>
+<h4>Sync příznaky (<code>$AS</code>, sync_flags)</h4>
+<p class="small"><code>0x01</code> UTC z GPS · <code>0x02</code> další okno je poslední (T-1 s) · <code>0x04</code> rampa odpojena · <code>0x08</code> PŘÍPRAVA aktivní · <code>0x10</code> odpočet běží · <code>0x20</code> raketa připravena (GO, ARMED)</p>
+</div>
+</div>
+</section>
+
+<!-- ============================== 20 TOOLS ============================== -->
+<section class="D">
+<h2 class="sec"><span class="no">20</span>Diagnostické nástroje<span class="tag">diagnostika</span></h2>
+<span class="pgmark">@@S20@@</span>
+<div class="cols3">
+<div class="card ARI"><h4>Raketa: Master USB</h4><p class="small"><code>python Ariadna_V2/Diagnostics/daidalos_diag.py</code> (<code>--demo</code> bez HW). Záložky: Přehled (3 desky, verze, POST, 3-D model, chyby), Poloha a senzory, Grafy, Surová data IMU, Kalibrace (gyro, akcelerometr, magnetometr, <b>Rampa = tady</b>, kontrola serv), Aktuátory a pyro (TEST), Parametry, Zážeh a LandSim.</p><p class="small">USB nijak neovlivní let – bez připojeného počítače se diagnostika neposílá.</p></div>
+<div class="card GS"><h4>Stanice: USB protokol</h4><p class="small">Terminál 115 200 Bd: <code>HELLO</code>, <code>MODE ARIADNA</code>, <code>CMD PREPARE 1</code>, <code>CMD COUNTDOWN 30 1</code>, <code>CMD ABORT</code>, <code>CMD SAFE</code>, <code>CANCEL</code>, <code>TEST 1</code> (generátor dat bez rakety), <code>UTC &lt;ms&gt;</code>. Výstup <code>$AT</code> <code>$AS</code> <code>$G</code> <code>$U</code> <code>#OK/#ERR</code>.</p><p class="small">Log každého řádku: <code>Dokumenty\GroundStation\logs</code>.</p></div>
+<div class="card NAD"><h4>NADIR: USB diagnostika</h4><p class="small">Zástupce <b>„Rampa diagnostika“</b> (<code>gui/rampa_diag.py</code>, i <b>Simulace</b>). Příkazy: <code>HELLO STATUS STREAM 1</code>, <code>I2C SCAN</code>, <code>DIAG 1</code>, <code>ARM 1</code>, <code>FIRE ch ms CONFIRM</code>, <code>BUZZ</code>, <code>LED</code>, <code>RGB</code>, <code>LORA BEACON</code>, <code>ROCKETPWR</code>, <code>LOCATE</code>, <code>ABORT</code>, <code>SAFE</code>. DIAG se sám ukončí, když se připojí raketa.</p></div>
+</div>
+<h3>Letový záznam</h3>
+<p>Master zapisuje do 16 MB flash 200 Hz záznam za letu (10 Hz na zemi) a vibrační spektrum 0,5–500 Hz každých 0,5 s. Stažení: diagnostika → <i>Letový záznam</i> → <b>Najít lety</b>, nebo</p>
+<p><code>python tools/daidalos_log.py --port COM5 --flights-only --out let.csv --vib-plot vib.png</code></p>
+<table class="ARI">
+<tr><th>Po letu zkontroluj v záznamu</th><th>Proč</th></tr>
+<tr><td><code>drag</code> ≈ 1 (0,8–1,25)</td><td>model odporu sedí; jinak upravit <code>g.cd_body</code> / hmotnost a přepočítat pásmo (LandSim)</td></tr>
+<tr><td><code>t_scale</code> ≈ 1</td><td>motor odpovídá tabulce; jinak <code>g.thrust_scale</code> nebo nová tabulka</td></tr>
+<tr><td><code>fin_gain</code> ≈ 1</td><td>křidélka účinná jako v CFD; jinak <code>fin.gain0</code></td></tr>
+<tr><td>výška zážehu vs. pásmo</td><td>rezerva na zpoždění roznětu dost velká?</td></tr>
+<tr><td>náklon v hoření, rotace</td><td>znaménka a zisky TVC</td></tr>
+<tr><td>dosedací rychlost</td><td>cíl −0,5 m/s, limit 4 m/s</td></tr>
+</table>
+<div class="box tip"><span class="t">HIL – let na stole</span><p>Diagnostika umí poslat do Position MCU syntetická data senzorů (<code>diag_hil.py</code> / <code>hil_sim.py</code>) a celý let proběhne v reálném firmwaru se zablokovanými pyry (PYRO_INHIBIT). Nejlepší zkouška celého řetězce před výjezdem – vč. GUI stanice.</p></div>
+</section>
