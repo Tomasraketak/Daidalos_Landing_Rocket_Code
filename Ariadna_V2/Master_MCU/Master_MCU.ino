@@ -3264,6 +3264,8 @@ static bool     s_cd_committed      = false;
 static uint32_t s_cd_t0_ms          = 0;
 static uint8_t  s_cd_pyro_ch       = 1;
 static uint8_t  s_ul_last_seq      = 0;
+static uint8_t  s_ul_last_cmd      = 0xFF;   // command of s_ul_last_seq (dedup key)
+static uint8_t  s_ul_last_tgt      = 0xFF;
 static uint8_t  s_ul_last_rc       = ARIADNA_ULRC_NONE;
 static bool     s_reboot_pending   = false;
 static uint32_t s_reboot_at_ms     = 0;
@@ -3274,9 +3276,20 @@ static uint32_t rocket_utc_now_ms(uint32_t now_ms)
     return (s_utc_base_ms + (uint32_t)(now_ms - s_utc_ref_ms)) % 86400000u;
 }
 
+// ARMED is part of "ready" (fw 3.36). Until 3.35 a countdown was accepted
+// and committed with the vehicle still in IDLE (RBF in, or not yet
+// auto-armed): the Rampa then lit the main motor at T-0 while the Master
+// never left IDLE - no launch detect, no guidance, no landing burn, because
+// the Navigation MCU only arms from ARIADNA_MST_ARMED. Now a countdown is
+// refused (REJECT_STATE) unless the vehicle is ARMED, a running countdown
+// aborts the moment it is not (RBF pushed back in), the ROCKET_READY sync
+// flag - the ground station's GO - stays off until it is, and the Rampa
+// gets ARIADNA_RK_ARMED and refuses COUNTDOWN / COMMIT without it.
 static bool rocket_ready_for_launch(void)
 {
-    return s_post_pass &&
+    return s_state == ARIADNA_STATE_ARMED &&
+           (s_flags & ARIADNA_MST_ARMED) != 0u &&
+           s_post_pass &&
            s_have_nav && link_alive(s_nav_us) &&
            s_have_act && link_alive(s_act_us) &&
            (s_nav.flags & ARIADNA_NAV_VALID) != 0u &&
@@ -3410,10 +3423,19 @@ static void handle_lora_uplink(const ariadna_lora_uplink_t &u, uint32_t rx_ms)
     const bool in_flight = (s_state >= ARIADNA_STATE_ASCENT && s_state <= ARIADNA_STATE_LANDED);
 
     // Deduplicate retries of the same command (ABORT is always idempotent).
-    if (u.seq != 0 && u.seq == s_ul_last_seq && u.cmd != ARIADNA_UL_ABORT) {
+    // Keyed on seq AND command (fw 3.36): a ground station that restarted
+    // counts its seq from the beginning again, and a NEW command that
+    // happened to reuse the last seq was dropped here yet acknowledged with
+    // the old result - the GUI then showed e.g. a countdown as confirmed
+    // that the vehicle never started. A retry copy carries the same seq,
+    // command and target, so it is still recognised.
+    if (u.seq != 0 && u.seq == s_ul_last_seq && u.cmd == s_ul_last_cmd &&
+        u.target == s_ul_last_tgt && u.cmd != ARIADNA_UL_ABORT) {
         s_ul_ack_req = s_ul_ack_req + 1u;
         return;
     }
+    s_ul_last_cmd = u.cmd;
+    s_ul_last_tgt = u.target;
 
     // If GPS has not yet locked UTC, accept GS PC UTC so windows align cleanly.
     if (!s_utc_from_gps && u.utc_ms != ARIADNA_UTC_UNKNOWN && u.utc_ms < 86400000u) {
@@ -3448,6 +3470,11 @@ static void handle_lora_uplink(const ariadna_lora_uplink_t &u, uint32_t rx_ms)
         } else {
             s_launch_soon    = true;
             s_rampa_detached = false;
+            // The Rampa igniter channel the crew means to use (fw 3.36, the
+            // ground station puts it in `target`; 0 from an older one = keep).
+            // The Rampa judges continuity on the channel it was last told,
+            // so it must know it from PREPARE on, not only from COUNTDOWN.
+            if (u.target >= 1u && u.target <= 3u) s_cd_pyro_ch = u.target;
             broadcast_cmd(ARIADNA_CMD_SET_PAD_REF, 0, 0);
             rampa_send_cmd(RAMPA_CMD_PREPARE, -1, now);
             s_ul_last_rc = ARIADNA_ULRC_OK;
@@ -3469,7 +3496,10 @@ static void handle_lora_uplink(const ariadna_lora_uplink_t &u, uint32_t rx_ms)
         } else if (!s_rampa_connected || s_rampa_detached ||
                    !(s_rampa_stat.flags & ARIADNA_RMP_KEY_ARMED) ||
                    !(s_rampa_stat.flags & cont_bit) ||
-                   s_rampa_stat.fault_mask != 0u) {
+                   // NO_CONT is the Rampa's verdict on the channel it was
+                   // told LAST (1 unless PREPARE named another); the
+                   // requested channel's own continuity is cont_bit above.
+                   (s_rampa_stat.fault_mask & (uint8_t)~ARIADNA_RMPF_NO_CONT) != 0u) {
             s_ul_last_rc = ARIADNA_ULRC_REJECT_RAMPA;
         } else {
             // Compensate for uplink LoRa airtime + cross-core latency (~28 ms)

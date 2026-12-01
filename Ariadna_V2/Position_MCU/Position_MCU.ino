@@ -601,6 +601,18 @@ static ariadna_uwb_anchor_t s_uwb_anchors[ARIADNA_UWB_MAX_ANCHORS] = {
 static const uint8_t UWB_ANCHOR_COUNT = 4;
 
 /**
+ * Height of the UWB TAG ANTENNA above the pad ground level (the level the
+ * anchors' z is measured from) while the vehicle STANDS ON THE PAD, metres.
+ * Measure it with the rocket on the rampa, before the anchor survey
+ * (CALIBRATION_MANUAL.md 5.1). It ties the UWB height to the barometer's
+ * zero, which is captured with the vehicle in that same spot; 0 assumes
+ * the tag at ground level and makes the barometer trim learn the tag's
+ * height as an error (yellow 3x blink on the Position LED when it is
+ * more than 1.5 m).
+ */
+static const float UWB_TAG_PAD_H_M = 0.0f;
+
+/**
  * Client for the UWB tag board.
  *
  * The DWM1000 and its ranging stack run on a separate XIAO (../Uwb_Tag)
@@ -1558,10 +1570,11 @@ public:
      * point of referencing pressure rather than position — and the
      * horizontal origin is picked up later, on the first good fix.
      */
-    void set_pad_reference(float pressure_pa, const GpsFix *fix)
+    void set_pad_reference(float pressure_pa, const GpsFix *fix, float temp_c = NAN)
     {
         if (!(pressure_pa > 30000.0f && pressure_pa < 110000.0f)) return;
         _pad_pressure = pressure_pa;
+        _baro_h_scale = baro_scale_for(temp_c);
         _have_pad_ref = true;
         reset_states();
 
@@ -1591,16 +1604,29 @@ public:
      * Pressure to height above the pad.
      *
      * The barometric formula referenced to the pad rather than to sea
-     * level. Ratio form, so the pad temperature and the absolute pressure
-     * both cancel — only the RATIO matters, which is what makes this
-     * robust to a barometer with an offset, and it is why this survived
-     * the move to a Kalman filter unchanged.
+     * level: h = (T_pad / L) * (1 - (p / p_pad)^(R L / g M)), L = 6.5 K/km.
+     * The ratio form makes a constant pressure offset of the sensor cancel.
+     * The TEMPERATURE DOES NOT CANCEL (fw <= 3.35 said it did and used the
+     * ISA 288.15 K / L = 44330 m for every day): the height per hPa scales
+     * with the absolute temperature of the air column, 5 % per 15 K. On a
+     * 0 C day the old code read 5.5 % HIGH - a 50 m ignition altitude came
+     * 2.7 m low, on the side that cannot be recovered. The scale is now
+     * taken from the air temperature at the pad reference (the BMP580 die,
+     * read at the same instant); see baro_scale_for() for the limits.
      */
     float baro_altitude(float pressure_pa) const
     {
         if (!_have_pad_ref || pressure_pa < 1000.0f) return 0.0f;
-        return 44330.0f * (1.0f - powf(pressure_pa / _pad_pressure, 0.1902949f));
+        return _baro_h_scale * (1.0f - powf(pressure_pa / _pad_pressure, 0.1902949f));
     }
+
+    /** T_pad / L in metres; ISA 15 C when the temperature is not plausible. */
+    static float baro_scale_for(float temp_c)
+    {
+        if (!(temp_c > -40.0f && temp_c < 60.0f)) temp_c = 15.0f;
+        return (temp_c + 273.15f) / 0.0065f;
+    }
+    float baro_pad_temp_c(void) const { return _baro_h_scale * 0.0065f - 273.15f; }
 
     /**
      * Barometer trust. `trusted` false means the burn is running and the
@@ -1987,7 +2013,13 @@ public:
         if (f.use_z && f.n_used >= UWB_Z_MIN_ANCHORS) {
             float s = inflate(f.sigma_z);
             if (_kz.x[0] < UWB_Z_LIGHT_ALT) s *= UWB_Z_LIGHT_SCALE;
-            const float z = f.z + _kz.x[1] * age_s;
+            // The anchors' z is surveyed from the pad GROUND level, so the
+            // solve gives the TAG ANTENNA's height above it. The barometer's
+            // zero is the vehicle standing on the pad, where the tag already
+            // sits UWB_TAG_PAD_H_M up: without this the two disagreed by
+            // that much on the pad, the barometer trim learned it as a
+            // barometer error and carried it into the flight (fw 3.36).
+            const float z = (f.z - UWB_TAG_PAD_H_M) + _kz.x[1] * age_s;
             any = true;
             if (!ariadna_kf_correct(&_kz, 0, z, s * s, GATE_SIGMA)) rejected = true;
             else                                    learn_baro_trim(f, z, now_ms);
@@ -2262,6 +2294,7 @@ private:
     ariadna_kf_t   _kx, _ky, _kz;          // East, North, Up
 
     float    _pad_pressure = 0.0f;
+    float    _baro_h_scale = 288.15f / 0.0065f;   // T_pad / L, m (set with the pad reference)
     bool     _have_pad_ref = false;
 
     bool     _have_origin  = false;
@@ -3836,7 +3869,7 @@ void loop()
         if (s_hil_active) {
             s_est.set_fixed_origin(false, 0, 0);
             const float p = s_hil_pkt.pressure_pa;
-            s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr);
+            s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c);
             POS_PRINT("# HIL pad reference %.1f Pa, origin %s\n",
                       p, s_est.have_origin() ? "set" : "pending GPS");
         } else {
@@ -3848,9 +3881,9 @@ void loop()
             // still taken and the origin is picked up on the first good one.
             GpsFix g;
             const bool have = gps_acquire(&g);
-            s_est.set_pad_reference(p, have ? &g : nullptr);
-            POS_PRINT("# pad reference %.1f Pa, origin %s\n",
-                      p, s_est.have_origin() ? "set" : "pending GPS");
+            s_est.set_pad_reference(p, have ? &g : nullptr, sensor.readTemperature());
+            POS_PRINT("# pad reference %.1f Pa at %.1f C, origin %s\n",
+                      p, s_est.baro_pad_temp_c(), s_est.have_origin() ? "set" : "pending GPS");
         }
     }
     if (s_cal_dirty && !s_hil_active) {
@@ -3911,7 +3944,7 @@ void loop()
             last_p_pa = p;
             if (!s_est.have_pad_reference() && p > 30000.0f && p < 110000.0f) {
                 s_est.set_fixed_origin(false, 0, 0);
-                s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr);
+                s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c);
             }
             if (p > 30000.0f && p < 110000.0f) {
                 h_baro      = s_est.baro_altitude(p);
@@ -3940,8 +3973,9 @@ void loop()
             p > 30000.0f && p < 110000.0f) {
             GpsFix g0;
             const bool have0 = gps_acquire(&g0);
-            s_est.set_pad_reference(p, have0 ? &g0 : nullptr);
-            POS_PRINT("# provisional pad reference %.1f Pa (re-taken at arming)\n", p);
+            s_est.set_pad_reference(p, have0 ? &g0 : nullptr, sensor.readTemperature());
+            POS_PRINT("# provisional pad reference %.1f Pa at %.1f C (re-taken at arming)\n",
+                      p, s_est.baro_pad_temp_c());
         }
         if (p > 30000.0f && p < 110000.0f) {
             h_baro      = s_est.baro_altitude(p);

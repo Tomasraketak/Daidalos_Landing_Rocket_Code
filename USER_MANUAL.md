@@ -168,7 +168,7 @@ sever, nahoru) jeden filtr se stavy **poloha, rychlost, bias akcelerometru**. Pr
 
 | zdroj | osa | poznámka |
 |---|---|---|
-| barometr (50 Hz) | svislá | vztaženo k tlaku na rampě; **při zážehu se mu přestane věřit** (plamen) |
+| barometr (50 Hz) | svislá | vztaženo k tlaku na rampě; **při zážehu se mu přestane věřit** (plamen). Od fw 3.36 se výška počítá s **teplotou vzduchu na rampě** (barometr ji změří ve chvíli reference): `h = (T/0,0065)·(1 − (p/p₀)^0,1903)`. Dřív pevných 15 °C dávalo chybu 5 % na každých 15 K (v 0 °C zážeh o ~2,7 m níž). Raketa na rampě nemá ležet na přímém slunci — ohřátý barometr hlásí vyšší teplotu |
 | GPS (poloha + rychlost) | vodorovné | **zpoždění `pos.gps_latency_ms` (50 ms)**: fix se porovná s tím, kde raketa *byla* |
 | UWB (0–4 kotvy) | vodorovné (+ svislá při 4 kotvách) | kap. 4.3 |
 | **lidar TF-Luna** | svislá | kap. 4.4 |
@@ -796,9 +796,13 @@ python Ground_Visualizer\ground_visualizer.py
 * **Předstartovní procedura — start za 30 s** (záložka START). Tlačítko **▶ ODESLAT: START
   ZA 30 s** se odemkne, až jsou splněny všechny kroky:
   1. spojení čerstvé (paket < 1 s, ≥ 90 % doručeno) — automaticky,
-  2. kontrola před startem bez NO-GO a raketa v IDLE/ARMED — automaticky,
-  3. **PŘÍPRAVA** odeslána (tlačítko ODESLAT u kroku) **a potvrzena raketou** (ACK OK),
-  4. rampa READY, klíč zapnut, kontinuita C1 — automaticky z LoRa sync,
+  2. kontrola před startem bez NO-GO a **raketa ARMED** (RBF vytažen) — automaticky. Od fw 3.36
+     raketa **odmítne odpočet, když není ARMED** (dřív ho přijala i v IDLE a rampa by zapálila
+     motor rakety, která pak neřídí let ani nezažehne přistávací motor),
+  3. **PŘÍPRAVA** odeslána (tlačítko ODESLAT u kroku) **a potvrzena raketou** (ACK OK); s ní
+     odejde i zvolený **kanál rozbušky rampy** (1–3), aby rampa kontrolovala kontinuitu
+     rozbušky, která opravdu odpálí (fw 3.36; dřív šlo v praxi použít jen kanál 1),
+  4. rampa READY, klíč zapnut, kontinuita zvoleného kanálu — automaticky z LoRa sync,
   5. záznam telemetrie běží (tlačítko ZAPNOUT u kroku),
   6. až 8. ruční zaškrtnutí: prostor vyklizen · RBF vytažen a klíč rampy zapnut · souhlas
      vedoucího startu.

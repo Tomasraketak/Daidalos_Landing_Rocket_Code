@@ -426,9 +426,14 @@ def roll_deg_from_quat(q) -> float:
     return math.degrees(math.atan2(R[0][0], R[1][0])) % 360.0
 
 
-def baro_pressure_from_alt(h_m: float, p0_pa: float) -> float:
-    """Exact inverse of Position_MCU's baro_altitude(): h = 44330*(1 - (p/p0)^0.1902949)."""
-    ratio = max(0.05, 1.0 - h_m / 44330.0)
+def baro_pressure_from_alt(h_m: float, p0_pa: float, temp_c: float = 15.0) -> float:
+    """Exact inverse of Position_MCU's baro_altitude() (fw 3.36):
+    h = (T_pad / 0.0065) * (1 - (p/p0)^0.1902949), T_pad = pad air temperature [K].
+    The firmware takes T_pad from the HIL packet's temperature at the pad reference."""
+    if not (-40.0 < temp_c < 60.0):
+        temp_c = 15.0
+    scale = (temp_c + 273.15) / 0.0065
+    ratio = max(0.05, 1.0 - h_m / scale)
     return p0_pa * (ratio ** (1.0 / 0.1902949))
 
 
@@ -1294,7 +1299,7 @@ class HilPlant:
 
         # Barometer @ 50 Hz (every 2nd tick) + always on pad-ref / reset
         baro_fresh = reset_est or set_pad_ref or (self._tick % 2 == 0)
-        p_pa = baro_pressure_from_alt(self.pos[2], c.pad_pressure_pa)
+        p_pa = baro_pressure_from_alt(self.pos[2], c.pad_pressure_pa, c.temp_c)
         if not (reset_est or set_pad_ref):
             p_pa += self._noise(1.5)
         if baro_fresh:
