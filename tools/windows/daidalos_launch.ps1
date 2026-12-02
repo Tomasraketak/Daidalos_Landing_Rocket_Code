@@ -37,6 +37,9 @@ function Fail($msg) {
 $m = [Environment]::GetEnvironmentVariable("Path", "Machine")
 $u = [Environment]::GetEnvironmentVariable("Path", "User")
 $env:Path = "$m;$u"
+# Git for Windows asks "Should I try again? (y/n)" when a file is locked (OneDrive,
+# antivirus); "false" answers no, so the update never hangs on a question.
+$env:GIT_ASK_YESNO = "false"
 
 $cfgFile = Join-Path $AppDir "config.json"
 if (-not (Test-Path $cfgFile)) { Fail "Chybi $cfgFile - spustte nejdriv daidalos_setup.ps1." }
@@ -49,6 +52,11 @@ $online = $true
 function Update-Repo($dir) {
     if (-not (Test-Path (Join-Path $dir ".git"))) { Warn "$dir neni git klon, preskakuji."; return }
     Say "Aktualizuji $dir"
+    # No automatic "git gc" here: with the clone inside OneDrive (Desktop), the
+    # sync client holds .git/objects/xx open and gc's cleanup then stops on
+    # "Deletion of directory '.git/objects/00' failed. Should I try again? (y/n)".
+    git -C $dir config gc.auto 0
+    git -C $dir config maintenance.auto false
     git -C $dir fetch --prune origin
     if ($LASTEXITCODE -ne 0) { Warn "Nelze stahnout (offline?) - pouzivam to, co je na disku."; $script:online = $false; return }
 
