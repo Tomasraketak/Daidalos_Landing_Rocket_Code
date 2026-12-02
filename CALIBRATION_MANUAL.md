@@ -18,7 +18,7 @@ algoritmy fungují. Tady je *čím je nakrmit*.
 3. [Senzory Position MCU (TriSense): gyro, akcelerometr, magnetometr, GPS](#3-senzory-position-mcu)
 4. [Lidar na noze](#4-lidar-na-noze)
 5. [UWB kotvy](#5-uwb-kotvy)
-6. [Serva: TVC, klapka, křidélka, aerokryt](#6-serva)
+6. [Serva: TVC, klapka, křidélka, aerokryt, nohy](#6-serva)
 7. [Elektrika: baterie, proud, kontinuita roznětů](#7-elektrika)
 8. [Vozidlo pro LandSim: hmotnost, těžiště, setrvačnost, křidélka, Cd, aerobrzda](#8-vozidlo-pro-landsim)
 9. [Motor: statický zážeh, tahová křivka, zpoždění roznětu, klapka](#9-motor)
@@ -72,6 +72,7 @@ každým letem, **Z** = zkontrolovat po letu.
 | `srv.fin_us_per_deg` | P | Master | úhloměr | 6.6 | R |
 | znaménka křidélek `srv.fin1..4_sign` | P | Master | **statický test směru** | 6.7 | R |
 | aerokryt `srv.cover_lock_us`, `_unlock_us` | P | Master | ručně v TEST režimu | 6.8 | R |
+| servo nohou `srv.ch_legs`, `srv.legs_stow_us`, `_deploy_us` | P | Master | ručně v TEST režimu | 6.9 | R |
 | dělič baterie `VBAT_DIVIDER` | K | `Master_MCU.ino` | multimetr | 7.1 | 1× |
 | proudové čidlo `ACS712_ZERO_V`, `ACS712_V_PER_A` | K | `Master_MCU.ino` | multimetr / známá zátěž | 7.2 | 1× |
 | práh kontinuity `CONT_THRESHOLD`, `CONT_ACTIVE_HIGH` | K | `Navigation_MCU.ino` | ADC s roznětem / bez | 7.3 | 1× |
@@ -215,7 +216,7 @@ kap. 12, krok 5.
 ## 4. Lidar na noze
 
 Lidar TF-Luna je na vyklápěcí noze. Do výšky se započte až `pos.lidar_delay_ms` po
-přepálení gumičky nohou, jen když jeho hodnota není na stropu rozsahu, a s korekcí na náklon
+příkazu k vysunutí nohou (servo nohou na Masteru, od fw 3.37), jen když jeho hodnota není na stropu rozsahu, a s korekcí na náklon
 rakety a na montážní odchylku (viz `USER_MANUAL.md` kap. 4.4).
 
 ### 4.1 Offset `pos.lidar_offset_m`
@@ -256,11 +257,13 @@ Totéž kolem Z (`tilt_y`). V diagnostice nastavte nalezené hodnoty a ověřte,
 
 ### 4.3 Zpoždění po vyklopení `pos.lidar_delay_ms`
 
-Doba od příkazu PYRO3 (přepálení gumičky) do chvíle, kdy noha **stojí v dorazu a nekmitá**.
+Doba od příkazu k vysunutí nohou (servo nohou → *vysunuto*) do chvíle, kdy noha **stojí
+v dorazu a nekmitá**. Patří do ní i doba, než se servo otočí (u digitálního serva ~0,1–0,2 s
+na 60°).
 
-1. TEST režim, záložka Aktuátory → PYRO3 s gumičkou a nohou (bez motoru!).
-2. Natáčejte kamerou 240 fps, v záběru LED pyro kanálu nebo kontrolka zdroje.
-3. Spočítejte snímky od rozsvícení do ustálení nohy: `t = snímky / 240`.
+1. TEST režim, záložka Aktuátory → karta *Přistávací nohy* → **Složit**, nohy zajistit.
+2. Natáčejte kamerou 240 fps; v záběru noha a servo (nebo LED, kterou rozsvítí stejný klik).
+3. **Vysunout**; spočítejte snímky od prvního pohybu serva do ustálení nohy: `t = snímky / 240`.
 4. `pos.lidar_delay_ms = t + 100 ms rezerva`. Výchozí 500 ms.
 
 Za letu proudí vzduch — noha se může otevírat pomaleji. Kontrola v letovém záznamu: událost
@@ -398,6 +401,29 @@ zajištěný (s rezervou proti vibracím) a jistě uvolněný. *Uložit polohy* 
 konfigurace konzole (JSON, pro ruční testy); **pro let** je přepište do parametrů
 `srv.cover_lock_us` / `srv.cover_unlock_us` (záložka Parametry → Odeslat → Uložit do flash).
 Kontrola: 10× za sebou odjistit pod zátěží pružiny/krytu — pokaždé se uvolní.
+
+### 6.9 Přistávací nohy `srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`
+
+Od fw 3.37 nohy drží a uvolňuje **servo na PCA9685 Masteru**, ne přepalovaná gumička (PYRO3 je
+teď rezerva). Výchozí kanál **13** (vedle křidélek na 9–12); jiný volný je 14 nebo 15 —
+pak změňte `srv.ch_legs` (v tabulce serv záložky Aktuátory, řádek *Nohy*). Kanál 16 na
+desce (GP22) není PCA9685 a letový software ho nepoužívá. Servo musí být **digitální HV**
+jako křidélka (PCA9685 běží na 339 Hz, větev S9–13 je na 2S).
+
+1. TEST režim, záložka Aktuátory → karta **Přistávací nohy**.
+2. **Složit** a posuvníkem najděte polohu, kdy nohy **jistě drží** (s rezervou proti
+   vibracím a rázu při zážehu) → *uložit jako složeno*.
+3. **Vysunout** a najděte polohu, kdy se nohy **jistě uvolní** a servo přitom netlačí do
+   dorazu (nebzučí, neohřívá se) → *uložit jako vysunuto*.
+4. **Zapsat do rakety** (tabulka serv): uloží `srv.legs_stow_us` / `srv.legs_deploy_us`
+   (a `srv.ch_legs`) do flash Masteru.
+5. Kontrola: 10× za sebou Složit → Vysunout s raketou svisle i na boku — pokaždé se všechny
+   nohy uvolní. Kontrola serv (vytažení RBF) u nohou hlásí „připojeno ✓“; servo se při ní
+   pohne o ~50 µs **hlouběji do složené polohy**, nohy se neuvolní.
+
+Master servo nikdy nepustí mimo rozsah *složeno–vysunuto* (± 60 µs). Za letu se nohy
+vysunou jen ve fázích ASCENT…GUIDANCE a pak zůstanou vysunuté i po přistání (až do vypnutí);
+v IDLE (po zapnutí) jsou vždy složené.
 
 ---
 
@@ -660,8 +686,8 @@ let je jeden motor — stejně jako u statických zážehů průměrujte přes v
 
 ### 10.5 Časování
 
-Ze sloupce `events` (bity sekvenceru) a `t_event`: aerokryt má být 0,6 s před zážehem, nohy
-1,5–2,2 s před dosednutím (`USER_MANUAL.md` kap. 5.6), lidar ≤ 0,3 s po nohách. Pokud se
+Ze sloupce `events` (bity sekvenceru) a `t_event`: aerokryt má být 0,6 s před zážehem, příkaz
+k vysunutí nohou 1,5–2,2 s před dosednutím (`USER_MANUAL.md` kap. 5.6), lidar ≤ 0,3 s po nohách. Pokud se
 nohy otevírají pozdě pro vaše nohy, prodlužte `seq.legs_lead_s`.
 
 ---
@@ -672,7 +698,7 @@ nohy otevírají pozdě pro vaše nohy, prodlužte `seq.legs_lead_s`.
 
 1. Elektrika (kap. 7) — bez správného napětí a kontinuity nemá smysl pokračovat.
 2. Akcelerometr a magnetometr (3.2, 3.3) — deska po desce, příklady knihovny.
-3. Serva: střed → strmost → **znaménka** (6.2–6.8).
+3. Serva: střed → strmost → **znaménka** (6.2–6.8), aerokryt a nohy (6.8, 6.9).
 4. Vážení, těžiště, setrvačnost, geometrie (8.1–8.5).
 5. Statický zážeh: tahová křivka, zpoždění roznětu, klapka, detekce tahu (kap. 9).
 6. LandSim: pásmo, odpor křidélek, případně zisky (8.7, 8.8, 12) → odeslat → uložit do flash.

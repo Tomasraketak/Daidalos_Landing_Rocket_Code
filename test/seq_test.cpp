@@ -29,7 +29,6 @@ static ariadna_seq_cfg_t cfg_default()
     c.cover_lead_s = p.v[ARIADNA_P_SEQ_COVER_LEAD];
     c.backup_win_s = p.v[ARIADNA_P_SEQ_BACKUP_WIN];
     c.legs_lead_s  = p.v[ARIADNA_P_SEQ_LEGS_LEAD];
-    c.legs_pulse_s = p.v[ARIADNA_P_SEQ_LEGS_PULSE];
     c.ign_pulse_s  = p.v[ARIADNA_P_SEQ_IGN_PULSE];
     c.legs_h_max_m = p.v[ARIADNA_P_SEQ_LEGS_H_MAX];
     c.cover_en = c.backup_en = c.legs_en = 1;
@@ -38,7 +37,8 @@ static ariadna_seq_cfg_t cfg_default()
 
 struct Timeline {
     // result of one simulated flight, times in ms from the ignition command
-    long cover = -99999, ign1 = -99999, ign2 = -99999, legs_on = -99999, legs_off = -99999;
+    long cover = -99999, ign1 = -99999, ign2 = -99999, legs_on = -99999;
+    bool pyro3 = false;                 // channel 3 went HIGH (it never may: spare)
     long ign1_off = -99999;
     uint8_t events = 0;
 };
@@ -51,7 +51,7 @@ static Timeline run(const ariadna_seq_cfg_t &c, long onset_ms, long td_ms,
     ariadna_seq_t s;
     ariadna_seq_init(&s);
     Timeline r;
-    uint8_t prev[3] = { 0, 0, 0 }, prev_cover = 0;
+    uint8_t prev[3] = { 0, 0, 0 }, prev_cover = 0, prev_legs = 0;
     for (long t = -4000; t <= td_ms + 3000; t += 5) {
         ariadna_seq_in_t in;
         std::memset(&in, 0, sizeof(in));
@@ -70,9 +70,11 @@ static Timeline run(const ariadna_seq_cfg_t &c, long onset_ms, long td_ms,
         if (s.pyro[0] && !prev[0]) r.ign1 = t;
         if (!s.pyro[0] && prev[0]) r.ign1_off = t;
         if (s.pyro[1] && !prev[1]) r.ign2 = t;
-        if (s.pyro[2] && !prev[2]) r.legs_on = t;
-        if (!s.pyro[2] && prev[2]) r.legs_off = t;
+        if (s.legs_open && !prev_legs) r.legs_on = t;
+        if (s.legs_open < prev_legs) r.legs_on = -88888;      // a latch must never drop
+        if (s.pyro[2]) r.pyro3 = true;
         prev_cover = s.cover_open;
+        prev_legs  = s.legs_open;
         std::memcpy(prev, s.pyro, 3);
     }
     r.events = s.events;
@@ -89,8 +91,8 @@ static void test_sequence()
     CHECK(r.ign1 == 0, "PYRO1 at the ignition command");
     CHECK(r.ign1_off >= 595 && r.ign1_off <= 605, "PYRO1 pulse length");
     CHECK(r.ign2 == -99999, "no backup when thrust is felt inside the window");
-    CHECK(r.legs_on >= 2700 - 1705 && r.legs_on <= 2700 - 1695, "PYRO3 1.7 s before touchdown");
-    CHECK(r.legs_off - r.legs_on >= 500, "PYRO3 held at least 500 ms");
+    CHECK(r.legs_on >= 2700 - 1705 && r.legs_on <= 2700 - 1695, "leg servo 1.7 s before touchdown");
+    CHECK(!r.pyro3, "PYRO 3 is a spare: the sequencer never fires it");
     CHECK((r.events & (ARIADNA_EV_COVER | ARIADNA_EV_IGN1 | ARIADNA_EV_THRUST | ARIADNA_EV_LEGS |
                        ARIADNA_EV_TOUCHDOWN | ARIADNA_EV_APOGEE)) ==
           (ARIADNA_EV_COVER | ARIADNA_EV_IGN1 | ARIADNA_EV_THRUST | ARIADNA_EV_LEGS |
@@ -116,20 +118,22 @@ static void test_sequence()
     CHECK(r.ign2 == -99999, "backup disabled");
     c = cfg_default();
 
-    // ---- not armed: the cover still opens (a servo), no channel fires
+    // ---- not armed: the cover and the legs still go (servos), no channel fires
     r = run(c, 80, 2700, false);
     CHECK(r.cover >= -605 && r.cover <= -595, "cover is not behind the pyro permit");
-    CHECK(r.ign1 == -99999 && r.ign2 == -99999 && r.legs_on == -99999, "nothing fires unarmed");
+    CHECK(r.legs_on >= 2700 - 1705 && r.legs_on <= 2700 - 1695, "legs are not behind the pyro permit");
+    CHECK(r.ign1 == -99999 && r.ign2 == -99999 && !r.pyro3, "nothing fires unarmed");
 
-    // ---- arming withdrawn mid-pulse cuts the current at once
+    // ---- arming withdrawn mid-pulse cuts the current at once; legs still go
     r = run(c, 80, 2700, true, 300);
     CHECK(r.ign1 == 0 && r.ign1_off >= 300 && r.ign1_off <= 305, "permit loss cuts PYRO1");
-    CHECK(r.legs_on == -99999, "nothing fires after the permit is lost");
+    CHECK(r.legs_on >= 2700 - 1705 && r.legs_on <= 2700 - 1695, "legs deploy after the permit is lost");
+    CHECK(!r.pyro3, "PYRO 3 never fires after the permit is lost");
 
     // ---- no valid countdown: the cover opens at the command, legs go late
     r = run(c, 80, 2700, true, -1, false);
     CHECK(r.cover == 0, "cover opens with the command when the countdown was never valid");
-    CHECK(r.legs_on > 0 && r.legs_on < 2700, "legs fire in the burn without a countdown");
+    CHECK(r.legs_on > 0 && r.legs_on < 2700, "legs deploy in the burn without a countdown");
 
     // ---- the leg release is refused high up, whatever the countdown says
     {
@@ -140,30 +144,29 @@ static void test_sequence()
         in.permit = 1; in.phase = DG_PHASE_DESCENT;
         in.t_to_ignition = 5.0f; in.t_to_touchdown = 1.0f; in.h = 150.0f;
         for (int i = 0; i < 100; i++) ariadna_seq_step(&s, &c, &in, 1000 + 5 * i);
-        CHECK(!s.pyro[2], "legs refused above legs_h_max");
+        CHECK(!s.legs_open && !(s.events & ARIADNA_EV_LEGS), "legs refused above legs_h_max");
         // ... and nothing at all happens on the ground or going up
         ariadna_seq_init(&s);
         in.h = 2.0f; in.t_to_touchdown = 0.5f; in.t_to_ignition = 0.1f; in.ignite = 1;
         in.phase = DG_PHASE_IDLE;
         for (int i = 0; i < 100; i++) ariadna_seq_step(&s, &c, &in, 1000 + 5 * i);
-        CHECK(!s.pyro[0] && !s.pyro[1] && !s.pyro[2] && !s.cover_open, "inert in IDLE");
+        CHECK(!s.pyro[0] && !s.pyro[1] && !s.pyro[2] && !s.cover_open && !s.legs_open, "inert in IDLE");
         in.phase = DG_PHASE_ASCENT;
         for (int i = 0; i < 100; i++) ariadna_seq_step(&s, &c, &in, 1000 + 5 * i);
-        CHECK(!s.pyro[0] && !s.pyro[1] && !s.pyro[2] && !s.cover_open, "inert in ASCENT");
+        CHECK(!s.pyro[0] && !s.pyro[1] && !s.pyro[2] && !s.cover_open && !s.legs_open, "inert in ASCENT");
     }
 
-    // ---- a leg pulse shorter than 0.5 s cannot be configured
-    c.legs_pulse_s = 0.1f;
+    // ---- legs disabled
+    c.legs_en = 0;
     r = run(c, 80, 2700);
-    CHECK(r.legs_off - r.legs_on >= 500, "leg pulse floor of 500 ms");
+    CHECK(r.legs_on == -99999 && !(r.events & ARIADNA_EV_LEGS), "legs disabled");
     c = cfg_default();
 
     // ---- other timings are honoured
-    c.cover_lead_s = 1.0f; c.legs_lead_s = 1.0f; c.legs_pulse_s = 0.8f; c.backup_win_s = 0.3f;
+    c.cover_lead_s = 1.0f; c.legs_lead_s = 1.0f; c.backup_win_s = 0.3f;
     r = run(c, -1, 2700);
     CHECK(r.cover >= -1005 && r.cover <= -995, "configurable cover lead");
     CHECK(r.legs_on >= 1695 && r.legs_on <= 1705, "configurable legs lead");
-    CHECK(r.legs_off - r.legs_on >= 800 && r.legs_off - r.legs_on <= 810, "configurable legs pulse");
     CHECK(r.ign2 >= 300 && r.ign2 <= 305, "configurable backup window");
 
     // phases are numerically the guidance module's
@@ -240,14 +243,30 @@ static void test_params()
     CHECK(p.v[ARIADNA_P_SEQ_COVER_LEAD] == 0.60f, "aerocover lead default 0.6 s");
     CHECK(p.v[ARIADNA_P_SEQ_BACKUP_WIN] == 0.15f, "backup window default 150 ms");
     CHECK(p.v[ARIADNA_P_SEQ_LEGS_LEAD] == 1.70f, "legs lead default 1.7 s");
-    CHECK(p.v[ARIADNA_P_SEQ_LEGS_PULSE] == 0.50f, "legs pulse default 0.5 s");
-    CHECK(ARIADNA_PARAM_INFO[ARIADNA_P_SEQ_LEGS_PULSE].lo >= 0.5f, "legs pulse cannot go below 0.5 s");
+    CHECK(!ariadna_param_find(3), "id 3 (seq.legs_pulse_s) retired: the legs are a servo");
+    CHECK(p.v[ARIADNA_P_SRV_CH_LEGS] == 13.0f, "leg servo on PCA9685 channel 13 by default");
+    {
+        // the default servo map: nine different channels
+        uint16_t used = 0; bool distinct = true;
+        const uint8_t ids[9] = { ARIADNA_P_SRV_CH_TVC_X, ARIADNA_P_SRV_CH_TVC_Y, ARIADNA_P_SRV_CH_CLAMP,
+                                 ARIADNA_P_SRV_CH_COVER, ARIADNA_P_SRV_CH_FIN1, ARIADNA_P_SRV_CH_FIN2,
+                                 ARIADNA_P_SRV_CH_FIN3, ARIADNA_P_SRV_CH_FIN4, ARIADNA_P_SRV_CH_LEGS };
+        for (uint8_t id : ids) {
+            const int ch = (int)p.v[id];
+            if (used & (1u << ch)) distinct = false;
+            used = (uint16_t)(used | (1u << ch));
+        }
+        CHECK(distinct, "default servo channels are all different");
+    }
+    CHECK(p.v[ARIADNA_P_SRV_LEGS_STOW] != p.v[ARIADNA_P_SRV_LEGS_DEPLOY], "leg stow and deploy differ");
+    CHECK(ARIADNA_PARAM_ID_MAX_V7 == 229 && ARIADNA_P_SRV_CH_LEGS >= ARIADNA_PARAM_ID_MAX_V7,
+          "a layout-7 image cannot carry the leg servo parameters");
     CHECK(p.v[ARIADNA_P_POS_GPS_LATENCY] == 50.0f, "GPS latency default 50 ms");
 
     // set: clamped, NaN refused, unknown id refused
     CHECK(ariadna_param_set(&p, ARIADNA_P_SEQ_COVER_LEAD, 99.0f) && p.v[ARIADNA_P_SEQ_COVER_LEAD] == 5.0f,
           "set clamps to the maximum");
-    CHECK(ariadna_param_set(&p, ARIADNA_P_SEQ_LEGS_PULSE, 0.1f) && p.v[ARIADNA_P_SEQ_LEGS_PULSE] == 0.5f,
+    CHECK(ariadna_param_set(&p, ARIADNA_P_SEQ_LEGS_LEAD, 0.1f) && p.v[ARIADNA_P_SEQ_LEGS_LEAD] == 0.3f,
           "set clamps to the minimum");
     CHECK(!ariadna_param_set(&p, ARIADNA_P_G_WN_TVC, NAN), "NaN refused");
     CHECK(!ariadna_param_set(&p, 92, 1.0f), "unknown id refused");

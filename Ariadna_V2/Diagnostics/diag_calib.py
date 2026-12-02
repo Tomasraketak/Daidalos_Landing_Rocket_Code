@@ -49,9 +49,11 @@ from PyQt6 import QtCore, QtWidgets
 
 from actuator_gui import button, label, Card
 
-# Order of the Master's SRVCHK res[] / ma[]: channel order 5..12 (fw 3.28).
+# Order of the Master's SRVCHK res[] / ma[]: default channel order 5..13 (fw 3.37:
+# the landing-leg servo is the ninth). A fw < 3.37 Master sends eight.
 SERVO_NAMES = ["TVC X (k. 5)", "TVC Y (k. 6)", "Klapka (k. 7)", "Aerokryt (k. 8)",
-               "Křidélko 1 (k. 9)", "Křidélko 2 (k. 10)", "Křidélko 3 (k. 11)", "Křidélko 4 (k. 12)"]
+               "Křidélko 1 (k. 9)", "Křidélko 2 (k. 10)", "Křidélko 3 (k. 11)", "Křidélko 4 (k. 12)",
+               "Nohy (k. 13)"]
 
 
 # ============================================================================
@@ -215,7 +217,7 @@ class CalibTab(QtWidgets.QWidget):
         self.srv_table.setHorizontalHeaderLabels(["Servo", "Nárůst proudu", "Výsledek"])
         self.srv_table.verticalHeader().setVisible(False)
         self.srv_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
-        self.srv_table.setMinimumHeight(290)
+        self.srv_table.setMinimumHeight(320)
         for i, n in enumerate(SERVO_NAMES):
             for c_, txt in enumerate((n, "—", "—")):
                 self.srv_table.setItem(i, c_, QtWidgets.QTableWidgetItem(txt))
@@ -313,7 +315,8 @@ class CalibTab(QtWidgets.QWidget):
             it.setForeground(QtCore.Qt.GlobalColor.green if r == 1 else
                              (QtCore.Qt.GlobalColor.red if r == 2 else QtCore.Qt.GlobalColor.gray))
         if d.get("run"):
-            self.srv_lbl.setText(f"Probíhá… servo {d.get('ch', 0) + 1}/8 (práh {d.get('thr', 0):.0f} mA)")
+            self.srv_lbl.setText(f"Probíhá… servo {d.get('ch', 0) + 1}/{len(res) or len(SERVO_NAMES)} "
+                                 f"(práh {d.get('thr', 0):.0f} mA)")
         else:
             bad = [SERVO_NAMES[i] for i, r in enumerate(res) if r == 2]
             self.srv_lbl.setText(("Nereaguje: " + ", ".join(bad)) if bad else

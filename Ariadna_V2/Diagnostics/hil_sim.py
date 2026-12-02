@@ -61,6 +61,7 @@ ACT_IGNITE = 1 << 1
 ACT_FINS_LIVE = 1 << 2
 ACT_TVC_PARK = 1 << 3
 ACT_COVER_OPEN = 1 << 4
+ACT_LEGS_OPEN = 1 << 5     # fw 3.37: the landing legs are a servo on the Master
 
 # ariadna_link.h ARIADNA_MST_*
 MST_ARMED = 1 << 0
@@ -576,6 +577,7 @@ class HwFeedback:
     pyro_active: int = 0
     pyro_fired: int = 0
     cover_open: int = 0
+    legs_open: int = 0
     est_p: tuple[float, float, float] = (0.0, 0.0, 0.0)
     est_v: tuple[float, float, float] = (0.0, 0.0, 0.0)
     est_q: tuple[float, float, float, float] = (0.7071, -0.7071, 0.0, 0.0)
@@ -583,7 +585,7 @@ class HwFeedback:
     clamp: float = 1.0
     fin_deg: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     act_flags: int = 0
-    servo_us: tuple[int, ...] = (1500, 1500, 2000, 1100, 1500, 1500, 1500, 1500)
+    servo_us: tuple[int, ...] = (1500, 1500, 2000, 1100, 1500, 1500, 1500, 1500, 1200)
     h_ign: float = 0.0
     thr_est: float = 0.0
     k_plan: float = 1.0
@@ -599,7 +601,9 @@ class HwFeedback:
         q = d.get("q") or [0.7071, -0.7071, 0.0, 0.0]
         tvc = d.get("tvc") or [0.0, 0.0]
         fin = d.get("fin") or [0.0, 0.0, 0.0, 0.0]
-        us = d.get("us") or [1500, 1500, 2000, 1100, 1500, 1500, 1500, 1500]
+        us = list(d.get("us") or [1500, 1500, 2000, 1100, 1500, 1500, 1500, 1500])
+        if len(us) < 9:
+            us.append(0)                   # fw < 3.37: no leg servo
         return cls(
             rx_time=rx_time,
             t_ms=int(d.get("t", 0)),
@@ -610,6 +614,7 @@ class HwFeedback:
             pyro_active=int(d.get("pa", 0)),
             pyro_fired=int(d.get("pf", 0)),
             cover_open=int(d.get("cov", 0)),
+            legs_open=int(d.get("leg", 0)),
             est_p=(float(p[0]), float(p[1]), float(p[2])),
             est_v=(float(v[0]), float(v[1]), float(v[2])),
             est_q=(float(q[0]), float(q[1]), float(q[2]), float(q[3])),
@@ -617,7 +622,7 @@ class HwFeedback:
             clamp=float(d.get("cl", 1.0)),
             fin_deg=(float(fin[0]), float(fin[1]), float(fin[2]), float(fin[3])),
             act_flags=int(d.get("afl", 0)),
-            servo_us=tuple(int(x) for x in us[:8]),
+            servo_us=tuple(int(x) for x in us[:9]),
             h_ign=float(d.get("hign", 0.0)),
             thr_est=float(d.get("thr", 0.0)),
             k_plan=float(d.get("k", 1.0)),
@@ -674,6 +679,7 @@ class ReferenceGuidance:
         self.last_plan_t = -1.0
         self.events = 0
         self.cover_open = 0
+        self.legs_open = 0
         self.pyro_fired = 0
         self.pyro_active = 0
         self.pyro_t_on = [-1.0, -1.0, -1.0]
@@ -901,10 +907,9 @@ class ReferenceGuidance:
                 self.last_plan_t = t
             else:
                 self.t_to_td = max(0.0, self.t_to_td - dt)
-            if not (self.events & EV_LEGS) and h <= 45.0 and 0.0 <= self.t_to_td <= 1.7:
+            if not self.legs_open and h <= 45.0 and 0.0 <= self.t_to_td <= 1.7:
+                self.legs_open = 1                 # leg servo, not a pyro (fw 3.37)
                 self.events |= EV_LEGS
-                self.pyro_fired |= 0x04
-                self.pyro_t_on[2] = t
             if h <= 0.25 and vz > -0.5:
                 self.phase = 5
                 self.events |= EV_TOUCHDOWN
@@ -912,8 +917,8 @@ class ReferenceGuidance:
         # Update pyro active pulse levels (inhibited unless pyro_permitted)
         self.pyro_active = 0
         if pyro_permitted:
-            durs = (0.35, 0.35, 0.60)
-            for ch in range(3):
+            durs = (0.35, 0.35, 0.0)               # channel 3: spare since fw 3.37
+            for ch in range(2):
                 if self.pyro_t_on[ch] >= 0.0 and (t - self.pyro_t_on[ch]) < durs[ch]:
                     self.pyro_active |= (1 << ch)
 
@@ -1032,6 +1037,8 @@ class ReferenceGuidance:
             afl |= ACT_IGNITE
         if self.cover_open:
             afl |= ACT_COVER_OPEN
+        if self.legs_open:
+            afl |= ACT_LEGS_OPEN
         if self.phase != 4:
             afl |= ACT_TVC_PARK
 
@@ -1044,6 +1051,7 @@ class ReferenceGuidance:
             "pyro_active": self.pyro_active,
             "pyro_fired": self.pyro_fired,
             "cover_open": self.cover_open,
+            "legs_open": self.legs_open,
             "tvc_deg": self.tvc_deg,
             "clamp": self.k_act,
             "fin_deg": self.fin_deg,
@@ -1711,7 +1719,7 @@ CSV_COLUMNS = [
     "in_uwb0_cm", "in_uwb1_cm", "in_uwb2_cm", "in_uwb3_cm", "in_flags",
     # Hardware estimated state & mission/guidance telemetry from Master H line
     "hw_t_ms", "mst_state", "nav_phase", "mst_flags", "nav_events",
-    "pyro_active", "pyro_fired", "cover_open",
+    "pyro_active", "pyro_fired", "cover_open", "legs_open",
     "est_px", "est_py", "est_pz", "est_vx", "est_vy", "est_vz",
     "est_qw", "est_qx", "est_qy", "est_qz", "est_tilt_deg",
     "h_ign_m", "thr_est_N", "k_plan", "t_to_ign_s", "t_to_td_s",
@@ -1720,7 +1728,7 @@ CSV_COLUMNS = [
     "cmd_tvc_x_deg", "cmd_tvc_y_deg", "cmd_clamp",
     "cmd_fin0_deg", "cmd_fin1_deg", "cmd_fin2_deg", "cmd_fin3_deg", "act_flags",
     "us_tvc_x", "us_tvc_y", "us_clamp", "us_cover",
-    "us_fin0", "us_fin1", "us_fin2", "us_fin3",
+    "us_fin0", "us_fin1", "us_fin2", "us_fin3", "us_legs",
 ]
 
 
@@ -1764,7 +1772,7 @@ class HilRecorder:
         true_tilt = tilt_deg_from_quat(plant.q)
         true_roll = roll_deg_from_quat(plant.q)
         est_tilt = tilt_deg_from_quat(h.est_q)
-        us = h.servo_us if len(h.servo_us) >= 8 else (0,) * 8
+        us = tuple(h.servo_us) + (0,) * max(0, 9 - len(h.servo_us))
         self.rows.append([
             round(plant.t, 4), plant.phase,
             round(plant.pos[0], 4), round(plant.pos[1], 4), round(plant.pos[2], 4),
@@ -1781,7 +1789,7 @@ class HilRecorder:
             sample.uwb_range_cm[0], sample.uwb_range_cm[1], sample.uwb_range_cm[2], sample.uwb_range_cm[3],
             sample.flags,
             h.t_ms, h.mst_state, h.nav_phase, h.mst_flags, h.nav_events,
-            h.pyro_active, h.pyro_fired, h.cover_open,
+            h.pyro_active, h.pyro_fired, h.cover_open, h.legs_open,
             round(h.est_p[0], 3), round(h.est_p[1], 3), round(h.est_p[2], 3),
             round(h.est_v[0], 3), round(h.est_v[1], 3), round(h.est_v[2], 3),
             round(h.est_q[0], 5), round(h.est_q[1], 5), round(h.est_q[2], 5), round(h.est_q[3], 5),
@@ -1792,7 +1800,7 @@ class HilRecorder:
             round(h.tvc_deg[0], 3), round(h.tvc_deg[1], 3), round(h.clamp, 3),
             round(h.fin_deg[0], 2), round(h.fin_deg[1], 2), round(h.fin_deg[2], 2), round(h.fin_deg[3], 2),
             h.act_flags,
-            us[0], us[1], us[2], us[3], us[4], us[5], us[6], us[7],
+            us[0], us[1], us[2], us[3], us[4], us[5], us[6], us[7], us[8],
         ])
 
     def save_csv(self, path: str) -> str:
@@ -1850,7 +1858,7 @@ class HilRecorder:
             s.pyro_fired_mask |= int(r[idx["pyro_fired"]])
             if int(r[idx["cover_open"]]):
                 s.cover_opened = True
-            if ev & EV_LEGS:
+            if (ev & EV_LEGS) or int(r[idx["legs_open"]]):
                 s.legs_fired = True
             hi = float(r[idx["h_ign_m"]])
             if hi > 0.0:

@@ -10,9 +10,13 @@
 //    PYRO 2       backup igniter, fired only if the flight computer has
 //                 NOT felt the motor light - no bump in axial acceleration
 //                 at the command or within seq.backup_win_s (150 ms) of it.
-//    PYRO 3       burns the band that holds the landing legs, fired
-//                 seq.legs_lead_s (1.7 s) before the PLANNED touchdown and
-//                 held for at least seq.legs_pulse_s (0.5 s).
+//    LANDING LEGS released seq.legs_lead_s (1.7 s) before the PLANNED
+//                 touchdown. A servo on the Master's PCA9685 (srv.ch_legs,
+//                 default channel 13) turns to its deploy position; this
+//                 module only raises the request, as for the aerocover.
+//                 (Until fw 3.37 the legs were held by a band burnt through
+//                 by PYRO 3. PYRO 3 is now a spare: the sequencer never
+//                 fires it.)
 //
 //  The guidance module supplies the two countdowns (time to the ignition
 //  command, time to touchdown), the ignition command itself and "thrust
@@ -25,6 +29,9 @@
 //    * `permit` false (the vehicle is not armed) drops every pyro level at
 //      once and cancels the pulse; it does not resume when permit returns.
 //    * Each channel fires at most ONCE per flight.
+//    * The two servo requests (aerocover, legs) are NOT behind the pyro
+//      permit - a vehicle whose arming was withdrawn still wants its legs -
+//      but the Master honours them only in flight (ASCENT..GUIDANCE).
 //    * The leg release is refused above seq.legs_h_max_m, so a countdown
 //      that is wrong by ten seconds cannot drop the legs at apogee.
 // =====================================================================
@@ -40,7 +47,7 @@
 #define ARIADNA_EV_IGN1       (1u << 2)   // main igniter fired
 #define ARIADNA_EV_THRUST     (1u << 3)   // thrust onset felt
 #define ARIADNA_EV_IGN2       (1u << 4)   // backup igniter fired
-#define ARIADNA_EV_LEGS       (1u << 5)   // leg release fired
+#define ARIADNA_EV_LEGS       (1u << 5)   // leg release requested (servo)
 #define ARIADNA_EV_LIDAR      (1u << 6)   // altitude is lidar referenced
 #define ARIADNA_EV_TOUCHDOWN  (1u << 7)
 
@@ -54,7 +61,6 @@ typedef struct {
     float cover_lead_s;
     float backup_win_s;
     float legs_lead_s;
-    float legs_pulse_s;
     float ign_pulse_s;
     float legs_h_max_m;
     uint8_t cover_en, backup_en, legs_en;
@@ -73,7 +79,8 @@ typedef struct {
 typedef struct {
     // outputs
     uint8_t  cover_open;       // latched request to the Master
-    uint8_t  pyro[3];          // output levels, channel 1..3
+    uint8_t  legs_open;        // latched request to the Master (leg servo)
+    uint8_t  pyro[3];          // output levels, channel 1..3 (3 is a spare: always 0)
     uint8_t  events;           // ARIADNA_EV_* seen so far
     // internal
     uint8_t  fired[3];
@@ -123,6 +130,20 @@ static inline void ariadna_seq_step(ariadna_seq_t *s, const ariadna_seq_cfg_t *c
         }
     }
 
+    // ---- landing legs: a servo too, so not behind the pyro permit ----
+    if (c->legs_en && !s->legs_open && flying && in->h <= c->legs_h_max_m) {
+        const uint8_t due = (in->t_to_touchdown >= 0.0f &&
+                             in->t_to_touchdown <= c->legs_lead_s);
+        // No valid countdown during the burn and the ground is close:
+        // the legs go anyway.
+        const uint8_t late = (in->phase == ARIADNA_SEQ_PH_BURN &&
+                              in->t_to_touchdown < 0.0f && in->h < 10.0f);
+        if (due || late) {
+            s->legs_open = 1;
+            s->events |= ARIADNA_EV_LEGS;
+        }
+    }
+
     // ---- withdrawn arming: everything off, pulses cancelled ----
     if (!in->permit) {
         s->pyro[0] = s->pyro[1] = s->pyro[2] = 0;
@@ -150,24 +171,11 @@ static inline void ariadna_seq_step(ariadna_seq_t *s, const ariadna_seq_cfg_t *c
         ariadna_seq__fire(s, 1, now_ms, ARIADNA_EV_IGN2);
     }
 
-    // ---- leg release ----
-    if (c->legs_en && !s->fired[2] && flying && in->h <= c->legs_h_max_m) {
-        const uint8_t due = (in->t_to_touchdown >= 0.0f &&
-                             in->t_to_touchdown <= c->legs_lead_s);
-        // No valid countdown during the burn and the ground is close:
-        // the legs go anyway.
-        const uint8_t late = (in->phase == ARIADNA_SEQ_PH_BURN &&
-                              in->t_to_touchdown < 0.0f && in->h < 10.0f);
-        if (due || late) ariadna_seq__fire(s, 2, now_ms, ARIADNA_EV_LEGS);
-    }
-
     // ---- end the pulses on time ----
-    const float legs_s = c->legs_pulse_s < 0.5f ? 0.5f : c->legs_pulse_s;   // never shorter
-    const uint32_t dur_ms[3] = { (uint32_t)(c->ign_pulse_s * 1000.0f),
-                                 (uint32_t)(c->ign_pulse_s * 1000.0f),
-                                 (uint32_t)(legs_s * 1000.0f) };
-    for (uint8_t i = 0; i < 3; i++)
-        if (s->pyro[i] && (uint32_t)(now_ms - s->t_on_ms[i]) >= dur_ms[i]) s->pyro[i] = 0;
+    const uint32_t ign_ms = (uint32_t)(c->ign_pulse_s * 1000.0f);
+    for (uint8_t i = 0; i < 2; i++)
+        if (s->pyro[i] && (uint32_t)(now_ms - s->t_on_ms[i]) >= ign_ms) s->pyro[i] = 0;
+    s->pyro[2] = 0;                       // channel 3: spare, never fired here
 }
 
 #endif // ARIADNA_SEQ_H

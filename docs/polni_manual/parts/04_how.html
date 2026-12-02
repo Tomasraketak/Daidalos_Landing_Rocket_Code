@@ -75,8 +75,8 @@
 <tr><td>Aerokryt (servo 8)</td><td>0,6 s před příkazem k zážehu; Master ho drží odjištěný do přistání; jen za letu</td></tr>
 <tr><td>PYRO1 hlavní</td><td>v okamžiku příkazu, pulz 0,6 s</td></tr>
 <tr><td>PYRO2 záložní</td><td>jen když do 150 ms po příkazu není skok zrychlení ≥ 4 m/s²</td></tr>
-<tr><td>PYRO3 nohy</td><td>1,7 s před plánovaným dosednutím, ≥ 0,5 s, nikdy nad <code>seq.legs_h_max_m</code>; bez platného odpočtu pod 10 m</td></tr>
-<tr><td>Lidar</td><td>započte se 500 ms po PYRO3 (noha dopadne do dorazu)</td></tr>
+<tr><td>Nohy (servo)</td><td>1,7 s před plánovaným dosednutím Master pootočí servo nohou (kanál 13) do <i>vysunuto</i>; nikdy nad <code>seq.legs_h_max_m</code>; bez platného odpočtu pod 10 m; jen za letu, pak drží až do vypnutí. PYRO3 = rezerva</td></tr>
+<tr><td>Lidar</td><td>započte se 500 ms po příkazu k vysunutí nohou (servo se otočí, noha dopadne do dorazu)</td></tr>
 </table>
 </div>
 </div>

@@ -130,6 +130,7 @@ def check_c_parity() -> None:
         (link_src, "ARIADNA_ACT_FINS_LIVE", hs.ACT_FINS_LIVE),
         (link_src, "ARIADNA_ACT_TVC_PARK", hs.ACT_TVC_PARK),
         (link_src, "ARIADNA_ACT_COVER_OPEN", hs.ACT_COVER_OPEN),
+        (link_src, "ARIADNA_ACT_LEGS_OPEN", hs.ACT_LEGS_OPEN),
         (hil_src, "ARIADNA_HIL_TIMEOUT_MS", hs.HIL_TIMEOUT_MS),
         (hil_src, "ARIADNA_HIL_BARO_FRESH", hs.HIL_FLAG_BARO_FRESH),
         (hil_src, "ARIADNA_HIL_GPS_FRESH", hs.HIL_FLAG_GPS_FRESH),
@@ -271,6 +272,7 @@ def check_sim_and_csv() -> None:
             "pa": out["pyro_active"],
             "pf": out["pyro_fired"],
             "cov": out["cover_open"],
+            "leg": out["legs_open"],
             "p": list(plant.pos),
             "v": list(plant.vel),
             "q": list(plant.q),
@@ -283,6 +285,7 @@ def check_sim_and_csv() -> None:
                 int(round(1100 + out["clamp"] * 800)), 1900 if out["cover_open"] else 1100,
                 int(round(1500 + fin[0] * 10)), int(round(1500 + fin[1] * 10)),
                 int(round(1500 + fin[2] * 10)), int(round(1500 + fin[3] * 10)),
+                1800 if out["legs_open"] else 1200,
             ],
             "hign": out["h_ign"],
             "thr": out["thr_est"],
@@ -305,6 +308,8 @@ def check_sim_and_csv() -> None:
     check(summ.td_tilt_deg <= 8.0, f"touchdown tilt {summ.td_tilt_deg:.2f} deg too large")
     check(summ.cover_opened, "aerocover did not open during HIL flight")
     check(summ.legs_fired, "landing legs event not fired during HIL flight")
+    check(any(int(r[hs.CSV_COLUMNS.index("legs_open")]) for r in rec.rows), "leg servo never deployed")
+    check(any(int(r[hs.CSV_COLUMNS.index("us_legs")]) == 1800 for r in rec.rows), "leg servo pulse never at deploy")
     check(summ.events_seen & hs.EV_IGN1, "ignition 1 event not seen")
     check(pyro_active_ever == 0, f"pyro_active was non-zero ({pyro_active_ever}) with pyro_permitted=False")
     check(summ.max_fin_deg > 1.0, f"fins never moved (max_fin_deg={summ.max_fin_deg:.2f})")
@@ -336,15 +341,18 @@ def check_sim_and_csv() -> None:
     p_live = hs.HilPlant(hs.HilConfig(mode="open", target_apogee_m=120.0, sensor_noise=False))
     p_live.launch()
     live_pa = 0
+    live_afl = 0
     for _ in range(3500):
         p_live.step(dt)
         out = g_live.step(p_live.t, dt, p_live.pos, p_live.vel, p_live.b, p_live.g, p_live.w,
                           p_live.a_axial, pyro_permitted=True)
         live_pa |= out["pyro_active"]
+        live_afl |= out["act_flags"]
         if p_live.phase == "LANDED":
             break
     check(bool(live_pa & 0x01), "live pyro mode did not energize PYRO1 (igniter)")
-    check(bool(live_pa & 0x04), "live pyro mode did not energize PYRO3 (legs)")
+    check(not (live_pa & 0x04), "PYRO3 is a spare since fw 3.37: the sequence must never energize it")
+    check(bool(live_afl & hs.ACT_LEGS_OPEN), "live mode never asked the Master for the legs (ACT_LEGS_OPEN)")
 
 
 def main() -> int:

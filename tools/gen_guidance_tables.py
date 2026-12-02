@@ -36,7 +36,8 @@ after any change to the vehicle in the simulation (mass, motor, fins, gates,
 igniter pad) and then `cd test && make check`.
 
 The landing vehicle has no D9 booster channel (PYRO1 igniter, PYRO2 backup
-igniter, PYRO3 leg release), so everything is generated with n_boosters = 0.
+igniter, PYRO3 spare - the legs are a servo since fw 3.37), so everything is
+generated with n_boosters = 0.
 """
 import argparse
 import json

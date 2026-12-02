@@ -256,8 +256,8 @@ class ServoCfg:
     max_us: int
     reverse: bool = False
     us_per_deg: float = 10.0
-    lock_us: int | None = None     # aerocover only
-    unlock_us: int | None = None
+    lock_us: int | None = None     # two-position servos only: aerocover locked / legs stowed
+    unlock_us: int | None = None   # ... aerocover unlocked / legs deployed
 
     def clamp(self, us: float) -> int:
         return int(round(min(max(us, self.min_us), self.max_us)))
@@ -278,10 +278,10 @@ class ServoCfg:
         return -d if self.reverse else d
 
 
-# PCA9685 channels as wired on Daidalos (Master_MCU.ino, fw 3.28): the
-# eight flight servos are on 5..12. The rest have no job in flight and are
-# driven only from the GUI's "Volné kanály" card.
-FLIGHT_CHANNELS = range(5, 13)
+# PCA9685 channels as wired on Daidalos (Master_MCU.ino, fw 3.37): the
+# nine flight servos are on 5..13 (13 = landing legs). The rest have no job
+# in flight and are driven only from the GUI's "Volné kanály" card.
+FLIGHT_CHANNELS = range(5, 14)
 AUX_CHANNELS = tuple(ch for ch in range(16) if ch not in FLIGHT_CHANNELS)
 AUX_KEYS = tuple(f"aux_ch{ch}" for ch in AUX_CHANNELS)
 
@@ -298,6 +298,7 @@ def default_servos() -> list[ServoCfg]:
         ServoCfg("fin2", "Křidélko 2", 10, 1200, 1500, 1800),
         ServoCfg("fin3", "Křidélko 3", 11, 1200, 1500, 1800),
         ServoCfg("fin4", "Křidélko 4", 12, 1200, 1500, 1800),
+        ServoCfg("legs", "Nohy", 13, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
     ] + [ServoCfg(f"aux_ch{ch}", f"Volný {ch}", ch, 1000, 1500, 2000) for ch in AUX_CHANNELS]
 
 
@@ -893,7 +894,7 @@ REJECT = {0: "", 1: "není aktivováno", 2: "špatný kanál", 3: "jiný kanál 
           4: "ztráta spojení s Masterem", 5: "neznámý příkaz"}
 PYRO_NAMES = ["Kanál 1 · přistávací motor", "Kanál 2 · záložní zapalovač", "Kanál 3 · rezerva"]
 CFG_COLS = ["Servo", "Kanál", "Min µs", "Střed µs", "Max µs", "Reverz", "µs / °",
-            "Zajištěno µs", "Odjištěno µs", "Deska"]
+            "Drží µs", "Uvolní µs", "Deska"]
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -944,6 +945,7 @@ class MainWindow(QtWidgets.QMainWindow):
         right = QtWidgets.QVBoxLayout()
         right.setSpacing(16)
         right.addWidget(self._build_cover())
+        right.addWidget(self._build_legs())
         right.addWidget(self._build_log(), 1)
         grid.addLayout(right, 1, 2)
         grid.addWidget(self._build_aux(), 2, 0, 1, 3)
@@ -953,7 +955,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         for s in self.cfg.servos:
             if s.key in self.axes:
-                self.axes[s.key].set_us(s.center_us)
+                self.axes[s.key].set_us(s.lock_us if s.lock_us is not None else s.center_us)
         self._sync_tvc_pad()
         self._update_cover_state()
 
@@ -1270,7 +1272,7 @@ class MainWindow(QtWidgets.QMainWindow):
         b = button("Vypnout", tip="Zastaví pulz na volných kanálech")
         b.clicked.connect(self._aux_off)
         card.head.addWidget(b)
-        note = label("Letový software tyto kanály PCA9685 nepoužívá (letová serva jsou na 5–12); ovládají se jen "
+        note = label("Letový software tyto kanály PCA9685 nepoužívá (letová serva jsou na 5–13, 13 = nohy); ovládají se jen "
                      "odsud (u letového firmwaru v TEST režimu). Limity a přejmenování v tabulce Nastavení. "
                      "„Vše na střed“ nahoře je nechává být, aby se nic nečekaně nepohnulo.", "subtle")
         note.setWordWrap(True)
@@ -1296,70 +1298,105 @@ class MainWindow(QtWidgets.QMainWindow):
             self.link.send(f"OFF {self.cfg.servo(key).ch}")
         self.log("> OFF volné kanály")
 
-    # ------------------------------------------------------------ aerocover
-    def _build_cover(self) -> QtWidgets.QWidget:
-        card = Card("Nosový kužel", "Aerokryt")
-        self.cover_state = chip("—")
-        card.head.addWidget(self.cover_state)
+    # ------------------------------------------- aerocover and landing legs
+    # Two-position servos: the aerocover latch (locked / unlocked) and, since
+    # fw 3.37, the landing-leg release (stowed / deployed). Both keep their
+    # two positions in ServoCfg.lock_us / unlock_us.
+    LATCHES = {
+        "cover": {"card": ("Nosový kužel", "Aerokryt"), "lock": "Zajistit", "unlock": "Odjistit",
+                  "lock_st": "ZAJIŠTĚNO", "unlock_st": "ODJIŠTĚNO", "lock_w": "zajištěno",
+                  "unlock_w": "odjištěno", "log": "aerokryt"},
+        "legs":  {"card": ("Přistávací nohy", "Servo uvolnění nohou"), "lock": "Složit", "unlock": "Vysunout",
+                  "lock_st": "SLOŽENO", "unlock_st": "VYSUNUTO", "lock_w": "složeno",
+                  "unlock_w": "vysunuto", "log": "nohy"},
+    }
+
+    def _build_latch(self, key: str) -> QtWidgets.QWidget:
+        t = self.LATCHES[key]
+        card = Card(*t["card"])
+        st = chip("—")
+        card.head.addWidget(st)
         row = QtWidgets.QHBoxLayout()
-        self.lock_btn = button("Zajistit", "", "Servo aerokrytu do polohy ZAJIŠTĚNO")
-        self.unlock_btn = button("Odjistit", "", "Servo aerokrytu do polohy ODJIŠTĚNO")
-        for b_ in (self.lock_btn, self.unlock_btn):
+        lk = button(t["lock"], "", f"Servo do polohy {t['lock_st']}")
+        ul = button(t["unlock"], "", f"Servo do polohy {t['unlock_st']}")
+        for b_ in (lk, ul):
             b_.setProperty("size", "big")
-        self.lock_btn.clicked.connect(lambda: self._cover_to(True))
-        self.unlock_btn.clicked.connect(lambda: self._cover_to(False))
-        row.addWidget(self.lock_btn)
-        row.addWidget(self.unlock_btn)
+        lk.clicked.connect(lambda _=False, k=key: self._latch_to(k, True))
+        ul.clicked.connect(lambda _=False, k=key: self._latch_to(k, False))
+        row.addWidget(lk)
+        row.addWidget(ul)
         card.lay.addLayout(row)
-        ax = AxisControl(self.cfg.servo("cover"), show_name=False)
+        ax = AxisControl(self.cfg.servo(key), show_name=False)
         ax.center_btn.setText("Střed")
         ax.changed.connect(self.on_axis)
-        ax.changed.connect(lambda *_: self._update_cover_state())
-        self.axes["cover"] = ax
+        ax.changed.connect(lambda *_, k=key: self._update_latch_state(k))
+        self.axes[key] = ax
         card.lay.addWidget(ax)
         hint = QtWidgets.QHBoxLayout()
         hint.addWidget(label("Jemné doladění. Aktuální polohu uložíte jako:", "subtle"))
         hint.addStretch(1)
-        for txt, lock in (("zajištěno", True), ("odjištěno", False)):
+        for txt, lock in ((t["lock_w"], True), (t["unlock_w"], False)):
             bb = button(txt)
             bb.setToolTip(f"Uložit aktuální polohu jako {txt.upper()}")
-            bb.clicked.connect(lambda _=False, lk=lock: self._cover_store(lk))
+            bb.clicked.connect(lambda _=False, k=key, lo=lock: self._latch_store(k, lo))
             hint.addWidget(bb)
         card.lay.addLayout(hint)
+        if not hasattr(self, "latch_ui"):
+            self.latch_ui: dict[str, tuple] = {}
+        self.latch_ui[key] = (st, lk, ul)
+        if key == "cover":                   # the names the rest of the GUI knew
+            self.cover_state, self.lock_btn, self.unlock_btn = st, lk, ul
         return card
 
-    def _cover_to(self, lock: bool) -> None:
-        s = self.cfg.servo("cover")
-        self.axes["cover"].set_us(s.lock_us if lock else s.unlock_us, emit=True)
-        self._update_cover_state()
+    def _build_cover(self) -> QtWidgets.QWidget:
+        return self._build_latch("cover")
 
-    def _cover_store(self, lock: bool) -> None:
-        s = self.cfg.servo("cover")
-        us = self.axes["cover"].value()
+    def _build_legs(self) -> QtWidgets.QWidget:
+        return self._build_latch("legs")
+
+    def _latch_to(self, key: str, lock: bool) -> None:
+        s = self.cfg.servo(key)
+        self.axes[key].set_us(s.lock_us if lock else s.unlock_us, emit=True)
+        self._update_latch_state(key)
+
+    def _latch_store(self, key: str, lock: bool) -> None:
+        s = self.cfg.servo(key)
+        us = self.axes[key].value()
         if lock:
             s.lock_us = us
         else:
             s.unlock_us = us
         self._fill_config_table()
-        self._update_cover_state()
+        self._update_latch_state(key)
         self._dirty = True
-        self.log(f"# aerokryt: {'zajištěno' if lock else 'odjištěno'} = {us} µs (Ctrl+S uloží)")
+        t = self.LATCHES[key]
+        self.log(f"# {t['log']}: {t['lock_w'] if lock else t['unlock_w']} = {us} µs (Ctrl+S uloží)")
 
-    def _update_cover_state(self) -> None:
-        s = self.cfg.servo("cover")
-        us = self.axes["cover"].value()
+    def _update_latch_state(self, key: str) -> None:
+        ui = getattr(self, "latch_ui", {}).get(key)
+        if ui is None or key not in self.axes:
+            return
+        st, lk, ul = ui
+        t = self.LATCHES[key]
+        s = self.cfg.servo(key)
+        us = self.axes[key].value()
         if us == s.lock_us:
-            set_chip(self.cover_state, "ZAJIŠTĚNO", "ok")
+            set_chip(st, t["lock_st"], "ok")
         elif us == s.unlock_us:
-            set_chip(self.cover_state, "ODJIŠTĚNO", "warn")
+            set_chip(st, t["unlock_st"], "warn")
         else:
-            set_chip(self.cover_state, f"mezipoloha {us} µs", "")
-        for b_, on in ((self.lock_btn, us == s.lock_us), (self.unlock_btn, us == s.unlock_us)):
+            set_chip(st, f"mezipoloha {us} µs", "")
+        for b_, on in ((lk, us == s.lock_us), (ul, us == s.unlock_us)):
             if b_.property("active") != ("true" if on else "false"):
                 b_.setProperty("active", "true" if on else "false")
                 repolish(b_)
-        self.lock_btn.setText(f"Zajistit · {s.lock_us} µs")
-        self.unlock_btn.setText(f"Odjistit · {s.unlock_us} µs")
+        lk.setText(f"{t['lock']} · {s.lock_us} µs")
+        ul.setText(f"{t['unlock']} · {s.unlock_us} µs")
+
+    def _update_cover_state(self) -> None:
+        """Every two-position servo (kept under its old name: callers use it)."""
+        for key in self.LATCHES:
+            self._update_latch_state(key)
 
     # ----------------------------------------------------------------- pyro
     def _build_pyro(self) -> QtWidgets.QWidget:
@@ -1567,8 +1604,8 @@ class MainWindow(QtWidgets.QMainWindow):
             ax.set_us(ax.value())  # re-clamp into the new window
         if s.key.startswith("tvc"):
             self._sync_tvc_pad()
-        if s.key == "cover":
-            self._update_cover_state()
+        if s.key in self.LATCHES:
+            self._update_latch_state(s.key)
         if self.link.is_open:
             self._send_lim(s)
             if send_pos and ax and self._channel_live(s.ch):
@@ -1721,8 +1758,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.pending[o.ch] = self.axes[k].value()
         if key.startswith("tvc") and not self.tvc_timer.isActive():
             self._sync_tvc_pad()
-        if key == "cover":
-            self._update_cover_state()
+        if key in self.LATCHES:
+            self._update_latch_state(key)
         self.pending[s.ch] = us
 
     def _flush(self) -> None:
@@ -1741,8 +1778,11 @@ class MainWindow(QtWidgets.QMainWindow):
         for s in self.cfg.servos:
             if s.key in AUX_KEYS:          # spare outputs move only from their own card
                 continue
-            self.axes[s.key].set_us(s.center_us)
-            self.pending[s.ch] = s.center_us
+            # Two-position servos go to LOCKED / STOWED, never to a midpoint
+            # that may half-release the cover or the legs.
+            us = s.lock_us if s.lock_us is not None else s.center_us
+            self.axes[s.key].set_us(us)
+            self.pending[s.ch] = us
         self._sync_tvc_pad()
         self._update_cover_state()
 

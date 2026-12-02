@@ -42,12 +42,14 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   7     // stored with the flash image (7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   8     // stored with the flash image (8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 5 and 6 images hold 232 ids too (the CRC covers all of them) but zeros above what they
 // knew: only the first 224 (layout 5, fw 3.28) / 228 (layout 6, fw 3.29) are trusted, the rest
 // start at their defaults.
 #define ARIADNA_PARAM_ID_MAX_V5 224
 #define ARIADNA_PARAM_ID_MAX_V6 228
+// Layout 7 (fw 3.30..3.36) knew 229 ids; the landing-leg servo (229..231) starts at its defaults.
+#define ARIADNA_PARAM_ID_MAX_V7 229
 // Layout 4 images (fw 3.25-3.27, 200 ids) are still read: ids >= 200 keep their defaults.
 #define ARIADNA_PARAM_ID_MAX_V4 200
 // Ids 186..188 (gyro offset, fw 3.27) were added INSIDE layout 4: an image saved
@@ -64,7 +66,7 @@
     X( 0, SEQ_COVER_LEAD,   "seq.cover_lead_s",   0.60f, 0.0f,  5.0f, "s",    'N') \
     X( 1, SEQ_BACKUP_WIN,   "seq.backup_win_s",   0.15f, 0.05f, 1.0f, "s",    'N') \
     X( 2, SEQ_LEGS_LEAD,    "seq.legs_lead_s",    1.70f, 0.3f, 10.0f, "s",    'N') \
-    X( 3, SEQ_LEGS_PULSE,   "seq.legs_pulse_s",   0.50f, 0.5f,  3.0f, "s",    'N') \
+    /* id 3 (seq.legs_pulse_s) retired in fw 3.37: the legs are a servo now */ \
     X( 4, SEQ_IGN_PULSE,    "seq.ign_pulse_s",    0.60f, 0.1f,  2.0f, "s",    'N') \
     X( 5, SEQ_COVER_EN,     "seq.cover_enable",   1.0f,  0.0f,  1.0f, "0/1",  'N') \
     X( 6, SEQ_BACKUP_EN,    "seq.backup_enable",  1.0f,  0.0f,  1.0f, "0/1",  'N') \
@@ -228,7 +230,15 @@
     X(227, BATT_CUTOFF_PCT, "batt.cutoff_pct",     20.0f,   0.0f,     90.0f, "%",   'M') \
     /* Written by the Master itself (fw 3.30): what the battery's run-time history taught it, a   */ \
     /* factor on batt.health. 1.00 = nothing learned. Set to 1.00 after changing the battery.    */ \
-    X(228, BATT_LEARN,      "batt.learn",           1.00f,  0.60f,     1.00f, "-",   'M')
+    X(228, BATT_LEARN,      "batt.learn",           1.00f,  0.60f,     1.00f, "-",   'M') \
+    /* ---- landing-leg servo (Master, fw 3.37, layout 8). Until 3.36 the legs */ \
+    /*      were released by PYRO 3. The servo holds the legs at stow and      */ \
+    /*      turns to deploy when the Navigation MCU asks (seq.legs_lead_s      */ \
+    /*      before touchdown). Must be a channel no other flight servo uses.   */ \
+    /*      Its travel is limited to [stow, deploy] (+-60 us for the check).   */ \
+    X(229, SRV_CH_LEGS,     "srv.ch_legs",         13.0f, 0.0f, 15.0f, "ch", 'M') \
+    X(230, SRV_LEGS_STOW,   "srv.legs_stow_us",  1200.0f, 500.0f, 2500.0f, "us", 'M') \
+    X(231, SRV_LEGS_DEPLOY, "srv.legs_deploy_us", 1800.0f, 500.0f, 2500.0f, "us", 'M')
 
 // ---- ids --------------------------------------------------------------
 enum {

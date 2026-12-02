@@ -199,9 +199,11 @@ static const float   PCA_OSC_HZ   = 25000000.0f;
 static const float   PCA_PWM_HZ   = 339.0f;    // see the header note
 
 // The flight servos, by INDEX. Which PCA9685 channel each one is on is a
-// PARAMETER since fw 3.28 (srv.ch_*, ids 200..207, in this order), as are
-// its hard pulse limits (srv.*_min_us / *_max_us, ids 208..223, a min/max
-// pair per servo in this order). See servo_map_update().
+// PARAMETER since fw 3.28 (srv.ch_*, ids 200..207, in this order; the leg
+// servo, fw 3.37, is srv.ch_legs, id 229), as are its hard pulse limits
+// (srv.*_min_us / *_max_us, ids 208..223, a min/max pair per servo in this
+// order; the leg servo is limited to its own stow..deploy travel instead).
+// See servo_map_update() and srv_limit().
 enum {
     SV_TVC_X = 0,
     SV_TVC_Y,
@@ -209,12 +211,19 @@ enum {
     SV_COVER,           // aerocover latch
     SV_FIN_0,           // fin 1: on body axis 1 (the TVC X side); fins 2..4 follow,
                         // 90 deg apart toward body axis 2, then opposite 1, opposite 2
-    SV_N = SV_FIN_0 + 4,
+    SV_LEGS = SV_FIN_0 + 4,   // landing-leg release (fw 3.37; was PYRO 3 before)
+    SV_N,
     PCA_N_CH = 16
 };
-// Daidalos as wired: TVC X 5, TVC Y 6, clamp 7, cover 8, fins 9..12. Used
-// when the parameters do not describe eight different channels 0..15.
-static const uint8_t SV_CH_DEFAULT[SV_N] = { 5, 6, 7, 8, 9, 10, 11, 12 };
+// Daidalos as wired: TVC X 5, TVC Y 6, clamp 7, cover 8, fins 9..12, legs
+// 13. Used when the parameters do not describe nine different channels 0..15.
+static const uint8_t SV_CH_DEFAULT[SV_N] = { 5, 6, 7, 8, 9, 10, 11, 12, 13 };
+
+// Parameter id holding servo `sv`'s channel. A macro, not a function: a
+// function this high up in a .ino becomes the IDE's "first function" and
+// drags every generated prototype above the structs they need.
+#define SRV_CH_PARAM(sv) \
+    ((sv) == SV_LEGS ? (uint8_t)ARIADNA_P_SRV_CH_LEGS : (uint8_t)(ARIADNA_P_SRV_CH_TVC_X + (sv)))
 
 // ---- servo calibration ------------------------------------------------
 //
@@ -401,6 +410,9 @@ static uint32_t s_log_erased_to     = 0;   // everything below this is erased
 
 // aerocover latch: opened on the Navigation MCU's request, latched here
 static bool     s_cover_open  = false;
+// landing legs: deployed on the Navigation MCU's request, latched here. Only
+// IDLE (i.e. after a power cycle: RECOVERY is terminal) and HIL stow them again.
+static bool     s_legs_open   = false;
 
 // parameter sync
 static uint16_t s_param_crc   = 0;
@@ -521,12 +533,12 @@ static bool pca_write_run(uint8_t first_ch, const uint16_t *counts, uint8_t n)
 // default. Channels without a flight servo hold PCA_FULL_OFF (no pulse).
 static const uint16_t PCA_FULL_OFF = 0x1000;          // OFF_H bit 4
 static uint16_t s_pca[PCA_N_CH];
-static uint8_t  s_ch[SV_N]   = { 5, 6, 7, 8, 9, 10, 11, 12 };   // servo -> channel in force
+static uint8_t  s_ch[SV_N]   = { 5, 6, 7, 8, 9, 10, 11, 12, 13 };   // servo -> channel in force
 static bool     s_map_ok     = true;                  // the srv.ch_* parameters were usable
 // The span of channels that holds every flight servo, written in ONE
 // auto-increment I2C transaction (~0.9 ms for 8 channels at 400 kHz, ~1.7 ms
 // for all 16). Keep the servos on neighbouring channels and it stays short.
-static uint8_t  s_run_lo = 5, s_run_n = 8;
+static uint8_t  s_run_lo = 5, s_run_n = 9;
 
 static bool ch_is_flight(uint8_t ch)
 {
@@ -534,11 +546,23 @@ static bool ch_is_flight(uint8_t ch)
     return false;
 }
 
-/** The servo's own hard limits; min >= max = none (the absolute guard only). */
+/**
+ * The servo's own hard limits; min >= max = none (the absolute guard only).
+ * The leg servo has no min/max pair: it may move between its stow and deploy
+ * positions, plus 60 us so the connection check can push it deeper into stow.
+ */
+static const float LEGS_LIMIT_MARGIN_US = 60.0f;
 static inline float srv_limit(uint8_t sv, float us)
 {
-    const float lo = s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * sv];
-    const float hi = s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * sv + 1];
+    float lo, hi;
+    if (sv == SV_LEGS) {
+        const float a = PRM(SRV_LEGS_STOW), b = PRM(SRV_LEGS_DEPLOY);
+        lo = (a < b ? a : b) - LEGS_LIMIT_MARGIN_US;
+        hi = (a < b ? b : a) + LEGS_LIMIT_MARGIN_US;
+    } else {
+        lo = s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * sv];
+        hi = s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * sv + 1];
+    }
     if (lo < hi) {
         if (us < lo) us = lo;
         if (us > hi) us = hi;
@@ -567,6 +591,7 @@ static void servos_park(void)
     for (uint8_t i = 0; i < 4; i++)
         srv_set((uint8_t)(SV_FIN_0 + i), FIN_TRIM_US(i));
     srv_set(SV_COVER, s_cover_open ? PRM(SRV_COVER_UNLOCK) : PRM(SRV_COVER_LOCK));
+    srv_set(SV_LEGS,  s_legs_open  ? PRM(SRV_LEGS_DEPLOY)  : PRM(SRV_LEGS_STOW));
 }
 
 /**
@@ -612,13 +637,20 @@ static void servos_apply(const ariadna_actuator_t *a)
         s_cover_open = true;
     srv_set(SV_COVER, s_cover_open ? PRM(SRV_COVER_UNLOCK) : PRM(SRV_COVER_LOCK));
 
+    // Landing legs: the same rule. Once deployed they stay deployed - through
+    // LANDED and RECOVERY - until the board is power cycled.
+    if ((a->flags & ARIADNA_ACT_LEGS_OPEN) && s_state >= ARIADNA_STATE_ASCENT &&
+        s_state <= ARIADNA_STATE_GUIDANCE)
+        s_legs_open = true;
+    srv_set(SV_LEGS, s_legs_open ? PRM(SRV_LEGS_DEPLOY) : PRM(SRV_LEGS_STOW));
+
     s_servo_ok = servos_write();
 }
 
 /**
  * Put the srv.ch_* parameters into force. Ground only: called at boot and
  * whenever the table changes (PARAM SET / LOAD / DEFAULTS), never in flight.
- * Eight different channels 0..15, or the default map is kept and the
+ * Nine different channels 0..15, or the default map is kept and the
  * servo bus is reported as faulty, which blocks arming.
  */
 static void servo_map_update(void)
@@ -627,7 +659,7 @@ static void servo_map_update(void)
     uint16_t used = 0;
     bool     ok = true;
     for (uint8_t sv = 0; sv < SV_N; sv++) {
-        const float v = s_params.v[ARIADNA_P_SRV_CH_TVC_X + sv];
+        const float v = s_params.v[SRV_CH_PARAM(sv)];
         const int   c = (int)(v + 0.5f);
         if (!(v >= -0.5f) || c < 0 || c >= PCA_N_CH || (used & (1u << c))) { ok = false; break; }
         used = (uint16_t)(used | (1u << c));
@@ -636,7 +668,7 @@ static void servo_map_update(void)
     if (!ok) memcpy(m, SV_CH_DEFAULT, sizeof(m));
     if (ok != s_map_ok)
         MASTER_PRINT("# servo map: %s\n", ok ? "parameters in force"
-                                              : "srv.ch_* not 8 different channels 0..15 - DEFAULT map, servo bus FAULT");
+                                              : "srv.ch_* not 9 different channels 0..15 - DEFAULT map, servo bus FAULT");
     s_map_ok = ok;
     if (!memcmp(m, s_ch, sizeof(m))) return;
 
@@ -660,8 +692,8 @@ static void servo_map_update(void)
             if ((was & ~now) & (1u << ch)) (void)pca_full_off(ch);
         s_servo_ok = servos_write();
     }
-    MASTER_PRINT("# servo map: TVC X %u, TVC Y %u, clamp %u, cover %u, fins %u %u %u %u\n",
-                 m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7]);
+    MASTER_PRINT("# servo map: TVC X %u, TVC Y %u, clamp %u, cover %u, fins %u %u %u %u, legs %u\n",
+                 m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8]);
 }
 
 // =====================================================================
@@ -672,8 +704,9 @@ static void servo_map_update(void)
 //  burst of current to move; an unplugged one draws nothing. Started by the
 //  RBF tag coming out (mst.servo_check_on_rbf = 1) or by "SERVOCHECK" from
 //  the GUI, only in IDLE. Arming waits until it has finished. Nothing moves
-//  that could release anything: the cover latch is pushed further INTO its
-//  lock, the clamp further toward closed, TVC and fins about their trims.
+//  that could release anything: the cover latch and the leg servo are pushed
+//  further INTO their locks, the clamp further toward closed, TVC and fins
+//  about their trims.
 //
 //  Per channel: 300 ms baseline, 300 ms at +5 deg, 300 ms back, 400 ms gap.
 //  The current is read every 5 ms tick and averaged over 4 ticks (20 ms):
@@ -684,7 +717,7 @@ enum { SC_IDLE = 0, SC_BASE, SC_MOVE, SC_BACK, SC_GAP };
 static const uint16_t SC_TICKS_BASE = 60, SC_TICKS_MOVE = 60, SC_TICKS_BACK = 60, SC_TICKS_GAP = 80;
 static uint8_t  s_sc_phase = SC_IDLE;
 static uint8_t  s_sc_ch    = 0;              // servo INDEX (SV_*): channel = s_ch[s_sc_ch]
-// SRVCHK res[]/ma[] are by servo: TVC X, TVC Y, clamp, cover, fin 1..4
+// SRVCHK res[]/ma[] are by servo: TVC X, TVC Y, clamp, cover, fin 1..4, legs
 static uint16_t s_sc_tick  = 0;
 static float    s_sc_base  = 0.0f, s_sc_peak = 0.0f, s_sc_win[4] = { 0, 0, 0, 0 };
 static uint8_t  s_sc_res[SV_N];      // 0 untested, 1 connected, 2 NOT detected
@@ -706,6 +739,10 @@ static float srvchk_delta_us(uint8_t sv)
     case SV_COVER: {
         const float d = 5.0f * 10.0f;
         return PRM(SRV_COVER_LOCK) < PRM(SRV_COVER_UNLOCK) ? -d : d;   // deeper into the lock
+    }
+    case SV_LEGS: {
+        const float d = 5.0f * 10.0f;
+        return PRM(SRV_LEGS_STOW) < PRM(SRV_LEGS_DEPLOY) ? -d : d;     // deeper into stow
     }
     default:       return 5.0f * FIN_US_PER_DEG;           // fins
     }
@@ -1518,6 +1555,7 @@ static void state_machine(void)
     case ARIADNA_STATE_IDLE: {
         s_flags &= (uint8_t)~(ARIADNA_MST_ARMED | ARIADNA_MST_TEST | ARIADNA_MST_PYRO_INHIBIT);
         s_cover_open = false;                   // the latch re-engages on the ground
+        s_legs_open  = false;                   // IDLE only after a power cycle: legs back to stow
         // Servo connection check when the RBF tag comes out (section 3b).
         static bool rbf_was_out = true;          // no check for a tag already out at boot
         if (s_rbf_out && !rbf_was_out && PRM(MST_SRV_CHECK_ARM) > 0.5f) srvchk_start();
@@ -1748,6 +1786,7 @@ static void build_telemetry(ariadna_tlm_t *t)
         if (te >= 0.0f) t->t_event_ds = sat16(te * 10.0f);
     }
     if (s_cover_open) t->events |= ARIADNA_EV_COVER;
+    if (s_legs_open)  t->events |= ARIADNA_EV_LEGS;
     if (s_t_launch_ms) {
         uint32_t tf = (millis() - s_t_launch_ms) / 1000u;
         t->t_flight_s = (uint8_t)(tf > 255 ? 255 : tf);
@@ -1917,7 +1956,7 @@ static uint16_t pimg_ids(const ParamImage *im)
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
     // pimg_trusted_ids(): those start at their defaults.
-    if (im->layout == 5 || im->layout == 6) return ARIADNA_PARAM_ID_MAX;
+    if (im->layout == 5 || im->layout == 6 || im->layout == 7) return ARIADNA_PARAM_ID_MAX;
     // Layout 4 (fw 3.25..3.27): 200 ids. The servo map and limits (ids
     // 200..223) start at their defaults, everything else is kept.
     if (im->layout == 4) return ARIADNA_PARAM_ID_MAX_V4;
@@ -1933,6 +1972,7 @@ static uint16_t pimg_trusted_ids(const ParamImage *im)
     const uint16_t n = pimg_ids(im);
     if (im->layout == 5 && n > ARIADNA_PARAM_ID_MAX_V5) return ARIADNA_PARAM_ID_MAX_V5;
     if (im->layout == 6 && n > ARIADNA_PARAM_ID_MAX_V6) return ARIADNA_PARAM_ID_MAX_V6;
+    if (im->layout == 7 && n > ARIADNA_PARAM_ID_MAX_V7) return ARIADNA_PARAM_ID_MAX_V7;   // leg servo: defaults
     return n;
 }
 
@@ -2473,6 +2513,7 @@ static void hil_enter(bool pyro_en)
     s_hil      = true;
     s_hil_pyro = pyro_en;
     s_cover_open  = false;
+    s_legs_open   = false;
     s_t_launch_ms = 0;
     s_flags &= (uint8_t)~(ARIADNA_MST_ARMED | ARIADNA_MST_TEST | ARIADNA_MST_LOGGING);
     if (s_hil_pyro) s_flags &= (uint8_t)~ARIADNA_MST_PYRO_INHIBIT;
@@ -2501,6 +2542,7 @@ static void hil_leave(void)
     s_hil      = false;
     s_hil_pyro = false;
     s_cover_open = false;
+    s_legs_open  = false;
     s_flags &= (uint8_t)~(ARIADNA_MST_ARMED | ARIADNA_MST_PYRO_INHIBIT);
 
     // Broadcast IDLE/ERROR before DISARM so Navigation_MCU rewinds cleanly.
@@ -2994,12 +3036,12 @@ static void diag_emit(void)
         // SRVCHK: the servo connection check. Sent on every change.
         s_sc_report = false;
         n = snprintf(b, sizeof(b),
-            "SRVCHK {\"run\":%d,\"done\":%d,\"ch\":%u,\"res\":[%u,%u,%u,%u,%u,%u,%u,%u],"
-            "\"ma\":[%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f],\"thr\":%.0f}\n",
+            "SRVCHK {\"run\":%d,\"done\":%d,\"ch\":%u,\"res\":[%u,%u,%u,%u,%u,%u,%u,%u,%u],"
+            "\"ma\":[%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f],\"thr\":%.0f}\n",
             srvchk_active() ? 1 : 0, s_sc_ran ? 1 : 0, s_sc_ch,
             s_sc_res[0], s_sc_res[1], s_sc_res[2], s_sc_res[3], s_sc_res[4], s_sc_res[5],
-            s_sc_res[6], s_sc_res[7], s_sc_ma[0], s_sc_ma[1], s_sc_ma[2], s_sc_ma[3],
-            s_sc_ma[4], s_sc_ma[5], s_sc_ma[6], s_sc_ma[7], PRM(MST_SRV_CHECK_MA));
+            s_sc_res[6], s_sc_res[7], s_sc_res[8], s_sc_ma[0], s_sc_ma[1], s_sc_ma[2], s_sc_ma[3],
+            s_sc_ma[4], s_sc_ma[5], s_sc_ma[6], s_sc_ma[7], s_sc_ma[8], PRM(MST_SRV_CHECK_MA));
         if (n > 0 && n < (int)sizeof(b)) usb_puts_n(b, (uint16_t)n);
         n = 0;
     }
@@ -3058,12 +3100,12 @@ static void diag_emit(void)
     if (s_hil) {
         // H: 50 Hz HIL telemetry snapshot (every 20 ms tick) with nav state,
         // guidance commands, pyro events/state, and exact PCA9685 servo pulses
-        // for all 8 flight servos [TVC_X, TVC_Y, CLAMP, COVER, FIN_0..3].
+        // for all 9 flight servos [TVC_X, TVC_Y, CLAMP, COVER, FIN_0..3, LEGS].
         n = snprintf(b, sizeof(b),
-            "H {\"t\":%lu,\"st\":%u,\"ph\":%u,\"fl\":%u,\"ev\":%u,\"pa\":%u,\"pf\":%u,\"cov\":%d,"
+            "H {\"t\":%lu,\"st\":%u,\"ph\":%u,\"fl\":%u,\"ev\":%u,\"pa\":%u,\"pf\":%u,\"cov\":%d,\"leg\":%d,"
             "\"p\":[%.2f,%.2f,%.2f],\"v\":[%.2f,%.2f,%.2f],\"q\":[%.4f,%.4f,%.4f,%.4f],"
             "\"tvc\":[%.2f,%.2f],\"cl\":%.2f,\"fin\":[%.1f,%.1f,%.1f,%.1f],\"afl\":%u,"
-            "\"us\":[%u,%u,%u,%u,%u,%u,%u,%u],"
+            "\"us\":[%u,%u,%u,%u,%u,%u,%u,%u,%u],"
             "\"hign\":%.1f,\"thr\":%.1f,\"k\":%.2f,\"tign\":%.2f,\"ttd\":%.2f,"
             "\"tc\":%.3f,\"te\":%.3f}\n",
             (unsigned long)millis(), s_state,
@@ -3072,7 +3114,7 @@ static void diag_emit(void)
             s_have_nav_status ? s_nav_status.events : s_act.events,
             s_have_nav_status ? s_nav_status.pyro_active : 0u,
             s_have_nav_status ? s_nav_status.pyro_fired  : 0u,
-            s_cover_open ? 1 : 0,
+            s_cover_open ? 1 : 0, s_legs_open ? 1 : 0,
             s_nav.px, s_nav.py, s_nav.pz,
             s_nav.vx, s_nav.vy, s_nav.vz,
             s_nav.qw, s_nav.qx, s_nav.qy, s_nav.qz,
@@ -3085,6 +3127,7 @@ static void diag_emit(void)
             counts_to_us(srv_get((uint8_t)(SV_FIN_0 + 1))),
             counts_to_us(srv_get((uint8_t)(SV_FIN_0 + 2))),
             counts_to_us(srv_get((uint8_t)(SV_FIN_0 + 3))),
+            counts_to_us(srv_get(SV_LEGS)),
             s_have_nav_status ? s_nav_status.h_ignite   : 0.0f,
             s_have_nav_status ? s_nav_status.thrust_est : 0.0f,
             s_have_nav_status ? s_nav_status.k_plan     : 0.0f,
@@ -3130,7 +3173,7 @@ static void diag_emit(void)
             "M {\"t\":%lu,\"fw\":%d,\"gv\":%d,\"st\":%u,\"fl\":%u,\"tl\":%lu,\"vbat\":%.2f,\"i\":%.2f,"
             "\"rbf\":%d,\"bw\":%d,\"post\":%d,\"servo\":%d,\"flash\":%d,\"lora\":%d,\"log\":%lu,"
             "\"logdrop\":%lu,\"tlm\":[%lu,%lu],\"pos\":[%lu,%lu,%d],\"nav\":[%lu,%lu,%d],"
-            "\"pcrc\":%u,\"psync\":%d,\"peep\":%d,\"cover\":%d,\"hl\":%u,\"usbdrop\":%lu,"
+            "\"pcrc\":%u,\"psync\":%d,\"peep\":%d,\"cover\":%d,\"legs\":%d,\"hl\":%u,\"usbdrop\":%lu,"
             "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d}\n",
             (unsigned long)millis(), ARIADNA_FW_VERSION, DG_VERSION, s_state, s_flags,
             (unsigned long)s_t_launch_ms, s_vbat, s_current, s_rbf_out ? 1 : 0,
@@ -3142,7 +3185,7 @@ static void diag_emit(void)
             (unsigned long)s_rx_nav.rx_ok, (unsigned long)(s_rx_nav.rx_crc + s_rx_nav.rx_len),
             (s_have_act && link_alive(s_act_us)) ? 1 : 0,
             s_param_crc, params_synced() ? 1 : 0, s_params_from_flash ? 1 : 0,
-            s_cover_open ? 1 : 0, health_bits(), (unsigned long)s_usb_dropped,
+            s_cover_open ? 1 : 0, s_legs_open ? 1 : 0, health_bits(), (unsigned long)s_usb_dropped,
             (unsigned)s_batt.status, s_batt.soc_pct, s_batt.minutes, s_batt.v_oc,
             (unsigned)s_batt.win_s, s_batt.t_avg, s_batt.cap_eff_mah, s_batt.i_avg,
             s_batt.learn, s_batt.last_k, (unsigned)s_batt.learn_events,
