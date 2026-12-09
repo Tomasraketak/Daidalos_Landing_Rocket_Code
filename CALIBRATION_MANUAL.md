@@ -507,6 +507,15 @@ provázky a měřte 50 kmitů.
 Kontrola řádu: tenký válec `I_t ≈ m·l²/12`, `I_r ≈ m·r²/2`. LandSim bez zadání použije
 přesně tyto odhady.
 
+### 8.4a Kývající se motor na gimbalu `gim.s_*`, `gim.j_*`
+
+Osa gimbalu neleží v těžišti motoru, takže rychlý pohyb trysky raketu odstrčí opačným
+směrem („tail wags dog“). Řídicí kód podle těchto čísel nastaví předfiltr povelu trysky.
+Statický moment `S` (kuchyňská váha pod tryskou), moment setrvačnosti `J_p` (motor jako
+kyvadlo), kontrola skokem trysky na zavěšené raketě, nabitý i prázdný motor, obě osy:
+celý postup je v [`docs/TVC_GIMBAL_REAKCE.md`](docs/TVC_GIMBAL_REAKCE.md#5-měření-na-zemi-postup),
+výpočet `python twd_analysis.py measure …` v LandSim_Light.
+
 ### 8.5 Křidélka: plocha `fin_area_m2` a odtržení `fin_stall_deg`
 
 * `fin_area_m2`: plocha **jednoho** křidélka (viditelná část mimo trup). Lichoběžník:
@@ -699,7 +708,7 @@ nohy otevírají pozdě pro vaše nohy, prodlužte `seq.legs_lead_s`.
 1. Elektrika (kap. 7) — bez správného napětí a kontinuity nemá smysl pokračovat.
 2. Akcelerometr a magnetometr (3.2, 3.3) — deska po desce, příklady knihovny.
 3. Serva: střed → strmost → **znaménka** (6.2–6.8), aerokryt a nohy (6.8, 6.9).
-4. Vážení, těžiště, setrvačnost, geometrie (8.1–8.5).
+4. Vážení, těžiště, setrvačnost, geometrie (8.1–8.5), kývající se motor (8.4a).
 5. Statický zážeh: tahová křivka, zpoždění roznětu, klapka, detekce tahu (kap. 9).
 6. LandSim: pásmo, odpor křidélek, případně zisky (8.7, 8.8, 12) → odeslat → uložit do flash.
 7. Lidar (kap. 4) a UWB anténa (5.3).
@@ -736,6 +745,9 @@ nohy otevírají pozdě pro vaše nohy, prodlužte `seq.legs_lead_s`.
 | těžiště od špičky | | m | | | |
 | `fin_arm_m` | | m | | | |
 | `inertia.transverse` / `.roll` | | kg·m² | | | T, L, d: |
+| `gim.s_full_kgm` / `_empty_kgm` | | kg·m | | | F, r, osa X/Y: |
+| `gim.j_full_kgm2` / `_empty_kgm2` | | kg·m² | | | T kyvadla: |
+| K ze skoku trysky (kontrola) | | kg·cm² | | | Δδ, x, D: |
 | `g.cd_body` | | – | | | zdroj: |
 | `g.fin_dcd_zero` / `_brake` | | – | | | LandSim commit: |
 | impulz motoru / `g.thrust_scale` | | N·s / – | | | motor č. |

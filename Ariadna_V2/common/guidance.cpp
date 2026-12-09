@@ -86,6 +86,15 @@ void dg_params_default(dg_params_t *p)
     p->fin_dcd_zero  = DG_FIN_CD_ZERO;
     p->fin_dcd_brake = DG_FIN_CD_BRAKE;
     p->diameter      = DG_DIAMETER;
+    p->gim_s_full    = DG_GIM_S_FULL;
+    p->gim_s_empty   = DG_GIM_S_EMPTY;
+    p->gim_j_full    = DG_GIM_J_FULL;
+    p->gim_j_empty   = DG_GIM_J_EMPTY;
+    p->twd_wf_ratio  = DG_TWD_WF_RATIO;
+    p->twd_wf_max    = DG_TWD_WF_MAX;
+    p->twd_comp      = 0.0f;
+    p->twd_servo_wn  = DG_TWD_SERVO_WN;
+    p->twd_lag       = DG_TWD_LAG;
     p->tbl_vz0       = DG_IGN_VZ0;
     p->tbl_dvz       = DG_IGN_DVZ;
     for (int i = 0; i < DG_IGN_N; i++) {
@@ -157,6 +166,11 @@ typedef struct {
     float r_hist[4][3];          // regressor delay line
     uint8_t r_pos;
     float fin_last[4];
+    // the swinging motor: nozzle pre-filter and servo model, nozzle rad and rad/s
+    float pf[2], pfd[2];
+    float sm[2], smd[2];
+    float sm_hist[DG_TWD_HIST][4];
+    uint8_t sm_pos;
 } dg_state_t;
 
 static dg_state_t S;
@@ -196,6 +210,17 @@ static inline float cd_burn_now(void)
 {
     return (P.cd_body + (P.fin_enable > 0.5f ? P.fin_dcd_zero : 0.0f)) *
            clampf(S.drag_scale, 0.6f, 1.6f);
+}
+
+// K = J_p + S L of the swinging motor, interpolated on the propellant burned
+// (tb < 0: loaded). kg m2.
+static float twd_k(float tb)
+{
+    float f = 0.0f;
+    if (tb > 0.0f && P.mass_prop > 1e-3f) f = clampf(dg_burned(tb) / P.mass_prop, 0.0f, 1.0f);
+    const float s = P.gim_s_full + (P.gim_s_empty - P.gim_s_full) * f;
+    const float j = P.gim_j_full + (P.gim_j_empty - P.gim_j_full) * f;
+    return j + s * DG_L_GIMBAL;
 }
 
 // =====================================================================
@@ -879,6 +904,8 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->brake_frac = S.brake_frac;
     out->h_band_lo  = S.band_lo;
     out->h_band_hi  = S.band_hi;
+    out->w_twd      = 0.0f;
+    out->twd_wf     = 0.0f;
 
     if (S.phase == DG_PHASE_IDLE || S.phase == DG_PHASE_DONE) {
         S.k_cmd = DG_CLAMP_MAX;
@@ -1067,6 +1094,33 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     const float I_t = mass * DG_IT_PER_KG;
     const float I_a = mass * DG_IA_PER_KG;
 
+    // ---- the swinging motor: momentum-consistent feedback (optional) ----
+    // The airframe's rate is w = w_H - (K/I)(b x s'), w_H being what the
+    // THRUST alone turns it at. Feeding w_H (and e_H = e - (K/I)(b x s)) to the
+    // loop removes the swinging mass's kick from what it sees. s comes from a
+    // MODEL of the servo, never the raw command: fed the command, this term is
+    // a loop of its own whose gain rises with frequency. Off by default -
+    // twd_analysis.py shows it buys no robustness the pre-filter does not, and
+    // costs some when K is over-estimated.
+    const float k_twd = engine_on ? twd_k(tb) : 0.0f;
+    if (P.twd_comp > 0.5f && engine_on && k_twd > 0.0f) {
+        int lag = (int)(P.twd_lag * DG_CTRL_HZ + 0.5f);
+        if (lag > DG_TWD_HIST - 1) lag = DG_TWD_HIST - 1;
+        if (lag < 0) lag = 0;
+        const float *hh = S.sm_hist[(S.sm_pos + DG_TWD_HIST - 1 - lag) % DG_TWD_HIST];
+        const float kk = k_twd / I_t;
+        const float h1 = sinf(hh[0]), h2 = sinf(hh[1]);
+        float sv[3], sd[3], c[3];
+        for (int i = 0; i < 3; i++) {
+            sv[i] = h1 * u1[i] + h2 * u2[i];
+            sd[i] = hh[2] * u1[i] + hh[3] * u2[i];
+        }
+        cross3(b, sd, c);
+        for (int i = 0; i < 3; i++) wt[i] += kk * c[i];
+        cross3(b, sv, c);
+        for (int i = 0; i < 3; i++) e[i] -= kk * c[i];
+    }
+
     // ---- aero feedforward (S5 step 4): tau = q A CNa Lcp (b x a_hat) ----
     float v2 = dot3(v, v);
     float q  = 0.5f * DG_RHO * v2;
@@ -1153,8 +1207,57 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         float sd2 = clampf(dot3(sq, u2) * inv, -0.999f, 0.999f);
         cmd1 = clampf(asinf(sd1) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
         cmd2 = clampf(asinf(sd2) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+
+        // ---- the swinging motor: pre-filter on the nozzle command ----
+        // Second order, bandwidth twd_wf_ratio * w_twd(thrust), capped: the
+        // command keeps nothing at the frequencies where the kick of the
+        // swinging mass beats the thrust's own torque, so the loop cannot
+        // close on the wrong sign there. Two half steps of semi-implicit Euler
+        // (150 rad/s x 2.5 ms = 0.375, inside its w dt < 2).
+        const float nc[2] = { cmd1 / DG_TVC_RATIO * DEG, cmd2 / DG_TVC_RATIO * DEG };
+        if (P.twd_wf_ratio > 0.0f && k_twd > 0.0f) {
+            const float w_tw = sqrtf(t_est * DG_L_GIMBAL / k_twd);
+            float wf = P.twd_wf_ratio * w_tw;
+            if (wf > P.twd_wf_max) wf = P.twd_wf_max;
+            if (wf > 300.0f) wf = 300.0f;              // keep w dt/2 < 0.75
+            const float h = 0.5f * DG_CTRL_DT;
+            for (int k = 0; k < 2; k++)
+                for (int i = 0; i < 2; i++) {
+                    S.pfd[i] += h * (wf * wf * (nc[i] - S.pf[i]) - 2.0f * DG_TWD_ZETA_F * wf * S.pfd[i]);
+                    S.pf[i]  += h * S.pfd[i];
+                }
+            cmd1 = clampf(S.pf[0] * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+            cmd2 = clampf(S.pf[1] * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+            out->w_twd = w_tw;
+            out->twd_wf = wf;
+        } else {
+            for (int i = 0; i < 2; i++) {
+                S.pfd[i] = (nc[i] - S.pf[i]) * DG_CTRL_HZ;
+                S.pf[i]  = nc[i];
+            }
+        }
         cmd1 = floorf(cmd1 / DG_SERVO_QUANT + 0.5f) * DG_SERVO_QUANT;
         cmd2 = floorf(cmd2 / DG_SERVO_QUANT + 0.5f) * DG_SERVO_QUANT;
+        // servo model on what actually goes out (the momentum feedback reads it)
+        if (P.twd_comp > 0.5f && P.twd_servo_wn > 0.0f) {
+            const float wm = P.twd_servo_wn < 300.0f ? P.twd_servo_wn : 300.0f;
+            const float q[2] = { cmd1 / DG_TVC_RATIO * DEG, cmd2 / DG_TVC_RATIO * DEG };
+            const float h = 0.5f * DG_CTRL_DT;
+            for (int k = 0; k < 2; k++)
+                for (int i = 0; i < 2; i++) {
+                    S.smd[i] += h * (wm * wm * (q[i] - S.sm[i]) - 2.0f * DG_TWD_ZETA_M * wm * S.smd[i]);
+                    S.sm[i]  += h * S.smd[i];
+                }
+        }
+    } else {
+        // motor unlit: the nozzle is parked, the filter and the model restart at zero
+        S.pf[0] = S.pf[1] = S.pfd[0] = S.pfd[1] = 0.0f;
+        S.sm[0] = S.sm[1] = S.smd[0] = S.smd[1] = 0.0f;
+    }
+    {
+        float *hh = S.sm_hist[S.sm_pos];
+        hh[0] = S.sm[0];  hh[1] = S.sm[1];  hh[2] = S.smd[0];  hh[3] = S.smd[1];
+        S.sm_pos = (uint8_t)((S.sm_pos + 1) % DG_TWD_HIST);
     }
     out->servo1_deg = cmd1;
     out->servo2_deg = cmd2;

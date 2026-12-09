@@ -42,7 +42,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   8     // stored with the flash image (8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   9     // stored with the flash image (9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+// Layouts 5..8 (fw 3.28..3.37) hold 232 ids; the swinging motor (232..240) starts at its defaults.
+#define ARIADNA_PARAM_ID_MAX_V8 232
 // Layout 5 and 6 images hold 232 ids too (the CRC covers all of them) but zeros above what they
 // knew: only the first 224 (layout 5, fw 3.28) / 228 (layout 6, fw 3.29) are trusted, the rest
 // start at their defaults.
@@ -238,14 +240,31 @@
     /*      Its travel is limited to [stow, deploy] (+-60 us for the check).   */ \
     X(229, SRV_CH_LEGS,     "srv.ch_legs",         13.0f, 0.0f, 15.0f, "ch", 'M') \
     X(230, SRV_LEGS_STOW,   "srv.legs_stow_us",  1200.0f, 500.0f, 2500.0f, "us", 'M') \
-    X(231, SRV_LEGS_DEPLOY, "srv.legs_deploy_us", 1800.0f, 500.0f, 2500.0f, "us", 'M')
+    X(231, SRV_LEGS_DEPLOY, "srv.legs_deploy_us", 1800.0f, 500.0f, 2500.0f, "us", 'M') \
+    /* ---- the swinging motor, "tail wags dog" (Navigation MCU, fw 3.38, layout 9). */ \
+    /*      The gimbal pivot is not at the centre of mass of what it swings: moving */ \
+    /*      the nozzle kicks the airframe back with K = J_p + S*L. MEASURE them -    */ \
+    /*      docs/TVC_GIMBAL_REAKCE.md - loaded (or a mass dummy) and empty motor.    */ \
+    /*      S = static moment of everything that swings, about the pivot, + when its */ \
+    /*      centre of mass is on the NOZZLE side; J = its MMOI about the pivot axis. */ \
+    X(232, GIM_S_FULL,      "gim.s_full_kgm",     0.010f,  -0.10f,  0.10f,  "kg*m",  'N') \
+    X(233, GIM_S_EMPTY,     "gim.s_empty_kgm",    0.0058f, -0.10f,  0.10f,  "kg*m",  'N') \
+    X(234, GIM_J_FULL,      "gim.j_full_kgm2",    0.0028f,  0.0f,   0.05f,  "kg*m2", 'N') \
+    X(235, GIM_J_EMPTY,     "gim.j_empty_kgm2",   0.0014f,  0.0f,   0.05f,  "kg*m2", 'N') \
+    /*      nozzle pre-filter bandwidth = ratio * sqrt(T L / K), capped; 0 = off */ \
+    X(236, GIM_WF_RATIO,    "gim.wf_ratio",       2.0f,    0.0f,    6.0f,   "-",     'N') \
+    X(237, GIM_WF_MAX,      "gim.wf_max_rads",  150.0f,   20.0f,  300.0f,   "rad/s", 'N') \
+    /*      momentum-consistent feedback: off by default (see the doc)           */ \
+    X(238, GIM_COMP,        "gim.comp",           0.0f,    0.0f,    1.0f,   "0/1",   'N') \
+    X(239, GIM_SERVO_WN,    "gim.servo_wn_rads", 60.0f,   10.0f,  300.0f,   "rad/s", 'N') \
+    X(240, GIM_LAG,         "gim.lag_s",          0.010f,  0.0f,    0.035f, "s",     'N')
 
 // ---- ids --------------------------------------------------------------
 enum {
 #define X(id, NAME, key, def, lo, hi, unit, owner) ARIADNA_P_##NAME = id,
     ARIADNA_PARAM_LIST(X)
 #undef X
-    ARIADNA_PARAM_ID_MAX = 232         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
+    ARIADNA_PARAM_ID_MAX = 248         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
 };
 
 typedef struct {

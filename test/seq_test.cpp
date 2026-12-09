@@ -226,6 +226,15 @@ static void test_params()
         { ARIADNA_P_G_FIN_DCD_ZERO, d.fin_dcd_zero, "fin_dcd_zero" },
         { ARIADNA_P_G_FIN_DCD_BRAKE, d.fin_dcd_brake, "fin_dcd_brake" },
         { ARIADNA_P_TBL_VZ0, d.tbl_vz0, "tbl_vz0" }, { ARIADNA_P_TBL_DVZ, d.tbl_dvz, "tbl_dvz" },
+        { ARIADNA_P_GIM_S_FULL, d.gim_s_full, "gim_s_full" },
+        { ARIADNA_P_GIM_S_EMPTY, d.gim_s_empty, "gim_s_empty" },
+        { ARIADNA_P_GIM_J_FULL, d.gim_j_full, "gim_j_full" },
+        { ARIADNA_P_GIM_J_EMPTY, d.gim_j_empty, "gim_j_empty" },
+        { ARIADNA_P_GIM_WF_RATIO, d.twd_wf_ratio, "twd_wf_ratio" },
+        { ARIADNA_P_GIM_WF_MAX, d.twd_wf_max, "twd_wf_max" },
+        { ARIADNA_P_GIM_COMP, d.twd_comp, "twd_comp" },
+        { ARIADNA_P_GIM_SERVO_WN, d.twd_servo_wn, "twd_servo_wn" },
+        { ARIADNA_P_GIM_LAG, d.twd_lag, "twd_lag" },
     };
     for (int i = 0; i < DG_IGN_N; i++) {
         CHECK(std::fabs(p.v[ARIADNA_P_TBL_HMIN_00 + i] - d.tbl_hmin[i]) < 1e-4f, "tbl.hmin default = guidance table");
@@ -261,6 +270,11 @@ static void test_params()
     CHECK(p.v[ARIADNA_P_SRV_LEGS_STOW] != p.v[ARIADNA_P_SRV_LEGS_DEPLOY], "leg stow and deploy differ");
     CHECK(ARIADNA_PARAM_ID_MAX_V7 == 229 && ARIADNA_P_SRV_CH_LEGS >= ARIADNA_PARAM_ID_MAX_V7,
           "a layout-7 image cannot carry the leg servo parameters");
+    CHECK(ARIADNA_PARAM_ID_MAX_V8 == 232 && ARIADNA_P_GIM_S_FULL >= ARIADNA_PARAM_ID_MAX_V8 &&
+          ARIADNA_P_GIM_LAG < ARIADNA_PARAM_ID_MAX && ARIADNA_PARAM_LAYOUT >= 9,
+          "a layout-8 image cannot carry the swinging-motor parameters");
+    CHECK(p.v[ARIADNA_P_GIM_WF_RATIO] > 0.0f && p.v[ARIADNA_P_GIM_COMP] == 0.0f,
+          "swinging motor: pre-filter on, momentum feedback off by default");
     CHECK(p.v[ARIADNA_P_POS_GPS_LATENCY] == 50.0f, "GPS latency default 50 ms");
 
     // set: clamped, NaN refused, unknown id refused

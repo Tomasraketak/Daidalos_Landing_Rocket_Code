@@ -246,12 +246,15 @@ struct Plant {
     bool   accel_dead = false;       // the axial accelerometer reads its baseline forever
     double drag_mult = 1.0;          // real drag / modelled (body and fins)
     double h0_drop = 0.0;            // >0: released at this altitude instead of apogee knowledge
+    double twd_k = 0.0;              // kg m2, K = J_p + S L of the swinging motor (0 = massless nozzle)
     // results
     double td_vz = 0, td_vh = 0, td_tilt = 0, td_rate = 0, td_t = 0;
     double max_roll = 0, max_tilt_ff = 0, h_ign = 0, t_onset = -1, vh_at_ign = 0;
     double kappa_end = 0, trim_end[3] = { 0, 0, 0 }, drag_scale_end = 0;
     bool   landed = false;
     double t_cover = -1, t_legs = -1, t_cmd = -1, t_td_pred_at_legs = 0;
+    double burn_rate_rms = 0, burn_rate_max = 0;   // deg/s, transverse, while the motor burns
+    double srv_rev_hz = 0;           // nozzle direction reversals per second of burn
 };
 
 static void cross(const double a[3], const double b[3], double o[3])
@@ -279,6 +282,10 @@ static void fly(Plant &p, const dg_params_t *params)
     { double n = std::sqrt(dot(b, b)); for (double &x : b) x /= n; }
     double w[3] = { p.roll0 * b[0], p.roll0 * b[1], p.roll0 * b[2] };
     double srv1 = 0, srv2 = 0, defl[4] = { 0, 0, 0, 0 }, k_act = 1.0;
+    double srd1 = 0, srd2 = 0;          // servo rates, deg/s, for the swinging motor's kick
+    double rate_sq = 0, burn_s = 0;
+    long   n_rev = 0;
+    int    dir1 = 0, dir2 = 0;
     double a_axial = 0;
     double t = 0, t_cmd = -1, t_burn0 = -1;
     bool acquired = false;
@@ -337,8 +344,21 @@ static void fly(Plant &p, const dg_params_t *params)
             double d = target - x, s = rate * DT;
             x += d > s ? s : (d < -s ? -s : d);
         };
+        const double srv1_0 = srv1, srv2_0 = srv2;
         slew(srv1, act[0], 500.0);
         slew(srv2, act[1], 500.0);
+        // servo rate and acceleration: the swinging motor kicks the airframe
+        const double srd1_n = (srv1 - srv1_0) / DT, srd2_n = (srv2 - srv2_0) / DT;
+        const double sacc1 = (srd1_n - srd1) / DT, sacc2 = (srd2_n - srd2) / DT;
+        srd1 = srd1_n;  srd2 = srd2_n;
+        if (engine_on) {
+            const int d1 = srd1 > 1.0 ? 1 : (srd1 < -1.0 ? -1 : 0);
+            const int d2 = srd2 > 1.0 ? 1 : (srd2 < -1.0 ? -1 : 0);
+            if (d1 && dir1 && d1 != dir1) n_rev++;
+            if (d2 && dir2 && d2 != dir2) n_rev++;
+            if (d1) dir1 = d1;
+            if (d2) dir2 = d2;
+        }
         for (int i = 0; i < 4; i++) slew(defl[i], act[2 + i], 600.0);
         slew(k_act, act[6], 12.84);
 
@@ -413,6 +433,14 @@ static void fly(Plant &p, const dg_params_t *params)
         for (int i = 0; i < 3; i++) Ft[i] = thrust * td[i];
         cross(b, sv, bs);
         for (int i = 0; i < 3; i++) tg[i] = -DG_L_GIMBAL * thrust * bs[i];
+        if (p.twd_k > 0.0) {
+            // tau = -K (b x s''): the reaction of the swinging motor (small angles)
+            double sa[3], bsa[3];
+            const double c = M_PI / 180 / DG_TVC_RATIO;
+            for (int i = 0; i < 3; i++) sa[i] = (sacc1 * u1[i] + sacc2 * u2[i]) * c;
+            cross(b, sa, bsa);
+            for (int i = 0; i < 3; i++) tg[i] -= p.twd_k * bsa[i];
+        }
 
         double fsum[3];
         for (int i = 0; i < 3; i++) fsum[i] = Ft[i] + F[i];
@@ -430,6 +458,12 @@ static void fly(Plant &p, const dg_params_t *params)
         double tilt = std::acos(std::fmax(-1.0, std::fmin(1.0, b[2]))) * 180 / M_PI;
         if (t > 2.0 && std::fabs(wr) > p.max_roll) p.max_roll = std::fabs(wr);
         if (t > 3.0 && !engine_on && tilt > p.max_tilt_ff) p.max_tilt_ff = tilt;
+        if (engine_on && tb > 0.3) {
+            const double r2 = dot(wt, wt) * (180 / M_PI) * (180 / M_PI);
+            rate_sq += r2 * DT;
+            burn_s += DT;
+            if (std::sqrt(r2) > p.burn_rate_max) p.burn_rate_max = std::sqrt(r2);
+        }
 
         // integrate
         double dts = DT;
@@ -461,6 +495,10 @@ static void fly(Plant &p, const dg_params_t *params)
     }
     p.kappa_end = out.fin_gain;
     p.drag_scale_end = out.drag_scale;
+    if (burn_s > 0) {
+        p.burn_rate_rms = std::sqrt(rate_sq / burn_s);
+        p.srv_rev_hz = n_rev / burn_s;
+    }
     for (int i = 0; i < 3; i++) p.trim_end[i] = out.fin_trim[i];
     (void)P;
 }
@@ -822,6 +860,65 @@ static void test_polarity()
           "polarity lower airspeed demands larger fin deflection: v15=%g v60=%g", o_vlo.fin_deg[0], o_vhi.fin_deg[0]);
 }
 
+// ---------------------------------------------------------------------
+//  C. the swinging motor ("tail wags dog")
+//
+//  The plant's servo slews at 500 deg/s with no acceleration limit - a fast
+//  servo - and the motor it swings kicks the airframe back with
+//  tau = -K (b x s''). The guidance's pre-filter must keep that from closing
+//  into an oscillation; without it, a heavy motor does exactly that.
+// ---------------------------------------------------------------------
+static void twd_case(const char *name, double k_plant, double s_g, double j_g,
+                     float wf_ratio, float comp, Plant &p)
+{
+    dg_params_t prm;
+    dg_params_default(&prm);
+    prm.gim_s_full = prm.gim_s_empty = (float)s_g;
+    prm.gim_j_full = prm.gim_j_empty = (float)j_g;
+    prm.twd_wf_ratio = wf_ratio;
+    prm.twd_comp = comp;
+    p = Plant();
+    p.vx0 = 3.0;
+    p.vy0 = -2.0;
+    p.twd_k = k_plant;
+    fly(p, &prm);
+    report(name, p);
+    std::printf("      burn: transverse rate rms %.2f max %.1f deg/s, nozzle reversals %.1f /s\n",
+                p.burn_rate_rms, p.burn_rate_max, p.srv_rev_hz);
+}
+
+static void test_swinging_motor()
+{
+    std::printf("\n  the swinging motor (fast servo, kick -K b x s''):\n");
+    const double L = DG_L_GIMBAL;
+    Plant p0, p1, p2, p3, p4;
+    // reference: massless nozzle, same flight
+    twd_case("massless nozzle", 0.0, 0.0, 0.0, 0.0f, 0.0f, p0);
+    // the vehicle as built (default parameters), pre-filter on
+    const double k_def = DG_GIM_J_FULL + DG_GIM_S_FULL * L;
+    twd_case("as built, pre-filter", k_def, DG_GIM_S_FULL, DG_GIM_J_FULL, DG_TWD_WF_RATIO, 0.0f, p1);
+    CHECK(p1.landed && p1.td_vz > -4.5 && p1.td_tilt < 5.0 && p1.td_rate < 30.0,
+          "as built: vz %g tilt %g rate %g", p1.td_vz, p1.td_tilt, p1.td_rate);
+    // a motor three times heavier at the nozzle end
+    const double sh = 0.030, jh = 0.0084, kh = jh + sh * L;
+    Plant pa;
+    twd_case("as built, NO pre-filter", k_def, DG_GIM_S_FULL, DG_GIM_J_FULL, 0.0f, 0.0f, pa);
+    twd_case("3x heavy, NO pre-filter", kh, sh, jh, 0.0f, 0.0f, p2);
+    // the plant must actually show the effect, or the next check proves nothing
+    CHECK(p2.srv_rev_hz > 100.0 && p2.burn_rate_rms > 5.0 * p0.burn_rate_rms,
+          "3x heavy without the filter should chatter: %g reversals/s, rms %g deg/s",
+          p2.srv_rev_hz, p2.burn_rate_rms);
+    twd_case("3x heavy, pre-filter", kh, sh, jh, DG_TWD_WF_RATIO, 0.0f, p3);
+    CHECK(p3.landed && p3.td_vz > -4.5 && p3.td_tilt < 5.0 && p3.td_rate < 30.0,
+          "3x heavy with the pre-filter: vz %g tilt %g rate %g", p3.td_vz, p3.td_tilt, p3.td_rate);
+    CHECK(p3.srv_rev_hz < 40.0 && p3.burn_rate_rms < 2.0 * p0.burn_rate_rms,
+          "3x heavy with the pre-filter still chatters: %g reversals/s, rms %g deg/s",
+          p3.srv_rev_hz, p3.burn_rate_rms);
+    twd_case("3x heavy, pre-filter + momentum fb", kh, sh, jh, DG_TWD_WF_RATIO, 1.0f, p4);
+    CHECK(p4.landed && p4.td_vz > -4.5 && p4.td_tilt < 5.0,
+          "3x heavy, filter + momentum feedback: vz %g tilt %g", p4.td_vz, p4.td_tilt);
+}
+
 int main()
 {
     std::printf("guidance v2 (LandSim_Light port)\n");
@@ -830,6 +927,7 @@ int main()
     test_state_machine();
     test_polarity();
     test_closed_loop();
+    test_swinging_motor();
     std::printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

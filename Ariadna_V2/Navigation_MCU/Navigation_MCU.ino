@@ -259,6 +259,16 @@ static void params_apply(void)
     g.fin_dcd_zero   = v[ARIADNA_P_G_FIN_DCD_ZERO];
     g.fin_dcd_brake  = v[ARIADNA_P_G_FIN_DCD_BRAKE];
     g.diameter       = v[ARIADNA_P_G_DIAMETER];
+    // the swinging motor ("tail wags dog"), measured on the ground
+    g.gim_s_full     = v[ARIADNA_P_GIM_S_FULL];
+    g.gim_s_empty    = v[ARIADNA_P_GIM_S_EMPTY];
+    g.gim_j_full     = v[ARIADNA_P_GIM_J_FULL];
+    g.gim_j_empty    = v[ARIADNA_P_GIM_J_EMPTY];
+    g.twd_wf_ratio   = v[ARIADNA_P_GIM_WF_RATIO];
+    g.twd_wf_max     = v[ARIADNA_P_GIM_WF_MAX];
+    g.twd_comp       = v[ARIADNA_P_GIM_COMP];
+    g.twd_servo_wn   = v[ARIADNA_P_GIM_SERVO_WN];
+    g.twd_lag        = v[ARIADNA_P_GIM_LAG];
     // the ignition band table, as the diagnostic GUI computed it with LandSim
     g.tbl_vz0        = v[ARIADNA_P_TBL_VZ0];
     g.tbl_dvz        = v[ARIADNA_P_TBL_DVZ];

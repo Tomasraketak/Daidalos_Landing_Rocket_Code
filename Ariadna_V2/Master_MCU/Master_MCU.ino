@@ -1955,8 +1955,10 @@ static uint16_t pimg_ids(const ParamImage *im)
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
-    // pimg_trusted_ids(): those start at their defaults.
-    if (im->layout == 5 || im->layout == 6 || im->layout == 7) return ARIADNA_PARAM_ID_MAX;
+    // pimg_trusted_ids(): those start at their defaults. Layouts 6..8 hold the
+    // same 232 ids (fw 3.29..3.37); the swinging motor (232..) starts at its
+    // defaults.
+    if (im->layout >= 5 && im->layout <= 8) return ARIADNA_PARAM_ID_MAX_V8;
     // Layout 4 (fw 3.25..3.27): 200 ids. The servo map and limits (ids
     // 200..223) start at their defaults, everything else is kept.
     if (im->layout == 4) return ARIADNA_PARAM_ID_MAX_V4;

@@ -324,6 +324,12 @@ Dokud lidar nevidí zem, navedení počítá, jako by raketa byla o `g.alt_pad_m
 5. **Dopředná kompenzace** aerodynamického momentu a gyroskopické vazby od rotace.
 6. **Dynamická inverze** `s = (b × τ)/(T·L)` — moment → úhel trysky, přesně. Proto jeden
    zisk platí od 12 N do 120 N tahu.
+7. **Předfiltr povelu trysky** (od fw 3.38) — osa gimbalu není v těžišti motoru, takže
+   rychlý pohyb trysky raketu odstrčí opačně a nad frekvencí `ω_twd = √(T·L/K)` tryska
+   točí raketou obráceně. Povel proto prochází filtrem 2. řádu s šířkou pásma
+   `gim.wf_ratio · ω_twd` (strop `gim.wf_max_rads`), přepočítanou každý takt podle tahu
+   a změřených `gim.s_*`, `gim.j_*`. Fyzika, simulace a měření:
+   [`docs/TVC_GIMBAL_REAKCE.md`](docs/TVC_GIMBAL_REAKCE.md).
 
 Rychlosti se berou **přímo z gyra**, nikdy derivací orientace (to by šum nasytil serva).
 
@@ -847,6 +853,7 @@ python Ground_Visualizer\ground_visualizer.py
 | `g.*` | Navigation | hmotnost, palivo, **Cd trupu, průměr, škála tahu, rezerva na zpoždění roznětu, adaptace odporu, odpor křidélek (neutrál / aerobrzda), předpověď tahu**, zisky smyček (fitované v simulaci), kužel náklonu, rezerva výšky, posun/přepis výšky zážehu, plánovač, detekce zážehu |
 | `tbl.*` | Navigation | pásmo zážehu z LandSim (`tbl.vz0`, `tbl.dvz`, `tbl.hmin_00…31`, `tbl.hmax_00…31`); v záložce Parametry skryté, upravuje se v záložce *Zážeh a LandSim* |
 | `fin.*` | Navigation | křidélka: povolení, mez, brzda, režim při stoupání, drift, adaptace |
+| `gim.*` | Navigation | **kývající se motor na gimbalu** (fw 3.38): statický moment a setrvačnost motoru k ose gimbalu nabitý/prázdný, předfiltr povelu trysky; měření v [`docs/TVC_GIMBAL_REAKCE.md`](docs/TVC_GIMBAL_REAKCE.md) |
 | `srv.*` | Master | kalibrace serv: střed, µs/°, **znaménka**, klapka, aerokryt, **nohy** (`srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`, fw 3.37); od fw 3.28 i **kanál každého serva** (`srv.ch_*`) a **tvrdé min/max pulzu** (`srv.*_min_us/_max_us`) — nejsnáz z tabulky serv v záložce *Aktuátory* tlačítky **Načíst z rakety** / **Zapsat do rakety** (PARAM SET + SAVE, trvale ve flash) |
 | `mst.*` | Master | práh detekce startu, automatické zastrčení |
 | `batt.*` | Master | model baterie pro odhad nabití a výdrže (kap. 9, „Baterie“): štítková kapacita, zdraví, vnitřní odpor, limit |

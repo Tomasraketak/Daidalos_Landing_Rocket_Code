@@ -228,6 +228,24 @@ PARAM_HELP = {
     "g.diameter_m": "Průměr trupu (referenční plocha odporu).",
     "tbl.vz0": "Tabulka zážehu: první rychlost pádu. Počítá se v LandSim (záložka Zážeh a LandSim).",
     "tbl.dvz": "Tabulka zážehu: krok rychlosti pádu.",
+    # houpající se motor ("tail wags dog") - docs/TVC_GIMBAL_REAKCE.md
+    "gim.s_full_kgm": "Statický moment všeho, co se s motorem na gimbalu kývá, k ose otáčení, kg·m – NABITÝ motor "
+                      "(nebo maketa stejné hmotnosti). + = těžiště na straně TRYSKY. Měření: váha pod tryskou, "
+                      "S = F·r (docs/TVC_GIMBAL_REAKCE.md, krok 1).",
+    "gim.s_empty_kgm": "Statický moment kývající se sestavy s PRÁZDNÝM motorem (po vyhoření), kg·m. Mezi plným a "
+                       "prázdným se interpoluje podle spáleného paliva.",
+    "gim.j_full_kgm2": "Moment setrvačnosti kývající se sestavy k ose gimbalu, NABITÝ motor, kg·m². Měření: kyvadlo, "
+                       "J = S·g·T²/(4π²) (krok 2). Bere se větší z obou os.",
+    "gim.j_empty_kgm2": "Moment setrvačnosti kývající se sestavy s PRÁZDNÝM motorem, kg·m².",
+    "gim.wf_ratio": "Předfiltr povelu trysky: šířka pásma = tento násobek ω_twd = √(T·L/K). Nad ω_twd reakce motoru "
+                    "přetlačí tah a tryska točí raketou OPAČNĚ – filtr tam povel utlumí. 2,0 z rozboru stability; "
+                    "0 = filtr vypnutý (nedoporučeno).",
+    "gim.wf_max_rads": "Horní mez šířky pásma předfiltru, rad/s (150). Při vysokém tahu je ω_twd vysoko a filtr nemá "
+                       "smyčku zbytečně zpožďovat.",
+    "gim.comp": "1 = zpětná vazba „momentem hybnosti“: smyčka vidí rychlost, jakou by raketa měla bez kyvu motoru. "
+                "Pokus – rozbor ukazuje, že k předfiltru robustnost nepřidá a při přeceněném K ji ubírá. Výchozí 0.",
+    "gim.servo_wn_rads": "Jen pro gim.comp = 1: šířka pásma modelu serva TVC, rad/s (změřit skokem serva).",
+    "gim.lag_s": "Jen pro gim.comp = 1: zpoždění měření (senzor → Navigation MCU), se kterým se model trysky srovná, s.",
 }
 
 
@@ -261,6 +279,8 @@ PARAM_GROUPS: list[tuple[str, str, tuple[str, ...]]] = [
      ("g.h_ign_", "g.ign_delay_pad_s", "g.alt_pad_m", "g.plan_", "g.onset_", "tbl.")),
     ("Náklon a tryska (TVC)", "smyčka náklonu na trysce, povolený kužel náklonu",
      ("g.wn_tvc", "g.zeta_tvc", "g.sched_tvc", "g.att_", "g.tilt_")),
+    ("Houpající se motor (TVC)", "hmotnostní vlastnosti gimbalu ze zemních měření, předfiltr trysky",
+     ("gim.",)),
     ("Křidélka", "smyčka na křidélkách, brzda, drift, rotace",
      ("g.wn_fin", "g.zeta_fin", "g.sched_fin", "g.roll_", "fin.")),
     ("Serva – kalibrace", "trimy, µs/°, znaménka, klapka, aerokryt a nohy (Master)",
@@ -280,9 +300,9 @@ PARAM_OTHER = ("Ostatní", "parametry bez skupiny", ())
 def _param_id_max(path: str = PARAMS_H) -> int:
     try:
         m = re.search(r"ARIADNA_PARAM_ID_MAX\s*=\s*(\d+)", open(path, encoding="utf-8").read())
-        return int(m.group(1)) if m else 232
+        return int(m.group(1)) if m else 248
     except OSError:
-        return 232
+        return 248
 
 
 PARAM_ID_MAX = _param_id_max()

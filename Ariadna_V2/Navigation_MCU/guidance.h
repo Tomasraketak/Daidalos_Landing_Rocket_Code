@@ -53,7 +53,7 @@
 
 #include "guidance_tables.h"
 
-#define DG_VERSION        220          // 2.20 - thrust forecast, airbrake-aware drag, fin dCd params
+#define DG_VERSION        230          // 2.30 - swinging-motor ("tail wags dog") pre-filter on the nozzle
 
 // ---------------------------------------------------------------------
 //  Fixed constants (the simulation's)
@@ -80,6 +80,20 @@
 #define DG_FIN_STALL_MARGIN 1.5f        // deg
 #define DG_PLAN_DT        0.02f         // s, projection step in flight
 #define DG_PLAN_NMAX      1500          // 30 s of projection, hard bound
+
+// The swinging motor: defaults until the vehicle is measured (LandSim_Light
+// GIM_* / TWD_*). The pre-filter is a critically-ish damped second order.
+#define DG_GIM_S_FULL     0.010f        // kg m
+#define DG_GIM_S_EMPTY    0.0058f
+#define DG_GIM_J_FULL     0.0028f       // kg m2
+#define DG_GIM_J_EMPTY    0.0014f
+#define DG_TWD_WF_RATIO   2.0f
+#define DG_TWD_WF_MAX     150.0f        // rad/s
+#define DG_TWD_ZETA_F     0.7f
+#define DG_TWD_SERVO_WN   60.0f         // rad/s
+#define DG_TWD_ZETA_M     0.7f
+#define DG_TWD_LAG        0.010f        // s
+#define DG_TWD_HIST       8             // ticks of nozzle-model history (40 ms)
 
 #define DG_CTRL_HZ        200.0f
 #define DG_CTRL_DT        (1.0f / DG_CTRL_HZ)
@@ -141,6 +155,22 @@ typedef struct {
     float fin_dcd_zero;      // fins' drag, neutral, as an addition to the body Cd
     float fin_dcd_brake;     // ... splayed as the free-fall airbrake
     float diameter;          // m
+    // The swinging motor ("tail wags dog"). The gimbal pivot is not at the
+    // centre of mass of what it swings, so swinging it kicks the airframe the
+    // other way: I theta'' = -T L delta - K delta'', K = J_p + S L. Above
+    // w_twd = sqrt(T L / K) the kick beats the thrust's own torque and the
+    // nozzle turns the vehicle the WRONG way. Measured on the ground, loaded
+    // and empty, interpolated on the propellant burned. See
+    // docs/TVC_GIMBAL_REAKCE.md and LandSim_Light/twd_analysis.py.
+    float gim_s_full;        // kg m, static moment about the pivot, + = nozzle side
+    float gim_s_empty;
+    float gim_j_full;        // kg m2, MMOI about the pivot axis
+    float gim_j_empty;
+    float twd_wf_ratio;      // nozzle pre-filter bandwidth / w_twd (0 = no pre-filter)
+    float twd_wf_max;        // rad/s, cap on that bandwidth
+    float twd_comp;          // 1 = momentum-consistent feedback (off by default)
+    float twd_servo_wn;      // rad/s, servo model the momentum feedback runs
+    float twd_lag;           // s, sensor -> computer lag it lines the nozzle up with
     // the ignition band table, from LandSim_Light (tbl.* parameters)
     float tbl_vz0, tbl_dvz;
     float tbl_hmin[DG_IGN_N];
@@ -201,6 +231,8 @@ typedef struct {
     float drag_scale;   // measured / modelled drag in the free fall (1 = as modelled)
     float brake_frac;   // airbrake the mixer really splayed / requested (0..1)
     float h_band_lo, h_band_hi;   // m, where THIS fall enters / leaves the ignition band
+    float w_twd;        // rad/s, sqrt(T L / K) now (0 = motor unlit or K = 0)
+    float twd_wf;       // rad/s, pre-filter bandwidth in use (0 = pass-through)
 } dg_out_t;
 
 // ---------------------------------------------------------------------
