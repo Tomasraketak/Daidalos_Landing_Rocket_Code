@@ -400,7 +400,7 @@ parametrů, GUI porovnává verze).
 
 LandSim_Light, 3D Monte Carlo, 135 vstupních stavů × 20 letů = 2700 letů na řádek, celý
 nedokonalý svět (vítr, chyby senzorů, rozptyl tahu, zpoždění 10 ms). Zesílení z
-`tvc_gains.json`. „Rychlé servo“ = `--servo-accel 30000`, „těžký“ = S a J_p 2,5× větší.
+`tvc_gains.json`. (Spočteno před druhým auditem LandSimu; po něm vychází 810 letů: bezhmotná tryska 99,8 %, motor + předfiltr 99,8 %, stejný obrázek.) „Rychlé servo“ = `--servo-accel 30000`, „těžký“ = S a J_p 2,5× větší.
 
 | běh | servo | motor | ochrana | úspěšnost | p95 úhl. rychlosti při dosednutí | špička momentu v závěsu | reakce na trup (p95 špičky) |
 |---|---|---|---|---|---|---|---|
