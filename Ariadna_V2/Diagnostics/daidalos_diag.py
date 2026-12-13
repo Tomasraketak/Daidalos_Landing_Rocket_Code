@@ -55,6 +55,7 @@ from daidalos_widgets import (RocketView, TiltBubble, StripChart, PadMap,   # no
                               attitude_summary, pad_quaternion)
 from diag_log import LogTab                            # noqa: E402
 from diag_ignition import IgnitionTab                # noqa: E402
+from diag_landsim import LandSimTab                   # noqa: E402
 from diag_calib import CalibTab, parse_srvchk          # noqa: E402
 from diag_hil import HilTab                            # noqa: E402
 import hil_sim as hs                                   # noqa: E402
@@ -1201,6 +1202,8 @@ class DiagWindow(ag.MainWindow):
         self.tabs.addTab(self._build_params(), "Parametry a časování")
         self.ign_tab = IgnitionTab(self)
         self.tabs.addTab(self._scroll(self.ign_tab), "Zážeh a LandSim")
+        self.landsim_tab = LandSimTab(self)
+        self.tabs.addTab(self._scroll(self.landsim_tab), "LandSim simulace")
         self.log_tab = LogTab(self)
         self.tabs.addTab(self._scroll(self.log_tab), "Letový záznam")
         self.hil_tab = HilTab(self)

@@ -666,6 +666,7 @@ do USB se předá jen tolik, kolik USB právě vezme — kód nikdy na počíta�
 | **Aktuátory a pyro** | **celá původní Actuator Console**, beze změny funkcí: TVC pad, křidélka (i společně a test pohybu), klapka, aerokryt (zajistit/odjistit/uložit polohy), **přistávací nohy** (složit/vysunout/uložit polohy, fw 3.37), pyro (aktivace, podržení k odpálení), konfigurace serv, záznam a ruční příkazy; **volné výstupy** (kanály PCA9685 0–4 a 13–15, které letový software nepoužívá) |
 | **Parametry a časování** | celá tabulka parametrů s popisem, **rozdělená do skupin** (sekvence a pyro, raketa a motor, zážeh, TVC, křidélka, serva, Master, kalibrace senzorů a rampa, poloha a senzory); hledání v názvu i popisu, přepínač „Jen změněné“, hodnota se upravuje klepnutím; úprava, odeslání, uložení do flash, výchozí hodnoty, export/import profilu (včetně montážní odchylky lidaru `pos.lidar_tilt_*`) |
 | **Zážeh a LandSim** | parametry rakety (hmotnost, palivo, Cd, průměr, škála tahu, rezerva na zpoždění, brzda křidélek), výpočet pásma zážehu simulací LandSim_Light, graf pásma s křivkou pádu, náhled výšky zážehu pro apogea 80–240 m, odeslání do rakety a uložení do flash |
+| **LandSim simulace** | celý LandSim_Light z diagnostiky: kampaň Monte Carlo, jeden let s grafem, ladění zisků, 1-D okno zážehu, apogeum ze země, stabilita s houpajícím se motorem, kontrola fyziky; vozidlo načtené z rakety jedním tlačítkem, vyladěné zisky zpět do rakety, grafy a předchozí běhy |
 
 Horní lišta: stav mise, verze firmwaru všech tří desek (žlutě, když nesouhlasí), shoda
 parametrů (CRC), počet chyb, tlačítka **TEST režim**, **Pad reference**, **Kalibrace
@@ -737,6 +738,41 @@ hmotnosti a motoru, takže **po každé změně hmotnosti přepočítat**. Zisky
 při změně hmotnosti nepřefitují (jen setrvačnost se škáluje poměrem hmotností); při
 změně o víc než ~20 % je potřeba přegenerovat celé tabulky (`make tables`). Křivka tahu
 motoru a geometrie křidélek jsou zatím v `guidance_tables.h` (generované z LandSim).
+
+### LandSim simulace — simulace bez přepínání do LandSimu
+
+Záložka spouští LandSim_Light ze stejné složky jako *Zážeh a LandSim* (simulace zůstává ve
+svém repozitáři, diagnostika je jen ovládání). Pole a režimy si záložka bere přímo
+z LandSimu (`landsim_api.py describe`), takže nové pole v simulaci se tu objeví samo.
+
+1. **Načíst** — zeptá se LandSimu na pole; ukáže verzi a jestli je nainstalovaná numba
+   (bez ní je kampaň ~40× pomalejší) a matplotlib (grafy).
+2. **Úloha** — vyberte, co spočítat. Pod výběrem je popis; zobrazí se jen skupiny polí,
+   které úloha čte:
+   * *Kampaň Monte Carlo* — úspěšnost přes celou mřížku vstupů, pět grafů (obálka,
+     rozptyl dosednutí, ukázkový let, zážeh, brány);
+   * *Jeden let + graf* — telemetrie jednoho letu (výška, rychlost, tah a klapka, náklon a
+     serva TVC, křidélka, rotace);
+   * *Ladění zisků smyček* — po doběhnutí nabídne přepsat zisky ve formuláři;
+   * *1-D okno zážehu*, *Apogeum ze země*;
+   * *Stabilita s houpajícím se motorem* — tabulka rezerv a Bodeho graf
+     ([`docs/TVC_GIMBAL_REAKCE.md`](docs/TVC_GIMBAL_REAKCE.md));
+   * *Kontrola fyziky simulátoru*, *Kontrola vozidla*.
+3. **Načíst z rakety** — přepíše pole, která zná raketa (hmotnost, palivo, průměr, Cd,
+   škála tahu, rezerva na zpoždění, zisky, kužel náklonu, `gim.*`, křidélka zapnutá a
+   brzda), a setrvačnost a rameno křidélek ze záložky *Zážeh a LandSim*. Ostatní pole
+   (servo, rozptyly, vítr…) zůstanou, jak jsou.
+4. **Spustit** — log běží v pravé části, ukazatel průběhu ukazuje zbývající čas.
+   **Zastavit** doletí rozpracované buňky a skončí; výsledek se uloží i tak.
+5. **Zisky do rakety** — pošle zisky z formuláře (`g.wn_tvc`, `g.zeta_tvc`, `g.sched_tvc`,
+   `g.wn_fin`, `g.zeta_fin`, `g.sched_fin`, `g.roll_gain`, `g.att_ki`) po potvrzení jako
+   `PARAM SET`; trvale je uloží **Uložit do flash** v záložce Parametry. Před tím je ověřte
+   kampaní.
+
+Každý běh má vlastní složku (`…/landsim_runs/<datum>_<úloha>/`: `spec.json`, `result.json`,
+grafy, u kampaně `campaign.npz`); v rozbalovacím seznamu *Běh* jsou předchozí běhy.
+*Uložit sadu / Načíst sadu* uloží všechna pole do .json. Prohlížeč letu ve 3-D a import
+OpenRocket (.ork) jsou jen v GUI LandSimu – tlačítko *Otevřít GUI LandSimu*.
 
 ### Protokol (pro terminál nebo vlastní skripty, 115200, řádky)
 

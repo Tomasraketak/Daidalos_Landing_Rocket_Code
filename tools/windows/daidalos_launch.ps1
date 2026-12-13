@@ -151,7 +151,7 @@ if (-not (Test-Path $diag)) { Fail "Nenalezeno: $diag" }
 & $VPy -c "import PyQt6, serial, numpy" 2>$null
 if ($LASTEXITCODE -ne 0) { Fail "V prostredi chybi PyQt6 / pyserial / numpy a nejde je stahnout (offline?)." }
 
-$env:DAIDALOS_LANDSIM = $LandSim       # the ignition tab's LandSim_Light folder
+$env:DAIDALOS_LANDSIM = $LandSim       # LandSim_Light for the ignition and LandSim tabs
 Say "Spoustim diagnostiku..."
 # Started in <Documents>\Daidalos, where the GUI keeps the servo configuration,
 # recordings and exports - never in the code folder, which updates replace.
