@@ -6,7 +6,7 @@
 <div class="cols3" style="grid-template-columns:1fr 1fr 1fr; gap:3mm">
 <div>
 <h4>Master · mise (SK6812, GP2)</h4>
-<table class="ARI" style="font-size:7.9pt">
+<table class="ARI" style="font-size:7.6pt">
 <tr><th>LED</th><th>stav</th></tr>
 <tr><td><span class="dot" style="background:#3b82f6"></span>modrá trvale</td><td>BOOT</td></tr>
 <tr><td><span class="dot" style="background:#22c55e"></span>zelená pomalu</td><td>IDLE – bezpečno</td></tr>
@@ -20,12 +20,13 @@
 <tr><td><span class="dot" style="background:#f97316"></span>oranžová rychle</td><td>ABORT</td></tr>
 <tr><td><span class="dot" style="background:#3b82f6"></span>modrá pomalu</td><td>TEST</td></tr>
 <tr><td><span class="dot" style="background:#ef4444"></span>červená trvale</td><td>ERROR (POST) / TEST pálí</td></tr>
+<tr><td><span class="dot" style="background:conic-gradient(#00f 0 25%,#0f0 0 50%,#f00 0 75%,#ff0 0)"></span>plný jas, střídá barvy</td><td>ACTID – měření TVC/klapky kamerou (kap. 20)</td></tr>
 </table>
 <p class="small">Master LED <b>nehlásí</b> poruchy spojů, flash, serv ani baterie – ty jsou v GUI a v chybovém kódu telemetrie.</p>
 </div>
 <div>
 <h4>Position · navigace (WS2812)</h4>
-<table class="ARI" style="font-size:7.9pt">
+<table class="ARI" style="font-size:7.6pt">
 <tr><th>LED</th><th>význam</th></tr>
 <tr><td><span class="dot" style="background:#3b82f6"></span>modrá trvale</td><td>start</td></tr>
 <tr><td><span class="dot" style="background:#ef4444"></span>červená 1×</td><td>POST selhal / IMU mlčí</td></tr>
@@ -40,7 +41,7 @@
 </div>
 <div>
 <h4>Navigation · pyro (WS2812)</h4>
-<table class="ARI" style="font-size:7.9pt">
+<table class="ARI" style="font-size:7.6pt">
 <tr><th>LED</th><th>význam</th></tr>
 <tr><td><span class="dot" style="background:#ef4444"></span>červená trvale</td><td>POST – <b>nezastrkávat</b></td></tr>
 <tr><td><span class="dot" style="background:#fff"></span>bílá trvale</td><td>pyro právě pálí</td></tr>
@@ -66,7 +67,6 @@
 <tr><td>3 klesající hluboké</td><td>❌ něco selhalo – nezastrkávat (do 30 s)</td></tr>
 <tr><td>krátké pípnutí 1,8 kHz 1×/s</td><td>ARMED</td></tr>
 <tr><td>delší tón 2,7 kHz 1×/s</td><td>RECOVERY – maják</td></tr>
-<tr><td>ticho</td><td>IDLE, TEST bez pyra, celý let</td></tr>
 </table>
 </div>
 <div>
@@ -79,7 +79,7 @@
 <tr><td><span class="dot" style="background:#f97316"></span>oranžová rychle</td><td>měřilo, ale 5 s ticho</td></tr>
 <tr><td><span class="dot" style="background:#facc15"></span>žlutá pulzuje (tag)</td><td>měří, ale Position ho nečte po I²C</td></tr>
 </table>
-<div class="box tip" style="margin-top:1mm"><span class="t">Před zastrčením má platit</span><p>Master zelená pomalu · Position <b>zelená trvale</b> · Navigation oranžová pomalu → po RBF zelená pomalu · kotvy zelené pulzují · žádný červený záblesk.</p></div>
+<p class="small" style="margin-top:1.5mm">Jinak bzučák <b>mlčí</b> (IDLE, TEST bez pyra, ACTID, celý let). Co má svítit před vytažením RBF: <b>Rychlá karta</b> na začátku manuálu.</p>
 </div>
 </div>
 </section>

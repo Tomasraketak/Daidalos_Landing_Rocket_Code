@@ -430,13 +430,13 @@ def band():
 # ================================================================ 7 TVC CHAIN
 def tvc():
     f = Fig("tvc", 182, 36)
-    steps = [("Chyba náklonu", "rotační vektor", "roll oddělen"), ("Úhel → rychlost", "k = ωn / 2ζ", "+ integrátor"),
-             ("Rychlost → moment", "I·2ζωn·(…)", "+ aero dopředně"), ("Dyn. inverze", "s = b×τ / (T·L)", "1 zisk 12–120 N"),
-             ("Serva TVC", "±10°, převod 2:1", "krok 0,15°")]
-    w, gap = 33.2, 3
+    steps = [("Chyba náklonu", "rotační vektor", "roll oddělen"), ("Úhel→rychlost", "k = ωn / 2ζ", "+ integrátor"),
+             ("Moment", "I·2ζωn·(…)", "+ aero dopředně"), ("Dyn. inverze", "s = b×τ/(T·L)", "zisk 12–120 N"),
+             ("Předfiltr", "ωf = 2·√(TL/K)", "max 150 rad/s"), ("Serva TVC", "±10°, 2:1", "krok 0,15°")]
+    w, gap = 27.3, 3.2
     for i, (a, b, c) in enumerate(steps):
         x = 2 + i * (w + gap)
-        f.card(x, 8, w, 24, ARI, "#fff", a, tsize=2.85)
+        f.card(x, 8, w, 24, ARI, "#fff", a, tsize=2.75)
         f.text(x + w / 2, 21, b, 2.9, 700, INK, "middle")
         f.text(x + w / 2, 27, c, 2.7, 500, MUT, "middle")
         if i:
