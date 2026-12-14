@@ -71,6 +71,7 @@
 #include "ariadna_params.h"
 #include "ariadna_seq.h"        // ARIADNA_EV_* event bits, for the downlink
 #include "ariadna_batt.h"       // battery state of charge and time to 20 % (fw 3.29)
+#include "ariadna_actid.h"      // actuator identification on camera, "ACTID"
 #include "actcon_pyro.h"        // bench pyro bridge, TEST mode only
 #include "ariadna_rampa_link.h" // Rocket <-> Rampa umbilical I2C protocol (fw 3.34)
 
@@ -347,6 +348,7 @@ static void diag_emit(void);
 static void pyro_bridge_send(uint8_t cmd, uint8_t ch, uint16_t pulse_ms, uint8_t repeats);
 static inline bool pyro_rep_fresh(void);
 static inline bool nav_status_fresh(void);
+static void actid_stop(const char *reason);
 
 static ariadna_rx_t          s_rx_pos;
 static ariadna_rx_t          s_rx_nav;
@@ -751,6 +753,7 @@ static float srvchk_delta_us(uint8_t sv)
 static void srvchk_start(void)
 {
     if (srvchk_active()) return;
+    actid_stop("servocheck");         // the RBF tag came out mid-run: the check wins
     memset(s_sc_res, 0, sizeof(s_sc_res));
     memset(s_sc_ma, 0, sizeof(s_sc_ma));
     servos_park();
@@ -821,6 +824,169 @@ static void srvchk_service(void)
         break;
     default: break;
     }
+}
+
+// =====================================================================
+//  3c. ACTUATOR IDENTIFICATION ON CAMERA ("ACTID")
+//
+//  Drives ONE axis - TVC X, TVC Y or the clamp - through the fixed program
+//  of ariadna_actid.h (steps 1 s apart up to the full range, ramps at seven
+//  speeds, sine dwells 0.5..20 Hz at a small and a large amplitude, a random
+//  telegraph) while the owner films targets on the mechanism at 100 fps.
+//  The LED says what is being done (blue centre, green + side, red - side,
+//  yellow / cyan ramping, magenta group header, white sync flashes) and
+//  changes colour in the SAME tick as the command; every change is printed
+//  with its micros() time:
+//
+//    KH {json}                      once: axis, pulse mapping, program
+//    KS seq t_nom t idx grp type u0 u1 f_hz dur_ms     a segment starts
+//    KE seq t_led t_cmd led u us phys                  the LED changed
+//    KD seq t reason                done / stopped
+//
+//  The diagnostic console saves them; the video analyser fits the camera's
+//  clock to the Master's from the LED edges and reads the motion against
+//  the exact command. The commanded pulse goes through the same srv_limit()
+//  and the same 339 Hz PCA9685 refresh as in flight, so the PCA's 0..2.95 ms
+//  latch delay is part of what is measured - as it is part of what flies.
+//
+//  IDLE only, RBF tag IN (pyros safe, no arming), not in TEST / HIL /
+//  POLARITY / servo check. Stops on any of those, on "ACTID 0" and when the
+//  GUI goes silent. The other servos stay parked; the actuator packets of
+//  the Navigation MCU are ignored while it runs.
+// =====================================================================
+enum { AID_AX_X = 0, AID_AX_Y, AID_AX_CLAMP };
+static aid_plan_t s_aid_plan;               // ~8 kB, built at start
+static aid_run_t  s_aid_run;
+static bool       s_aid_on      = false;
+static uint8_t    s_aid_axis    = AID_AX_X;
+static uint8_t    s_aid_sv      = SV_TVC_X;
+static uint8_t    s_aid_mask    = AID_MASK_ALL;
+static uint16_t   s_aid_hold_ms = 1000;
+static float      s_aid_amax    = 0.0f;     // TVC: nozzle deg at u = 1
+static float      s_aid_us0     = 1500.0f;  // pulse = us0 + u * us_per_u (snapshot at start)
+static float      s_aid_us_per_u = 0.0f;
+static float      s_aid_phys0   = 0.0f;     // physical = phys0 + u * phys_per_u
+static float      s_aid_phys_per_u = 0.0f;
+static uint16_t   s_aid_counts  = 0xFFFF;   // last value written to the PCA9685
+static uint32_t   s_aid_seq     = 0;
+static uint8_t    s_aid_bright  = 60;
+
+static inline bool actid_active(void) { return s_aid_on; }
+
+/** Full-saturation colours: the camera, not the eye, has to tell them apart. */
+static void actid_led(uint8_t code)
+{
+    ariadna_rgb_c c = ARIADNA_C_OFF;
+    switch (code) {
+    case AID_LED_WHITE:   c = ariadna_rgb_mk(255, 255, 255); break;
+    case AID_LED_BLUE:    c = ariadna_rgb_mk(  0,   0, 255); break;
+    case AID_LED_GREEN:   c = ariadna_rgb_mk(  0, 255,   0); break;
+    case AID_LED_RED:     c = ariadna_rgb_mk(255,   0,   0); break;
+    case AID_LED_YELLOW:  c = ariadna_rgb_mk(255, 255,   0); break;
+    case AID_LED_CYAN:    c = ariadna_rgb_mk(  0, 255, 255); break;
+    case AID_LED_MAGENTA: c = ariadna_rgb_mk(255,   0, 255); break;
+    default: break;
+    }
+    ariadna_rgb_set(&s_rgb, c, code == AID_LED_OFF ? ARIADNA_PAT_OFF : ARIADNA_PAT_SOLID, 0);
+    ariadna_rgb_service(&s_rgb);             // now, not at the end of the tick
+}
+
+/** Command u to the axis' servo; returns the pulse actually written, us. */
+static float actid_write(float u)
+{
+    const uint16_t c = us_to_counts(srv_limit(s_aid_sv, s_aid_us0 + u * s_aid_us_per_u));
+    if (c != s_aid_counts) {
+        s_aid_counts = c;
+        s_pca[s_ch[s_aid_sv]] = c;
+        s_servo_ok = pca_write_run(s_ch[s_aid_sv], &c, 1);
+    }
+    return (float)c / (4096.0f * s_pwm_hz * 1e-6f);
+}
+
+static void actid_stop(const char *reason)
+{
+    if (!s_aid_on) return;
+    s_aid_on = false;
+    ariadna_rgb_brightness(&s_rgb, s_aid_bright);
+    servos_park();
+    servos_write();
+    MASTER_PRINT("KD %lu %lu %s\n", (unsigned long)s_aid_seq++, (unsigned long)micros(), reason);
+}
+
+/** Returns nullptr when started, else the reason it was not. */
+static const char *actid_start(uint8_t axis, uint8_t mask, uint16_t hold_ms, float amax)
+{
+    if (!aid_plan_build(&s_aid_plan, mask, hold_ms)) return "bad mask (1..31) or hold (200..5000 ms)";
+    s_aid_axis = axis;
+    s_aid_mask = mask;
+    s_aid_hold_ms = hold_ms;
+    if (axis == AID_AX_CLAMP) {
+        s_aid_sv = SV_CLAMP;
+        s_aid_amax = 0.0f;
+        // k = 0.55 + 0.45 u, mapped like servos_apply(): closed at DG_CLAMP_MIN, open at MAX
+        s_aid_phys0      = 0.5f * (DG_CLAMP_MIN + DG_CLAMP_MAX);
+        s_aid_phys_per_u = 0.5f * (DG_CLAMP_MAX - DG_CLAMP_MIN);
+        s_aid_us0        = 0.5f * (CLAMP_US_CLOSED + CLAMP_US_OPEN);
+        s_aid_us_per_u   = 0.5f * (CLAMP_US_OPEN - CLAMP_US_CLOSED);
+    } else {
+        s_aid_sv = axis == AID_AX_X ? SV_TVC_X : SV_TVC_Y;
+        s_aid_amax = amax;
+        // nozzle deg -> servo deg (DG_TVC_RATIO) -> pulse, like servos_apply()
+        const float sign = axis == AID_AX_X ? TVC_SIGN_X : TVC_SIGN_Y;
+        s_aid_phys0      = 0.0f;
+        s_aid_phys_per_u = amax;
+        s_aid_us0        = axis == AID_AX_X ? TVC_TRIM_X_US : TVC_TRIM_Y_US;
+        s_aid_us_per_u   = sign * amax * DG_TVC_RATIO * TVC_US_PER_DEG;
+    }
+    servos_park();
+    servos_write();
+    s_aid_counts = 0xFFFF;
+    s_aid_seq = 0;
+    s_aid_bright = s_rgb.brightness;
+    ariadna_rgb_brightness(&s_rgb, 255);
+    ariadna_buzzer_stop(&s_buzz);
+    const uint32_t t0 = micros();
+    aid_run_start(&s_aid_run, &s_aid_plan, t0);
+    s_aid_on = true;
+    const float *lim = &s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * s_aid_sv];
+    MASTER_PRINT("KH {\"axis\":\"%s\",\"sv\":%u,\"ch\":%u,\"unit\":\"%s\",\"phys0\":%.4f,"
+                 "\"phys_per_u\":%.4f,\"us0\":%.2f,\"us_per_u\":%.3f,\"us_lo\":%.0f,\"us_hi\":%.0f,"
+                 "\"tvc_ratio\":%.2f,\"us_per_deg\":%.3f,\"pwm_hz\":%.1f,\"tick_us\":5000,"
+                 "\"mask\":%u,\"hold_ms\":%u,\"nseg\":%u,\"total_ms\":%lu,\"fw\":%d,\"t0_us\":%lu}\n",
+                 axis == AID_AX_X ? "X" : axis == AID_AX_Y ? "Y" : "C", s_aid_sv, s_ch[s_aid_sv],
+                 axis == AID_AX_CLAMP ? "k" : "deg_nozzle", s_aid_phys0, s_aid_phys_per_u,
+                 s_aid_us0, s_aid_us_per_u, lim[0], lim[1], DG_TVC_RATIO, TVC_US_PER_DEG,
+                 s_pwm_hz, mask, hold_ms, s_aid_plan.n, (unsigned long)s_aid_plan.total_ms,
+                 ARIADNA_FW_VERSION, (unsigned long)t0);
+    return nullptr;
+}
+
+/** One 5 ms tick. */
+static void actid_service(void)
+{
+    if (!s_aid_on) return;
+    if (s_state != ARIADNA_STATE_IDLE) { actid_stop("state"); return; }
+    if (s_rbf_out)                     { actid_stop("rbf"); return; }
+    if (s_test || s_hil || s_polarity || srvchk_active()) { actid_stop("mode"); return; }
+
+    const uint8_t ev = aid_run_tick(&s_aid_run, micros());
+    if (ev & AID_EV_DONE) { actid_stop("done"); return; }
+    const float u  = s_aid_run.u;
+    const float us = actid_write(u);
+    const uint32_t t_cmd = micros();
+    if (ev & AID_EV_LED) actid_led(s_aid_run.led);
+    const uint32_t t_led = micros();
+    if (ev & AID_EV_SEG) {
+        const aid_seg_t *s = &s_aid_plan.seg[s_aid_run.i];
+        MASTER_PRINT("KS %lu %lu %lu %u %u %s %.4f %.4f %.3f %lu\n",
+                     (unsigned long)s_aid_seq++, (unsigned long)s_aid_run.seg_t0_us,
+                     (unsigned long)t_cmd, s_aid_run.i, s->group, aid_type_name(s->type),
+                     s->u0, s->u1, s->f_hz, (unsigned long)s->dur_ms);
+    }
+    if (ev & AID_EV_LED)
+        MASTER_PRINT("KE %lu %lu %lu %s %.4f %.1f %.4f\n",
+                     (unsigned long)s_aid_seq++, (unsigned long)t_led, (unsigned long)t_cmd,
+                     aid_led_name(s_aid_run.led), u, us, s_aid_phys0 + u * s_aid_phys_per_u);
 }
 
 // =====================================================================
@@ -1176,6 +1342,7 @@ static void annunciate(void)
     static uint32_t next_ms = 0;
     if (millis() < next_ms) return;
     next_ms = millis() + 50;
+    if (actid_active()) return;       // ACTID owns the LED (section 3c) and keeps the buzzer quiet
 
     switch (s_state) {
     case ARIADNA_STATE_BOOT:
@@ -1339,8 +1506,8 @@ static void poll_navigation(void)
                 s_act_us   = micros();
                 s_have_act = true;
                 // In TEST the diagnostic GUI owns the servo outputs, and
-                // during the servo connection check that check does.
-                if (!s_test && !srvchk_active()) servos_apply(&s_act);
+                // during the servo connection check (or ACTID) that check does.
+                if (!s_test && !srvchk_active() && !actid_active()) servos_apply(&s_act);
             }
         } else if (type == ARIADNA_PKT_NAV_STATUS) {
             if (ariadna_unpack(pl, len, &s_nav_status, sizeof(s_nav_status))) {
@@ -1905,6 +2072,9 @@ static bool self_test(void)
 //                                enter / leave Hardware-in-the-Loop flight
 //                                simulation (2nd arg: 1 enables physical pyros,
 //                                requires RBF removed; default 0 = inhibited)
+//    ACTID <X|Y|C> [mask] [hold_ms] [amax_deg] | ACTID 0 | STATUS
+//                                actuator identification on camera (section 3c):
+//                                KH / KS / KE / KD lines; IDLE, RBF in
 //    HB                          heartbeat (any line counts)
 //   TEST mode only - the Actuator Console's own commands, unchanged:
 //    PWM <hz>, LIM <ch> <min> <max>, SET <ch> <us>, OFF <ch>|ALL,
@@ -2410,7 +2580,8 @@ static void usb_service(void)
             servos_park();
             servos_write();
         }
-        usb_printf("# GUI silent - bench pyros disarmed, HIL/polarity stopped, servos hold\n");
+        actid_stop("gui");
+        usb_printf("# GUI silent - bench pyros disarmed, HIL/polarity/ACTID stopped, servos hold\n");
     }
 }
 
@@ -2658,6 +2829,7 @@ static void console_line(char *line)
     char *a1 = strtok_r(nullptr, " \t", &save);
     char *a2 = strtok_r(nullptr, " \t", &save);
     char *a3 = strtok_r(nullptr, " \t", &save);
+    char *a4 = strtok_r(nullptr, " \t", &save);
     uint8_t ch;
 
     if (!strcmp(cmd, "HB")) return;
@@ -2711,6 +2883,7 @@ static void console_line(char *line)
                 return;
             }
             if (srvchk_active()) { usb_printf("ERR HIL servo check running\n"); return; }
+            if (actid_active())  { usb_printf("ERR HIL ACTID running (send ACTID 0)\n"); return; }
             const bool pyro_en = a2 && a2[0] == '1';
             if (pyro_en && !s_rbf_out) {
                 usb_printf("ERR HIL pyro requires RBF pin removed\n");
@@ -2800,6 +2973,7 @@ static void console_line(char *line)
                 return;
             }
             if (srvchk_active()) { usb_printf("ERR POLARITY servo check running\n"); return; }
+            if (actid_active())  { usb_printf("ERR POLARITY ACTID running (send ACTID 0)\n"); return; }
             if (!(s_have_nav && link_alive(s_nav_us))) {
                 usb_printf("ERR POLARITY Position MCU link down\n");
                 return;
@@ -2830,9 +3004,52 @@ static void console_line(char *line)
         usb_printf("ERR POLARITY 1 [N] [m/s] | 0 | THRUST <0|10..250> | SPEED <0|5..70> | STATUS\n");
         return;
     }
+    if (!strcmp(cmd, "ACTID")) {
+        // Actuator identification on camera (section 3c):
+        //   ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax nozzle deg 0.5..10]
+        //   ACTID 0 | STATUS
+        if (a1) {
+            for (char *q = a1; *q; q++) *q = (char)toupper((unsigned char)*q);
+        }
+        if (!a1 || !strcmp(a1, "STATUS")) {
+            usb_printf("OK ACTID STATUS %d %c %u %u %lu %lu\n", s_aid_on ? 1 : 0,
+                       s_aid_axis == AID_AX_X ? 'X' : s_aid_axis == AID_AX_Y ? 'Y' : 'C',
+                       s_aid_run.i, s_aid_plan.n,
+                       (unsigned long)(s_aid_on ? (micros() - s_aid_run.t0_us) / 1000u : 0u),
+                       (unsigned long)s_aid_plan.total_ms);
+            return;
+        }
+        if (!strcmp(a1, "0")) {
+            actid_stop("user");
+            usb_printf("OK ACTID 0\n");
+            return;
+        }
+        uint8_t axis;
+        if      (!strcmp(a1, "X")) axis = AID_AX_X;
+        else if (!strcmp(a1, "Y")) axis = AID_AX_Y;
+        else if (!strcmp(a1, "C") || !strcmp(a1, "CLAMP")) axis = AID_AX_CLAMP;
+        else { usb_printf("ERR ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax_deg 0.5..10] | 0 | STATUS\n"); return; }
+        if (s_aid_on)                       { usb_printf("ERR ACTID already running (send ACTID 0 first)\n"); return; }
+        if (s_state != ARIADNA_STATE_IDLE)  { usb_printf("ERR ACTID only in IDLE (state %u; leave TEST/HIL first)\n", s_state); return; }
+        if (s_hil || s_test || s_polarity)  { usb_printf("ERR ACTID leave HIL/TEST/POLARITY first\n"); return; }
+        if (srvchk_active())                { usb_printf("ERR ACTID servo check running\n"); return; }
+        if (s_rbf_out)                      { usb_printf("ERR ACTID insert the RBF tag first (pyros safe, no arming)\n"); return; }
+        if (!s_servo_ok || !s_map_ok)       { usb_printf("ERR ACTID servo bus / servo map fault\n"); return; }
+        const long  mask = a2 ? strtol(a2, nullptr, 0) : (long)AID_MASK_ALL;
+        const long  hold = a3 ? strtol(a3, nullptr, 10) : 1000L;
+        const float amax = a4 ? (float)atof(a4) : DG_SERVO_MAX_DEG / DG_TVC_RATIO;
+        if (mask < 1 || mask > (long)AID_MASK_ALL) { usb_printf("ERR ACTID mask 1..31\n"); return; }
+        if (hold < 200 || hold > 5000)             { usb_printf("ERR ACTID hold_ms 200..5000\n"); return; }
+        if (!(amax >= 0.5f && amax <= 10.0f))      { usb_printf("ERR ACTID amax_deg 0.5..10\n"); return; }
+        const char *err = actid_start(axis, (uint8_t)mask, (uint16_t)hold, amax);
+        if (err) { usb_printf("ERR ACTID %s\n", err); return; }
+        MASTER_PRINT("OK ACTID %s %u %u %.2f %u %lu\n", a1, (unsigned)mask, (unsigned)hold, (double)amax,
+                     s_aid_plan.n, (unsigned long)s_aid_plan.total_ms);
+        return;
+    }
     if (!strcmp(cmd, "SERVOCHECK")) {
-        if (s_state != ARIADNA_STATE_IDLE || s_polarity) {
-            usb_printf("ERR SERVOCHECK only in IDLE (leave TEST/POLARITY first)\n");
+        if (s_state != ARIADNA_STATE_IDLE || s_polarity || actid_active()) {
+            usb_printf("ERR SERVOCHECK only in IDLE (leave TEST/POLARITY/ACTID first)\n");
             return;
         }
         srvchk_start();
@@ -3859,6 +4076,7 @@ void loop()
     read_analogue();
     batt_service();       // battery run-time estimate, 1 Hz feed (section 7)
     srvchk_service();     // servo connection check, when one is running (section 3b)
+    actid_service();      // actuator identification on camera, when running (section 3c)
     state_machine();
     rampa_and_uplink_service();
     params_stream();
