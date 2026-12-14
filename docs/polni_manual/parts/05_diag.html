@@ -18,7 +18,7 @@
 <tr><td>Kontrola serv: „NEREAGUJE“</td><td>servo odpojené, nebo proud pod prahem <code>mst.servo_check_ma</code></td><td>konektor serva; při šumu proudu upravit práh</td></tr>
 <tr><td>Navigation červená 2×</td><td>ARMED, P1 bez kontinuity</td><td>zapalovač přistávacího motoru, konektor; GO řádek „Pyro C1“</td></tr>
 <tr><td>Navigation fialová rychle</td><td>nav_state nechodí &gt; 250 ms</td><td>UART Position→Master→Navigation; čítače rx_bad v diagnostice</td></tr>
-<tr><td>Verze desek se liší (GUI žlutě)</td><td>smíšený firmware</td><td>přeflashovat <b>všechny tři</b> desky na 3.36</td></tr>
+<tr><td>Verze desek se liší (GUI žlutě)</td><td>smíšený firmware</td><td>přeflashovat <b>všechny tři</b> desky ze stejné verze repozitáře (3.38)</td></tr>
 <tr><td colspan="3" style="background:#e3f5f3;font-weight:800;color:#0d9488">Spoj a pozemní stanice</td></tr>
 <tr><td>OLED „NO LINK“, GUI bez dat</td><td>stanice v režimu ZENITH (jiný sync word) · anténa · raketa vypnutá · <code>#ERR LoRa init failed</code></td><td>přepnout ARIADNA (GUI nebo BL 3 s); anténa; restart stanice (BR 2 s)</td></tr>
 <tr><td>Doručeno &lt; 90 %, RSSI &lt; −110 dBm</td><td>dosah, anténa ležící, rušení, druhý vysílač 433 MHz</td><td>anténu výš a svisle, přiblížit stanici; zkontrolovat rx_bad v <code>$G</code></td></tr>
@@ -41,7 +41,7 @@
 <div class="cols">
 <div>
 <h4>19.1 Chybový kód telemetrie (3 bity, „E“ na OLED)</h4>
-<table class="D"><tr><th class="c">kód</th><th>význam (nejzávažnější vyhrává)</th></tr>
+<table class="D"><tr><th class="c">kód</th><th>význam (platí první splněný v pořadí 1–5, 7, 6)</th></tr>
 <tr><td class="c">0</td><td>žádná chyba</td></tr><tr><td class="c">1</td><td>POST některé desky selhal</td></tr><tr><td class="c">2</td><td>Position MCU nemluví (nav_state)</td></tr><tr><td class="c">3</td><td>Navigation MCU nemluví (aktuátory)</td></tr><tr><td class="c">4</td><td>flash (log, parametry)</td></tr><tr><td class="c">5</td><td>servo sběrnice / mapa kanálů <code>srv.ch_*</code></td></tr><tr><td class="c">6</td><td>nízká baterie (&lt; 7,0 V)</td></tr><tr><td class="c">7</td><td>parametry nejsou na všech deskách stejné (jen na zemi)</td></tr></table>
 <h4>19.2 Kontrola po startu – maska (USB <code># startup check FAIL … mask 0x..</code>)</h4>
 <table class="D"><tr><th>bit</th><th>význam</th></tr>
@@ -80,22 +80,35 @@
 <section class="D">
 <h2 class="sec"><span class="no">20</span>Diagnostické nástroje<span class="tag">diagnostika</span></h2>
 <span class="pgmark">@@S20@@</span>
+<h3><span class="k">Raketa</span> – diagnostická konzole</h3>
+<p><code>python Ariadna_V2/Diagnostics/daidalos_diag.py</code> (<code>--demo</code> = simulovaná raketa bez HW), kabel do <b>Masteru</b>. USB nijak neovlivní let – bez počítače raketa diagnostiku neposílá.</p>
+<table class="D">
+<tr><th style="width:22%">Záložka</th><th>K čemu</th></tr>
+<tr><td><b>Přehled</b></td><td>tři desky (verze, POST, spoje, chyby), 3-D model, terč náklonu, navedení, <b>seznam chyb a varování</b>, kontrola po startu, baterie</td></tr>
+<tr><td><b>Poloha a senzory</b> · <b>Grafy</b></td><td>poloha vůči rampě, GPS, UWB kotvy, lidar; grafy výšky, rychlostí, náklonu, TVC, křidélek, napájení</td></tr>
+<tr><td><b>Surová data IMU</b></td><td>akcelerometr, gyro, magnetometr, tlak (jen na zemi, <code>RAW 1</code>)</td></tr>
+<tr><td><b>Kalibrace</b></td><td>gyro, akcelerometr (6 poloh), magnetometr, <b>Rampa = tady</b>, kontrola serv</td></tr>
+<tr><td><b>Aktuátory a pyro</b></td><td>ruční serva a bench pyro – jen v <b>TEST</b> režimu (kap. 16); polaritní test TVC a křidélek</td></tr>
+<tr><td><b>Parametry a časování</b></td><td>celá tabulka parametrů po skupinách, odeslat → <b>uložit do flash</b>, export/import profilu</td></tr>
+<tr><td><b>Zážeh a LandSim</b> · <b>LandSim simulace</b></td><td>pásmo zážehu pro vaši raketu; kampaně, jeden let, ladění zisků, stabilita s houpajícím se motorem (potřebuje LandSim_Light vedle repozitáře)</td></tr>
+<tr><td><b>Letový záznam</b></td><td>vyhledání letů ve flash, stažení, export CSV, vibrační spektrum</td></tr>
+<tr><td><b>HIL simulace</b></td><td>let na stole: syntetické senzory do Position MCU, celý firmware běží, pyra zablokovaná</td></tr>
+<tr><td><b>Kinematika TVC</b></td><td><b>ACTID</b> – měření skutečné rychlosti a zrychlení TVC a klapky kamerou (níže)</td></tr>
+</table>
 <div class="cols3">
-<div class="card ARI"><h4>Raketa: Master USB</h4><p class="small"><code>python Ariadna_V2/Diagnostics/daidalos_diag.py</code> (<code>--demo</code> bez HW). Záložky: Přehled (3 desky, verze, POST, 3-D model, chyby), Poloha a senzory, Grafy, Surová data IMU, Kalibrace (gyro, akcelerometr, magnetometr, <b>Rampa = tady</b>, kontrola serv), Aktuátory a pyro (TEST), Parametry, Zážeh a LandSim.</p><p class="small">USB nijak neovlivní let – bez připojeného počítače se diagnostika neposílá.</p></div>
-<div class="card GS"><h4>Stanice: USB protokol</h4><p class="small">Terminál 115 200 Bd: <code>HELLO</code>, <code>MODE ARIADNA</code>, <code>CMD PREPARE 1</code>, <code>CMD COUNTDOWN 30 1</code>, <code>CMD ABORT</code>, <code>CMD SAFE</code>, <code>CANCEL</code>, <code>TEST 1</code> (generátor dat bez rakety), <code>UTC &lt;ms&gt;</code>. Výstup <code>$AT</code> <code>$AS</code> <code>$G</code> <code>$U</code> <code>#OK/#ERR</code>.</p><p class="small">Log každého řádku: <code>Dokumenty\GroundStation\logs</code>.</p></div>
-<div class="card NAD"><h4>NADIR: USB diagnostika</h4><p class="small">Zástupce <b>„Rampa diagnostika“</b> (<code>gui/rampa_diag.py</code>, i <b>Simulace</b>). Příkazy: <code>HELLO STATUS STREAM 1</code>, <code>I2C SCAN</code>, <code>DIAG 1</code>, <code>ARM 1</code>, <code>FIRE ch ms CONFIRM</code>, <code>BUZZ</code>, <code>LED</code>, <code>RGB</code>, <code>LORA BEACON</code>, <code>ROCKETPWR</code>, <code>LOCATE</code>, <code>ABORT</code>, <code>SAFE</code>. DIAG se sám ukončí, když se připojí raketa.</p></div>
+<div class="card GS"><h4>Stanice: USB protokol</h4><p class="small">Terminál 115 200 Bd: <code>HELLO</code>, <code>MODE ARIADNA</code>, <code>CMD PREPARE 1</code>, <code>CMD COUNTDOWN 30 1</code>, <code>CMD ABORT</code>, <code>CMD SAFE</code>, <code>CANCEL</code>, <code>TEST 1</code> (generátor dat bez rakety), <code>UTC &lt;ms&gt;</code>. Výstup <code>$AT</code> <code>$AS</code> <code>$G</code> <code>$U</code> <code>#OK/#ERR</code>. Log každého řádku: <code>Dokumenty\GroundStation\logs</code>.</p></div>
+<div class="card NAD"><h4>NADIR: USB diagnostika</h4><p class="small">Zástupce <b>„Rampa diagnostika“</b> (<code>gui/rampa_diag.py</code>, i <b>Simulace</b>). Příkazy: <code>HELLO</code> <code>STATUS</code> <code>STREAM 1</code> <code>I2C SCAN</code> <code>DIAG 1</code> <code>ARM 1</code> <code>FIRE ch ms CONFIRM</code> <code>BUZZ</code> <code>LED</code> <code>RGB</code> <code>LORA BEACON</code> <code>ROCKETPWR</code> <code>LOCATE</code> <code>ABORT</code> <code>SAFE</code>. DIAG se sám ukončí, když se připojí raketa.</p></div>
+<div class="card D"><h4>ACTID – TVC na kameru</h4><p class="small">Terče na trysku/klapku, kamera 100 fps, LED Masteru v záběru, záložka <i>Kinematika TVC</i> → Start. Master hýbe jednou osou a barvou LED ukazuje co dělá (<b>modrá</b> střed, <b>zelená</b> +, <b>červená</b> −, žlutá/azurová rampa, bílé záblesky = synchronizace). Jen IDLE a <b>RBF zasunutý</b>, ~3 min na osu, výsledek <code>.actid</code> (USER_MANUAL kap. 18).</p></div>
 </div>
 <h3>Letový záznam</h3>
-<p>Master zapisuje do 16 MB flash 200 Hz záznam za letu (10 Hz na zemi) a vibrační spektrum 0,5–500 Hz každých 0,5 s. Stažení: diagnostika → <i>Letový záznam</i> → <b>Najít lety</b>, nebo</p>
-<p><code>python tools/daidalos_log.py --port COM5 --flights-only --out let.csv --vib-plot vib.png</code></p>
+<p>Master zapisuje do 16 MB flash 200 Hz záznam za letu (10 Hz na zemi) a vibrační spektrum 0,5–500 Hz každých 0,5 s. Stažení: diagnostika → <i>Letový záznam</i> → <b>Najít lety</b>, nebo <code>python tools/daidalos_log.py --port COM5 --flights-only --out let.csv --vib-plot vib.png</code></p>
 <table class="ARI">
 <tr><th>Po letu zkontroluj v záznamu</th><th>Proč</th></tr>
 <tr><td><code>drag</code> ≈ 1 (0,8–1,25)</td><td>model odporu sedí; jinak upravit <code>g.cd_body</code> / hmotnost a přepočítat pásmo (LandSim)</td></tr>
 <tr><td><code>t_scale</code> ≈ 1</td><td>motor odpovídá tabulce; jinak <code>g.thrust_scale</code> nebo nová tabulka</td></tr>
 <tr><td><code>fin_gain</code> ≈ 1</td><td>křidélka účinná jako v CFD; jinak <code>fin.gain0</code></td></tr>
 <tr><td>výška zážehu vs. pásmo</td><td>rezerva na zpoždění roznětu dost velká?</td></tr>
-<tr><td>náklon v hoření, rotace</td><td>znaménka a zisky TVC</td></tr>
+<tr><td>náklon v hoření, rotace, tón 5–30 Hz ve vibracích</td><td>znaménka a zisky TVC; kmitání trysky = houpající se motor (kap. 15)</td></tr>
 <tr><td>dosedací rychlost</td><td>cíl −0,5 m/s, limit 4 m/s</td></tr>
 </table>
-<div class="box tip"><span class="t">HIL – let na stole</span><p>Diagnostika umí poslat do Position MCU syntetická data senzorů (<code>diag_hil.py</code> / <code>hil_sim.py</code>) a celý let proběhne v reálném firmwaru se zablokovanými pyry (PYRO_INHIBIT). Nejlepší zkouška celého řetězce před výjezdem – vč. GUI stanice.</p></div>
 </section>

@@ -2,61 +2,61 @@
 <section class="R">
 <h2 class="sec"><span class="no">21</span>Klíčové parametry a čísla<span class="tag">reference</span></h2>
 <span class="pgmark">@@S21@@</span>
-<p class="lead">Výchozí hodnoty firmwaru 3.36. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry → odeslat → <b>uložit do flash</b>.</p>
+<p class="lead">Výchozí hodnoty firmwaru 3.38. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry a časování → odeslat → <b>uložit do flash</b>.</p>
 <div class="cols">
-<div>
-<table class="R params">
-<tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
-<tr><td colspan="3" style="font-weight:800">Sekvence a pyro</td></tr>
+<table class="R params"><tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
+<tr><td colspan="3" class="grp">Sekvence a pyro</td></tr>
 <tr><td><code>seq.cover_lead_s</code></td><td>0,60 s</td><td>aerokryt před zážehem</td></tr>
-<tr><td><code>seq.backup_win_s</code></td><td>0,15 s</td><td>okno pro záložní zážeh</td></tr>
+<tr><td><code>seq.backup_win_s</code></td><td>0,15 s</td><td>okno pro záložní zážeh P2</td></tr>
 <tr><td><code>seq.ign_pulse_s</code></td><td>0,60 s</td><td>délka pulzu P1/P2</td></tr>
 <tr><td><code>seq.legs_lead_s</code></td><td>1,70 s</td><td>nohy před dosednutím</td></tr>
 <tr><td><code>seq.legs_h_max_m</code></td><td>60 m</td><td>nohy nikdy výš</td></tr>
 <tr><td><code>seq.apogee_min_m</code></td><td>40 m</td><td>nižší „apogeum“ = nebyl let</td></tr>
-<tr><td colspan="3" style="font-weight:800">Raketa, motor, zážeh</td></tr>
+<tr><td colspan="3" class="grp">Raketa, motor, zážeh</td></tr>
 <tr><td><code>g.mass_gross_kg</code></td><td>2,85 kg</td><td>hmotnost s palivem přist. motoru</td></tr>
 <tr><td><code>g.mass_prop_kg</code></td><td>0,277 kg</td><td>palivo přistávacího motoru</td></tr>
-<tr><td><code>g.cd_body</code> / <code>g.diameter_m</code></td><td>0,35 / 0,105 m</td><td>odpor trupu, průměr</td></tr>
+<tr><td><code>g.cd_body</code></td><td>0,35</td><td>součinitel odporu trupu</td></tr>
 <tr><td><code>g.thrust_scale</code></td><td>1,0</td><td>násobí tabulku tahu</td></tr>
 <tr><td><code>g.ign_delay_pad_s</code></td><td>0,40 s</td><td>rezerva na zpoždění roznětu</td></tr>
 <tr><td><code>g.alt_pad_m</code></td><td>1,0 m</td><td>výšková rezerva do zachycení lidarem</td></tr>
-<tr><td><code>g.onset_bump</code></td><td>4 m/s²</td><td>„motor hoří“</td></tr>
+<tr><td><code>g.onset_bump</code></td><td>4 m/s²</td><td>skok zrychlení = „motor hoří“</td></tr>
+<tr><td><code>g.onset_timeout_s</code></td><td>0,5 s</td><td>pak se zážeh předpokládá</td></tr>
 <tr><td><code>g.plan_target_mps</code></td><td>−0,5 m/s</td><td>cílová dosedací rychlost</td></tr>
-<tr><td><code>g.h_ign_bias_m</code> / <code>_override_m</code></td><td>0 / 0</td><td>posun / pevná výška zážehu (zkoušky)</td></tr>
+<tr><td colspan="3" class="grp">Master a Position</td></tr>
+<tr><td><code>mst.auto_arm</code></td><td>1</td><td>zastrčit sám po vytažení RBF</td></tr>
+<tr><td><code>mst.launch_g</code></td><td>3 g</td><td>detekce startu zrychlením</td></tr>
+<tr><td><code>mst.servo_check_ma</code></td><td>60 mA</td><td>práh kontroly serv po RBF</td></tr>
+<tr><td><code>pos.lidar_offset_m</code></td><td>0 (měřit!)</td><td>−výška lidaru nad zemí na nohách</td></tr>
+<tr><td><code>pos.lidar_delay_ms</code></td><td>500 ms</td><td>lidar až po vyklopení nohou</td></tr>
+<tr><td><code>pos.pad_lat/lon_deg</code></td><td>0 = z GPS</td><td>„Rampa = tady“</td></tr>
 </table>
-</div>
-<div>
-<table class="R params">
-<tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
-<tr><td colspan="3" style="font-weight:800">TVC a křidélka</td></tr>
-<tr><td><code>g.wn_tvc</code> / <code>g.zeta_tvc</code></td><td>8,23 / 1,04</td><td>šířka pásma a tlumení smyčky</td></tr>
+<table class="R params"><tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
+<tr><td colspan="3" class="grp">TVC a křidélka (Navigation)</td></tr>
+<tr><td><code>g.wn_tvc / g.zeta_tvc</code></td><td>8,23 / 1,04</td><td>šířka pásma a tlumení smyčky</td></tr>
 <tr><td><code>g.tilt_cap_deg</code></td><td>20°</td><td>max. náklon v navedení</td></tr>
 <tr><td><code>fin.max_deg</code></td><td>15°</td><td>výchylka křidélek</td></tr>
+<tr><td><code>fin.min_airspeed</code></td><td>8 m/s</td><td>pod tím se křidélky neřídí</td></tr>
 <tr><td><code>fin.ctrl_lead_m</code></td><td>40 m</td><td>nad zážehem přebírá navedení</td></tr>
-<tr><td><code>fin.adapt</code> / <code>fin.brake</code></td><td>1 / 1</td><td>adaptace, aerobrzda</td></tr>
-<tr><td colspan="3" style="font-weight:800">Serva (Master, PCA9685 339 Hz)</td></tr>
+<tr><td><code>fin.adapt / fin.brake</code></td><td>1 / 1</td><td>adaptace, aerobrzda</td></tr>
+<tr><td colspan="3" class="grp">Houpající se motor (Navigation, fw 3.38)</td></tr>
+<tr><td><code>gim.s_full/empty_kgm</code></td><td>0,010 / 0,0058</td><td>statický moment sestavy (<b>měřit</b>)</td></tr>
+<tr><td><code>gim.j_full/empty_kgm2</code></td><td>0,0028 / 0,0014</td><td>moment setrvačnosti (<b>měřit</b>)</td></tr>
+<tr><td><code>gim.wf_ratio</code></td><td>2 (≤ 150 rad/s)</td><td>pásmo předfiltru trysky</td></tr>
+<tr><td colspan="3" class="grp">Serva (Master, PCA9685 339 Hz)</td></tr>
 <tr><td><code>srv.ch_*</code></td><td>5,6,7,8,9–12,13</td><td>TVC X/Y, klapka, kryt, křidélka, nohy</td></tr>
 <tr><td><code>srv.*_sign</code></td><td>+1</td><td><b>znaménka – ověřit polaritním testem</b></td></tr>
+<tr><td><code>srv.tvc_x/y_trim_us</code></td><td>1500</td><td>střed trysky</td></tr>
+<tr><td><code>srv.tvc_us_per_deg</code></td><td>10 µs/°</td><td>strmost (na servu; tryska ½)</td></tr>
 <tr><td><code>srv.clamp_closed/open_us</code></td><td>1150 / 1900</td><td>klapka 10 % … 100 % tahu</td></tr>
 <tr><td><code>srv.cover_lock/unlock_us</code></td><td>1200 / 1800</td><td>aerokryt</td></tr>
 <tr><td><code>srv.legs_stow/deploy_us</code></td><td>1200 / 1800</td><td>nohy složeno / vysunuto (seřídit!)</td></tr>
-<tr><td colspan="3" style="font-weight:800">Master a Position</td></tr>
-<tr><td><code>mst.auto_arm</code></td><td>1</td><td>zastrčit sám po vytažení RBF</td></tr>
-<tr><td><code>mst.launch_g</code></td><td>3 g</td><td>detekce startu zrychlením</td></tr>
-<tr><td><code>pos.gps_latency_ms</code></td><td>50 ms</td><td>zpoždění GPS</td></tr>
-<tr><td><code>pos.lidar_offset_m</code></td><td>0 (měřit!)</td><td>−výška lidaru nad zemí na nohách</td></tr>
-<tr><td><code>pos.lidar_delay_ms</code></td><td>500 ms</td><td>lidar po vyklopení nohou</td></tr>
-<tr><td><code>pos.pad_lat/lon_deg</code></td><td>0 = z GPS</td><td>„Rampa = tady“</td></tr>
-<tr><td><code>batt.cap_mah</code> / <code>cutoff_pct</code></td><td>2200 / 20 %</td><td>odhad výdrže baterie</td></tr>
 </table>
 </div>
-</div>
-<div class="cols3">
-<div class="card"><h4>Rádio</h4><p class="small">433,000 MHz · SF7 · BW 250 kHz · CR 4/5 · preambule 8 · +20 dBm · CRC · sync word Ariadna <b>0x12</b>, Zenith/rampa 0x2B</p></div>
-<div class="card"><h4>Časy uplinku</h4><p class="small">RX okno 300 ms / 10 s · poslední okno T-1,15 … T-0,85 s · ochrana 70 ms · kopie +55 / +165 ms · COMMIT T-100 ms · timeout rampy 1,5 s</p></div>
-<div class="card"><h4>Konstanty v kódu (ne parametry)</h4><p class="small"><code>s_uwb_anchors[]</code>, <code>UWB_TAG_PAD_H_M</code>, <code>MAG_DECLINATION_DEG</code> (Position) · <code>CONT_THRESHOLD</code> (Navigation, 1200/4095) · <code>VBAT_MIN_MV</code>, <code>CONT_MIN_MV</code> (rampa)</p></div>
-</div>
+<table class="R consts">
+<tr><th style="width:17%">Co</th><th>Hodnoty</th></tr>
+<tr><td><b>Rádio a uplink</b></td><td>433 MHz, SF7, BW 250 kHz, sync 0x12 (kap. 17) · RX okno 300 ms každých 10 s · poslední okno T-1,15 … T-0,85 s · ochrana 70 ms · kopie +55 / +165 ms · COMMIT T-100 ms · timeout rampy 1,5 s · odpočet 5–3600 s</td></tr>
+<tr><td><b>Konstanty v kódu</b> (ne parametry)</td><td><code>s_uwb_anchors[]</code>, <code>UWB_TAG_PAD_H_M</code>, <code>MAG_DECLINATION_DEG</code> (Position) · <code>CONT_THRESHOLD</code> 1200/4095 (Navigation) · <code>DG_SERVO_MAX_DEG</code> ±10° serva, <code>DG_CLAMP_RATE</code> 12,84 /s (guidance.h) · <code>VBAT_MIN_MV</code> 6600, <code>CONT_MIN_MV</code> 350 (rampa)</td></tr>
+</table>
 </section>
 
 <!-- ============================== 22 PINOUT ============================== -->
@@ -112,9 +112,18 @@
 
 <!-- ============================== 23 AUDIT ============================== -->
 <section class="R">
-<h2 class="sec"><span class="no">23</span>Změny po auditu a známá omezení<span class="tag">reference</span></h2>
+<h2 class="sec"><span class="no">23</span>Změny firmwaru a známá omezení<span class="tag">reference</span></h2>
 <span class="pgmark">@@S23@@</span>
-<p class="lead">Audit (prosinec 2026) prošel letový kód, pozemní stanici a rampu a jejich vzájemnou kompatibilitu. Všechny tři repozitáře se po opravách přeloží v Arduino toolchainu a projdou testy.</p>
+<p class="lead">Co se změnilo od první verze manuálu (fw 3.36) a co je vědomě nedořešené. Formáty rádiových a pupečních rámců se od 3.36 nezměnily – pozemní stanice 2.01 a NADIR fungují s 3.38 beze změny.</p>
+<h3>Novinky 3.37 – 3.38 a ACTID</h3>
+<table class="R">
+<tr><th style="width:24%">Změna</th><th style="width:44%">Co dělá</th><th>Dopad na práci v poli</th></tr>
+<tr><td><b>Nohy na servu</b> <span class="pill" style="background:var(--ari)">3.37</span></td><td>Nohy uvolňuje servo na kanálu 13 Masteru (<code>srv.legs_stow/deploy_us</code>) místo přepalovaného drátu na PYRO3. Master je drží složené, vysune je jen za letu a drží do vypnutí.</td><td>P3 je rezerva, nic nepřipojovat. Polohy složeno/vysunuto seřídit v diagnostice; kontrola serv po RBF pohne i servem nohou (hlouběji do zámku).</td></tr>
+<tr><td><b>Houpající se motor</b> <span class="pill" style="background:var(--ari)">3.38</span></td><td>Předfiltr povelu trysky podle tahu a hmotnostních vlastností kývající se sestavy (<code>gim.*</code>), aby se tryska a raketa nerozkmitaly při malém tahu (kap. 15).</td><td>Jednou změřit <code>gim.s_*</code>, <code>gim.j_*</code> (<code>docs/TVC_GIMBAL_REAKCE.md</code>). V záznamu sledovat tón 5–30 Hz při hoření.</td></tr>
+<tr><td><b>ACTID</b> <span class="pill" style="background:#7c3aed">Master</span></td><td>Měření skutečné rychlosti, zrychlení a mrtvého času TVC a klapky kamerou; LED Masteru synchronizuje video s příkazy (kap. 20).</td><td>Jen na stole (IDLE, RBF zasunutý). Výsledek zpřesní model serva v simulacích. Číslo verze se kvůli tomu neměnilo.</td></tr>
+<tr><td><b>Diagnostika</b></td><td>Nové záložky <i>LandSim simulace</i> a <i>Kinematika TVC</i>.</td><td>Viz kap. 20.</td></tr>
+</table>
+<h3>Opravy z auditu 3.36</h3>
 <table class="R">
 <tr><th style="width:24%">Oprava</th><th style="width:44%">Co bylo špatně</th><th>Dopad na práci v poli</th></tr>
 <tr><td><b>Start jen s ARMED</b> <span class="pill" style="background:var(--bad)">kritické</span></td><td>Raketa přijala a potvrdila odpočet i v IDLE a rampa v T-0 zapálila. Master by zůstal v IDLE: žádná detekce startu, navedení ani přistávací zážeh.</td><td>Odpočet jde až po vytažení RBF; GO hlásí NO-GO „ARM / RBF“. Rampa odmítne ODPOČET/COMMIT od nezastrčené rakety.</td></tr>
@@ -124,8 +133,7 @@
 <tr><td><b>Výšková nula UWB</b></td><td>UWB měří výšku tagu nad zemí, barometr nulu „raketa na rampě“; trim barometru se učil výšku tagu jako chybu.</td><td>Změřit <code>UWB_TAG_PAD_H_M</code> (kap. 5).</td></tr>
 <tr><td><b>Překlad v Arduino IDE</b> <span class="pill" style="background:var(--bad)">build</span></td><td>Firmware stanice (<code>Disp</code> v prototypu) ani rampy (šablony v .ino) se v Arduino IDE / arduino-cli nepřeložil – testy na PC to nezachytily.</td><td>Opraveno; oba repozitáře mají CI, které na každý push překládá skutečným toolchainem.</td></tr>
 </table>
-<h3>Ověřeno beze změny</h3>
-<p class="small">Formáty všech rámců a jejich velikosti (telemetrie 50 B, sync 28 B, uplink 20 B, rampa 16/20 B), CRC, sync word a modulace, bitové masky událostí, stavů, chyb a příznaků rampy mezi raketou, stanicí, GUI a rampou; Kalmanův filtr (predikce, šum procesu, korekce); zákon navedení, kredit za odpor, plánovač klapky, dynamická inverze TVC a výpočet výšky zážehu (shoda se simulací LandSim v testech); časování COMMIT a odpojení I²C; výpočet doby vysílání LoRa.</p>
+<p class="small">Audit 3.36 navíc ověřil beze změny formáty a velikosti všech rámců, CRC, bitové masky mezi raketou, stanicí a rampou, Kalmanův filtr, zákon navedení, plánovač klapky a výšku zážehu (shoda s LandSim v testech).</p>
 <h3>Známá omezení (vědomě ponechaná)</h3>
 <ul class="small">
 <li><b>Nula „raketa na rampě“ ≠ „nohy na zemi“.</b> Rozdíl (stojan, otočení rakety, typicky ±0,5 m) opraví lidar pod ~7 m; bez lidaru ho kryje jen <code>g.alt_pad_m</code> = 1 m.</li>
@@ -135,6 +143,7 @@
 <li><b>Lokální ABORT SW1</b> se u Ariadny ruší jen vypnutím rampy nebo USB <code>SAFE</code>.</li>
 <li><b>Obálka</b>: apogeum 80–190 m; mimo ni přistávací motor dopad neuzavře.</li>
 <li><b>433 MHz duty cycle</b>: 10 Hz telemetrie ≈ 49 % – mimo obecný limit 10 %, rozhodnutí je na provozovateli (<code>ARIADNA_TLM_HZ</code>).</li>
+<li><b>Hmotnostní vlastnosti motoru</b> (<code>gim.*</code>) a <b>rychlost serv</b> jsou ve výchozím stavu odhady – změřit (váha, kyvadlo, ACTID).</li>
 <li>Nic z toho zatím <b>nelétalo</b>: znaménka TVC/křidélek, rámce INSLIB, UWB a lidar na desce ověř podle TODO.md, část B.</li>
 </ul>
 </section>

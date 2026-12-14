@@ -10,9 +10,9 @@
 <div class="cols">
 <div>
 <h4>Výšková nula – tři senzory, jedna nula</h4>
-<p class="small"><b>Barometr</b>: 0 = raketa stojí na rampě (tlak a od fw 3.36 i teplota při PŘÍPRAVĚ / zastrčení). <b>UWB</b>: výška tagu nad úrovní rampy minus <code>UWB_TAG_PAD_H_M</code> → stejná nula jako barometr. <b>Lidar</b>: 0 = nohy na zemi (<code>pos.lidar_offset_m</code>). Pod ~7 m lidar převezme autoritu a nulu „dosednutí“; nad tím je rozdíl obou nul (stojan rampy, otočení rakety) v rezervě <code>g.alt_pad_m</code> = 1 m.</p>
+<p class="small"><b>Barometr</b>: 0 = raketa stojí na rampě (tlak i teplota při PŘÍPRAVĚ / zastrčení). <b>UWB</b>: výška tagu nad úrovní rampy minus <code>UWB_TAG_PAD_H_M</code> → stejná nula jako barometr. <b>Lidar</b>: 0 = nohy na zemi (<code>pos.lidar_offset_m</code>). Pod ~7 m lidar převezme autoritu a nulu „dosednutí“; nad tím je rozdíl obou nul (stojan rampy, otočení rakety) v rezervě <code>g.alt_pad_m</code> = 1 m.</p>
 <h4>Barometr a teplota</h4>
-<p class="small"><code>h = (T_rampa / 0,0065) · (1 − (p/p₀)^0,1903)</code>. Výška na hPa roste s absolutní teplotou: 5 % na 15 K. Do fw 3.35 se počítalo vždy s 15 °C.</p>
+<p class="small"><code>h = (T_rampa / 0,0065) · (1 − (p/p₀)^0,1903)</code>. Výška na hPa roste s absolutní teplotou: 5 % na 15 K. Proto rozpálená raketa na slunci posune zážeh níž (kap. 7).</p>
 </div>
 <div>
 <h4>Co když něco vypadne</h4>
@@ -80,6 +80,9 @@
 </table>
 </div>
 </div>
+<div class="box info"><span class="t">Houpající se motor – předfiltr trysky (fw 3.38)</span>
+<p>Osa kardanu neleží v těžišti toho, co otáčí, takže rychlý pohyb trysky odstrčí raketu opačně. Při malém tahu (klapka přivřená, dohořívání) to s rychlým servem může uzavřít kladnou zpětnou vazbu: tryska kmitá a raketa se rozkmitá. Povel trysky proto jde přes <b>filtr 2. řádu</b> s pásmem <code>ω_f = gim.wf_ratio · √(T·L/K)</code> (max <code>gim.wf_max_rads</code> = 150 rad/s), přepočítaným každý takt podle tahu a spáleného paliva. Při plném tahu skoro nezpožďuje, při 12 N omezí pásmo na ~58 rad/s.</p>
+<p><b>V poli:</b> nic se nenastavuje. <b>Před prvním letem</b> ale změř hmotnostní vlastnosti kývající se sestavy (<code>gim.s_full/empty_kgm</code>, <code>gim.j_full/empty_kgm2</code>, váha + kyvadlo) a rychlost serva (ACTID, kap. 20) podle <code>docs/TVC_GIMBAL_REAKCE.md</code> kap. 5. Výchozí hodnoty jsou odhad.</p></div>
 <div class="box warn"><span class="t">Znaménka = nejdůležitější test projektu</span><p>Před prvním letem projdi polaritní test (diagnostika, režim „polarity“): naklonění rakety rukou musí vychýlit trysku a křidélka <b>proti</b> náklonu. Chybné znaménko <code>srv.tvc_x_sign</code> / <code>srv.fin*_sign</code> obrátí smyčku v kladnou zpětnou vazbu. Postup: USER_MANUAL kap. 12.</p></div>
 </section>
 
@@ -90,7 +93,7 @@
 <p class="lead">Pyro výstup sepne jen tehdy, když platí <b>všechno</b> současně. Podmínky se kontrolují znovu na výstupu každý takt – odebrání kterékoli z nich proud přeruší i uprostřed pulzu.</p>
 <div class="fig">
 <!--FIG:pyro-->
-<div class="cap"><b>Obr. 7</b> – Dva nezávislé řetězce. Rampa navíc nepřijme ODPOČET ani COMMIT od rakety, která není ARMED (fw 3.36).</div>
+<div class="cap"><b>Obr. 7</b> – Dva nezávislé řetězce. Rampa navíc nepřijme ODPOČET ani COMMIT od rakety, která není ARMED.</div>
 </div>
 <div class="cols">
 <div class="card ARI"><h4>TEST režim rakety (stůl)</h4><p class="small">Jen na zemi, RBF venku, z diagnostiky: aktivace s potvrzením, vyprší za 60 s, odpálení <b>držením tlačítka 1,2 s</b>, pulz 20–1000 ms, ztráta spojení s GUI → odjištění. Let a TEST se vylučují konstrukcí.</p></div>

@@ -1,0 +1,59 @@
+
+<!-- ============================== QUICK CARD ============================== -->
+<section class="qc A" style="break-before:page">
+<h2><span class="star">★</span>Rychlá karta na rampu<span class="tag" style="margin-left:auto;font:700 7.5pt Inter;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--bad);padding:1.2mm 2.6mm;border-radius:1.5mm">vytrhni · nos u sebe</span></h2>
+<span class="pgmark">@@S00@@</span>
+<p class="sub">Celý start na jedné stránce. Podrobnosti: příprava kap. 6–9, světla kap. 11–12, závady kap. 18. <b>Červené kroky</b> se dělají až těsně před odchodem za čáru.</p>
+
+<div class="cols" style="grid-template-columns:1.12fr 1fr; gap:5mm">
+<div>
+<h4 style="margin-top:0">Postup</h4>
+<ol class="flow">
+<li><span class="who" style="background:var(--nad)">rampa</span>Zapni rampu, <b>klíč J4 vytažený</b>. RGB modře bliká → po zapnutí rakety <b>azurová</b> (Daidalos poznán).</li>
+<li><span class="who" style="background:var(--ari)">raketa</span><b>RBF zasunutý</b>, raketa svisle, zapni ji a <b>5 s nehýbej</b>. 4 stoupající tóny, do 30 s tón <b>OK</b> (2 stoupající + dlouhý vysoký). <b>3 klesající = STOP</b> (kap. 19.2).</li>
+<li><span class="who" style="background:var(--ari)">raketa</span>Počkej, až Position svítí <b>zeleně trvale</b> (UWB přijato). Master zelená pomalu, Navigation oranžová pomalu.</li>
+<li><span class="who" style="background:var(--ari)">raketa</span>Připoj zapalovače <b>P1</b> a <b>P2</b> (P3 je rezerva). Zkontroluj, že nohy jsou složené a servo je drží.</li>
+<li><span class="who" style="background:var(--nad)">rampa</span>Rozbuška hlavního motoru do <b>J5</b> (kanál 1), kontinuita ≥ 350 mV. Pupeční šňůra do <b>J14</b>.</li>
+<li><span class="who" style="background:var(--gs)">stanice</span>Režim <b>ARIADNA</b>, spoj ≥ 90 %, RX okno se odpočítává, <b>záznam telemetrie zapnutý</b>.</li>
+<li><span class="who" style="background:var(--gs)">stanice</span>GO/NO-GO: vše zelené kromě <b>ARM / RBF</b> (to je teď správně).</li>
+<li><span class="who" style="background:var(--gs)">stanice</span><b>PŘÍPRAVA</b> se správným kanálem rozbušky → „POTVRZENO“ (do 10 s).</li>
+<li class="hot"><span class="who" style="background:var(--nad)">rampa</span>Vedoucí rampy zasune <b>klíč J4</b> → RGB <b>zelená</b> = READY.</li>
+<li class="hot"><span class="who" style="background:var(--ari)">raketa</span><b>Vytáhni RBF.</b> Kontrola serv ~10 s (ruce pryč), pak Master <b>červeně rychle + pípání</b> = ARMED. <b>Všichni za čáru.</b></li>
+<li class="hot"><span class="who" style="background:var(--gs)">stanice</span><b>▶ ODESLAT START</b>, napiš <code>START</code> (výchozí 30 s) → „✔ POTVRZENO RAKETOU“. Rampa oranžově bliká a pípá.</li>
+<li><span class="who" style="background:var(--ink)">po letu</span>K raketě zezadu, <b>nejdřív RBF</b>, pak stáhnout záznam. U rampy nejdřív <b>vytáhnout klíč</b>.</li>
+</ol>
+</div>
+
+<div>
+<h4 style="margin-top:0">Před vytažením RBF musí svítit</h4>
+<table class="A">
+<tr><th>Co</th><th>Má svítit</th></tr>
+<tr><td>Master</td><td><span class="dot" style="background:#22c55e"></span>zelená pomalu</td></tr>
+<tr><td>Position</td><td><span class="dot" style="background:#22c55e"></span><b>zelená trvale</b></td></tr>
+<tr><td>Navigation</td><td><span class="dot" style="background:#f59e0b"></span>oranžová pomalu (po RBF zelená pomalu)</td></tr>
+<tr><td>UWB kotvy (4×)</td><td><span class="dot" style="background:#22c55e"></span>zelená pulzuje</td></tr>
+<tr><td>NADIR</td><td><span class="dot" style="background:#22c55e"></span>zelená (READY, po klíči)</td></tr>
+</table>
+
+<div class="box danger" style="margin-top:1.5mm"><span class="t">STOP – nezastrkávat, když</span>
+<ul style="margin:0">
+<li>po zapnutí zazněly <b>3 klesající tóny</b>,</li>
+<li>Navigation bliká <b>červeně 2×</b> (P1 bez kontinuity) nebo <b>3×</b> (parametry nedorazily),</li>
+<li>Position bliká <b>červeně</b> (IMU / barometr) nebo <b>žlutě 3×</b> (kotvy zaměřené vedle),</li>
+<li>diagnostika ukazuje <b>různé verze</b> firmwaru desek.</li>
+</ul></div>
+
+<h4>Jak zastavit start</h4>
+<table class="A">
+<tr><th>Prostředek</th><th>Účinek</th></tr>
+<tr><td><b>SW1</b> na rampě</td><td>okamžitě, i po T-100 ms</td></tr>
+<tr><td>vytáhnout <b>klíč J4</b></td><td>okamžitě, rampa nemůže pálit</td></tr>
+<tr><td><b>ABORT</b> ze stanice</td><td>až v RX okně: ≤ 10 s, v odpočtu poslední v T-1 s</td></tr>
+<tr><td>zasunout <b>RBF</b></td><td>raketa IDLE → odpočet se zruší (u rakety!)</td></tr>
+</table>
+
+<div class="box warn"><span class="t">Když v T-0 nic</span><p>Čekej <b>≥ 5 min</b>. Pak vytáhni klíč J4, zasuň RBF, vyměň rozbušku a začni znovu od PŘÍPRAVY.</p></div>
+<p class="small"><b>Čísla:</b> apogeum 80–190 m · dosednutí cíl −0,5 m/s, limit 4 m/s · LiPo rakety ≥ 8,2 V nabitá · baterie rampy ≥ 6,6 V · telemetrie 10 Hz.</p>
+</div>
+</div>
+</section>

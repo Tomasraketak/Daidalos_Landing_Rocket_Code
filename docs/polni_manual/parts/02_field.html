@@ -36,7 +36,7 @@
 <li>Směr na sever kompasem <b>a oprav o deklinaci</b> (v ČR ~+5°).</li>
 <li>Rozmísti kotvy 1–4 do čtverce (výchozí ±20 m). Pásmem změř Δx (východ) a Δy (sever) každé kotvy, ±5 cm. Kontrola: obě úhlopříčky.</li>
 <li>Změř <b>výšku antény každé kotvy nad úrovní rampy</b> (svah!) – to je z.</li>
-<li>Změř <b>výšku antény UWB tagu</b> nad úrovní rampy, když raketa stojí na rampě → konstanta <code>UWB_TAG_PAD_H_M</code> (fw 3.36).</li>
+<li>Změř <b>výšku antény UWB tagu</b> nad úrovní rampy, když raketa stojí na rampě → konstanta <code>UWB_TAG_PAD_H_M</code>.</li>
 <li>Hodnoty zapiš do <code>s_uwb_anchors[]</code> v <code>Position_MCU.ino</code> a nahraj Position MCU.</li>
 <li>Zapni kotvy: LED <span class="dot" style="background:#3b82f6"></span>modrá pomalu = běží, nikdo neměří → po zapnutí rakety <span class="dot" style="background:#22c55e"></span><b>zelená pulzuje</b> = měří.</li>
 </ul>
@@ -85,7 +85,7 @@
 <div class="step"><div class="n">5</div><div class="b"><h4>PŘÍPRAVA (ze stanice)</h4><p>Raketa si znovu změří rampu (tlak <b>a teplotu</b>, GPS počátek) a rampa zkontroluje klíč, rozbušku a baterii. S PŘÍPRAVOU jde i zvolený kanál rozbušky. Raketa potvrdí v nejbližším RX okně (≤ 10 s).</p></div></div>
 <div class="step"><div class="n">6</div><div class="b"><h4>Klíč rampy + RBF – poslední úkon u rampy</h4><p>Vedoucí rampy zasune klíč J4. Pak <b>vytáhne RBF</b>: Master provede <b>kontrolu serv</b> (každé servo se pohne o 5° – ruce pryč, ~10 s) a raketa se <b>sama zastrčí</b> (<code>mst.auto_arm = 1</code>): Master <span class="dot" style="background:#ef4444"></span><b>červeně rychle</b> + krátké pípnutí 1× za s, Navigation <span class="dot" style="background:#22c55e"></span>zelená pomalu. Všichni odchází.</p></div></div>
 <div class="box info"><span class="t">Proč se raketa nezastrčí</span><p>Zastrčení vyžaduje současně: RBF venku · navigace platná · raketa stojí (výška &lt; 5 m, |vz| &lt; 2 m/s) · breakwire celý · <b>stejná tabulka parametrů na všech třech deskách</b> · kontrola serv doběhla. Co chybí, ukáže diagnostika (kap. 18).</p></div>
-<div class="box warn"><span class="t">Slunce a teplota (fw 3.36)</span><p>Výška z barometru se počítá s teplotou vzduchu změřenou při PŘÍPRAVĚ/zastrčení. Raketa rozpálená na slunci hlásí vyšší teplotu → výška vyjde o ~1,7 % na 5 °C větší a zážeh o to níž. Stínit, nebo PŘÍPRAVU poslat až po vychladnutí. Teplotu vidíš v diagnostice (Position <code>temp</code>).</p></div>
+<div class="box warn"><span class="t">Slunce a teplota</span><p>Výška z barometru se počítá s teplotou vzduchu změřenou při PŘÍPRAVĚ/zastrčení. Raketa rozpálená na slunci hlásí vyšší teplotu → výška vyjde o ~1,7 % na 5 °C větší a zážeh o to níž. Stínit, nebo PŘÍPRAVU poslat až po vychladnutí. Teplotu vidíš v diagnostice (Position <code>temp</code>).</p></div>
 </section>
 
 <!-- ============================== 8 GS ============================== -->

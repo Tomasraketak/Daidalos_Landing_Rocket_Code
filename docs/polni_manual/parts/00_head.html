@@ -13,12 +13,12 @@
   --info:#1d4ed8; --info-s:#e6edfd;
 }
 @page{ size:A4; margin:15mm 14mm 17mm 14mm;
-  @bottom-left{ content:"DAIDALOS · polní manuál · Ariadna 3.36 · GS 2.01 · NADIR"; font:500 7.5pt Inter; color:#94a3b8; }
+  @bottom-left{ content:"DAIDALOS · polní manuál 1.1 · Ariadna 3.38 · GS 2.01 · NADIR"; font:500 7.5pt Inter; color:#94a3b8; }
   @bottom-right{ content:counter(page) " / " counter(pages); font:600 8pt Inter; color:#475569; } }
 @page :first{ margin:0; @bottom-left{content:none} @bottom-right{content:none} }
 *{ box-sizing:border-box; }
 html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-body{ margin:0; font:400 9.3pt/1.45 Inter, "DejaVu Sans", sans-serif; color:var(--ink); background:var(--paper); }
+body{ margin:0; font:400 9.1pt/1.4 Inter, "DejaVu Sans", sans-serif; color:var(--ink); background:var(--paper); }
 h1,h2,h3,h4{ font-family:"Inter Display", Inter, sans-serif; color:var(--ink); margin:0; }
 h2.sec{ break-before:page; font-size:20pt; font-weight:800; letter-spacing:-.01em; margin:0 0 3mm; display:flex; align-items:baseline; gap:4mm; }
 h2.sec .no{ font-size:30pt; font-weight:900; color:var(--c,var(--ari)); line-height:1; }
@@ -37,8 +37,8 @@ b,strong{ font-weight:700; }
 .D{ --c:#7c3aed; --cs:#f1eafe; } .R{ --c:#475569; --cs:#eef1f5; }
 /* tables */
 table{ width:100%; border-collapse:collapse; margin:1.5mm 0 3.5mm; font-size:8.5pt; break-inside:auto; }
-th{ text-align:left; font-weight:700; font-size:7.6pt; letter-spacing:.04em; text-transform:uppercase; color:#fff; background:var(--c,var(--ink)); padding:1.6mm 2mm; }
-td{ padding:1.4mm 2mm; border-bottom:.25mm solid var(--line); vertical-align:top; }
+th{ text-align:left; font-weight:700; font-size:7.6pt; letter-spacing:.04em; text-transform:uppercase; color:#fff; background:var(--c,var(--ink)); padding:1.3mm 2mm; }
+td{ padding:1.15mm 2mm; border-bottom:.25mm solid var(--line); vertical-align:top; }
 tr:nth-child(even) td{ background:#fafbfd; }
 tr{ break-inside:avoid; }
 td.c, th.c{ text-align:center; }
@@ -65,8 +65,10 @@ td.c, th.c{ text-align:center; }
 .fig{ margin:2mm 0 4mm; break-inside:avoid; text-align:center; border:.3mm solid #e2e8f0; border-radius:2.6mm; padding:3mm 3mm 2.2mm; background:#fff; }
 .fig svg{ width:100%; height:auto; }
 .fig.narrow svg{ max-width:86%; }
-.R table td code{ white-space:nowrap; font-size:7.3pt; }
-.R table{ font-size:7.8pt; } .R td{ padding:.9mm 1.5mm; } table.params{ table-layout:fixed; } table.params th:nth-child(1){ width:46%; } table.params th:nth-child(2){ width:19%; }
+.R table td code{ white-space:nowrap; font-size:6.9pt; padding:0 .6mm; }
+.R table{ font-size:7.5pt; } .R td{ padding:.75mm 1.3mm; } table.params{ table-layout:fixed; margin-top:0; } table.params th:nth-child(1){ width:44%; } table.params th:nth-child(2){ width:18%; }
+.R td.grp{ font-weight:800; background:var(--cs) !important; color:var(--ink); padding-top:1.2mm; }
+table.consts td{ font-size:7.8pt; }
 .D td{ padding:1.05mm 1.8mm; } .D table{ font-size:8.1pt; }
 .legend-row{ display:flex; flex-wrap:wrap; gap:1.2mm 4mm; justify-content:center; margin:1.6mm 0 .6mm; font-size:8.2pt; }
 .legend-row span{ display:inline-flex; align-items:center; gap:1.3mm; }
@@ -89,11 +91,22 @@ td.c, th.c{ text-align:center; }
 .cover .trio div{ border-top:1.4mm solid; padding-top:2.5mm; font:500 8.5pt Inter; color:#cbd5e1; }
 .cover .trio b{ display:block; font:800 13pt "Inter Display"; color:#fff; margin-bottom:.8mm; }
 .cover .foot{ position:absolute; left:18mm; right:18mm; bottom:10mm; font:500 7.5pt Inter; color:#64748b; display:flex; justify-content:space-between; }
+/* quick card */
+.qc h2{ font-size:19pt; font-weight:900; margin:0 0 1.5mm; display:flex; align-items:baseline; gap:3mm; }
+.qc h2 .star{ color:var(--bad); }
+.qc .sub{ font-size:9pt; color:var(--ink2); margin:0 0 3mm; }
+.qc ol.flow{ list-style:none; padding:0; margin:0; counter-reset:q; }
+.qc ol.flow li{ counter-increment:q; position:relative; padding:1.3mm 0 1.3mm 8.5mm; border-bottom:.2mm dashed var(--line); font-size:8.8pt; break-inside:avoid; }
+.qc ol.flow li::before{ content:counter(q); position:absolute; left:0; top:1.1mm; width:6mm; height:6mm; border-radius:50%; background:var(--ink); color:#fff; font:800 8pt Inter; display:flex; align-items:center; justify-content:center; }
+.qc ol.flow li.hot::before{ background:var(--bad); }
+.qc ol.flow li .who{ float:right; font:700 6.8pt Inter; color:#fff; border-radius:1mm; padding:.3mm 1.4mm; margin-left:1.5mm; }
+.qc table{ font-size:8.1pt; margin:1mm 0 2.5mm; } .qc td{ padding:1mm 1.8mm; } .qc th{ padding:1.2mm 1.8mm; }
+.qc .card h4{ margin-bottom:1mm; }
 /* toc */
 .toc h2{ font-size:22pt; font-weight:900; margin:0 0 3mm; }
 .toc .part{ font:800 8pt Inter; letter-spacing:.12em; text-transform:uppercase; color:var(--c); margin:3mm 0 .6mm; padding-bottom:.8mm; border-bottom:.5mm solid var(--c); }
 .toc .row{ display:flex; align-items:baseline; gap:2mm; padding:.55mm 0; font-size:9.4pt; }
-.toc .row .no{ width:8mm; font-weight:800; color:var(--c); }
+.toc .row .no{ width:8mm; text-align:left; font-weight:800; color:var(--c); }
 .toc .row .fill{ flex:1; border-bottom:.3mm dotted #b6c0cf; transform:translateY(-1mm); }
 .toc .row .pg{ font:700 9pt "JetBrains Mono"; min-width:7mm; text-align:right; }
 .legend{ display:flex; gap:5mm; margin:2mm 0 0; font-size:8pt; color:var(--ink2); }
@@ -111,11 +124,11 @@ td.c, th.c{ text-align:center; }
   <div class="sub">Přistávající raketa s letovým počítačem Ariadna V2, pozemní stanicí a startovací rampou NADIR</div>
 </div>
 <div class="trio">
-  <div style="border-color:#3b82f6"><b>Ariadna</b>letový počítač · Master, Position, Navigation · fw 3.36</div>
+  <div style="border-color:#3b82f6"><b>Ariadna</b>letový počítač · Master, Position, Navigation · fw 3.38</div>
   <div style="border-color:#14b8a6"><b>Pozemní stanice</b>LoRa 433 MHz · OLED · GUI · fw 2.01</div>
   <div style="border-color:#f97316"><b>NADIR</b>startovací rampa (Rampa PCB1) · zážeh v T-0</div>
 </div>
-<div class="foot"><span>Verze dokumentu 1.0 · prosinec 2026 · vytvořeno z kódu repozitářů Daidalos_Landing_Rocket_Code, GroundStation, RampaCode</span><span>Vytiskni barevně · A4</span></div>
+<div class="foot"><span>Verze dokumentu 1.1 · prosinec 2026 · vytvořeno z kódu repozitářů Daidalos_Landing_Rocket_Code, GroundStation, RampaCode</span><span>Vytiskni barevně · A4</span></div>
 </section>
 
 <!-- ============================== TOC ============================== -->
@@ -124,6 +137,7 @@ td.c, th.c{ text-align:center; }
 <div class="legend"><span class="A">Celý systém</span><span class="ARI">Ariadna (raketa)</span><span class="GS">Pozemní stanice</span><span class="NAD">NADIR (rampa)</span><span class="D">Diagnostika</span><span class="R">Reference</span></div>
 
 <div class="A"><div class="part">A · Začni tady</div>
+<div class="row"><span class="no">★</span><b>Rychlá karta na rampu</b> (vytrhni a nos u sebe)<span class="fill"></span><span class="pg" data-s="S00">00</span></div>
 <div class="row"><span class="no">1</span>Systém na jedné stránce<span class="fill"></span><span class="pg" data-s="S01">00</span></div>
 <div class="row"><span class="no">2</span>Let od startu po dosednutí<span class="fill"></span><span class="pg" data-s="S02">00</span></div>
 <div class="row"><span class="no">3</span>Bezpečnost – pravidla, která se neporušují<span class="fill"></span><span class="pg" data-s="S03">00</span></div></div>
@@ -156,8 +170,8 @@ td.c, th.c{ text-align:center; }
 <div class="A"><div class="part">F · Reference</div>
 <div class="row"><span class="no">21</span>Klíčové parametry a čísla<span class="fill"></span><span class="pg" data-s="S21">00</span></div>
 <div class="row"><span class="no">22</span>Zapojení (pinout) v kostce<span class="fill"></span><span class="pg" data-s="S22">00</span></div>
-<div class="row"><span class="no">23</span>Změny po auditu (fw 3.36) a známá omezení<span class="fill"></span><span class="pg" data-s="S23">00</span></div></div>
+<div class="row"><span class="no">23</span>Změny firmwaru a známá omezení<span class="fill"></span><span class="pg" data-s="S23">00</span></div></div>
 
 <div class="box info" style="margin-top:6mm"><span class="t">Jak číst tento manuál</span>
-<p>Barevný proužek u nadpisu říká, ke které části systému kapitola patří. Postupy v části B jsou psané jako <b>zaškrtávací seznamy</b> – vytiskni je a odškrtávej. Když něco nefunguje, začni kapitolou <b>18</b> (příznak → příčina → co udělat) a kódy dekóduj v kapitole <b>19</b>. Hodnoty v textu odpovídají výchozím parametrům firmwaru 3.36; aktuální hodnoty své rakety vidíš v diagnostické konzoli (záložka <i>Parametry</i>).</p></div>
+<p>Barevný proužek u nadpisu říká, ke které části systému kapitola patří. Postupy v části B jsou psané jako <b>zaškrtávací seznamy</b> – vytiskni je a odškrtávej. Na rampu stačí <b>Rychlá karta</b> (další stránka). Když něco nefunguje, začni kapitolou <b>18</b> (příznak → příčina → co udělat) a kódy dekóduj v kapitole <b>19</b>. Hodnoty v textu odpovídají výchozím parametrům firmwaru <b>3.38</b>; aktuální hodnoty své rakety vidíš v diagnostické konzoli (záložka <i>Parametry a časování</i>). Co se od minulé verze manuálu změnilo, shrnuje kapitola <b>23</b>.</p></div>
 </section>
