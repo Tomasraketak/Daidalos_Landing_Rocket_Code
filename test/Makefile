@@ -8,6 +8,7 @@
 #   make uwblink  Ariadna V2 UWB tag I2C frame codec
 #   make link     Ariadna V2 inter-processor link codec
 #   make batt     Ariadna V2 battery state of charge and run-time estimate
+#   make actid    Ariadna V2 actuator identification program (ACTID: TVC / clamp on camera)
 #   make vib      Ariadna V2 vibration spectrum (tones, Parseval, overrun, 1 kHz, clock error)
 #   make syntax   compile the sketches against a stub Arduino header
 #   make sync     verify the sketches' copies of guidance and common/ headers
@@ -98,6 +99,19 @@ batt_test: batt_test.cpp $(BATT_H)
 	$(CXX) $(CXXFLAGS) -o batt_test batt_test.cpp -lm
 
 # ---------------------------------------------------------------------
+# Actuator identification program ("ACTID"). Header only: this test
+# and Master_MCU.ino compile the same file.
+# ---------------------------------------------------------------------
+ACTID_H = $(V2)/common/ariadna_actid.h
+
+actid: actid_test
+	./actid_test
+	python3 -I check_actid.py
+
+actid_test: actid_test.cpp $(ACTID_H)
+	$(CXX) $(CXXFLAGS) -o actid_test actid_test.cpp -lm
+
+# ---------------------------------------------------------------------
 # Ariadna V2 navigation filter. ariadna_kf.h compiles unchanged into
 # this test and unchanged into Position_MCU.ino, so the arithmetic that
 # is checked here is the arithmetic that flies. The sketch itself cannot
@@ -171,6 +185,7 @@ SYNC_PAIRS = \
   $(V2)/common/ariadna_params_tbl.h:$(V2)/Master_MCU/ariadna_params_tbl.h \
   $(V2)/common/ariadna_params_tbl.h:$(V2)/Position_MCU/ariadna_params_tbl.h \
   $(V2)/common/ariadna_params.h:$(V2)/Master_MCU/ariadna_params.h \
+  $(V2)/common/ariadna_actid.h:$(V2)/Master_MCU/ariadna_actid.h \
   $(V2)/common/ariadna_params.h:$(V2)/Position_MCU/ariadna_params.h \
   $(V2)/common/ariadna_seq.h:$(NAV_DIR)/ariadna_seq.h \
   $(V2)/common/ariadna_seq.h:$(V2)/Master_MCU/ariadna_seq.h \
@@ -374,7 +389,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid seq est uwb uwblink rampa link hil batt vib sync pyfmt hilfmt calib syntax bench bench-sync actcon sflink sflink-sync sflink-loop
+check: all guid seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -382,5 +397,5 @@ golden:
 	python3 gen_golden.py --model $(MODEL) > golden_vectors.h
 
 clean:
-	rm -f host_test guid_test seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test batt_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all guid seq tables est uwb uwblink rampa link hil batt vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+	rm -f host_test guid_test seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
+.PHONY: all guid seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop

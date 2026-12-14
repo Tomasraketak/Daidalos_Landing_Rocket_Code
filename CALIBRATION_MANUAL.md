@@ -373,6 +373,16 @@ Klapka odklání část proudu: `k = 1` plný tah, `k = 0,10` minimum (pevně v 
 3. Že `closed` opravdu dává ~10 % tahu a že je závislost lineární, ověřuje statický zážeh
    (kap. 9.4).
 
+### 6.5a Dynamika TVC a klapky kamerou (ACTID)
+
+Střed, strmost a polohy výše jsou **statika**. Jak rychle se tryska a klapka skutečně
+pohnou (mrtvý čas, max. rychlost, zrychlení, překmit, šířka pásma, vůle), změříte režimem
+ACTID: diagnostika → záložka *Kinematika TVC*, terče na tryskovou sekci a klapku, kamera
+100 fps, LED Masteru v záběru. Postup a formát dat: `USER_MANUAL.md` kap. 18; prompt pro
+analyzační program: `docs/ACTID_ANALYZATOR_PROMPT.md`. Výsledek zpřesní model serva v
+LandSim_Light / HIL, `gim.servo_wn_rads`, `gim.lag_s`, rychlost klapky (`DG_CLAMP_RATE`)
+a ze statických úseků zkontroluje i `srv.tvc_us_per_deg` a středy (zesílení příkaz → úhel).
+
 ### 6.6 Křidélka: střed a strmost `srv.finN_trim_us`, `srv.fin_us_per_deg`
 
 Křidélka dělají při pádu **aerobrzdu**: roztáhnou se střídavě +,−,+,− (až `fin.max_deg` =

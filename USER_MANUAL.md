@@ -39,6 +39,7 @@ přeprogramování.
 15. [Řešení problémů](#15-řešení-problémů)
 16. [Audit výpočetní vytíženosti a časování (všechny 3 MCU)](#16-audit-výpočetní-vytíženosti)
 17. [Vibrační analýza za letu (0,5–500 Hz)](#17-vibrační-analýza-za-letu)
+18. [Kinematika TVC a klapky kamerou (ACTID)](#18-kinematika-tvc-a-klapky-kamerou-actid)
 
 ---
 
@@ -493,6 +494,7 @@ Vzory: **trvale** = svítí pořád · **pomalu** = 1 Hz · **rychle** = 5 Hz ·
 | oranžová rychle + pípání | TEST a Navigation hlásí **ozbrojené** bench pyro |
 | červená trvale | TEST a pyro kanál právě **pálí** |
 | červená trvale | ERROR (nejčastěji POST selhal; také neznámý stav) |
+| plný jas, rychle se měnící barvy | **ACTID** — identifikace TVC / klapky kamerou běží (kap. 18): bílá synchronizace, purpurová hlavička, modrá střed, zelená +, červená −, žlutá/azurová rampa |
 
 IDLE a RECOVERY svítí stejně (zelená pomalu) — rozliší je bzučák. Za letu bzučák mlčí (zbytečně žere baterii).
 **Master LED nehlásí poruchy spojů, flash, serv ani slabé baterie** — ty jsou v diagnostické konzoli
@@ -667,6 +669,7 @@ do USB se předá jen tolik, kolik USB právě vezme — kód nikdy na počíta�
 | **Parametry a časování** | celá tabulka parametrů s popisem, **rozdělená do skupin** (sekvence a pyro, raketa a motor, zážeh, TVC, křidélka, serva, Master, kalibrace senzorů a rampa, poloha a senzory); hledání v názvu i popisu, přepínač „Jen změněné“, hodnota se upravuje klepnutím; úprava, odeslání, uložení do flash, výchozí hodnoty, export/import profilu (včetně montážní odchylky lidaru `pos.lidar_tilt_*`) |
 | **Zážeh a LandSim** | parametry rakety (hmotnost, palivo, Cd, průměr, škála tahu, rezerva na zpoždění, brzda křidélek), výpočet pásma zážehu simulací LandSim_Light, graf pásma s křivkou pádu, náhled výšky zážehu pro apogea 80–240 m, odeslání do rakety a uložení do flash |
 | **LandSim simulace** | celý LandSim_Light z diagnostiky: kampaň Monte Carlo, jeden let s grafem, ladění zisků, 1-D okno zážehu, apogeum ze země, stabilita s houpajícím se motorem, kontrola fyziky; vozidlo načtené z rakety jedním tlačítkem, vyladěné zisky zpět do rakety, grafy a předchozí běhy |
+| **Kinematika TVC** | identifikace TVC X / TVC Y / klapky kamerou (příkaz `ACTID`, kap. 18): Master projede jednu osu pevným programem (skoky, rampy, sinusy, náhodný telegraf), barva LED říká, co dělá, a řádky s časy se ukládají do souboru `.actid` pro analýzu videa |
 
 Horní lišta: stav mise, verze firmwaru všech tří desek (žlutě, když nesouhlasí), shoda
 parametrů (CRC), počet chyb, tlačítka **TEST režim**, **Pad reference**, **Kalibrace
@@ -784,6 +787,7 @@ OpenRocket (.ork) jsou jen v GUI LandSimu – tlačítko *Otevřít GUI LandSimu
 | `PARAM SET <id\|klíč> <hodnota>` / `SAVE` / `LOAD` / `DEFAULTS` | úprava tabulky |
 | `PADREF`, `CAL GYRO`, `FLIGHTARM 1\|0`, `HB` | viz výše |
 | `PWM`, `LIM`, `SET`, `OFF`, `IDLE`, `ARM`, `DISARM`, `FIRE` | Actuator Console, jen v TEST |
+| `ACTID <X\|Y\|C> [maska] [prodleva_ms] [rozsah_°]` / `ACTID 0` / `ACTID STATUS` | identifikace aktuátoru kamerou (kap. 18); jen IDLE, RBF zastrčený; řádky `KH`/`KS`/`KE`/`KD` |
 
 Master posílá každých 100 ms pět řádků JSON: `T` (aktuátory, stejný formát jako Actuator
 Console), `M` (Master), `N` (navigační stav), `P` (Position MCU), `G` (Navigation MCU).
@@ -1008,6 +1012,7 @@ make seq          # sekvencer událostí a tabulka parametrů
 make est / uwb    # Kalmanův filtr, UWB
 make link / pyfmt # protokol, Python dekodér
 make batt         # nabití a výdrž baterie: tabulka, pokles napětí, teplota, okno 5 min
+make actid        # program ACTID: rozsah, hrany LED, rozvrh, shoda C a Pythonu
 make vib          # vibrační spektrum: tóny, Parseval, ztráty vzorků, 1 kHz, chyba hodin, dekódování logu
 make syntax       # překlad sketchů proti náhradním hlavičkám
 make tables SIM=../../LandSim_Light   # přegenerovat tabulky ze simulace
@@ -1294,3 +1299,82 @@ biny) a RMS a celkové RMS 0,45–561 Hz.
   celkové RMS ±0,6 dB, ztráta vzorků, IMU 1 kHz, hodiny IMU o 1,5 % pomalejší, detekce
   patche driveru) + `check_vib_log.py` (snímky → 96B záznamy → dekodér).
 
+
+---
+
+## 18. Kinematika TVC a klapky kamerou (ACTID)
+
+K čemu: zjistit, jak se TVC (obě osy) a klapka **skutečně** hýbou — mrtvý čas, maximální
+rychlost a zrychlení, překmit, ustálení, vůle, šířka pásma, nesymetrie +/− — a těmi
+čísly zpřesnit model aktuátoru v simulacích (LandSim_Light, HIL) a parametry
+`gim.servo_wn_rads`, `gim.lag_s`, rychlost klapky (`DG_CLAMP_RATE`) a strmost/střed serv.
+
+### 18.1 Jak to funguje
+
+Na pohyblivé díly nalepíte kruhové terče (černobílé kvadranty), natáčíte je kamerou při
+100 fps a v diagnostice (záložka **Kinematika TVC**) spustíte běh. Master pak hýbe
+**jen jednou osou** (TVC X, TVC Y nebo klapka) pevným programem a jeho RGB LED v každém
+okamžiku ukazuje, co dělá. **Každá změna příkazu je změna barvy LED ve stejném 5 ms
+taktu** a Master ji pošle po USB s časem `micros()`. Analyzační program pak z hran LED ve
+videu spočítá převod času kamery na čas Masteru (stovky hran → přesnost pod 1 ms, i drift
+hodin) a ke každému snímku zná přesný příkaz.
+
+Program (`common/ariadna_actid.h`; „u“ = −1…+1 je plný rozsah osy):
+
+| skupina | co dělá | LED |
+|---|---|---|
+| synchronizace (začátek i konec) | 1 s tma, 5 bílých záblesků 100/100 ms | bílá / zhasnuto |
+| hlavička skupiny n | n purpurových záblesků 150/150 ms, pak 0,7 s modrá | purpurová |
+| 1 skoky | pro A = 0,05 0,1 0,2 0,4 0,6 0,8 1,0: +A, 0, −A, 0, každé `prodleva` (1 s); pak přeběhy −A, +A, −A, 0 pro A ≥ 0,2 | zelená +, modrá střed, červená − |
+| 2 rampy | rychlosti 1 2 4 10 20 40 100 u/s: 0 → −1, −1 → +1, +1 → 0, mezi nimi 0,5 s stání | žlutá rampa k +, azurová rampa k − |
+| 3 sinus malý | A = 0,2; 0,5 1 2 3 5 7 10 14 20 Hz, vždy ≥ 3 periody a ≥ 3 s | zelená kladná půlvlna, červená záporná (barva se mění přesně v průchodu nulou) |
+| 4 sinus velký | totéž s A = 0,8 (omezení rychlostí a proudem) | dtto |
+| 5 náhodný telegraf (PRBS) | ±0,5, výdrže 20/40/80/160/320 ms náhodně (pevné semínko), 20 s | zelená / červená |
+
+Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 5° = letový rozsah
+±10° serva, `DG_SERVO_MAX_DEG / DG_TVC_RATIO`; skoky tedy 0,25 0,5 **1 2** 3 4 **5°**);
+pulz = `srv.tvc_*_trim_us + znaménko · (2 · úhel trysky) · srv.tvc_us_per_deg`, jako za
+letu. **Klapka** `k = 0,55 + 0,45 u` (k = 0,10 zavřeno … 1,00 otevřeno), pulz lineárně mezi
+`srv.clamp_closed_us` a `srv.clamp_open_us`. Pulz prochází stejnými mezemi `srv.*_min/_max_us`
+a stejným PCA9685 při 339 Hz jako za letu — zpoždění 0–2,95 ms od zápisu do PCA k
+dalšímu pulzu je proto součástí změřeného mrtvého času, stejně jako je součástí letu.
+Celý program trvá asi 3 minuty na osu; zaškrtávátky skupin ho zkrátíte.
+
+Podmínky: stav **IDLE**, **RBF zastrčený** (pyro bezpečné, nic se nezastrčí), mimo TEST /
+HIL / POLARITY / kontrolu serv. Ostatní serva stojí v neutrálu, povely navedení se po dobu
+běhu ignorují. Běh se zastaví sám po konci programu, tlačítkem Stop (`ACTID 0`), vytažením
+RBF, změnou stavu, nebo když diagnostika přestane komunikovat (> 1,5 s).
+
+### 18.2 Postup natáčení
+
+1. **Terče**: kruh s kvadranty, na každý pohyblivý díl dva (nebo jeden co nejdál od osy
+   otáčení), na pevný rám aspoň jeden jako referenci. Poznamenejte si průměr terče a
+   vzdálenost od osy otáčení (měřítko).
+2. **Kamera** (Sony a6300): stativ, osa objektivu kolmo na rovinu pohybu měřené osy. 100p
+   (XAVC S HD 100p nebo HFR), závěrka 1/1000 s nebo kratší, ruční ostření a expozice,
+   stabilizace vypnutá, hodně světla. Obraz s terči i **LED Masteru**; LED nesmí být
+   přepálená do bíla (barvy se musí rozlišit) — po dobu běhu svítí plným jasem.
+   LED a terče pokud možno ve stejné výšce obrazu (rolling shutter posouvá čas po řádcích).
+3. Spusťte nahrávání, v diagnostice zvolte osu a **Start**. Nahrávejte od prvních do
+   posledních bílých záblesků.
+4. Výsledek: video + soubor `actid_<osa>_<datum>.actid` (výchozí složka
+   `~/Daidalos_ACTID`). Pro každou osu zvlášť; TVC osu Y natočte z boku kolmého na osu X.
+
+### 18.3 Formát záznamu `.actid` (pro analyzátor)
+
+Textový soubor: hlavička `# daidalos ACTID log 1`, `# host_start <čas>`,
+`# gui_params {srv.* a gim.* parametry}`, pak každý řádek Masteru jako
+`<host_monotonic_s> <řádek>`:
+
+| řádek | obsah |
+|---|---|
+| `KH {json}` | jednou na začátku: `axis` (X/Y/C), `ch`, `unit` (`deg_nozzle` / `k`), `phys0`, `phys_per_u` (fyz. = phys0 + u · phys_per_u), `us0`, `us_per_u` (pulz = us0 + u · us_per_u před mezemi), `us_lo`/`us_hi`, `tvc_ratio`, `us_per_deg`, `pwm_hz`, `tick_us`, `mask`, `hold_ms`, `nseg`, `total_ms`, `fw`, `t0_us` |
+| `KS seq t_nom_us t_us idx skupina typ u0 u1 f_hz dur_ms` | začátek úseku: nominální čas začátku (rozvrh se neposouvá), čas taktu, kdy se poprvé použil; typ `hold` (skok na u1), `ramp` (u0 → u1), `sine` (u0 + u1 · sin 2πf(t − t_nom)) |
+| `KE seq t_led_us t_cmd_us barva u us fyz` | změna barvy LED: čas po rozsvícení LED, čas po zápisu do PCA9685, příkaz u, skutečně zapsaný pulz (po mezích a kvantování), fyzikální hodnota |
+| `KD seq t_us důvod` | konec: `done`, `user`, `gui`, `rbf`, `state`, `mode`, `servocheck` |
+
+`seq` roste o 1 s každým řádkem — mezera znamená ztracený řádek (USB); plán se dá vždy
+znovu sestavit z `mask` a `hold_ms` (`Diagnostics/diag_actid.py`, `build_plan()`, totožné
+s firmwarem — hlídá `make actid`). Časy jsou `micros()` Masteru (32 bit, přetéká po 71 min).
+
+Zadání pro analyzační program (prompt k jeho výrobě): [`docs/ACTID_ANALYZATOR_PROMPT.md`](docs/ACTID_ANALYZATOR_PROMPT.md).

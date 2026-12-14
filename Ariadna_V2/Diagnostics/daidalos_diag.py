@@ -58,6 +58,7 @@ from diag_ignition import IgnitionTab                # noqa: E402
 from diag_landsim import LandSimTab                   # noqa: E402
 from diag_calib import CalibTab, parse_srvchk          # noqa: E402
 from diag_hil import HilTab                            # noqa: E402
+from diag_actid import ActidTab, ActidSim                # noqa: E402
 import hil_sim as hs                                   # noqa: E402
 
 APP_NAME = "Daidalos · Diagnostika"
@@ -391,6 +392,8 @@ class FlightSimBoard(ag.SimBoard):
         self.next_uwb = 0.0
         self.srv_t0 = None
         self.srv_last = -1
+        self.actid: ActidSim | None = None
+        self.actid_q: list[str] = []
 
         # HIL simulation state (emulates Position + Master + Navigation in --demo)
         import threading
@@ -701,6 +704,9 @@ class FlightSimBoard(ag.SimBoard):
         if c == "LOG":
             self._log_cmd(p)
             return
+        if c == "ACTID":
+            self._actid_cmd(p)
+            return
         if c == "SERVOCHECK":
             self.srv_t0, self.srv_last = time.monotonic(), -1
             self.q.put("OK SERVOCHECK")
@@ -815,10 +821,54 @@ class FlightSimBoard(ag.SimBoard):
         }
         return "H " + json.dumps(d, separators=(",", ":"))
 
+    def _actid_cmd(self, p: list[str]) -> None:
+        """ACTID <X|Y|C> [mask] [hold_ms] [amax] | 0 | STATUS, as Master_MCU.ino section 3c."""
+        a1 = p[1].upper() if len(p) > 1 else "STATUS"
+        run = self.actid is not None and self.actid.active
+        if a1 == "STATUS":
+            n = len(self.actid.plan) if self.actid else 0
+            self.q.put(f"OK ACTID STATUS {1 if run else 0} {self.actid.axis if self.actid else 'X'} "
+                       f"{self.actid.i if self.actid else 0} {n} 0 0")
+            return
+        if a1 == "0":
+            if self.actid:
+                self.actid_q += self.actid.stop("user")
+            self.q.put("OK ACTID 0")
+            return
+        axis = {"X": "X", "Y": "Y", "C": "C", "CLAMP": "C"}.get(a1)
+        if axis is None:
+            self.q.put("ERR ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax_deg 0.5..10] | 0 | STATUS")
+            return
+        if run:
+            self.q.put("ERR ACTID already running (send ACTID 0 first)")
+            return
+        if self.test or self.hil or self.polarity or self.state != 1:
+            self.q.put(f"ERR ACTID only in IDLE (state {self.state}; leave TEST/HIL first)")
+            return
+        try:
+            mask = int(p[2], 0) if len(p) > 2 else 31
+            hold = int(p[3]) if len(p) > 3 else 1000
+            amax = float(p[4]) if len(p) > 4 else 5.0
+        except ValueError:
+            self.q.put("ERR ACTID bad number")
+            return
+        if not 1 <= mask <= 31 or not 200 <= hold <= 5000 or not 0.5 <= amax <= 10.0:
+            self.q.put("ERR ACTID mask 1..31, hold_ms 200..5000, amax_deg 0.5..10")
+            return
+        self.actid = ActidSim(axis, mask, hold, amax)
+        self.actid_q = [self.actid.header()]
+        self.q.put(f"OK ACTID {a1} {mask} {hold} {amax:.2f} {len(self.actid.plan)} "
+                   f"{sum(s['dur_ms'] for s in self.actid.plan)}")
+
     def readline(self, timeout: float = 0.05):
         now = time.monotonic()
         if self.list_queue:
             return self.list_queue.pop(0)
+        if self.actid is not None:
+            if not self.actid_q and self.actid.active:
+                self.actid_q = self.actid.lines(now)
+            if self.actid_q:
+                return self.actid_q.pop(0)
         if self.srv_t0 is not None:
             k = int((now - self.srv_t0) / 1.1)          # one servo per 1.1 s, as on the Master
             if k != self.srv_last:
@@ -1208,6 +1258,8 @@ class DiagWindow(ag.MainWindow):
         self.tabs.addTab(self._scroll(self.log_tab), "Letový záznam")
         self.hil_tab = HilTab(self)
         self.tabs.addTab(self._scroll(self.hil_tab), "HIL simulace")
+        self.actid_tab = ActidTab(self)
+        self.tabs.addTab(self._scroll(self.actid_tab), "Kinematika TVC")
         outer.addWidget(self.tabs, 1)
         self.tabs.setStyleSheet(
             f"QTabBar::tab {{ padding: 8px 18px; color: {ag.C['muted']}; border: none; }}"
@@ -2201,6 +2253,10 @@ class DiagWindow(ag.MainWindow):
             for c in parse_vib(line) or []:
                 self.vib[c["ch"]] = c
                 self.vib_time = time.monotonic()
+            return
+        if line.startswith(("KH ", "KS ", "KE ", "KD ", "OK ACTID", "ERR ACTID")):
+            if hasattr(self, "actid_tab"):
+                self.actid_tab.on_line(line)
             return
         if line.startswith("SRVCHK "):
             d = parse_srvchk(line)

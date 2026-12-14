@@ -22,3 +22,4 @@ test/vib_test
 test/hil_test
 test/rampa_link_test
 docs/polni_manual/manual.html
+test/actid_test
