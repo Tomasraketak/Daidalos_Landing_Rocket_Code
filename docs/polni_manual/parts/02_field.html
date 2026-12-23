@@ -136,7 +136,7 @@
 <li><span class="who">automaticky</span>Rampa <b>READY</b>, klíč zapnut, kontinuita zvoleného kanálu.</li>
 <li><span class="who">operátor</span>Záznam telemetrie běží.</li>
 <li><span class="who">ručně</span>Prostor vyklizen · RBF vytažen a klíč rampy zapnut · souhlas vedoucího startu.</li>
-<li><span class="who">operátor</span><b>▶ ODESLAT START</b> → napiš <code>START</code>. Výchozí 30 s (rozsah 5–3600 s). Odpočet běží od odeslání – raketa ho musí slyšet ještě ≥ 5 s před T-0.</li>
+<li><span class="who">operátor</span><b>▶ ODESLAT START</b> → napiš <code>START</code>. Výchozí 30 s (rozsah 20–3600 s). Odpočet běží od odeslání – raketa ho musí slyšet ještě ≥ 5 s před T-0.</li>
 <li><span class="who">automaticky</span>„<b>✔ POTVRZENO RAKETOU – odpočet běží</b>“ (do ~10 s). Rampa: oranžová rychle + pípání (posledních 10 s rychleji).</li>
 </ul>
 <table class="A">
@@ -152,7 +152,7 @@
 <section class="A">
 <h2 class="sec"><span class="no">10</span>Po startu: přistání, dohledání, selhání<span class="tag">celý systém</span></h2>
 <span class="pgmark">@@S10@@</span>
-<div class="box warn"><span class="t">Po ABORTu</span><p>Raketa (ARMED) si drží příznak ABORT → GO zůstane NO-GO „raketa hlásí nepřipravena“. Pošli <b>DISARM – zrušit přípravu</b>, pak znovu PŘÍPRAVU. DISARM ze země raketu <b>neodzastrčí</b>, dokud je RBF venku (auto-arm ji hned zastrčí znovu) – k bezpečnému přiblížení vždy zasunout RBF a vytáhnout klíč.</p></div>
+<div class="box warn"><span class="t">Po ABORTu</span><p>Raketa (ARMED) si drží příznak ABORT → GUI ukazuje <b>ABORT</b> a NO-GO „pošli DISARM“. Pošli <b>DISARM – zrušit přípravu</b>, pak znovu PŘÍPRAVU. DISARM ze země raketu přepne do IDLE, ale s RBF venku ji <b>auto-arm hned zastrčí znovu</b> – k bezpečnému přiblížení vždy zasunout RBF a vytáhnout klíč.</p></div>
 <div class="cols">
 <div class="card ARI"><h4>Normální let</h4>
 <p class="small">GUI hlásí ASCENT → APOGEE → DESCENT → GUIDANCE → LANDED; narátor „Apogee … Ignition … Legs … Touchdown“. 5 s po dosednutí <b>RECOVERY</b>: Master zeleně pomalu + <b>maják 2,7 kHz 1× za s</b>. Poslední polohu ukáže mapa (E/N metry od rampy v telemetrii).</p>

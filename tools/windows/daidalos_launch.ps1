@@ -84,7 +84,7 @@ if (Have "git") {
         if (-not (Test-Path (Join-Path $LandSim ".git"))) {
             if (-not (Test-Path $LandSim)) {
                 Say "Stahuji LandSim_Light -> $LandSim"
-                git clone https://github.com/Tomasraketak/LandSim_Light.git $LandSim
+                git clone -b main https://github.com/Tomasraketak/LandSim_Light.git $LandSim
             } else { Warn "$LandSim existuje, ale neni git klon - neaktualizuji ho." }
         } else { Update-Repo $LandSim }
     }

@@ -1,7 +1,7 @@
 # Daidalos / Ariadna V2 — Hardware & Pinout Reference (All 4 PCBs)
 
 Complete, **netlist-verified** hardware reference for all four PCBs in the Daidalos
-ecosystem (**fw 3.34**):
+ecosystem (**fw 3.39**):
 
 1. **Ariadna V2 Flight Computer** (`Netlist_Ariadna_V2_2026-11-19.enet`) — Master + Position + Navigation
 2. **UWB Anchor / Tag PCB** (`Netlist_Anchor-PCB_2026-11-19.enet`) — identical PCB for 4× ground anchors & onboard UWB tag
@@ -17,7 +17,7 @@ netlists and cross-checked against the firmware.
 ## 0. AI / Quick-Lookup Hardware Map (Token-Optimized)
 
 ```yaml
-# Exact netlist-verified hardware map for rapid human & AI lookup (fw 3.34)
+# Exact netlist-verified hardware map for rapid human & AI lookup (fw 3.39)
 boards:
   ariadna_master: # Netlist_Ariadna_V2 | Pico 2 W (RP2350) | Master_MCU/Master_MCU.ino
     uart0_pos: {tx: GP0, rx: GP1, baud: 921600, note: "GP0 also wired to NAV.D11"}
@@ -79,8 +79,8 @@ boards:
                 bleed: "VPYRO_KEY -> R26(10k) -> D5 -> VPYRO_ARMED (<0.8mA safe continuity)"}
     spi0_log:  {sck: GP2, mosi: GP3, miso: GP4, flash_cs: "GP5 (W25Q128)", ads1220_cs: GP15, ads1220_drdy: GP21}
     spi1_lora: {sck: GP10, mosi: GP11, miso: GP12, cs: GP13, pwr_gate: "U12 TPS22918 via TCA9534.P4"}
-    other:     {servos_J12: [GP8, GP9, GP14, GP22], rgb_sk6812: GP20, pressure_J9: "GP26 (4.7k/10k)",
-                umb2_spare_J14: [GP27, GP28], loadcell_J8: "ADS1220 AIN0/1", therm_J10_J11: "ADS1220 AIN2/3"}
+    other:     {servos_J12: [GP27, GP28, GP14, GP22], rgb_sk6812: GP20, pressure_J9: "GP26 (4.7k/10k)",
+                umb2_J14: "GP8 SDA/UART1 TX, GP9 SCL/UART1 RX (4.7k PU)", loadcell_J8: "ADS1220 AIN0/1", therm_J10_J11: "ADS1220 AIN2/3"}
 ```
 
 ---
@@ -228,7 +228,7 @@ Identical hardware for all 4 ground anchors (`Uwb_Anchor/Uwb_Anchor.ino`, `ANCHO
 
 ## 6. Rampa PCB1 — Launch Pad Controller (`RampaNetlist_PCB1`)
 
-**Target:** Raspberry Pi Pico 2 (`U7`, RP2350), sketch `Ariadna_V2/Rampa_MCU/Rampa_MCU.ino`.
+**Target:** Raspberry Pi Pico 2 (`U7`, RP2350), firmware: the [RampaCode](https://github.com/Tomasraketak/RampaCode) repository (J3 + J14, both rockets). `Ariadna_V2/Rampa_MCU/Rampa_MCU.ino` here is an older J3-only reference.
 
 ### 6.1 Pico 2 (`U7`) GPIO Map
 
@@ -240,7 +240,8 @@ Identical hardware for all 4 ground anchors (`Uwb_Anchor/Uwb_Anchor.ino`, `ANCHO
 | GP5 | SPI0 CS | `U9` W25Q128JV flash (`FLASH_CS`, `R17` 10 kΩ PU) | `PIN_FLASH_CS` |
 | GP6 | **I2C1 SDA (Master 400 kHz)** | Internal bus (`R18` 4.7 kΩ PU): `U10` TCA9534, `U1`/`U8` INA226, `U11` ADS1115 | `PIN_INT_SDA` |
 | GP7 | **I2C1 SCL (Master 400 kHz)** | Internal bus (`R19` 4.7 kΩ PU) | `PIN_INT_SCL` |
-| GP8, GP9, GP14, GP22 | PWM out | 4× servos (`J12` pins 1, 4, 7, 10 via 100 Ω; powered from `VBAT`) | `PIN_SERVO1..4` |
+| GP8, GP9 | **I2C0 SDA/SCL (Slave `0x2B`)** or UART1 | `UMB_TX2`/`UMB_RX2` → **`J14`**, 2nd umbilical port with 4.7 kΩ pull-ups — **the recommended one for Ariadna** (RampaCode firmware) | — |
+| GP27, GP28, GP14, GP22 | PWM out | 4× servos (`J12` pins 1, 4, 7, 10 via 100 Ω; powered from `VBAT`) | `PIN_SERVO1..4` |
 | GP10–GP13 | SPI1 SCK/MOSI/MISO/CS | `M1` Ra-02 LoRa (via 1 kΩ series resistors; **powered OFF via `U12` while on umbilical**) | `PIN_LORA_*` |
 | GP15 | SPI0 CS | `U14` ADS1220 24-bit ADC (`R59` 10 kΩ PU) — load cell `J8` + thermistors `J10`/`J11` | `PIN_ADS1220_CS` |
 | GP16 | digital out | **Pyro 1 fire** (`Q22` AO3400A low-side → `J5.2`, `R31` 100 Ω) | `PIN_PYRO1_FIRE` |
@@ -250,7 +251,6 @@ Identical hardware for all 4 ground anchors (`Uwb_Anchor/Uwb_Anchor.ino`, `ANCHO
 | GP20 | PIO / NeoPixel | SK6812 RGB LED (`LED1` via `R56` 100 Ω) | `ARIADNA_RGB_PIN` |
 | GP21 | digital in | `U14` ADS1220 `DRDY` | `PIN_ADS1220_DRDY` |
 | GP26 / ADC0 | analog in | Pressure transducer (`J9.2` via `R46`/`R47` 4.7k/10k + Schottky clamp `D6A/B`) | `PIN_PRESSURE_ADC` |
-| GP27–GP28 | spare | `J14` 2nd umbilical port (`UMB_TX2`/`UMB_RX2`, ESD-protected; non-matching HW I²C pair) | — |
 
 ### 6.2 Rampa Internal I²C1 Bus (`Wire1`, GP6/GP7, 400 kHz)
 
@@ -286,18 +286,18 @@ Identical hardware for all 4 ground anchors (`Uwb_Anchor/Uwb_Anchor.ino`, `ANCHO
 
 Connect the magnetic pogo harness to **Navigation MCU `I2CN` uSup** (NOT Master `I2C1`/`I2C2`!) so the umbilical is **100% electrically isolated from the PCA9685 servo bus**.
 
-| Ariadna V2 Navigation (`I2CN` uSup) | Magnetic Pogo | Rampa PCB1 (`J3`) | Note |
+| Ariadna V2 Navigation (`I2CN` uSup) | Magnetic Pogo | Rampa PCB1 (`J14` recommended, or `J3`; same pin order) | Note |
 |---|---|---|---|
 | Pin 1 (`GND`) | Pin 1 (`GND`, longest / first-mate-last-break) | Pin 1 (`GND`) | Common ground |
 | Pin 2 (`3V3`) | **NOT CONNECTED** | Pin 2 (`UMB_5V`) | Never short Ariadna `3V3` to Rampa `5V`! |
 | Pin 3 (`NSDA` / `D4` = GP6) | Pin 2 (`SDA`) | Pin 4 (`J3.4` → `R21` 1k → GP0) | Dedicated `Wire1 SDA` (100 kHz) |
 | Pin 4 (`NSCL` / `D5` = GP7) | Pin 3 (`SCL`) | Pin 3 (`J3.3` → `R22` 100R → GP1) | Dedicated `Wire1 SCL` (100 kHz) |
 
-> **Pull-up note:** `NSDA`/`NSCL` have no external pull-up resistors on Ariadna V2. Firmware enables RP2350 internal pull-ups (~50 kΩ) and runs `Wire1` at **100 kHz** (works on short pogo cables). For umbilical cables longer than ~15 cm, add two **4.7 kΩ pull-ups to `3V3`** (`I2CN` pin 2) on the rocket-side pogo adapter.
+> **Pull-up note:** use **`J14`** (4.7 kΩ pull-ups on the ramp). On `J3` only weak pull-ups exist: `NSDA`/`NSCL` have no external pull-up resistors on Ariadna V2. Firmware enables RP2350 internal pull-ups (~50 kΩ) and runs `Wire1` at **100 kHz** (works on short pogo cables). For umbilical cables longer than ~15 cm, add two **4.7 kΩ pull-ups to `3V3`** (`I2CN` pin 2) on the rocket-side pogo adapter.
 
 ---
 
-## 8. Bidirectional LoRa TDMA & Launch Sequence (fw 3.34)
+## 8. Bidirectional LoRa TDMA & Launch Sequence (fw 3.39)
 
 Defined in [`common/ariadna_link.h`](common/ariadna_link.h) and [`common/ariadna_rampa_link.h`](common/ariadna_rampa_link.h):
 

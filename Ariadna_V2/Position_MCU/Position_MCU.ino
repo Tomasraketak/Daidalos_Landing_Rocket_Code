@@ -331,6 +331,7 @@ TriSenseINS       ins(sensor);
 // The parameter table, streamed by the Master on the ground. Written by
 // core 1 (the link), read by core 0; every entry is one aligned float.
 static ariadna_params_t s_params;
+static const uint32_t   IMU_STALL_MS = 100;    // no INS epoch for this long = the IMU is dead
 static uint8_t          s_param_seen[(ARIADNA_PARAM_ID_MAX + 7) / 8];
 static volatile uint8_t s_params_seen_n = 0;
 #define PRM(NAME)       (s_params.v[ARIADNA_P_##NAME])
@@ -3840,7 +3841,21 @@ void loop()
         hil_usb_poll(in_flight_now);
         if (!s_hil_active) {
             attitude_update(in_flight_now);
-            if (s_att.fresh) s_sensor_ok |= ARIADNA_SENS_IMU;
+            // A dead IMU stops the INS epochs and leaves the LAST attitude and
+            // acceleration standing in s_att. Without new epochs for
+            // IMU_STALL_MS the flag goes, and NAV_VALID with it, so nothing
+            // is ever flown (or lit) on a frozen attitude. Time this loop
+            // itself was blocked (gyro calibration on the pad) does not count.
+            static uint32_t imu_ms = 0, pass_ms = 0;
+            const uint32_t t_pass = millis();
+            if ((uint32_t)(t_pass - pass_ms) > 20u) imu_ms = t_pass;
+            pass_ms = t_pass;
+            if (s_att.fresh) {
+                s_sensor_ok |= ARIADNA_SENS_IMU;
+                imu_ms = t_pass;
+            } else if ((uint32_t)(t_pass - imu_ms) > IMU_STALL_MS) {
+                s_sensor_ok &= (uint16_t)~ARIADNA_SENS_IMU;
+            }
         }
     }
     // The DMA ring is serviced on every pass, not once per tick. Serviced

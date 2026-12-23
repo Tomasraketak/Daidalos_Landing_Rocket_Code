@@ -773,6 +773,20 @@ static void test_state_machine()
     dg_step_control(&n, &o);
     CHECK(o.phase == DG_PHASE_BURN && o.thrust_on, "thrust onset not detected");
 
+    // down with the motor still lit: the clamp must be SHUT and stay shut until
+    // the grain is out - open, it would lift the vehicle off again
+    n.a_axial = 30; n.lidar_ok = true;
+    for (int i = 0; i < 200; i++) { n.h = 20.0f - 0.09f * i; n.vz = -18.0f + 0.08f * i; dg_step_control(&n, &o); }
+    CHECK(o.phase == DG_PHASE_BURN, "still burning before the touchdown");
+    n.h = 0.05f; n.vz = 0.0f; n.a_axial = 9.81f;
+    for (int i = 0; i < 24; i++) dg_step_control(&n, &o);
+    CHECK(o.clamp == DG_CLAMP_MIN, "clamp not shut 0.12 s after touchdown: %g", (double)o.clamp);
+    bool shut = true;
+    for (int i = 0; i < 400; i++) { dg_step_control(&n, &o); shut = shut && o.clamp == DG_CLAMP_MIN; }
+    CHECK(o.phase == DG_PHASE_DONE && shut, "clamp opened on the ground with the motor lit");
+    for (int i = 0; i < 800; i++) dg_step_control(&n, &o);
+    CHECK(o.clamp == DG_CLAMP_MAX, "clamp not released long after burnout");
+
     // the altitude pad: with no lidar the guidance works 1 m low
     dg_init();
     dg_begin_descent(150, 0);

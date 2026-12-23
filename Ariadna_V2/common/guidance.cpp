@@ -884,6 +884,18 @@ static void fin_adapt_step(const dg_nav_t *nav, const float v[3], const float b[
     }
 }
 
+// The clamp once the vehicle is down. Nearly every landing is flown with
+// propellant left, and with the clamp open the rest of the grain makes up to
+// four times the weight: the vehicle would lift off again, nozzle parked and
+// nobody steering (until fw 3.38 it did exactly that 0.3 s after touchdown).
+// So it is held at its minimum - far below the weight - until the grain is
+// certainly out, slow motor included, and only then opened.
+static float clamp_when_down(float now)
+{
+    const bool lit = S.t_burn0 >= 0.0f && now - S.t_burn0 < DG_BURN_T + DG_CLAMP_HOLD_S;
+    return lit ? DG_CLAMP_MIN : DG_CLAMP_MAX;
+}
+
 // =====================================================================
 //  WIND OBSERVER (free fall, fins flying) - LandSim_Light, 2nd audit
 //
@@ -998,7 +1010,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->twd_wf     = 0.0f;
 
     if (S.phase == DG_PHASE_IDLE || S.phase == DG_PHASE_DONE) {
-        S.k_cmd = DG_CLAMP_MAX;
+        S.k_cmd = (S.phase == DG_PHASE_DONE) ? clamp_when_down(now) : DG_CLAMP_MAX;
         out->clamp = S.k_cmd;
         return;
     }
@@ -1129,7 +1141,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->thrust_on = (phase == DG_PHASE_BURN) && S.onset_detected;
     out->t_burn    = tb;
     if (phase == DG_PHASE_DONE) {
-        S.k_cmd = DG_CLAMP_MAX;
+        S.k_cmd = clamp_when_down(now);
         out->clamp = S.k_cmd;
         return;
     }
@@ -1440,6 +1452,9 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
             dg_thrust_ref(tb) >= DG_THRUST_GATE * DG_PEAK_THRUST * P.thrust_scale)
             S.gate_open = false;
         if (S.gate_open) k = DG_CLAMP_MAX;
+        // Standing on the legs for 0.1 s already (DONE follows at 0.3 s): stop
+        // pushing. The descent law would otherwise hover the vehicle here.
+        if (S.t_done > 0.0f && now - S.t_done > 0.1f) k = DG_CLAMP_MIN;
         S.k_cmd = k;
     } else {
         S.k_cmd = DG_CLAMP_MAX;

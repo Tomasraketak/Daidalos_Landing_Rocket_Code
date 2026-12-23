@@ -89,7 +89,7 @@ function Ensure-Clone($url, $dir) {
         Rename-Item -Path $dir -NewName (Split-Path $bak -Leaf)
     }
     Say "Stahuji $url -> $dir"
-    git clone $url $dir
+    git clone -b main $url $dir
     if ($LASTEXITCODE -ne 0) { throw "git clone $url selhal." }
 }
 Ensure-Clone $RepoUrl $Target

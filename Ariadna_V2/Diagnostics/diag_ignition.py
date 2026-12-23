@@ -308,7 +308,7 @@ class IgnitionTab(QtWidgets.QWidget):
         default_sim = env_sim if env_sim and os.path.isdir(env_sim) else \
             self.settings.value("landsim_path", os.path.join(ROOT, "..", "LandSim_Light"))
         self.sim_path = QtWidgets.QLineEdit(default_sim)
-        self.sim_path.setToolTip("Složka s tvc_sim.py (git clone https://github.com/Tomasraketak/LandSim_Light)")
+        self.sim_path.setToolTip("Složka s tvc_sim.py (git clone -b main https://github.com/Tomasraketak/LandSim_Light)")
         r.addWidget(label("Složka", "muted"))
         r.addWidget(self.sim_path, 1)
         b = button("…")
@@ -455,7 +455,7 @@ class IgnitionTab(QtWidgets.QWidget):
 
     def landsim_vehicle(self) -> dict:
         """vehicle.json in landsim_export.py's words. Daidalos flies NO D9
-        booster: LandSim's default rocket carries one, so say so explicitly."""
+        booster; older LandSim versions carried one by default, so say so."""
         veh = self.vehicle()
         out = {"comment": "written by the Daidalos diagnostic console",
                "n_boosters": 0, "use_booster_rule": False,
@@ -558,7 +558,7 @@ class IgnitionTab(QtWidgets.QWidget):
             return
         if not os.path.isfile(os.path.join(sim, "tvc_sim.py")):
             QtWidgets.QMessageBox.warning(self, "LandSim", f"V {sim} není tvc_sim.py.\n\n"
-                                          "git clone https://github.com/Tomasraketak/LandSim_Light\n"
+                                          "git clone -b main https://github.com/Tomasraketak/LandSim_Light\n"
                                           "python -m pip install -r requirements.txt")
             return
         self.settings.setValue("landsim_path", sim)

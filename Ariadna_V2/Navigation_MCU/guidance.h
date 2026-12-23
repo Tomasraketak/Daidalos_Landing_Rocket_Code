@@ -67,6 +67,7 @@
 #define DG_CLAMP_MIN      0.10f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
+#define DG_CLAMP_HOLD_S   3.0f          // s after the nominal burnout that a landed vehicle keeps it shut
 #define DG_THRUST_GATE    0.30f         // clamp held open below this fraction of peak
 
 #define DG_H_TERM         3.0f          // terminal law below this altitude, m
