@@ -194,7 +194,7 @@ class ActidSim:
         sv = {"X": 0, "Y": 1, "C": 2}[self.axis]
         d = {"axis": self.axis, "sv": sv, "ch": 5 + sv, "unit": self.unit, "phys0": self.phys0,
              "phys_per_u": self.phys_u, "us0": self.us0, "us_per_u": self.us_u, "us_lo": 900,
-             "us_hi": 2100, "tvc_ratio": 1.7262, "us_per_deg": 10.0, "pwm_hz": 339.0, "tick_us": 5000,
+             "us_hi": 2100, "tvc_ratio": 1.8687, "us_per_deg": 10.0, "pwm_hz": 339.0, "tick_us": 5000,
              "mask": self.mask, "hold_ms": self.hold_ms, "nseg": len(self.plan),
              "total_ms": plan_duration_ms(self.plan), "fw": 341, "t0_us": self.t0_us}
         return "KH " + json.dumps(d, separators=(",", ":"))

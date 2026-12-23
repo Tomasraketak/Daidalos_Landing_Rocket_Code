@@ -84,8 +84,8 @@ static void unit(double a[3]) { const double n = std::sqrt(dot(a, a)); for (int 
 // Actuator speeds seen by the guidance: the servo's own through its linkage.
 //  TVC  500 deg/s of servo; the command is DG_TVC_RATIO x the nozzle angle
 //  fin  30 deg end stop to end stop is 59 deg of servo: 0.10 s loaded (tvc_sim.py FIN_TRAVEL_TIME)
-static const double TVC_RATE[2] = { 500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_OUTER),
-                                    500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_INNER) };
+static const double TVC_RATE[2] = { 500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_INNER),     // X: motor on the ring
+                                    500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_OUTER) };   // Y: outer ring
 static const double FIN_RATE = 300;
 
 static const double G = 9.80665, RHO = 1.225, DEG = M_PI / 180, T_BOOST = 1.2, RAIL_M = 1.5;

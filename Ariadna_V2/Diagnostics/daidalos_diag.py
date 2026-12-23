@@ -177,7 +177,7 @@ PARAM_HELP = {
     "srv.tvc_x_trim_us": "Pulz, při kterém je tryska v ose X rovně.",
     "srv.tvc_y_trim_us": "Pulz, při kterém je tryska v ose Y rovně.",
     "srv.tvc_us_per_deg": "µs pulzu na stupeň SERVA TVC (ne trysky) – převod pákami si raketa počítá sama (docs/KINEMATIKA_SERV.md).",
-    "srv.tvc_outer": "Které servo naklápí VNĚJŠÍ rám kardanu: 0 = TVC X, 1 = TVC Y. Druhé je na rámu a hýbe motorem. Každá osa má jiné páky.",
+    "srv.tvc_outer": "Které servo naklápí VNĚJŠÍ rám kardanu: 0 = TVC X, 1 = TVC Y (tak je raketa postavená). Druhé je na rámu a hýbe motorem. Každá osa má jiné páky.",
     "srv.tvc_x_sign": "Znaménko serva X. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
     "srv.tvc_y_sign": "Znaménko serva Y. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
     "srv.clamp_closed_us": "Pulz serva škrticí klapky: plně zavřeno (nejméně tahu).",

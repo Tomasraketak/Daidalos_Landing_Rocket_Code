@@ -348,13 +348,13 @@ mechaniky. Pyro kanály odpojené.
 ### 6.3 Strmost TVC `srv.tvc_us_per_deg`
 
 Parametr je **µs na stupeň serva** (fw 3.41), typicky 10. Převod pákami si raketa počítá sama a každá
-osa má jiný: [`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md). Nejdřív nastavte `srv.tvc_outer`:
-0 = vnějším rámem hýbe servo X, 1 = servo Y. Strmost měříte na **trysce** a přepočítáte:
+osa má jiný: [`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md). Vnějším rámem
+hýbe servo **Y**, motorem servo **X** (`srv.tvc_outer = 1`, výchozí). Strmost měříte na **trysce** a přepočítáte:
 
 1. Ze středu posuňte servo X o +100 µs, změřte posun laseru `s` na papíře ve vzdálenosti `L`.
 2. Úhel trysky `θ = atan(s / L)` ve stupních.
-3. `srv.tvc_us_per_deg = 100 / (p · θ)`, kde `p` = **1,72** pro osu vnějšího rámu a **1,86** pro osu
-   motoru. Totéž −100 µs a druhá osa; vezměte průměr. Liší-li se osy o víc než 5 %, je nejspíš
+3. `srv.tvc_us_per_deg = 100 / (p · θ)`, kde `p` = **1,86** pro osu X (motor) a **1,72** pro osu Y
+   (vnější rám). Totéž −100 µs a druhá osa; vezměte průměr. Liší-li se osy o víc než 5 %, je nejspíš
    prohozené `srv.tvc_outer`.
 
 Kontrola: tryska musí projít ±5,5° bez dotyku (servo ±9,5° u vnějšího rámu, ±10,3° u motoru).

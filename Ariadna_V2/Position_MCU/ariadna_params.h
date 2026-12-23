@@ -283,8 +283,8 @@
     X(247, G_MOTOR_NS,      "g.motor_ns",       221.8172f, 0.0f, 5000.0f,   "N*s",   'N') \
     /* ---- the gimbal linkages (Master, fw 3.41, layout 12). The two TVC axes have   */ \
     /*      different linkages (common/ariadna_linkage.h): which servo turns the      */ \
-    /*      OUTER ring, 0 = TVC X, 1 = TVC Y. The other one sits on the ring.         */ \
-    X(248, SRV_TVC_OUTER,   "srv.tvc_outer",      0.0f,    0.0f,    1.0f,   "0/1",   'M')
+    /*      OUTER ring, 0 = TVC X, 1 = TVC Y (as built). The other sits on the ring.  */ \
+    X(248, SRV_TVC_OUTER,   "srv.tvc_outer",      1.0f,    0.0f,    1.0f,   "0/1",   'M')
 
 // ---- ids --------------------------------------------------------------
 enum {

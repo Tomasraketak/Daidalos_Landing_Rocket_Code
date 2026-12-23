@@ -322,6 +322,7 @@ static void test_params()
           "a layout-10 image holds zeros for the turnover and homing: they must not be trusted");
     CHECK(ARIADNA_PARAM_ID_MAX_V11 == ARIADNA_P_SRV_TVC_OUTER && ARIADNA_PARAM_LAYOUT >= 12,
           "a layout-11 image does not know which servo turns the outer ring");
+    CHECK(p.v[ARIADNA_P_SRV_TVC_OUTER] == 1.0f, "as built: servo Y turns the outer ring, servo X the motor");
     test_linkage();
     CHECK(ariadna_params_motor_ok(&p, DG_I_TOTAL), "g.motor_ns default is the compiled motor's impulse");
     CHECK(!ariadna_params_motor_ok(&p, DG_I_TOTAL * 1.01f), "another motor is noticed");

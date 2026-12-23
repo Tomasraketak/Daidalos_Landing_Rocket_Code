@@ -11,8 +11,8 @@ LandSim_Light má jen poměry (`TVC_LINK`, `FIN_TRAVEL_TIME` v `tvc_sim.py`).
 | mechanismus | páka serva h | táhlo L | páka výstupu a | servo : výstup (a/h) |
 |---|---|---|---|---|
 | **křidélko** (všechna čtyři) | 12,1 mm | 31,8 mm | 23,0 mm | **1,90 : 1** |
-| **TVC, vnější rám** (servo na trupu) | 15,1 mm | 34,85 mm | 26,0 mm | **1,72 : 1** |
-| **TVC, motor v rámu** (servo na vnějším rámu) | 51 mm | 14 mm | 95 mm | **1,86 : 1** |
+| **TVC Y, vnější rám** (servo na trupu) | 15,1 mm | 34,85 mm | 26,0 mm | **1,72 : 1** |
+| **TVC X, motor v rámu** (servo na vnějším rámu) | 51 mm | 14 mm | 95 mm | **1,86 : 1** |
 
 * V neutrálu jsou obě páky **kolmé na táhlo** a míří od něj na opačné strany. Výstup se proto točí
   **opačně než servo**; směr řeší `srv.*_sign`.
@@ -62,8 +62,8 @@ Do 3.40 se počítalo se servem 1 : 1 u křidélek a 2 : 1 u obou os TVC:
 stupeň křidélka či trysky. Uloženou kalibraci Master při prvním startu přepočítá sám a napíše to na USB;
 hodnotu 10,0 bere jako nekalibrovanou a nechá ji.
 
-**Zkontrolujte `srv.tvc_outer`:** 0 = vnějším rámem hýbe servo TVC X (výchozí), 1 = TVC Y. Při prohození
-je zesílení os o 8 % vedle.
+**Servo Y hýbe vnějším rámem, servo X vnitřní trubkou s motorem** (`srv.tvc_outer = 1`, výchozí). Kdyby se
+serva prohodila, nastavte 0; jinak je zesílení os o 8 % vedle.
 
 Simulace celého letu (`test/flight_sim.cpp`, 400 letů, vítr do 2 m/s, apogeum 150 m):
 
