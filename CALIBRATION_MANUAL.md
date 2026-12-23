@@ -363,7 +363,7 @@ Kontrola: tryska musí projít ±5,5° bez dotyku (servo ±9,5° u vnějšího r
 
 Postup je v `USER_MANUAL.md` kap. 12, krok 3. Shrnutí: kladný příkaz osy 1 vychýlí **tah**
 k tělesové +X, tedy **výtokový proud** trysky k −X. Pokud ne, `srv.tvc_x_sign = −1`. Osa 2:
-výtok k +Y. **Obě osy, vždy.** Špatné znaménko = raketa se do 1 s převrátí.
+výtok k +Z. **Obě osy, vždy.** Špatné znaménko = raketa se do 1 s převrátí.
 
 ### 6.5 Klapka (clamp) `srv.clamp_closed_us`, `srv.clamp_open_us`
 
