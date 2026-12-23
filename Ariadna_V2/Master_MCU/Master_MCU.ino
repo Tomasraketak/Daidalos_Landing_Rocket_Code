@@ -408,7 +408,7 @@ static bool     s_post_pass   = false;
 // The pixel object itself lives in ariadna_rgb.h, so the pattern engine
 // and the hardware it drives cannot get out of step between boards.
 static ariadna_rgb_t  s_rgb;
-static ariadna_buzzer_t s_buzz;
+static ariadna_buzzer_t s_buzz;       // muted only while a GUI is connected (BUZZ 0)
 
 // flash log write pointer (core 1 writes, the USB status only reads)
 static volatile uint32_t s_log_addr = 0;
@@ -2103,6 +2103,8 @@ static bool self_test(void)
 //                                actuator identification on camera (section 3c):
 //                                KH / KS / KE / KD lines; IDLE, RBF in
 //    HB                          heartbeat (any line counts)
+//    BUZZ <0|1>                  mute / unmute the buzzer; unmutes by itself when
+//                                the GUI disconnects ("bz" in the M line)
 //   TEST mode only - the Actuator Console's own commands, unchanged:
 //    PWM <hz>, LIM <ch> <min> <max>, SET <ch> <us>, OFF <ch>|ALL,
 //    IDLE <ms>, ARM, DISARM, FIRE <ch> <ms>
@@ -2574,6 +2576,7 @@ static void usb_service(void)
         // it connects is the present, not the last four kilobytes.
         s_usb_tail = s_usb_head;
         s_gui_alive = false;
+        ariadna_buzzer_enable(&s_buzz, 1);
         s_raw_on = false;
         if (s_hil) hil_leave();
         len = 0;
@@ -2623,6 +2626,7 @@ static void usb_service(void)
     }
     if (s_gui_alive && millis() - s_gui_last > 1500) {
         s_gui_alive = false;
+        ariadna_buzzer_enable(&s_buzz, 1);   // a mute never outlives its GUI: the beacon must sound
         if (s_test) pyro_bridge_send(ACTCON_CMD_DISARM, 0, 0, 3);
         if (s_hil)  hil_leave();
         if (s_polarity) {
@@ -2892,6 +2896,12 @@ static void console_line(char *line)
     }
     if (!strcmp(cmd, "STATUS")) return;               // the stream is always on
     if (!strcmp(cmd, "PARAM")) { console_param(a1, a2, a3); return; }
+    if (!strcmp(cmd, "BUZZ")) {                        // 0 mute, 1 sound (default)
+        if (!a1) { usb_printf("ERR BUZZ 0|1\n"); return; }
+        ariadna_buzzer_enable(&s_buzz, a1[0] != '0');
+        usb_printf("OK BUZZ %u\n", s_buzz.enabled);
+        return;
+    }
 
     if (!strcmp(cmd, "TEST")) {
         const bool on = a1 && a1[0] == '1';
@@ -3444,7 +3454,7 @@ static void diag_emit(void)
             "\"rbf\":%d,\"bw\":%d,\"post\":%d,\"servo\":%d,\"flash\":%d,\"lora\":%d,\"log\":%lu,"
             "\"logdrop\":%lu,\"tlm\":[%lu,%lu],\"pos\":[%lu,%lu,%d],\"nav\":[%lu,%lu,%d],"
             "\"pcrc\":%u,\"psync\":%d,\"peep\":%d,\"cover\":%d,\"legs\":%d,\"hl\":%u,\"usbdrop\":%lu,"
-            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d}\n",
+            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"bz\":%u}\n",
             (unsigned long)millis(), ARIADNA_FW_VERSION, DG_VERSION, s_state, s_flags,
             (unsigned long)s_t_launch_ms, s_vbat, s_current, s_rbf_out ? 1 : 0,
             digitalRead(PIN_BREAKWIRE) == HIGH ? 1 : 0, s_post_pass ? 1 : 0, s_servo_ok ? 1 : 0,
@@ -3460,7 +3470,7 @@ static void diag_emit(void)
             (unsigned)s_batt.win_s, s_batt.t_avg, s_batt.cap_eff_mah, s_batt.i_avg,
             s_batt.learn, s_batt.last_k, (unsigned)s_batt.learn_events,
             (unsigned)s_su_res, (unsigned)s_su_mask, s_hil ? (s_hil_pyro ? 2 : 1) : 0,
-            s_polarity ? 1 : 0);
+            s_polarity ? 1 : 0, (unsigned)s_buzz.enabled);
         break;
     case 2:         // N: the navigation state
         n = snprintf(b, sizeof(b),
