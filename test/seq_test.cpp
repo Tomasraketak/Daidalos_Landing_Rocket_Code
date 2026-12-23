@@ -219,7 +219,10 @@ static void test_params()
         { ARIADNA_P_G_FIN_CTRL_LEAD, d.fin_ctrl_lead, "fin_ctrl_lead" },
         { ARIADNA_P_G_FIN_ASCENT, d.fin_ascent_mode, "fin_ascent" },
         { ARIADNA_P_G_FIN_ADAPT, d.fin_adapt, "fin_adapt" }, { ARIADNA_P_G_FIN_GAIN0, d.fin_gain0, "fin_gain0" },
-        { ARIADNA_P_G_WIND_OBS, d.wind_obs, "wind_obs" }, { ARIADNA_P_G_CD_BODY, d.cd_body, "cd_body" }, { ARIADNA_P_G_THRUST_SCALE, d.thrust_scale, "thrust_scale" },
+        { ARIADNA_P_G_WIND_OBS, d.wind_obs, "wind_obs" },
+        { ARIADNA_P_FIN_APO_TILT, d.apo_tilt_deg, "apo_tilt_deg" }, { ARIADNA_P_FIN_APO_VZ, d.apo_vz, "apo_vz" },
+        { ARIADNA_P_HOME_EN, d.home_en, "home_en" }, { ARIADNA_P_HOME_TILT, d.home_tilt_deg, "home_tilt_deg" },
+        { ARIADNA_P_HOME_VMAX, d.home_vmax, "home_vmax" }, { ARIADNA_P_G_CD_BODY, d.cd_body, "cd_body" }, { ARIADNA_P_G_THRUST_SCALE, d.thrust_scale, "thrust_scale" },
         { ARIADNA_P_G_IGN_DELAY_PAD, d.ign_delay_pad, "ign_delay_pad" },
         { ARIADNA_P_G_DRAG_ADAPT, d.drag_adapt, "drag_adapt" }, { ARIADNA_P_G_DIAMETER, d.diameter, "diameter" },
         { ARIADNA_P_G_PLAN_TS_TAU, d.plan_ts_tau, "plan_ts_tau" },
@@ -275,6 +278,13 @@ static void test_params()
           "a layout-8 image cannot carry the swinging-motor parameters");
     CHECK(ARIADNA_PARAM_ID_MAX_V9 == ARIADNA_P_G_WIND_OBS && ARIADNA_PARAM_LAYOUT >= 10,
           "a layout-9 image holds a zero for the wind observer: it must not be trusted");
+    CHECK(ARIADNA_PARAM_ID_MAX_V10 == ARIADNA_P_FIN_APO_TILT && ARIADNA_PARAM_LAYOUT >= 11,
+          "a layout-10 image holds zeros for the turnover and homing: they must not be trusted");
+    CHECK(ariadna_params_motor_ok(&p, DG_I_TOTAL), "g.motor_ns default is the compiled motor's impulse");
+    CHECK(!ariadna_params_motor_ok(&p, DG_I_TOTAL * 1.01f), "another motor is noticed");
+    CHECK(ariadna_param_is_motor(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_motor(ARIADNA_P_G_WN_TVC) &&
+          !ariadna_param_is_motor(ARIADNA_P_SRV_CH_LEGS) && !ariadna_param_is_motor(ARIADNA_P_G_CD_BODY),
+          "only the motor's own numbers are reset with it");
     CHECK(p.v[ARIADNA_P_GIM_WF_RATIO] > 0.0f && p.v[ARIADNA_P_GIM_COMP] == 0.0f,
           "swinging motor: pre-filter on, momentum feedback off by default");
     CHECK(p.v[ARIADNA_P_POS_GPS_LATENCY] == 50.0f, "GPS latency default 50 ms");

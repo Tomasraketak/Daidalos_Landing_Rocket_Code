@@ -419,6 +419,7 @@ static bool     s_legs_open   = false;
 // parameter sync
 static uint16_t s_param_crc   = 0;
 static bool     s_params_from_flash = false;
+static bool     s_params_motor_reset = false;   // the stored table was for another motor (see params_apply_image)
 
 // TEST mode: the diagnostic GUI drives the actuators directly
 static bool     s_test        = false;
@@ -2140,7 +2141,8 @@ static uint16_t pimg_ids(const ParamImage *im)
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
     // Layout 9 (fw 3.38): the same 248 ids, but the wind observer (241) was not
     // known yet and holds a zero there - see pimg_trusted_ids().
-    if (im->layout == 9) return ARIADNA_PARAM_ID_MAX;
+    // Layout 10 (fw 3.39): the same again, without the turnover and homing (242..246).
+    if (im->layout == 9 || im->layout == 10) return ARIADNA_PARAM_ID_MAX;
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
     // pimg_trusted_ids(): those start at their defaults. Layouts 6..8 hold the
@@ -2164,6 +2166,7 @@ static uint16_t pimg_trusted_ids(const ParamImage *im)
     if (im->layout == 6 && n > ARIADNA_PARAM_ID_MAX_V6) return ARIADNA_PARAM_ID_MAX_V6;
     if (im->layout == 7 && n > ARIADNA_PARAM_ID_MAX_V7) return ARIADNA_PARAM_ID_MAX_V7;   // leg servo: defaults
     if (im->layout == 9 && n > ARIADNA_PARAM_ID_MAX_V9) return ARIADNA_PARAM_ID_MAX_V9;   // wind observer: default
+    if (im->layout == 10 && n > ARIADNA_PARAM_ID_MAX_V10) return ARIADNA_PARAM_ID_MAX_V10;   // turnover, homing: defaults
     return n;
 }
 
@@ -2226,6 +2229,16 @@ static void params_apply_image(const ParamImage *im)
         uint8_t id = ARIADNA_PARAM_INFO[i].id;
         if (id < n) (void)ariadna_param_set(&s_params, id, im->v[id]);
     }
+    // The image was saved with a firmware built for another motor: its ignition
+    // band would light the new motor at the old altitude. Those numbers go back
+    // to the ones this firmware brings, everything else (trims, calibration) stays.
+    // Images from before fw 3.40 do not say which motor; there was only one.
+    if (n <= ARIADNA_P_G_MOTOR_NS) s_params.v[ARIADNA_P_G_MOTOR_NS] = 221.8172f;
+    s_params_motor_reset = !ariadna_params_motor_ok(&s_params, DG_I_TOTAL);
+    if (s_params_motor_reset)
+        for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++)
+            if (ariadna_param_is_motor(ARIADNA_PARAM_INFO[i].id))
+                s_params.v[ARIADNA_PARAM_INFO[i].id] = ARIADNA_PARAM_INFO[i].def;
     s_param_seq = im->seq;
 }
 
@@ -4072,6 +4085,9 @@ void setup()
     MASTER_PRINT("# fw %d, servo bus %s, flash %s, parameters from %s\n",
                  ARIADNA_FW_VERSION, s_servo_ok ? "ok" : "FAIL", s_flash_ok ? "ok" : "FAIL",
                  s_params_from_flash ? "FLASH" : "DEFAULTS");
+    if (s_params_motor_reset)
+        MASTER_PRINT("# PARAMS: the saved table was for another motor - ignition band, propellant, "
+                     "thrust scale and nozzle gains are back at this firmware's values. PARAM SAVE keeps them.\n");
 
     // Release the Navigation MCU now that both UARTs are up.
     digitalWrite(PIN_RST_NAV, HIGH);

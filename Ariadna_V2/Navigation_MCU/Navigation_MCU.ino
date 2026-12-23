@@ -252,6 +252,11 @@ static void params_apply(void)
     g.fin_adapt      = v[ARIADNA_P_G_FIN_ADAPT];
     g.fin_gain0      = v[ARIADNA_P_G_FIN_GAIN0];
     g.wind_obs       = v[ARIADNA_P_G_WIND_OBS];
+    g.apo_tilt_deg   = v[ARIADNA_P_FIN_APO_TILT];
+    g.apo_vz         = v[ARIADNA_P_FIN_APO_VZ];
+    g.home_en        = v[ARIADNA_P_HOME_EN];
+    g.home_tilt_deg  = v[ARIADNA_P_HOME_TILT];
+    g.home_vmax      = v[ARIADNA_P_HOME_VMAX];
     g.cd_body        = v[ARIADNA_P_G_CD_BODY];
     g.thrust_scale   = v[ARIADNA_P_G_THRUST_SCALE];
     g.ign_delay_pad  = v[ARIADNA_P_G_IGN_DELAY_PAD];
@@ -596,6 +601,11 @@ static void nav_from_state(const ariadna_nav_state_t *s, dg_nav_t *out)
     // accelerometer on that axis reads is (a - g_vec) . b.
     out->a_axial  = s->ax * s->ux + s->ay * s->uy + (s->az + DG_G) * s->uz;
     out->lidar_ok = (s->flags & ARIADNA_NAV_LIDAR_OK) != 0;
+    // Homing only on a MEASURED position: a dead-reckoned one drifts, and the
+    // vehicle would lean after it.
+    out->px = s->px;  out->py = s->py;
+    out->pos_ok   = (s->flags & ARIADNA_NAV_POS_ORIGIN) != 0 &&
+                    (s->flags & (ARIADNA_NAV_GPS_AIDED | ARIADNA_NAV_UWB_AIDED)) != 0;
     out->valid    = (s->flags & ARIADNA_NAV_VALID) != 0;
 }
 
@@ -604,6 +614,8 @@ static void nav_from_state(const ariadna_nav_state_t *s, dg_nav_t *out)
 static void nav_extrapolate(dg_nav_t *n, const ariadna_nav_state_t *s, float dt)
 {
     n->h  += n->vz * dt + 0.5f * s->az * dt * dt;
+    n->px += n->vx * dt;
+    n->py += n->vy * dt;
     n->vx += s->ax * dt;
     n->vy += s->ay * dt;
     n->vz += s->az * dt;
@@ -763,9 +775,12 @@ static bool self_test(void)
         NAV_PRINT("POST thrust outside the burn is not zero\n");
         ok = false;
     }
-    float f = dg_thrust_ref(1.25f);
-    if (!(f > 0.9f * DG_PEAK_THRUST && f <= DG_PEAK_THRUST + 0.01f)) {
-        NAV_PRINT("POST thrust(1.25)=%.1f\n", f);
+    // Scanned, not read at one fixed time: the table is regenerated for every
+    // new motor curve and its peak moves.
+    float f = 0.0f;
+    for (float t = 0.0f; t <= DG_BURN_T; t += 0.005f) f = fmaxf(f, dg_thrust_ref(t));
+    if (!(f > 0.95f * DG_PEAK_THRUST && f <= DG_PEAK_THRUST + 0.01f)) {
+        NAV_PRINT("POST peak thrust=%.1f\n", f);
         ok = false;
     }
 
@@ -1055,7 +1070,10 @@ void loop()
         st.loop_max_us = (uint16_t)(s_loop_max_us > 65535 ? 65535 : s_loop_max_us);
         st.overruns    = (uint16_t)(s_overruns > 65535 ? 65535 : s_overruns);
         st.fw_version  = ARIADNA_FW_VERSION;
+        // A table made for another motor than the one compiled in here is reported
+        // as a table that does not match: the Master then refuses to arm.
         st.param_crc   = ariadna_params_crc(&s_params);
+        if (!ariadna_params_motor_ok(&s_params, DG_I_TOTAL)) st.param_crc = (uint16_t)~st.param_crc;
         st.phase       = (uint8_t)s_dg_out.phase;
         st.pyro_cont   = s_cont_mask;
         st.pyro_fired  = s_fired_mask;

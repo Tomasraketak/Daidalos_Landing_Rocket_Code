@@ -79,6 +79,11 @@ void dg_params_default(dg_params_t *p)
     p->fin_adapt     = 1.0f;
     p->fin_gain0     = 1.0f;
     p->wind_obs      = 1.0f;
+    p->apo_tilt_deg  = 85.0f;
+    p->apo_vz        = 23.0f;
+    p->home_en       = 1.0f;
+    p->home_tilt_deg = 8.0f;
+    p->home_vmax     = 3.0f;
     p->cd_body       = DG_CD_BODY;
     p->thrust_scale  = 1.0f;
     p->ign_delay_pad = DG_IGN_DELAY_PAD;
@@ -181,6 +186,12 @@ typedef struct {
     float sm[2], smd[2];
     float sm_hist[DG_TWD_HIST][4];
     uint8_t sm_pos;
+    // the pitch-over
+    float vz_max;                // fastest climb seen
+    bool  pitch_on, pitch_done;
+    float pitch_th;              // rad, nose off the vertical, reference
+    float pitch_d[2];            // horizontal unit vector the nose goes to
+    uint8_t td_ticks;            // touchdown spike
 } dg_state_t;
 
 static dg_state_t S;
@@ -741,6 +752,17 @@ void dg_fin_mix(const float b[3], const float u1[3], const float u2[3],
         if (a_i > amax)       c = xflow + amax;
         else if (a_i < -amax) c = xflow - amax;
         c = clampf(c, -fin_max, fin_max);
+        // Broadside: the flow is so far off the axis that no deflection can
+        // unstall the fin. The rule above would then turn it edge-on to the wind
+        // and give away the only thing that still rights the vehicle - it used to
+        // hang there, 45 deg off, all the way to the ground (fw <= 3.39). A
+        // stalled fin is a flat plate: present as much, or as little, of it as
+        // the demanded side of the torque asks for.
+        const float flow = atan2f(dot3(v, n), -dot3(v, b)) * RAD;
+        if (fabsf(flow) > fin_max + DG_FIN_STALL_DEG && v2 > 9.0f) {
+            const float sg = (flow > 0.0f ? 1.0f : -1.0f) * (fabsf(flow) > 90.0f ? -1.0f : 1.0f);
+            c = (a_i * flow <= 0.0f) ? -sg * fin_max : sg * fin_max;
+        }
         ctrl[i] = c;
         float r1 = fin_max - fabsf(c);
         if (r1 < room) room = r1;
@@ -884,16 +906,86 @@ static void fin_adapt_step(const dg_nav_t *nav, const float v[3], const float b[
     }
 }
 
-// The clamp once the vehicle is down. Nearly every landing is flown with
-// propellant left, and with the clamp open the rest of the grain makes up to
-// four times the weight: the vehicle would lift off again, nozzle parked and
-// nobody steering (until fw 3.38 it did exactly that 0.3 s after touchdown).
-// So it is held at its minimum - far below the weight - until the grain is
-// certainly out, slow motor included, and only then opened.
-static float clamp_when_down(float now)
+// The clamp once the vehicle is down: SHUT, and it stays shut. Nearly every
+// landing is flown with propellant left, and with the clamp open the rest of
+// the grain makes up to four times the weight: the vehicle would lift off
+// again, nozzle parked and nobody steering. It opens again only when the
+// guidance is re-initialised on the ground (DISARM, power cycle).
+static const float CLAMP_WHEN_DOWN = DG_CLAMP_MIN;
+
+// Where to lean to drift the way we want: over the ground velocity minus the
+// velocity that would carry the vehicle to the pad in t_left. The thrust axis
+// leans INTO the unwanted drift, climbing and falling alike, and the body's own
+// normal force pushes back. b_z = +1 falling, -1 climbing.
+static void lean_dir(const dg_nav_t *nav, float t_left, float b_z, float u[3])
 {
-    const bool lit = S.t_burn0 >= 0.0f && now - S.t_burn0 < DG_BURN_T + DG_CLAMP_HOLD_S;
-    return lit ? DG_CLAMP_MIN : DG_CLAMP_MAX;
+    float dx = nav->vx, dy = nav->vy;
+    float cap = P.fin_drift_max_deg;
+    if (P.home_en > 0.5f && nav->pos_ok) {
+        const float k = -1.0f / (t_left > 2.0f ? t_left : 2.0f);
+        float wx = k * nav->px, wy = k * nav->py;
+        const float m = sqrtf(wx * wx + wy * wy);
+        if (m > P.home_vmax) { wx *= P.home_vmax / m;  wy *= P.home_vmax / m; }
+        dx -= wx;  dy -= wy;
+        cap = P.home_tilt_deg;
+    }
+    u[0] = 0.0f;  u[1] = 0.0f;  u[2] = b_z;
+    const float dv = sqrtf(dx * dx + dy * dy);
+    if (P.fin_drift_gain <= 0.0f || dv < 0.2f || fabsf(nav->vz) < P.fin_min_airspeed) return;
+    const float tl = tanf(clampf(dv * P.fin_drift_gain, 0.0f, cap) * DEG);
+    const float n  = 1.0f / sqrtf(tl * tl + 1.0f);
+    u[0] = tl * dx / dv * n;
+    u[1] = tl * dy / dv * n;
+    u[2] = b_z * n;
+}
+
+// The pitch-over: start it, move its reference, and return the direction the
+// thrust axis should have. False when it is not running.
+static bool pitch_step(const dg_nav_t *nav, const float b[3], float u[3], float w_ff[3])
+{
+    w_ff[0] = w_ff[1] = w_ff[2] = 0.0f;
+    if (nav->vz > S.vz_max) S.vz_max = nav->vz;
+    const bool boosting = nav->a_axial < -DG_BOOST_ACC;
+    if (!S.pitch_on && !S.pitch_done && S.phase == DG_PHASE_ASCENT && !boosting &&
+        P.apo_tilt_deg > 0.5f && P.fin_ascent_mode > 1.5f && P.fin_enable > 0.5f &&
+        P.apo_vz > 1.0f && S.vz_max > P.apo_vz && nav->vz < P.apo_vz && nav->vz > 0.0f &&
+        nav->h > DG_PITCH_H_MIN) {
+        // INTO the air that is left at the top: with the climb speed gone, the
+        // drift through the air (ground velocity minus the wind the observer
+        // found on the way up) is what the fins feel, and they swing the nose
+        // into it. Pitching the other way is pitching against the fins, and the
+        // vehicle stops half way. The pad only gets a say when the air is quiet.
+        float dx = -b[0] + (nav->vx - S.wind[0]), dy = -b[1] + (nav->vy - S.wind[1]);
+        if (P.home_en > 0.5f && nav->pos_ok) {
+            const float t_up = nav->vz / DG_G;
+            const float t_left = t_up + sqrtf(2.0f * (nav->h + 0.5f * nav->vz * t_up) / DG_G);
+            const float mx = nav->px + nav->vx * t_left, my = nav->py + nav->vy * t_left;
+            const float m = sqrtf(mx * mx + my * my);
+            if (m > DG_HOME_DEAD_M) { dx -= DG_PITCH_PAD_W * mx / m;  dy -= DG_PITCH_PAD_W * my / m; }
+        }
+        float n = sqrtf(dx * dx + dy * dy);
+        if (n < 1e-3f) { dx = 1.0f;  dy = 0.0f;  n = 1.0f; }
+        S.pitch_d[0] = dx / n;  S.pitch_d[1] = dy / n;
+        S.pitch_th = acosf(clampf(-b[2], -1.0f, 1.0f));
+        S.pitch_on = true;
+    }
+    if (!S.pitch_on) return false;
+    if (nav->vz < -DG_PITCH_VZ_END || S.pitch_th > 170.0f * DEG) {
+        S.pitch_on = false;
+        S.pitch_done = true;
+        return false;
+    }
+    const float rate = P.apo_tilt_deg * DEG * DG_G / P.apo_vz;
+    float sn = sinf(S.pitch_th), cs = cosf(S.pitch_th);
+    // hold the reference when the vehicle does not keep up
+    const float bu = -b[0] * S.pitch_d[0] * sn - b[1] * S.pitch_d[1] * sn - b[2] * cs;
+    if (bu > cosf(DG_PITCH_LAG_MAX * DEG)) {
+        S.pitch_th += rate * DG_CTRL_DT;
+        w_ff[0] = -S.pitch_d[1] * rate;
+        w_ff[1] =  S.pitch_d[0] * rate;
+    }
+    u[0] = -S.pitch_d[0] * sn;  u[1] = -S.pitch_d[1] * sn;  u[2] = -cs;
+    return true;
 }
 
 // =====================================================================
@@ -1010,7 +1102,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->twd_wf     = 0.0f;
 
     if (S.phase == DG_PHASE_IDLE || S.phase == DG_PHASE_DONE) {
-        S.k_cmd = (S.phase == DG_PHASE_DONE) ? clamp_when_down(now) : DG_CLAMP_MAX;
+        S.k_cmd = (S.phase == DG_PHASE_DONE) ? CLAMP_WHEN_DOWN : DG_CLAMP_MAX;
         out->clamp = S.k_cmd;
         return;
     }
@@ -1124,6 +1216,15 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         }
         float tb = now - S.t_burn0;
         // down and stopped, or long after burnout
+        // Legs on the ground: a push along b the motor cannot explain. Shut the
+        // clamp in the same tick and stay down - no waiting for "still".
+        const float push = dg_thrust_ref(tb) * S.t_scale * S.k_act / mass_at(tb);
+        if (S.onset_detected && tb > 0.5f && S.lidar_acquired && h_est < DG_TD_H &&
+            nav->a_axial > push + DG_TD_SPIKE) {
+            if (++S.td_ticks >= 2) S.phase = DG_PHASE_DONE;
+        } else {
+            S.td_ticks = 0;
+        }
         if ((h_est < 0.5f && fabsf(nav->vz) < 1.0f && tb > 0.5f) || tb > DG_BURN_T + 4.0f) {
             if (S.t_done <= 0.0f) S.t_done = now;
             if (now - S.t_done > 0.3f || tb > DG_BURN_T + 4.0f) S.phase = DG_PHASE_DONE;
@@ -1141,7 +1242,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->thrust_on = (phase == DG_PHASE_BURN) && S.onset_detected;
     out->t_burn    = tb;
     if (phase == DG_PHASE_DONE) {
-        S.k_cmd = clamp_when_down(now);
+        S.k_cmd = CLAMP_WHEN_DOWN;
         out->clamp = S.k_cmd;
         return;
     }
@@ -1153,20 +1254,25 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
 
     // ---- where to point (S4) ----
     float u[3];
-    float vh = sqrtf(v[0] * v[0] + v[1] * v[1]);
-    if (phase == DG_PHASE_ASCENT) {
+    float w_ff[3];
+    const bool pitching = (phase == DG_PHASE_ASCENT || phase == DG_PHASE_DESCENT) &&
+                          pitch_step(nav, b, u, w_ff);
+    if (pitching) {
+        // u and w_ff are set
+    } else if (phase == DG_PHASE_ASCENT) {
         u[0] = 0.0f;  u[1] = 0.0f;  u[2] = -1.0f;         // nose up
+        // coasting: lean towards the pad. Under the ascent motor a lean would be
+        // a side thrust far stronger than the loop is tuned for: straight up.
+        if (P.home_en > 0.5f && nav->pos_ok && nav->vz > P.fin_min_airspeed &&
+            nav->a_axial > -DG_BOOST_ACC)
+            lean_dir(nav, nav->vz / DG_G + sqrtf(2.0f * (nav->h > 1.0f ? nav->h : 1.0f) / DG_G), -1.0f, u);
     } else if (phase == DG_PHASE_DESCENT && h_est > S.h_cmd + P.fin_ctrl_lead) {
         // Long free fall: hold the body axis vertical, optionally leaned
         // INTO the drift so the airframe's own normal force pushes back.
+        // ... and towards the pad while there is height to do it.
         u[0] = 0.0f;  u[1] = 0.0f;  u[2] = 1.0f;
-        if (P.fin_drift_gain > 0.0f && vh > 0.2f && nav->vz < -P.fin_min_airspeed) {
-            float tl = tanf(clampf(vh * P.fin_drift_gain, 0.0f, P.fin_drift_max_deg) * DEG);
-            u[0] = tl * v[0] / vh;
-            u[1] = tl * v[1] / vh;
-            float n = 1.0f / sqrtf(u[0] * u[0] + u[1] * u[1] + 1.0f);
-            u[0] *= n;  u[1] *= n;  u[2] = n;
-        }
+        if (nav->vz < -P.fin_min_airspeed)
+            lean_dir(nav, (S.t_ign_abs > now ? S.t_ign_abs - now : 0.0f) + 1.5f, 1.0f, u);
     } else {
         (void)dg_guidance_dir(h_est, v[0], v[1], v[2], mass, &u[0], &u[1], &u[2]);
     }
@@ -1290,6 +1396,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     const float k_th   = wn_a / (2.0f * zeta_a);
 
     float oc[3] = { k_th * e[0], k_th * e[1], k_th * e[2] };
+    if (pitching) for (int i = 0; i < 3; i++) oc[i] += w_ff[i];
     // Integral, nozzle only: a misaligned nozzle or a CG off the axis is a
     // CONSTANT torque, and a proportional loop answers it with a constant
     // attitude error. Kept perpendicular to b and clamped.
@@ -1399,7 +1506,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         if (phase == DG_PHASE_ASCENT) {
             if (P.fin_ascent_mode < 0.5f)      { control = false; tau_roll = 0.0f; }
             else if (P.fin_ascent_mode < 1.5f) { control = false; }
-        } else if (!engine_on && P.fin_brake > 0.5f) {
+        } else if (!engine_on && P.fin_brake > 0.5f && !pitching) {
             brake = P.fin_max_deg;             // deployed while the motor is unlit
         }
         const float trim0[3] = { 0.0f, 0.0f, 0.0f };
@@ -1431,7 +1538,11 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         }
         if (adapt && falling) fin_adapt_step(nav, va, b, u1, u2, tm, I_t, I_a, w_roll);
         else                  S.w_prev_ok = false;
-        if (P.wind_obs > 0.5f && falling) wind_obs_step(va, b, u1, u2, wt, tm, I_t, h_est);
+        // The climb after the ascent motor is the same nose-first flight, only the
+        // other way up: the wind is known before the turnover, when it matters.
+        const bool coasting = phase == DG_PHASE_ASCENT && control && !pitching &&
+                              nav->a_axial > -DG_BOOST_ACC && P.fin_ascent_mode > 1.5f;
+        if (P.wind_obs > 0.5f && (falling || coasting) && !pitching) wind_obs_step(va, b, u1, u2, wt, tm, I_t, h_est);
         else                              S.wobs_run = false;
         memcpy(S.fin_hist[S.fh_pos], out->fin_deg, sizeof(S.fin_hist[0]));
         S.fh_pos = (uint8_t)((S.fh_pos + 1) & 3);

@@ -2,6 +2,7 @@
 #
 #   make          legacy V1 guidance (Daidalos_Landing_Guidance) against its model
 #   make guid     guidance v2 (LandSim_Light port): golden vectors + closed loop
+#   make flight   whole flight, pad to touchdown, incl. the turnover (Monte Carlo)
 #   make seq      flight event sequencer and the parameter table
 #   make est      Ariadna V2 navigation filter
 #   make uwb      Ariadna V2 UWB multilateration
@@ -59,6 +60,14 @@ guid: guid_test
 guid_test: guid_test.cpp $(GUID_SRC) $(GUID_DEP) guid_golden.h
 	$(CXX) -O2 -Wall -Wextra -std=c++17 -o guid_test guid_test.cpp $(GUID_SRC) -lm
 	$(CXX) $(CXXFLAGS) -fsyntax-only $(GUID_SRC)
+
+# Pad to touchdown with the flight code, 0-180 deg aerodynamics, the five mass stages.
+# `./flight_sim mc 400 1 wind=3` flies a Monte Carlo; the keys are in flight_sim.cpp.
+flight: flight_sim
+	./flight_sim check
+
+flight_sim: flight_sim.cpp $(GUID_SRC) $(GUID_DEP)
+	$(CXX) -O2 -Wall -Wextra -std=c++17 -o flight_sim flight_sim.cpp $(GUID_SRC) -lm
 
 seq: seq_test
 	./seq_test
@@ -389,7 +398,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon sflink sflink-sync sflink-loop
+check: all guid flight seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -397,5 +406,5 @@ golden:
 	python3 gen_golden.py --model $(MODEL) > golden_vectors.h
 
 clean:
-	rm -f host_test guid_test seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all guid seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
+.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop

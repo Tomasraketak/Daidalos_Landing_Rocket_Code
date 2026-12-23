@@ -2,7 +2,7 @@
 <section class="R">
 <h2 class="sec"><span class="no">21</span>Klíčové parametry a čísla<span class="tag">reference</span></h2>
 <span class="pgmark">@@S21@@</span>
-<p class="lead">Výchozí hodnoty firmwaru 3.39. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry a časování → odeslat → <b>uložit do flash</b>.</p>
+<p class="lead">Výchozí hodnoty firmwaru 3.40. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry a časování → odeslat → <b>uložit do flash</b>.</p>
 <div class="cols">
 <table class="R params"><tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
 <tr><td colspan="3" class="grp">Sekvence a pyro</td></tr>
@@ -37,6 +37,8 @@
 <tr><td><code>fin.max_deg</code></td><td>15°</td><td>výchylka křidélek</td></tr>
 <tr><td><code>fin.min_airspeed</code></td><td>8 m/s</td><td>pod tím se křidélky neřídí</td></tr>
 <tr><td><code>fin.ctrl_lead_m</code></td><td>40 m</td><td>nad zážehem přebírá navedení</td></tr>
+<tr><td><code>fin.apo_tilt_deg / apo_vz</code></td><td>85° / 23 m/s</td><td>obrat před apogeem (0 = vypnuto)</td></tr>
+<tr><td><code>nav.home_en / tilt / vmax</code></td><td>1 / 8° / 3 m/s</td><td>návrat k rampě, jen bez tahu</td></tr>
 <tr><td><code>fin.adapt / fin.brake</code></td><td>1 / 1</td><td>adaptace, aerobrzda</td></tr>
 <tr><td colspan="3" class="grp">Houpající se motor (Navigation, fw 3.38)</td></tr>
 <tr><td><code>gim.s_full/empty_kgm</code></td><td>0,010 / 0,0058</td><td>statický moment sestavy (<b>měřit</b>)</td></tr>
@@ -114,13 +116,14 @@
 <section class="R">
 <h2 class="sec"><span class="no">23</span>Změny firmwaru a známá omezení<span class="tag">reference</span></h2>
 <span class="pgmark">@@S23@@</span>
-<p class="lead">Co se změnilo od první verze manuálu (fw 3.36) a co je vědomě nedořešené. Formáty rádiových a pupečních rámců se od 3.36 nezměnily – pozemní stanice 2.01 a NADIR fungují s 3.39 beze změny.</p>
-<h3>Novinky 3.37 – 3.39 a ACTID</h3>
+<p class="lead">Co se změnilo od první verze manuálu (fw 3.36) a co je vědomě nedořešené. Formáty rádiových a pupečních rámců se od 3.36 nezměnily – pozemní stanice 2.01 a NADIR fungují s 3.40 beze změny.</p>
+<h3>Novinky 3.37 – 3.40 a ACTID</h3>
 <table class="R">
 <tr><th style="width:24%">Změna</th><th style="width:44%">Co dělá</th><th>Dopad na práci v poli</th></tr>
 <tr><td><b>Nohy na servu</b> <span class="pill" style="background:var(--ari)">3.37</span></td><td>Nohy uvolňuje servo na kanálu 13 Masteru (<code>srv.legs_stow/deploy_us</code>) místo přepalovaného drátu na PYRO3. Master je drží složené, vysune je jen za letu a drží do vypnutí.</td><td>P3 je rezerva, nic nepřipojovat. Polohy složeno/vysunuto seřídit v diagnostice; kontrola serv po RBF pohne i servem nohou (hlouběji do zámku).</td></tr>
 <tr><td><b>Houpající se motor</b> <span class="pill" style="background:var(--ari)">3.38</span></td><td>Předfiltr povelu trysky podle tahu a hmotnostních vlastností kývající se sestavy (<code>gim.*</code>), aby se tryska a raketa nerozkmitaly při malém tahu (kap. 15).</td><td>Jednou změřit <code>gim.s_*</code>, <code>gim.j_*</code> (<code>docs/TVC_GIMBAL_REAKCE.md</code>). V záznamu sledovat tón 5–30 Hz při hoření.</td></tr>
-<tr><td><b>Vítr a dosednutí</b> <span class="pill" style="background:var(--ari)">3.39</span></td><td>Odhad větru ve volném pádu (<code>fin.wind_obs</code>). Klapka drží po dosednutí přivřená do dohoření + 3 s. LANDED až po 1 s klidu. Potvrzení COMMIT od rampy se páruje pořadovým číslem. Mrtvá IMU zruší platnost navigace.</td><td>Startovat jen do 2–3 m/s větru u země. Po dosednutí čekat na dohoření. Přeflashovat všechny tři desky.</td></tr>
+<tr><td><b>Vítr a dosednutí</b> <span class="pill" style="background:var(--ari)">3.39</span></td><td>Odhad větru ve volném pádu (<code>fin.wind_obs</code>). LANDED až po 1 s klidu. Potvrzení COMMIT od rampy se páruje pořadovým číslem. Mrtvá IMU zruší platnost navigace.</td><td>Startovat jen do 2–3 m/s větru u země. Po dosednutí čekat na dohoření. Přeflashovat všechny tři desky.</td></tr>
+<tr><td><b>Obrat, návrat, klapka</b> <span class="pill" style="background:var(--ari)">3.40</span></td><td>Křidélka začnou raketu překlápět už při stoupání (<code>fin.apo_tilt_deg</code>), v apogeu je špička ~85° od svislice. V doletu a pádu mírný náklon k rampě (<code>nav.home_*</code>), při hoření nikdy. Klapka se při nárazu nohou zavře a zůstane zavřená.</td><td>Obrat bokem je záměr, ne porucha. GPS fix je potřeba, aby se raketa vracela. Vítr dál jen do 2–3 m/s. Klapku otevře až DISARM nebo restart.</td></tr>
 <tr><td><b>ACTID</b> <span class="pill" style="background:#7c3aed">Master</span></td><td>Měření skutečné rychlosti, zrychlení a mrtvého času TVC a klapky kamerou; LED Masteru synchronizuje video s příkazy (kap. 20).</td><td>Jen na stole (IDLE, RBF zasunutý). Výsledek zpřesní model serva v simulacích. Číslo verze se kvůli tomu neměnilo.</td></tr>
 <tr><td><b>Diagnostika</b></td><td>Nové záložky <i>LandSim simulace</i> a <i>Kinematika TVC</i>.</td><td>Viz kap. 20.</td></tr>
 </table>
@@ -138,7 +141,7 @@
 <h3>Známá omezení (vědomě ponechaná)</h3>
 <ul class="small">
 <li><b>Nula „raketa na rampě“ ≠ „nohy na zemi“.</b> Rozdíl (stojan, otočení rakety, typicky ±0,5 m) opraví lidar pod ~7 m; bez lidaru ho kryje jen <code>g.alt_pad_m</code> = 1 m.</li>
-<li><b>Obrat špičkou dolů po apogeu</b> není v žádné simulaci (LandSim začíná už otočenou raketou). Je to největší neznámá letu – ověřit letem nebo shozem bez zážehu.</li>
+<li><b>Obrat špičkou dolů v apogeu</b> je v simulaci celého letu, ale síly bokem k proudu jsou odhad (<code>docs/CFD_DOPORUCENI.md</code>). Zůstává největší neznámou letu – ověřit letem bez zážehu.</li>
 <li><b>ABORT ze země až v RX okně</b> (≤ 10 s, v odpočtu T-1 s). Okamžitě jen SW1 / klíč na rampě.</li>
 <li><b>Hustota vzduchu</b> je v modelu pevná (1,225 kg/m³); rozdíl na výšce místa a teplotě pokrývá měřený <code>drag_scale</code>.</li>
 <li><b>Mazání flash</b> (až 400 ms) sdílí jádro s LoRa – na zemi může posunout RX okno; raketa a rampa zůstávají synchronní.</li>

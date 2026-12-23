@@ -496,6 +496,10 @@ Cd.
    `c_mac = 2/3 · (c_r + c_t − c_r·c_t / (c_r + c_t))`.
 3. Na rameni závisí účinnost křidélek; adaptace za letu (`fin.adapt`) opraví ±50 %, ale
    pásmo a zisky počítá LandSim s touto hodnotou.
+4. **Změřte i ostatní fáze.** Stejným způsobem zvažte a vyvažte raketu: na rampě (plný startovací
+   motor), po jeho vyhoření, bez krytu špičky, s vyklopenýma nohama a s prázdným přistávacím motorem.
+   Hodnoty zapište do tabulky `STAGES` v `test/flight_sim.cpp` a spusťte `make flight`. Raketa sama
+   letí s jednou sadou čísel (bod 1); tabulka ukáže, kolik to stojí.
 
 ### 8.4 Momenty setrvačnosti `inertia.transverse`, `inertia.roll` (bifilární kyvadlo)
 

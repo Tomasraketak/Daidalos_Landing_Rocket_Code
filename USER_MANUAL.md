@@ -137,7 +137,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
 | záložní roznět | sekvencer | po `seq.backup_win_s` (150 ms) od příkazu stále žádný tah |
 | nohy (servo) | sekvencer → Master | odpočet do dosednutí ≤ `seq.legs_lead_s` (1,7 s), výška ≤ `seq.legs_h_max_m`; Master servo pootočí jen za letu (ASCENT…GUIDANCE) |
 | GUIDANCE (Master) | Master | Navigation hlásí fázi ≥ IGNITING (záložně výška < 60 m) — od té chvíle Position MCU nevěří barometru |
-| LANDED | Master | výška < 3 m a **1 s nepřetržitě** stojí (fw 3.39), nebo Navigation hlásí DONE |
+| LANDED | Master | výška < 3 m a **1 s nepřetržitě** stojí, nebo Navigation hlásí DONE |
 
 ---
 
@@ -419,11 +419,47 @@ pádu proto navedení z gyra odhaduje vodorovný vítr (`fin.wind_obs`, výchoz�
 kódu (2000 letů, vítr 2–4 m/s) to zvedlo úspěšnost ze 72 % na 86 %. V 6 m/s už nepomůže:
 **létejte do 2–3 m/s u země.**
 
-### 6.3 Klapka po dosednutí (fw 3.39)
+Od fw 3.40 se vítr odhaduje i při doletu nahoru po vyhoření startovacího motoru, protože podle něj
+se volí směr obratu.
 
-Motor po dosednutí obvykle ještě hoří. Klapka proto zůstává **přivřená na minimum až do dohoření
-+ 3 s**; dřív se ~0,3 s po dosednutí otevřela a zbytek motoru mohl raketu znovu zvednout
-(v simulaci asi třetina letů). K raketě nechoďte, dokud motor nedohoří a není zasunutý RBF.
+### 6.3 Klapka po dosednutí (fw 3.40)
+
+V okamžiku dosednutí se klapka **zavře na minimum (10 % tahu) a zůstane zavřená**. Dosednutí se
+pozná podle nárazu nohou (zrychlení o > 15 m/s² nad tah motoru, výška < 0,4 m, dva takty = 10 ms),
+záložně podle toho, že raketa stojí (0,1 s). Vlastní pohyb klapky z plného otevření trvá ~70 ms.
+
+Klapku znovu otevře až **odjištění / vypnutí a zapnutí** nebo *serva do parkovací polohy*. K raketě
+nechoďte, dokud motor nedohoří a není zasunutý RBF.
+
+### 6.4 Obrat špičkou dolů v apogeu (fw 3.40)
+
+Dřív raketa stoupala svisle, v apogeu stála špičkou nahoru bez proudění kolem křidélek a otočila se,
+až když začala padat ocasem napřed. V simulaci to trvalo ~5 s a ~90 m výšky.
+
+Teď se překlápí, **dokud ještě stoupá**: při 23 m/s stoupání (`fin.apo_vz`, asi 2,3 s před apogeem)
+začnou křidélka otáčet špičku tak, aby v apogeu byla **85° od svislice** (`fin.apo_tilt_deg`), a
+otáčení pokračuje dolů. V simulaci má v apogeu ≥ 45° asi 96–99 % letů a špičkou dolů je
+~2,2 s a ~20 m po apogeu. Směr obratu se volí **proti proudění vzduchu**, které na raketu v apogeu
+působí (jinak by ji vítr vracel); při slabém proudění k rampě. `fin.apo_tilt_deg = 0` obrat vypne.
+
+### 6.5 Návrat k rampě (fw 3.40)
+
+Při doletu a volném pádu se raketa smí naklonit nejvýš o **8°** k rampě (`nav.home_tilt_deg`) a
+driftovat k ní nejvýš 3 m/s (`nav.home_vmax`). Jen s platnou polohou z GPS nebo UWB. **Při hoření
+obou motorů nikdy** – tam má přednost měkké dosednutí. Vypnout: `nav.home_en = 0`.
+
+| simulace letového kódu, apogeum 150 m, 400 letů | měkce | medián od rampy | 95 % letů do |
+|---|---|---|---|
+| vítr 1–2 m/s, fw 3.39 (bez obratu a návratu) | 12 % | 25 m | 41 m |
+| vítr 1–2 m/s, obrat bez návratu | 99 % | 20 m | 44 m |
+| vítr 1–2 m/s, **fw 3.40** | **98 %** | **10 m** | **27 m** |
+| vítr 3 m/s | 96 % | 6 m | 27 m |
+| vítr 4 m/s | 86 % | 7 m | 39 m |
+| vítr 5 m/s | 59 % | 13 m | 50 m |
+
+Vítr v 10 m nad zemí. Čísla jsou z `test/flight_sim.cpp`; chování bokem k proudu je v něm
+**odhad z učebnice** a hmotnosti jednotlivých fází také (viz [`docs/CFD_DOPORUCENI.md`](docs/CFD_DOPORUCENI.md)).
+Berte je jako porovnání variant, ne jako slib.
 
 ---
 
@@ -755,6 +791,28 @@ hmotnosti a motoru, takže **po každé změně hmotnosti přepočítat**. Zisky
 při změně hmotnosti nepřefitují (jen setrvačnost se škáluje poměrem hmotností); při
 změně o víc než ~20 % je potřeba přegenerovat celé tabulky (`make tables`). Křivka tahu
 motoru a geometrie křidélek jsou zatím v `guidance_tables.h` (generované z LandSim).
+
+### Nová tahová křivka přistávacího motoru
+
+```bash
+python3 tools/update_motor.py --curve krivka.csv --propellant 0.281 --gross 2.86
+```
+
+Vezme .csv, .txt, .eng, .rse nebo .json (čas, tah), nainstaluje křivku do LandSim_Light
+(`motors/nominal.json` – od té chvíle je výchozím motorem všech simulací) a přegeneruje tabulku motoru,
+pásmo zážehu, HIL simulátor, výchozí parametry i testovací vektory. Pak:
+
+1. *(doporučeno)* v LandSim_Light `python tvc_sim.py --tune` a znovu `update_motor.py` bez `--curve`,
+2. `cd test && make check`, sestavit a nahrát **Master i Navigation**,
+3. v diagnostice zkontrolovat záložku *Zážeh a LandSim* a **Uložit do flash**,
+4. v obou repozitářích commitnout.
+
+Master po startu pozná, že tabulka ve flash patří ke starému motoru (`g.motor_ns`), a pásmo zážehu,
+palivo, škálu tahu a zisky trysky vezme z nového firmwaru; trimy a kalibrace nechá. Když má nový
+firmware jen jedna z desek, nejde raketa odjistit („parametry nesouhlasí“).
+
+Pole *Tahová křivka* v záložce *Zážeh a LandSim* je jen na zkoušení: mění pásmo, ne motor v raketě.
+Když v záložce *LandSim simulace* zůstal z dřívějška vybraný motor `long`, přepněte ho na `nominal`.
 
 ### LandSim simulace — simulace bez přepínání do LandSimu
 
