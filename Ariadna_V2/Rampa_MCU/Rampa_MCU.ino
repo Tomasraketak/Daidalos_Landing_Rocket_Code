@@ -8,6 +8,11 @@
 //  Pinout verified directly from RampaNetlist_PCB1_2026-11-19.enet.
 //  See ../PINOUT.md for the complete board reference.
 //
+//  REFERENCE ONLY. The firmware to flash on the ramp is the one in the
+//  repository Tomasraketak/RampaCode: same umbilical protocol, plus the J14
+//  connector, Zenith, a watchdog, command handling in the I2C interrupt and a
+//  continuity check right up to T-0. This sketch knows J3 only.
+//
 //  ---------------------------------------------------------------------
 //  ARCHITECTURE & SAFETY
 //  ---------------------------------------------------------------------
@@ -80,8 +85,8 @@ static const uint8_t PIN_LORA_SCK     = 10;  // SPI1 -> M1 Ra-02 (powered OFF on
 static const uint8_t PIN_LORA_MOSI    = 11;
 static const uint8_t PIN_LORA_MISO    = 12;
 static const uint8_t PIN_LORA_CS      = 13;
-static const uint8_t PIN_SERVO1       = 8;   // J12.1
-static const uint8_t PIN_SERVO2       = 9;   // J12.4
+static const uint8_t PIN_SERVO1       = 27;  // J12.1
+static const uint8_t PIN_SERVO2       = 28;  // J12.4
 static const uint8_t PIN_SERVO3       = 14;  // J12.7
 static const uint8_t PIN_SERVO4       = 22;  // J12.10
 static const uint8_t PIN_PRESSURE_ADC = 26;  // J9.2 via 4.7k/10k

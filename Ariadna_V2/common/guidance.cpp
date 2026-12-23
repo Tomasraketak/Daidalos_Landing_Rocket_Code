@@ -78,6 +78,7 @@ void dg_params_default(dg_params_t *p)
     p->fin_ascent_mode = 2.0f;
     p->fin_adapt     = 1.0f;
     p->fin_gain0     = 1.0f;
+    p->wind_obs      = 1.0f;
     p->cd_body       = DG_CD_BODY;
     p->thrust_scale  = 1.0f;
     p->ign_delay_pad = DG_IGN_DELAY_PAD;
@@ -152,6 +153,7 @@ typedef struct {
     volatile float t_td_abs;     // predicted touchdown, on this module's clock
     volatile float t_plan;       // when the plan was made
     volatile float t_nom_burn;   // DESCENT: predicted command-to-touchdown time
+    float t_last_td;             // DESCENT: when t_nom_burn was last solved (core 1 only)
     volatile float t_ign_abs;    // DESCENT: predicted time of the ignition command
     volatile float band_lo, band_hi;
     float drag_scale;            // measured / modelled free-fall drag
@@ -166,6 +168,14 @@ typedef struct {
     float r_hist[4][3];          // regressor delay line
     uint8_t r_pos;
     float fin_last[4];
+    // wind observer: estimate (world, horizontal), predicted transverse rate,
+    // the altitude of the last update and the fin commands on their way out
+    float wind[2];
+    float w_pred[3];
+    float h_wind;
+    bool  wobs_run;
+    float fin_hist[4][4];
+    uint8_t fh_pos;
     // the swinging motor: nozzle pre-filter and servo model, nozzle rad and rad/s
     float pf[2], pfd[2];
     float sm[2], smd[2];
@@ -196,6 +206,7 @@ void dg_init(void)
     S.t_burn0   = -1.0f;
     S.t_td_abs  = -1.0f;
     S.t_nom_burn = -1.0f;
+    S.t_last_td = -10.0f;
     S.kappa     = clampf(P.fin_gain0, 0.4f, 2.0f);
     S.drag_scale = 1.0f;
     S.brake_frac = 1.0f;
@@ -781,8 +792,8 @@ static const float ADAPT_KMIN    = 0.4f;
 static const float ADAPT_KMAX    = 2.0f;
 static const float ADAPT_TRIM_MAX = 4.0f * 0.01745329252f;
 
-static void fin_adapt_step(const dg_nav_t *nav, const float b[3], const float u1[3],
-                           const float u2[3], const float tau_model[3],
+static void fin_adapt_step(const dg_nav_t *nav, const float v[3], const float b[3],
+                           const float u1[3], const float u2[3], const float tau_model[3],
                            float I_t, float I_a, float w_roll)
 {
     const float w[3] = { nav->wx, nav->wy, nav->wz };
@@ -795,7 +806,7 @@ static void fin_adapt_step(const dg_nav_t *nav, const float b[3], const float u1
                     (w[2] - S.w_prev[2]) * DG_CTRL_HZ };
     memcpy(S.w_prev, w, sizeof(w));
 
-    const float v[3] = { nav->vx, nav->vy, nav->vz };
+    // v is the velocity through the AIR (ground velocity minus the wind estimate)
     float v2 = dot3(v, v);
     float q  = 0.5f * DG_RHO * v2;
     float k_t = 2.0f * DG_FIN_ARM * q * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT;
@@ -862,9 +873,98 @@ static void fin_adapt_step(const dg_nav_t *nav, const float b[3], const float u1
         den += dr * dr;
     }
     S.kappa = clampf(S.kappa + ADAPT_MU_K * num / den, ADAPT_KMIN, ADAPT_KMAX);
-    for (int i = 0; i < 3; i++) {
+    // With the wind observer on, a constant on the steering axes is already
+    // spoken for: wind and a bent fin look the same to the gyros, and two
+    // integrators chasing one residual fight each other until the vehicle
+    // tumbles (found in the closed-loop Monte Carlo). The roll trim is not
+    // ambiguous and is always learned.
+    for (int i = (P.wind_obs > 0.5f) ? 2 : 0; i < 3; i++) {
         float e = S.ym[i] - (S.kappa * S.rm[i] + S.trim[i]);
         S.trim[i] = clampf(S.trim[i] + ADAPT_MU_C * e, -ADAPT_TRIM_MAX, ADAPT_TRIM_MAX);
+    }
+}
+
+// The clamp once the vehicle is down. Nearly every landing is flown with
+// propellant left, and with the clamp open the rest of the grain makes up to
+// four times the weight: the vehicle would lift off again, nozzle parked and
+// nobody steering (until fw 3.38 it did exactly that 0.3 s after touchdown).
+// So it is held at its minimum - far below the weight - until the grain is
+// certainly out, slow motor included, and only then opened.
+static float clamp_when_down(float now)
+{
+    const bool lit = S.t_burn0 >= 0.0f && now - S.t_burn0 < DG_BURN_T + DG_CLAMP_HOLD_S;
+    return lit ? DG_CLAMP_MIN : DG_CLAMP_MAX;
+}
+
+// =====================================================================
+//  WIND OBSERVER (free fall, fins flying) - LandSim_Light, 2nd audit
+//
+//  There is no air data on board, so every aerodynamic term would be
+//  computed from the GROUND velocity - and at 15 m/s of fall a 4 m/s wind is
+//  15 deg of angle of attack the controller does not know about. The fins
+//  are then feathered into the wrong crossflow, the body feedforward cancels
+//  the wrong moment, and once the fin command clips the vehicle diverges to
+//  30 deg and more before the motor is even lit.
+//
+//  But the vehicle is its own wind vane. The torque the model cannot explain
+//      d_tau = (q/V) (Lcp A CNa + 2 arm S CLa K) (b x d_wind)
+//  is seen by the gyros at once: a Luenberger observer predicts the
+//  transverse rate from the torques the model believes in, and turns the
+//  residual back into wind. Frozen at thrust onset, then carried down to the
+//  ground on the 1/7 power law.
+//
+//  tau_known: body aero feedforward + damping + gyroscopic term, world axes.
+// =====================================================================
+static void wind_obs_step(const float va[3], const float b[3], const float u1[3],
+                          const float u2[3], const float wt[3], const float tau_known[3],
+                          float I_t, float h_est)
+{
+    const float v2 = dot3(va, va);
+    const float vr = sqrtf(v2);
+    if (vr < DG_WOBS_VMIN || vr < P.fin_min_airspeed) { S.wobs_run = false; return; }
+    if (!S.wobs_run) { memcpy(S.w_pred, wt, sizeof(S.w_pred)); S.wobs_run = true; }
+
+    const float q    = 0.5f * DG_RHO * v2;
+    // The NOMINAL fin effectiveness, not the kappa being learned at the same
+    // time: feeding one estimator with the other closes a loop between them.
+    const float kap  = clampf(P.fin_gain0, 0.4f, 2.0f);
+    const float k_fl = q * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT * kap;
+    float ax = -dot3(va, b);
+    if (ax < 3.0f) ax = 3.0f;
+
+    // the fin torque from the deflections that have REACHED the fins, 15 ms old
+    const float *d = S.fin_hist[(S.fh_pos + 1) & 3];
+    float mt[3] = { tau_known[0], tau_known[1], tau_known[2] };
+    for (int i = 0; i < 4; i++) {
+        const float ca = (i == 0) ? 1.0f : (i == 2 ? -1.0f : 0.0f);
+        const float sa = (i == 1) ? 1.0f : (i == 3 ? -1.0f : 0.0f);
+        float r[3], n[3];
+        for (int k = 0; k < 3; k++) r[k] = ca * u1[k] + sa * u2[k];
+        cross3(b, r, n);
+        const float al = clampf(d[i] - dot3(va, n) / ax * RAD, -DG_FIN_STALL_DEG, DG_FIN_STALL_DEG);
+        const float lf = DG_FIN_ARM * k_fl * al * DEG;
+        for (int k = 0; k < 3; k++) mt[k] -= lf * r[k];
+    }
+    // the fins' own damping
+    const float c_fin = DG_RHO * vr * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT * kap *
+                        DG_FIN_ARM * DG_FIN_ARM;
+    float z[3];
+    for (int k = 0; k < 3; k++) {
+        z[k] = wt[k] - S.w_pred[k];
+        S.w_pred[k] += ((mt[k] - c_fin * wt[k]) / I_t + DG_WOBS_L * z[k]) * DG_CTRL_DT;
+    }
+    const float dp = dot3(S.w_pred, b);
+    for (int k = 0; k < 3; k++) S.w_pred[k] -= dp * b[k];
+
+    const float k_wo = (q / vr) * (DG_L_CP * g_area * DG_CN_ALPHA +
+                                   2.0f * DG_FIN_ARM * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT * kap);
+    if (k_wo > 1e-3f) {
+        const float g = DG_WOBS_G * DG_CTRL_DT * I_t * DG_WOBS_L / k_wo;
+        S.wind[0] += g * (z[1] * b[2] - z[2] * b[1]);
+        S.wind[1] += g * (z[2] * b[0] - z[0] * b[2]);
+        const float m = sqrtf(S.wind[0] * S.wind[0] + S.wind[1] * S.wind[1]);
+        if (m > DG_WOBS_MAX) { S.wind[0] *= DG_WOBS_MAX / m;  S.wind[1] *= DG_WOBS_MAX / m; }
+        S.h_wind = h_est > 0.3f ? h_est : 0.3f;
     }
 }
 
@@ -904,11 +1004,13 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->brake_frac = S.brake_frac;
     out->h_band_lo  = S.band_lo;
     out->h_band_hi  = S.band_hi;
+    out->wind_x     = S.wind[0];
+    out->wind_y     = S.wind[1];
     out->w_twd      = 0.0f;
     out->twd_wf     = 0.0f;
 
     if (S.phase == DG_PHASE_IDLE || S.phase == DG_PHASE_DONE) {
-        S.k_cmd = DG_CLAMP_MAX;
+        S.k_cmd = (S.phase == DG_PHASE_DONE) ? clamp_when_down(now) : DG_CLAMP_MAX;
         out->clamp = S.k_cmd;
         return;
     }
@@ -918,6 +1020,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     // finishes burning either way. The burn clock keeps running.
     if (!nav->valid) {
         S.w_prev_ok = false;
+        S.wobs_run  = false;
         return;
     }
 
@@ -1038,7 +1141,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     out->thrust_on = (phase == DG_PHASE_BURN) && S.onset_detected;
     out->t_burn    = tb;
     if (phase == DG_PHASE_DONE) {
-        S.k_cmd = DG_CLAMP_MAX;
+        S.k_cmd = clamp_when_down(now);
         out->clamp = S.k_cmd;
         return;
     }
@@ -1121,13 +1224,23 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         for (int i = 0; i < 3; i++) e[i] -= kk * c[i];
     }
 
+    // ---- the velocity through the AIR, as far as the vehicle knows it ----
+    float va[3] = { v[0], v[1], v[2] };
+    if (P.wind_obs > 0.5f && S.h_wind > 0.0f) {
+        const float r  = (h_est > 0.3f ? h_est : 0.3f) / S.h_wind;
+        const float wk = r < 1.0f ? powf(r, 1.0f / 7.0f) : 1.0f;
+        va[0] -= wk * S.wind[0];
+        va[1] -= wk * S.wind[1];
+    }
+
     // ---- aero feedforward (S5 step 4): tau = q A CNa Lcp (b x a_hat) ----
-    float v2 = dot3(v, v);
-    float q  = 0.5f * DG_RHO * v2;
+    const float v2 = dot3(v, v);              // over the ground: drag, thrust estimate
+    const float va2 = dot3(va, va);           // through the air: everything that steers
+    float q  = 0.5f * DG_RHO * va2;
     float taf[3] = { 0.0f, 0.0f, 0.0f };
-    if (v2 > 0.0025f) {
-        float vr = sqrtf(v2);
-        float ah[3] = { -v[0] / vr, -v[1] / vr, -v[2] / vr };
+    if (va2 > 0.0025f) {
+        float vr = sqrtf(va2);
+        float ah[3] = { -va[0] / vr, -va[1] / vr, -va[2] / vr };
         float c[3];
         cross3(b, ah, c);
         float ffk = q * g_area * DG_CN_ALPHA * DG_L_CP;
@@ -1291,7 +1404,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         }
         const float trim0[3] = { 0.0f, 0.0f, 0.0f };
         const bool  adapt = P.fin_adapt > 0.5f;
-        dg_fin_mix(b, u1, u2, v, rf, tau_roll, brake,
+        dg_fin_mix(b, u1, u2, va, rf, tau_roll, brake,
                    adapt ? S.kappa : clampf(P.fin_gain0, 0.4f, 2.0f),
                    adapt ? S.trim : trim0, control, out->fin_deg);
         // How much of the requested airbrake the mixer could give. The
@@ -1307,17 +1420,21 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         out->fins_live = !(phase == DG_PHASE_ASCENT && P.fin_ascent_mode < 0.5f);
 
         // learn from what the previous commands did
-        if (adapt && !engine_on && control &&
-            (phase == DG_PHASE_DESCENT || phase == DG_PHASE_IGNITING)) {
-            // the torques the controller models besides the fins: body
-            // weathercock, body damping, gyroscopic coupling
-            float c_damp = 0.5f * DG_RHO * sqrtf(v2) * g_area * DG_CN_ALPHA * DG_L_CP * DG_L_CP;
-            float tm[3];
+        const bool falling = !engine_on && control &&
+                             (phase == DG_PHASE_DESCENT || phase == DG_PHASE_IGNITING);
+        // the torques the controller models besides the fins: body
+        // weathercock, body damping, gyroscopic coupling
+        float tm[3];
+        {
+            float c_damp = 0.5f * DG_RHO * sqrtf(va2) * g_area * DG_CN_ALPHA * DG_L_CP * DG_L_CP;
             for (int i = 0; i < 3; i++) tm[i] = taf[i] - c_damp * wt[i] - gyk * bxw[i];
-            fin_adapt_step(nav, b, u1, u2, tm, I_t, I_a, w_roll);
-        } else {
-            S.w_prev_ok = false;
         }
+        if (adapt && falling) fin_adapt_step(nav, va, b, u1, u2, tm, I_t, I_a, w_roll);
+        else                  S.w_prev_ok = false;
+        if (P.wind_obs > 0.5f && falling) wind_obs_step(va, b, u1, u2, wt, tm, I_t, h_est);
+        else                              S.wobs_run = false;
+        memcpy(S.fin_hist[S.fh_pos], out->fin_deg, sizeof(S.fin_hist[0]));
+        S.fh_pos = (uint8_t)((S.fh_pos + 1) & 3);
         memcpy(S.fin_last, out->fin_deg, sizeof(S.fin_last));
         out->fin_gain = S.kappa;
         out->fin_trim[0] = S.trim[0] * RAD;
@@ -1335,6 +1452,9 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
             dg_thrust_ref(tb) >= DG_THRUST_GATE * DG_PEAK_THRUST * P.thrust_scale)
             S.gate_open = false;
         if (S.gate_open) k = DG_CLAMP_MAX;
+        // Standing on the legs for 0.1 s already (DONE follows at 0.3 s): stop
+        // pushing. The descent law would otherwise hover the vehicle here.
+        if (S.t_done > 0.0f && now - S.t_done > 0.1f) k = DG_CLAMP_MIN;
         S.k_cmd = k;
     } else {
         S.k_cmd = DG_CLAMP_MAX;
@@ -1402,9 +1522,10 @@ void dg_step_planner(const dg_nav_t *nav)
 
         // Once a second: how long from the command to touchdown, so the
         // vehicle has a landing countdown before the motor is lit.
-        static float t_last_td = -10.0f;
-        if (now - t_last_td < 1.0f && S.t_nom_burn > 0.0f) return;
-        t_last_td = now;
+        // (in the state, not a static: dg_init() rewinds the clock, and a second
+        // flight - HIL, a repeated bench run - must not wait for the old time)
+        if (now - S.t_last_td < 1.0f && S.t_nom_burn > 0.0f) return;
+        S.t_last_td = now;
         float t_delay = 0.5f * P.ign_delay_pad;       // the mean igniter delay
         float h_on = S.h_cmd + vz_cmd * t_delay;
         if (h_on < 1.0f) h_on = 1.0f;

@@ -42,7 +42,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   9     // stored with the flash image (9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   10    // stored with the flash image (10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+// Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
+// observer (241) starts at its default, which is ON.
+#define ARIADNA_PARAM_ID_MAX_V9 241
 // Layouts 5..8 (fw 3.28..3.37) hold 232 ids; the swinging motor (232..240) starts at its defaults.
 #define ARIADNA_PARAM_ID_MAX_V8 232
 // Layout 5 and 6 images hold 232 ids too (the CRC covers all of them) but zeros above what they
@@ -257,7 +260,11 @@
     /*      momentum-consistent feedback: off by default (see the doc)           */ \
     X(238, GIM_COMP,        "gim.comp",           0.0f,    0.0f,    1.0f,   "0/1",   'N') \
     X(239, GIM_SERVO_WN,    "gim.servo_wn_rads", 60.0f,   10.0f,  300.0f,   "rad/s", 'N') \
-    X(240, GIM_LAG,         "gim.lag_s",          0.010f,  0.0f,    0.035f, "s",     'N')
+    X(240, GIM_LAG,         "gim.lag_s",          0.010f,  0.0f,    0.035f, "s",     'N') \
+    /* ---- wind observer (Navigation MCU, fw 3.39, layout 10): the wind is estimated */ \
+    /*      in the free fall from the torque the model cannot explain, and the fins   */ \
+    /*      and the nozzle are flown on the AIRspeed. 0 = ground velocity, as before. */ \
+    X(241, G_WIND_OBS,      "fin.wind_obs",       1.0f,    0.0f,    1.0f,   "0/1",   'N')
 
 // ---- ids --------------------------------------------------------------
 enum {

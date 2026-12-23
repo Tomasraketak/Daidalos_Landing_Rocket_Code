@@ -18,7 +18,7 @@
 <tr><td>Kontrola serv: „NEREAGUJE“</td><td>servo odpojené, nebo proud pod prahem <code>mst.servo_check_ma</code></td><td>konektor serva; při šumu proudu upravit práh</td></tr>
 <tr><td>Navigation červená 2×</td><td>ARMED, P1 bez kontinuity</td><td>zapalovač přistávacího motoru, konektor; GO řádek „Pyro C1“</td></tr>
 <tr><td>Navigation fialová rychle</td><td>nav_state nechodí &gt; 250 ms</td><td>UART Position→Master→Navigation; čítače rx_bad v diagnostice</td></tr>
-<tr><td>Verze desek se liší (GUI žlutě)</td><td>smíšený firmware</td><td>přeflashovat <b>všechny tři</b> desky ze stejné verze repozitáře (3.38)</td></tr>
+<tr><td>Verze desek se liší (GUI žlutě)</td><td>smíšený firmware</td><td>přeflashovat <b>všechny tři</b> desky ze stejné verze repozitáře (3.39)</td></tr>
 <tr><td colspan="3" style="background:#e3f5f3;font-weight:800;color:#0d9488">Spoj a pozemní stanice</td></tr>
 <tr><td>OLED „NO LINK“, GUI bez dat</td><td>stanice v režimu ZENITH (jiný sync word) · anténa · raketa vypnutá · <code>#ERR LoRa init failed</code></td><td>přepnout ARIADNA (GUI nebo BL 3 s); anténa; restart stanice (BR 2 s)</td></tr>
 <tr><td>Doručeno &lt; 90 %, RSSI &lt; −110 dBm</td><td>dosah, anténa ležící, rušení, druhý vysílač 433 MHz</td><td>anténu výš a svisle, přiblížit stanici; zkontrolovat rx_bad v <code>$G</code></td></tr>

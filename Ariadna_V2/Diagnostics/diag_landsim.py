@@ -185,7 +185,7 @@ class LandSimTab(QtWidgets.QWidget):
         top = Card("LandSim_Light", "Simulace z diagnostiky")
         r = QtWidgets.QHBoxLayout()
         self.sim_path = QtWidgets.QLineEdit(sim_folder_default(self.settings))
-        self.sim_path.setToolTip("Složka LandSim_Light (git clone https://github.com/Tomasraketak/LandSim_Light). "
+        self.sim_path.setToolTip("Složka LandSim_Light (git clone -b main https://github.com/Tomasraketak/LandSim_Light). "
                                  "Stejná jako v záložce Zážeh a LandSim.")
         r.addWidget(label("Složka", "muted"))
         r.addWidget(self.sim_path, 1)
@@ -349,7 +349,7 @@ class LandSimTab(QtWidgets.QWidget):
             msg = (f"V {sim} není landsim_api.py." if os.path.isfile(os.path.join(sim, "tvc_sim.py"))
                    else f"V {sim} není LandSim_Light.")
             self._set_status(msg + " Stáhněte nebo aktualizujte LandSim_Light: "
-                             "git clone https://github.com/Tomasraketak/LandSim_Light, "
+                             "git clone -b main https://github.com/Tomasraketak/LandSim_Light, "
                              "nebo v jeho složce git pull origin main.", bad=True)
             return
         if self._missing_numpy():

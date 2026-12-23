@@ -1,15 +1,15 @@
 # Daidalos / Ariadna V2 — co ještě zbývá
 
-Stav k firmwaru 3.20. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
+Stav k firmwaru 3.39. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
 Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATION_MANUAL.md).
 
 ## A. Software, který ještě chybí
 
 | | úkol | proč | kde |
 |---|---|---|---|
-| ☐ | **Pozorovatel větru z LandSim_Light** (on-board wind observer) | LandSim (2. audit) odhaduje vítr ve volném pádu z gyra — bez něj počítají křidélka a dopředná kompenzace s rychlostí vůči zemi místo vůči vzduchu; v LandSim to odstranilo vzácné rozkmitání (1 let z 90 do 40–50° ještě před zážehem). V našem testu s větrem 1,8 m/s raketa přistane, ale silnější vítr testovaný není. | port `tvc_sim.py` (`WIND_OBS_*`, blok „on-board wind observer“) do `common/guidance.cpp`; přidat do `guid_test` případ s větrem 4–6 m/s |
+| ✅ | **Pozorovatel větru z LandSim_Light** (fw 3.39, `fin.wind_obs`) | vítr ve volném pádu odhadnutý z gyra; v SIL s větrem 2–4 m/s 72 % → 86 % úspěšných přistání, v bezvětří beze změny | `common/guidance.cpp`, `guid_test`; ověřit za letu ze záznamu |
+| ☐ | **Obrat po apogeu do simulace** (0–180° aerodynamika) | nikde není modelovaný: LandSim začíná špičkou dolů, HIL ho kreslí hladkou křivkou. Největší neznámá celého letu | CFD 0–180°, shoz/let bez zážehu, pak `tvc_sim.py` |
 | ✅ | **Zpoždění antény UWB** v kódu — konstanty `ANCHOR_ANTENNA_DELAY[]` / `TAG_ANTENNA_DELAY` (0 = výchozí); zbývá **změřit** (C) | firmware používá výchozí hodnotu knihovny arduino-dw1000; konstantní chyba vzdálenosti > 15 cm se dnes jen „schová“ do nejistoty | `Uwb_Anchor.ino` / `Uwb_Tag.ino`: konstanta `ANTENNA_DELAY` + `DW1000.setAntennaDelay()`; postup měření v `CALIBRATION_MANUAL.md` kap. 5.3 |
-| ☐ | Steering zero-effort velocity (booster) | v LandSim jen s boosterem D9 — Daidalos ho nemá; **nepotřeba**, pokud se booster nepřidá | — |
 | ☐ | Roztažení aerobrzdy do telemetrie / záznamu | firmware ho počítá (`brake_frac`), ale neposílá — po letu by šlo ověřit, jestli brzda opravdu byla venku | `ariadna_nav_status_t` + `LogRecord` |
 | ☐ | Tabulka motoru a geometrie křidélek jako parametry | dnes zakompilované v `guidance_tables.h`; změna motoru = přegenerovat a nahrát firmware | `make tables VEHICLE=…` funguje; parametry by to zjednodušily |
 | ☐ | `DG_CLAMP_MIN` (min. tah klapky) z LandSim | pevně 0,10 v `guidance.h`, generátor ho nepřepisuje | `tools/gen_guidance_tables.py` |

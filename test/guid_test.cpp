@@ -250,6 +250,7 @@ struct Plant {
     // results
     double td_vz = 0, td_vh = 0, td_tilt = 0, td_rate = 0, td_t = 0;
     double max_roll = 0, max_tilt_ff = 0, h_ign = 0, t_onset = -1, vh_at_ign = 0;
+    double wind_end[2] = { 0, 0 };   // m/s, what the observer believed at ignition
     double kappa_end = 0, trim_end[3] = { 0, 0, 0 }, drag_scale_end = 0;
     bool   landed = false;
     double t_cover = -1, t_legs = -1, t_cmd = -1, t_td_pred_at_legs = 0;
@@ -316,6 +317,7 @@ static void fly(Plant &p, const dg_params_t *params)
             dg_step_control(&nav, &out);
             dg_step_planner(&nav);
 
+            if (!out.ignite) { p.wind_end[0] = out.wind_x; p.wind_end[1] = out.wind_y; }
             if (out.ignite && t_cmd < 0) { t_cmd = t; p.t_cmd = t; p.h_ign = pos[2]; }
             // the sequencer's two countdown events, as the Navigation MCU derives them
             if (p.t_cover < 0 && out.phase == DG_PHASE_DESCENT &&
@@ -589,6 +591,40 @@ static void test_closed_loop()
         report("wind 1.8 m/s", p);
         CHECK(p.landed && p.td_vz > -4.5 && p.td_tilt < 6.0, "wind: vz %g tilt %g", p.td_vz, p.td_tilt);
     }
+    // ---- the wind observer: 4 and 5 m/s, against the drift and with a bent fin ----
+    {
+        int lost_off = 0, lost_on = 0;
+        for (int i = 0; i < 12; i++) {
+            const double a = i * M_PI / 6;
+            for (int on = 0; on < 2; on++) {
+                dg_params_t prm;
+                dg_params_default(&prm);
+                prm.wind_obs = (float)on;
+                Plant p;
+                p.h0 = 150; p.vx0 = 3.0;
+                p.wind[0] = 4.0 * std::cos(a);
+                p.wind[1] = 4.0 * std::sin(a);
+                p.fin_offset[1] = 0.5;
+                fly(p, &prm);
+                const bool ok = p.landed && p.td_vz > -4.5 && p.td_vh < 0.8 && p.td_tilt < 5.0;
+                (on ? lost_on : lost_off) += !ok;
+                if (on) {
+                    const double ew = std::hypot(p.wind_end[0] - p.wind[0], p.wind_end[1] - p.wind[1]);
+                    CHECK(ok, "4 m/s wind from %d deg: vz %g vh %g tilt %g", i * 30, p.td_vz, p.td_vh, p.td_tilt);
+                    CHECK(ew < 1.5, "4 m/s wind from %d deg: estimate off by %g m/s", i * 30, ew);
+                }
+            }
+        }
+        std::printf("  wind 4 m/s from 12 directions: failed %d without the observer, %d with it\n",
+                    lost_off, lost_on);
+    }
+    // ---- two flights in one power cycle: the countdown state is rewound ----
+    {
+        Plant a, c;
+        fly(a, nullptr);
+        fly(c, nullptr);
+        CHECK(near(a.td_t - a.t_legs, c.td_t - c.t_legs, 1e-6), "second flight counts down differently");
+    }
     // ---- FIN ADAPTATION: fins at 60 % of the model, and mis-trimmed ----
     {
         Plant p;
@@ -625,7 +661,16 @@ static void test_closed_loop()
         fly(p, nullptr);
         report("fins 150 %", p);
         CHECK(p.landed && p.td_vz > -4.5 && p.td_tilt < 5.0, "strong fins: vz %g tilt %g", p.td_vz, p.td_tilt);
-        CHECK(p.kappa_end > 1.1, "strong fins: kappa estimate %g did not go up", p.kappa_end);
+        // With the wind observer on, it explains part of the same residual and
+        // kappa barely moves in a flight this quiet (the landing above is
+        // unaffected). The learning itself is therefore checked without it.
+        dg_params_t prm;
+        dg_params_default(&prm);
+        prm.wind_obs = 0.0f;
+        Plant p2;
+        p2.h0 = 170; p2.vx0 = 3; p2.fin_kappa = 1.5;
+        fly(p2, &prm);
+        CHECK(p2.kappa_end > 1.1, "strong fins: kappa estimate %g did not go up", p2.kappa_end);
     }
     // ---- the drag is not what the model says: measured and used ----
     for (double dm : { 0.7, 1.4 }) {
@@ -727,6 +772,20 @@ static void test_state_machine()
     dg_step_control(&n, &o);
     dg_step_control(&n, &o);
     CHECK(o.phase == DG_PHASE_BURN && o.thrust_on, "thrust onset not detected");
+
+    // down with the motor still lit: the clamp must be SHUT and stay shut until
+    // the grain is out - open, it would lift the vehicle off again
+    n.a_axial = 30; n.lidar_ok = true;
+    for (int i = 0; i < 200; i++) { n.h = 20.0f - 0.09f * i; n.vz = -18.0f + 0.08f * i; dg_step_control(&n, &o); }
+    CHECK(o.phase == DG_PHASE_BURN, "still burning before the touchdown");
+    n.h = 0.05f; n.vz = 0.0f; n.a_axial = 9.81f;
+    for (int i = 0; i < 24; i++) dg_step_control(&n, &o);
+    CHECK(o.clamp == DG_CLAMP_MIN, "clamp not shut 0.12 s after touchdown: %g", (double)o.clamp);
+    bool shut = true;
+    for (int i = 0; i < 400; i++) { dg_step_control(&n, &o); shut = shut && o.clamp == DG_CLAMP_MIN; }
+    CHECK(o.phase == DG_PHASE_DONE && shut, "clamp opened on the ground with the motor lit");
+    for (int i = 0; i < 800; i++) dg_step_control(&n, &o);
+    CHECK(o.clamp == DG_CLAMP_MAX, "clamp not released long after burnout");
 
     // the altitude pad: with no lidar the guidance works 1 m low
     dg_init();

@@ -108,7 +108,7 @@ přilepené na trysku (pro TVC), multimetr, zdroj s omezením proudu, dva prová
 | nástroj | kde | k čemu |
 |---|---|---|
 | diagnostická konzole | `Ariadna_V2/Diagnostics/daidalos_diag.py` | parametry, TEST režim, serva, ADC, senzory |
-| LandSim_Light | `git clone https://github.com/Tomasraketak/LandSim_Light` | pásmo zážehu, odpor křidélek, zisky |
+| LandSim_Light | `git clone -b main https://github.com/Tomasraketak/LandSim_Light` | pásmo zážehu, odpor křidélek, zisky |
 | *IMUcalibration*, *MotionCal* | příklady knihovny Voltino_TriSense | akcelerometr, magnetometr |
 | PJRC MotionCal | https://www.pjrc.com/store/prop_shield.html | fit magnetometru |
 | stažení letového záznamu | `tools/daidalos_log.py` | CSV z flash Mastera (kap. 10) |
@@ -580,7 +580,7 @@ Jak s nimi raketa zachází:
 
 1. Záložka **Zážeh a LandSim**: vyplnit vozidlo, cestu ke klonu LandSim_Light.
 2. **Spočítat v LandSim_Light** (`landsim_export.py`, ~15–60 s). Diagnostika sama posílá
-   `n_boosters: 0` — Daidalos nemá D9 booster, výchozí raketa LandSim ano.
+   `n_boosters: 0` — Daidalos nemá D9 booster (od 12/2026 je bez něj i výchozí raketa LandSim).
 3. Zkontrolovat graf a náhled: výška zážehu pro vaše apogeum, obálka (červeně = mimo).
 4. **Odeslat vozidlo + tabulku do rakety** → **Uložit do flash**.
 

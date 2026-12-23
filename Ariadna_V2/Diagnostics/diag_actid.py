@@ -196,7 +196,7 @@ class ActidSim:
              "phys_per_u": self.phys_u, "us0": self.us0, "us_per_u": self.us_u, "us_lo": 900,
              "us_hi": 2100, "tvc_ratio": 2.0, "us_per_deg": 10.0, "pwm_hz": 339.0, "tick_us": 5000,
              "mask": self.mask, "hold_ms": self.hold_ms, "nseg": len(self.plan),
-             "total_ms": plan_duration_ms(self.plan), "fw": 338, "t0_us": self.t0_us}
+             "total_ms": plan_duration_ms(self.plan), "fw": 339, "t0_us": self.t0_us}
         return "KH " + json.dumps(d, separators=(",", ":"))
 
     def _us(self, t: float) -> int:

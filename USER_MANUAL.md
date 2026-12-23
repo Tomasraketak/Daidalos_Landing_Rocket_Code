@@ -137,7 +137,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
 | záložní roznět | sekvencer | po `seq.backup_win_s` (150 ms) od příkazu stále žádný tah |
 | nohy (servo) | sekvencer → Master | odpočet do dosednutí ≤ `seq.legs_lead_s` (1,7 s), výška ≤ `seq.legs_h_max_m`; Master servo pootočí jen za letu (ASCENT…GUIDANCE) |
 | GUIDANCE (Master) | Master | Navigation hlásí fázi ≥ IGNITING (záložně výška < 60 m) — od té chvíle Position MCU nevěří barometru |
-| LANDED | Master | výška < 3 m a stojí, nebo Navigation hlásí DONE |
+| LANDED | Master | výška < 3 m a **1 s nepřetržitě** stojí (fw 3.39), nebo Navigation hlásí DONE |
 
 ---
 
@@ -410,6 +410,20 @@ y = κ · (zadaná výchylka) + offset
 Směšovač pak dělí příkaz κ a odečítá offset. V testu s křidélky o 40 % slabšími a s 1,5°
 a 0,8° offsetem odhad došel na κ ≈ 0,67 a raketa přistála; bez adaptace přistála také, ale
 s rotací až 257 °/s (s adaptací 76 °/s). Vypnout: `fin.adapt = 0`.
+
+### 6.2 Odhad větru za letu (fw 3.39)
+
+Raketa měří rychlost vůči **zemi**, křidélka ale cítí rychlost vůči **vzduchu**. Ve volném
+pádu proto navedení z gyra odhaduje vodorovný vítr (`fin.wind_obs`, výchozí zapnuto; učí se nad
+15 m/s, při zážehu se zmrazí) a počítá s ním úhel náběhu křidélek. V simulaci skutečného letového
+kódu (2000 letů, vítr 2–4 m/s) to zvedlo úspěšnost ze 72 % na 86 %. V 6 m/s už nepomůže:
+**létejte do 2–3 m/s u země.**
+
+### 6.3 Klapka po dosednutí (fw 3.39)
+
+Motor po dosednutí obvykle ještě hoří. Klapka proto zůstává **přivřená na minimum až do dohoření
++ 3 s**; dřív se ~0,3 s po dosednutí otevřela a zbytek motoru mohl raketu znovu zvednout
+(v simulaci asi třetina letů). K raketě nechoďte, dokud motor nedohoří a není zasunutý RBF.
 
 ---
 

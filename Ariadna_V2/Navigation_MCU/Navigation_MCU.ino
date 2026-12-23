@@ -251,6 +251,7 @@ static void params_apply(void)
     g.fin_ascent_mode = v[ARIADNA_P_G_FIN_ASCENT];
     g.fin_adapt      = v[ARIADNA_P_G_FIN_ADAPT];
     g.fin_gain0      = v[ARIADNA_P_G_FIN_GAIN0];
+    g.wind_obs       = v[ARIADNA_P_G_WIND_OBS];
     g.cd_body        = v[ARIADNA_P_G_CD_BODY];
     g.thrust_scale   = v[ARIADNA_P_G_THRUST_SCALE];
     g.ign_delay_pad  = v[ARIADNA_P_G_IGN_DELAY_PAD];
@@ -454,7 +455,15 @@ static void umb_handle_rampa_cmd(const ariadna_rampa_cmd_t *c)
     Wire1.write((const uint8_t *)c, sizeof(*c));
     const uint8_t wr_rc = Wire1.endTransmission(true);
 
-    if (wr_rc == 0) {
+    // The reply to COMMIT is the one that decides the launch. A Rampa that
+    // works its commands off in the main loop (Ariadna_V2/Rampa_MCU) still
+    // serves the PREVIOUS status right after the write - COUNTDOWN - and the
+    // Master took that for a refusal. So for COMMIT read again until the
+    // answer carries this command's seq: 4 reads, ~16 ms, inside the Master's
+    // 25 ms. On the pad only; other commands are read once as before.
+    const uint8_t tries = (c->cmd == RAMPA_CMD_COMMIT) ? 4 : 1;
+    for (uint8_t k = 0; wr_rc == 0 && k < tries; k++) {
+        if (k) delay(2);
         uint8_t buf[ARIADNA_RAMPA_STAT_SIZE];
         const int got = Wire1.requestFrom((int)ARIADNA_RAMPA_I2C_ADDR, (int)sizeof(buf));
         size_t n = 0;
@@ -465,7 +474,9 @@ static void umb_handle_rampa_cmd(const ariadna_rampa_cmd_t *c)
         ariadna_rampa_status_t st;
         if (got == (int)sizeof(buf) && n == sizeof(buf) &&
             ariadna_rampa_status_decode(buf, n, &st) == ARIADNA_RAMPA_OK) {
+            if (st.last_seq != c->seq && k + 1 < tries) continue;
             link_send(ARIADNA_PKT_RAMPA_STATUS, &st, (uint8_t)sizeof(st));
+            break;
         }
     }
 

@@ -53,7 +53,7 @@
 
 #include "guidance_tables.h"
 
-#define DG_VERSION        230          // 2.30 - swinging-motor ("tail wags dog") pre-filter on the nozzle
+#define DG_VERSION        240          // 2.40 - on-board wind observer; 2.30 - swinging-motor ("tail wags dog") pre-filter on the nozzle
 
 // ---------------------------------------------------------------------
 //  Fixed constants (the simulation's)
@@ -67,6 +67,7 @@
 #define DG_CLAMP_MIN      0.10f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
+#define DG_CLAMP_HOLD_S   3.0f          // s after the nominal burnout that a landed vehicle keeps it shut
 #define DG_THRUST_GATE    0.30f         // clamp held open below this fraction of peak
 
 #define DG_H_TERM         3.0f          // terminal law below this altitude, m
@@ -80,6 +81,15 @@
 #define DG_FIN_STALL_MARGIN 1.5f        // deg
 #define DG_PLAN_DT        0.02f         // s, projection step in flight
 #define DG_PLAN_NMAX      1500          // 30 s of projection, hard bound
+
+// On-board wind observer (LandSim_Light WIND_OBS_*, WIND_SHEAR).
+#define DG_WOBS_L         20.0f         // 1/s, rate-observer gain
+#define DG_WOBS_G         5.0f          // 1/s, how fast the wind follows the unexplained torque
+#define DG_WOBS_MAX       8.0f          // m/s, clamp on the estimate
+#define DG_WOBS_VMIN      15.0f         // m/s of airspeed below which it does not run. LandSim starts
+                                        // at 8; there a crosswind is still 45 deg of angle of attack,
+                                        // the fins are past the stall, the linear model is wrong and so
+                                        // is the wind it yields (closed-loop Monte Carlo of this code)
 
 // The swinging motor: defaults until the vehicle is measured (LandSim_Light
 // GIM_* / TWD_*). The pre-filter is a critically-ish damped second order.
@@ -146,6 +156,7 @@ typedef struct {
     float fin_ascent_mode;   // 0 parked, 1 roll damper, 2 roll + hold vertical
     float fin_adapt;         // 0 = fixed model, 1 = adapt effectiveness and trim
     float fin_gain0;         // initial effectiveness (1 = the CFD model)
+    float wind_obs;          // 1 = estimate the wind in the free fall and fly the fins on AIRspeed
     // the vehicle as the ignition search and the planner see it
     float cd_body;           // bare-body drag coefficient (fins are added from the CFD)
     float thrust_scale;      // multiplies the tabulated motor curve
@@ -231,6 +242,7 @@ typedef struct {
     float drag_scale;   // measured / modelled drag in the free fall (1 = as modelled)
     float brake_frac;   // airbrake the mixer really splayed / requested (0..1)
     float h_band_lo, h_band_hi;   // m, where THIS fall enters / leaves the ignition band
+    float wind_x, wind_y;   // m/s, world, wind estimated in the free fall (0 = observer off)
     float w_twd;        // rad/s, sqrt(T L / K) now (0 = motor unlit or K = 0)
     float twd_wf;       // rad/s, pre-filter bandwidth in use (0 = pass-through)
 } dg_out_t;

@@ -1792,16 +1792,31 @@ static void state_machine(void)
 
     case ARIADNA_STATE_GUIDANCE:
         // Down and stopped, or the guidance module says it is finished.
-        if ((nav_ok && s_nav.pz < 3.0f && fabsf(s_nav.vz) < 1.5f &&
-             millis() - s_state_since > 1000) ||
-            (nav_status_fresh() && s_nav_status.phase == DG_PHASE_DONE))
-            set_state(ARIADNA_STATE_LANDED);
+        // "Stopped" has to last (fw 3.39): the last metre is flown slowly, and
+        // one slow sample used to disarm the vehicle while still in the air.
+        {
+            static uint32_t still_since = 0;
+            const uint32_t now = millis();
+            if (!(nav_ok && s_nav.pz < 3.0f && fabsf(s_nav.vz) < 1.5f &&
+                  now - s_state_since > 1000))
+                still_since = now;
+            if (now - still_since > 1000 ||
+                (nav_status_fresh() && s_nav_status.phase == DG_PHASE_DONE))
+                set_state(ARIADNA_STATE_LANDED);
+        }
         break;
 
     case ARIADNA_STATE_LANDED:
         s_flags &= (uint8_t)~ARIADNA_MST_ARMED;     // down: no pyro may fire any more
-        servos_park();
-        servos_write();
+        // The Navigation MCU parks the surfaces itself and holds the clamp SHUT
+        // until the motor has burnt out. Opening it here (servos_park(), until
+        // fw 3.38) gave the rest of the grain full thrust on the ground. Only
+        // with that board silent does this one take over - clamp shut too.
+        if (!s_have_act || !link_alive(s_act_us)) {
+            servos_park();
+            srv_set(SV_CLAMP, CLAMP_US_CLOSED);
+            servos_write();
+        }
         if (millis() - s_state_since > 5000)
             set_state(ARIADNA_STATE_RECOVERY);
         break;
@@ -2123,6 +2138,9 @@ static uint16_t pimg_ids(const ParamImage *im)
 {
     if (im->magic != PARAM_MAGIC) return 0;
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
+    // Layout 9 (fw 3.38): the same 248 ids, but the wind observer (241) was not
+    // known yet and holds a zero there - see pimg_trusted_ids().
+    if (im->layout == 9) return ARIADNA_PARAM_ID_MAX;
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
     // pimg_trusted_ids(): those start at their defaults. Layouts 6..8 hold the
@@ -2145,6 +2163,7 @@ static uint16_t pimg_trusted_ids(const ParamImage *im)
     if (im->layout == 5 && n > ARIADNA_PARAM_ID_MAX_V5) return ARIADNA_PARAM_ID_MAX_V5;
     if (im->layout == 6 && n > ARIADNA_PARAM_ID_MAX_V6) return ARIADNA_PARAM_ID_MAX_V6;
     if (im->layout == 7 && n > ARIADNA_PARAM_ID_MAX_V7) return ARIADNA_PARAM_ID_MAX_V7;   // leg servo: defaults
+    if (im->layout == 9 && n > ARIADNA_PARAM_ID_MAX_V9) return ARIADNA_PARAM_ID_MAX_V9;   // wind observer: default
     return n;
 }
 
@@ -3522,6 +3541,7 @@ static bool     s_launch_soon       = false;
 static bool     s_cd_active         = false;
 static bool     s_cd_commit_sent    = false;
 static uint32_t s_cd_commit_sent_ms = 0;
+static uint8_t  s_cd_commit_seq     = 0;     // seq of the COMMIT frame: its answer echoes it
 static bool     s_cd_committed      = false;
 static uint32_t s_cd_t0_ms          = 0;
 static uint8_t  s_cd_pyro_ch       = 1;
@@ -3655,6 +3675,12 @@ static void rampa_on_status(const ariadna_rampa_status_t &st, uint32_t now_ms)
 
     if (s_cd_active && !s_cd_committed) {
         if (s_cd_commit_sent) {
+            // Only the answer to COMMIT itself counts. The reply to the 20 Hz
+            // poll sent one tick earlier can still be on its way (~5 ms over
+            // the 100 kHz umbilical): it says COUNTDOWN, and until fw 3.38 it
+            // was read as a refusal - the Master aborted while the Rampa went
+            // on to fire. No answer at all is caught by the 25 ms timeout.
+            if (st.last_seq != s_cd_commit_seq) return;
             if (st.state == RAMPA_STATE_COMMITTED) {
                 s_cd_committed    = true;
                 s_rampa_detached  = true;
@@ -3805,6 +3831,10 @@ static void handle_lora_uplink(const ariadna_lora_uplink_t &u, uint32_t rx_ms)
             s_launch_soon    = false;
             s_flags &= (uint8_t)~(ARIADNA_MST_ARMED | ARIADNA_MST_ABORT);
             broadcast_cmd(ARIADNA_CMD_DISARM, 0, 0);
+            // Really leave ARMED (fw 3.39): the state used to stay and set the
+            // flag again on the next tick. With mst.auto_arm = 1 and the RBF
+            // out the vehicle re-arms by itself through all the IDLE checks.
+            if (s_state == ARIADNA_STATE_ARMED) set_state(ARIADNA_STATE_IDLE);
             if (!s_rampa_detached && s_rampa_connected)
                 rampa_send_cmd(RAMPA_CMD_PING, -1, now);
             s_ul_last_rc = ARIADNA_ULRC_OK;
@@ -3910,6 +3940,7 @@ static void rampa_and_uplink_service(void)
                 s_cd_commit_sent    = true;
                 s_cd_commit_sent_ms = now;
                 rampa_send_cmd(RAMPA_CMD_COMMIT, send_rem, now);
+                s_cd_commit_seq     = s_rampa_seq;
             }
         }
     }
