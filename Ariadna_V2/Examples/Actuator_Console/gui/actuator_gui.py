@@ -493,6 +493,7 @@ class Link(QtCore.QObject):
         self._dev = None
         self._thread: threading.Thread | None = None
         self._run = False
+        self._dead = False               # a write failed: no more until the port is reopened
         self._lock = threading.Lock()
 
     @property
@@ -513,6 +514,7 @@ class Link(QtCore.QObject):
             self.state.emit(False, f"Nelze otevřít {port}: {e}")
             return
         self._run = True
+        self._dead = False
         self._thread = threading.Thread(target=self._reader, daemon=True)
         self._thread.start()
         self.state.emit(True, port)
@@ -532,13 +534,15 @@ class Link(QtCore.QObject):
 
     def send(self, text: str) -> None:
         dev = self._dev
-        if dev is None:
+        if dev is None or self._dead:
             return
         try:
             with self._lock:
                 dev.write((text + "\n").encode())
         except Exception as e:  # noqa: BLE001
-            self.line.emit(f"# chyba zápisu: {e}")
+            self._dead = True
+            self.line.emit(f"# chyba zápisu: {e} – port nepřijímá data, nejspíš to není deska rakety. "
+                           "Vyberte jiný port.")
             QtCore.QTimer.singleShot(0, self.close)
 
     def _reader(self) -> None:
@@ -1690,6 +1694,8 @@ class MainWindow(QtWidgets.QMainWindow):
         if serial is not None:
             for p in sorted(serial.tools.list_ports.comports(), key=lambda p: p.device):
                 desc = p.description if p.description and p.description != "n/a" else ""
+                if p.vid == 0x2E8A:                       # Windows calls every board the same
+                    desc += "  · Raspberry Pi Pico"
                 self.port_box.addItem(f"{p.device}  {desc}".strip(), p.device)
         self.port_box.addItem("Simulace (bez hardwaru)", "DEMO")
         idx = self.port_box.findData(cur)

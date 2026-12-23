@@ -2347,7 +2347,28 @@ class DiagWindow(ag.MainWindow):
             self.raw_btn.setChecked(False)
             self.raw_btn.blockSignals(False)
             self.raw_btn.setText("Zapnout surová data")
+        elif line.startswith("ERR TEST not on the ground"):
+            self.log("# " + self.TEST_REFUSED.replace("\n", " "))
+            box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Warning, "TEST režim", self.TEST_REFUSED,
+                                        parent=self)
+            box.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
+            box.open()                            # not exec(): the link keeps running
         super().on_line(line)
+
+    TEST_REFUSED = ("Raketa si myslí, že letí, a proto TEST odmítla.\n"
+                    "Na stole ji nechte 3 s v klidu a zkuste to znovu. Když to nepomůže, vypněte a zapněte "
+                    "napájení.\nAby se to neopakovalo: zastrčte RBF, bez něj se raketa sama odjistí a náraz "
+                    "nebo rozpojený breakwire bere jako start.")
+
+    def _flush(self) -> None:
+        """Servo commands work only in TEST: say so once instead of an ERR per movement."""
+        if self.pending and self.link.is_open and self.flight_fw and not self.test_on:
+            self.pending.clear()
+            if time.monotonic() - getattr(self, "_test_hint", -99.0) > 5.0:
+                self._test_hint = time.monotonic()
+                self.log("# serva se nehýbou: nejdřív zapněte „TEST režim“ (tlačítko nahoře)")
+            return
+        super()._flush()
 
     def _prm(self, line: str) -> None:
         p = line.split()

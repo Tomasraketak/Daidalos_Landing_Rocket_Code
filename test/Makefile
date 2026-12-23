@@ -253,6 +253,7 @@ sync-fix:
 # ---------------------------------------------------------------------
 pyfmt:
 	python3 check_py_format.py
+	python3 check_rocket_view.py
 
 # ---------------------------------------------------------------------
 # Hardware-in-the-Loop (HIL) USB injection protocol & 6-DOF simulator.

@@ -227,8 +227,8 @@ Pod ~7 m je barometr v plamenu motoru a ukazuje až o metr vedle. Lidar vidí ze
 * **Jak změřit montážní odchylku:** raketa svisle (špička dolů nad zemí, nebo vodováhou),
   nohu vyklopit, v záložce Poloha a senzory porovnat vzdálenost lidaru se známou výškou
   při náklonu rakety o ±10° v obou osách. Odchylka je úhel, o který je paprsek odkloněný
-  od podélné osy rakety: kladná `tilt_x` = otočení kolem tělesové +X (paprsek k −Y),
-  kladná `tilt_y` = kolem +Y (paprsek k +X).
+  od podélné osy rakety: kladná `tilt_x` = otočení kolem tělesové +X (paprsek k −Z),
+  kladná `tilt_y` = kolem +Z (paprsek k +X).
 * **Lidar má autoritu**: když filtr jeho měření 3× po sobě odmítne, výška se na lidar
   přenastaví skokem (simulace ukázala, že skok je lepší než pozvolné „dotažení“).
 * Jakmile lidar vidí zem, navedení zahodí bezpečnostní rezervu výšky `g.alt_pad_m`
@@ -737,6 +737,13 @@ ze stavu ARMED vyjme (odstrčí). V TEST režimu Master přestane brát povely s
 navedení a výstupy ovládá konzole; při odchodu z TEST se vrátí letový PWM 339 Hz a
 neutrální polohy. Konzole po vstupu do TEST sama pošle PWM, uspávání a meze serv.
 
+**„Serva se nehýbou“ / `ERR TEST not on the ground (state 3)`:** raketa si myslí, že odstartovala.
+S vytaženým RBF se na stole sama odjistí (ARMED) a náraz nad `mst.launch_g` (3 g) nebo rozpojený
+breakwire pak bere jako start; příčinu vypíše řádek `# launch detected: …`. Nechte ji **3 s v klidu**
+a klikněte na TEST znovu (stavy ASCENT a APOGEE; Master musí mít platná data z Position MCU). Jinak
+vypnout a zapnout napájení. Při práci na stole nechávejte **RBF zastrčené**: serva v TESTu fungují
+i s ním. Rampa ani pozemní stanice k tomu potřeba nejsou.
+
 ### Úprava časování a parametrů
 
 1. **Načíst z desky** (dělá se i samo po připojení).
@@ -914,7 +921,7 @@ python Ground_Visualizer\ground_visualizer.py
   1. **LET** — velké dlaždice výška, svislá rychlost, další událost s odpočtem (do ZÁŽEHU /
      do PŘISTÁNÍ), náklon, fáze navedení, vodorovná rychlost; lišta událostí letu;
      **naklápěcí 3-D model rakety** (oranžová = přistávací motor/špička, zelené = křidélko 1,
-     plamen s výchylkou trysky); pod ním malým písmem **„poslední paket před x s · průměrně
+     křidélka očíslovaná 1–4, plamen s výchylkou trysky); pod ním malým písmem **„poslední paket před x s · průměrně
      každých y ms (z Hz) · doručeno %“** (žlutě > 1 s, červeně > 3 s); mapa, graf výšky a
      výškoměr s čarou zážehu.
   2. **START** — **kontrola před startem** (spoj, subsystémy, chyba, baterie, GPS, UWB,
@@ -1008,16 +1015,16 @@ Pořadí. Žádný krok nevynechávat.
    se musí vychýlit k −X. Jinak `srv.tvc_x_sign = −1`. Totéž osa Y (výtok k +Z).
    **Tento test chytá nejnebezpečnější chybu v celém projektu** (kladná zpětná vazba → pád
    do 1 s). Obě osy, nikdy jen jednu.
-4. **⚠️ Znaménka křidélek** — křidélko i sedí na r_i (1: +X, 2: −Y, 3: −X, 4: +Y, vše
-   tělesově). Kladná výchylka musí dát sílu ve směru n_i = b × r_i, tj. při proudění od
+4. **⚠️ Znaménka křidélek** — křidélko i sedí na r_i (1: +X, 2: −Z, 3: −X, 4: +Z, vše
+   v osách TriSense, b = +Y). Kladná výchylka musí dát sílu ve směru n_i = b × r_i, tj. při proudění od
    špičky k ocasu se **náběžná hrana (strana ke špičce) natočí** k:
 
    | křidélko | kanál | r_i | náběžná hrana při kladné výchylce k |
    |---|---|---|---|
-   | 1 | 3 | +X | −Y |
-   | 2 | 4 | −Y | −X |
-   | 3 | 5 | −X | +Y |
-   | 4 | 6 | +Y | +X |
+   | 1 | 9 | +X | −Z |
+   | 2 | 10 | −Z | −X |
+   | 3 | 11 | −X | +Z |
+   | 4 | 12 | +Z | +X |
 
    V TEST režimu: pulz `srv.finN_trim_us` + 50 µs × `srv.finN_sign` → zkontrolovat
    směr; opačně = `srv.finN_sign = −1`. Kontrola navíc: všechna čtyři stejně kladně →

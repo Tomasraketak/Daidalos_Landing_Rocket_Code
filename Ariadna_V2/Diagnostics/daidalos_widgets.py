@@ -122,13 +122,49 @@ def attitude_summary(w: float, x: float, y: float, z: float) -> dict:
 # ----------------------------------------------------------------------------
 #  3-D rocket
 # ----------------------------------------------------------------------------
+# The drawing's own units: the rocket is 1.8 long, + towards the nose. The fins keep
+# the shape of the real ones (root 120, tip 63, span 70, sweep 35 mm) but are drawn
+# half as big again against the body, or they would be a few pixels.
+BODY_R = 0.085
+TAIL_Z, SHOULDER_Z, NOSE_Z = -0.80, 0.80, 1.00
+_FIN_MM = 0.0025
+FIN_ROOT, FIN_TIP, FIN_SPAN, FIN_SWEEP = 120 * _FIN_MM, 63 * _FIN_MM, 70 * _FIN_MM, 35 * _FIN_MM
+FIN_LE_Z = TAIL_Z + 0.02 + FIN_ROOT             # leading edge at the root: the nose side
+FIN_MID_Z = FIN_LE_Z - FIN_SWEEP - 0.5 * FIN_TIP
+
+
+def fin_shape(i: int, deflect_deg: float):
+    """
+    Fin i (0..3) in airframe coordinates (FIN1, SIDE, NOSE), as guidance.h FRAMES
+    defines it: it stands at i * 90 deg from fin 1 about b = -NOSE, so fin 2 is on
+    the -SIDE, and a positive deflection makes the air push it along n = b x r.
+    The air comes from the nose, so the LEADING edge turns towards n. The fin
+    turns as a whole about its radial shaft.
+    Returns (radial direction, four corners, normal of the plate).
+    """
+    a = math.pi / 2 * i
+    r = (math.cos(a), -math.sin(a), 0.0)
+    n = (-math.sin(a), -math.cos(a), 0.0)               # (0,0,-1) x r
+    d = math.radians(deflect_deg)
+    cd, sd = math.cos(d), math.sin(d)
+    shaft = FIN_LE_Z - 0.4 * FIN_ROOT
+    pts = []
+    for span, z in ((0.0, FIN_LE_Z), (FIN_SPAN, FIN_LE_Z - FIN_SWEEP),
+                    (FIN_SPAN, FIN_LE_Z - FIN_SWEEP - FIN_TIP), (0.0, FIN_LE_Z - FIN_ROOT)):
+        c, rad = z - shaft, BODY_R + span
+        pts.append((r[0] * rad + n[0] * c * sd, r[1] * rad + n[1] * c * sd, shaft + c * cd))
+    return r, pts, (n[0] * cd, n[1] * cd, -sd)
+
+
 class RocketView(QtWidgets.QWidget):
     """
-    A wire-frame rocket in the pad frame, seen from the south-east and a
-    little above. The ground grid and the compass letters do not move; the
-    rocket does. The orange end is the LANDING MOTOR (the nose), the fins are
-    at the other end, fin 1 is drawn brighter so roll is visible.
+    A solid rocket in the pad frame, seen from the south-east and a little
+    above. The ground grid and the compass letters do not move; the rocket
+    does. The orange end is the LANDING MOTOR (the nose), the fins are at the
+    other end and carry their numbers; fin 1 is green so roll is visible.
     """
+
+    FIN_EXAGGERATE = 2.0                       # deflections are drawn twice as large
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -147,6 +183,8 @@ class RocketView(QtWidgets.QWidget):
         self.good = QtGui.QColor("#35d07f")
         self.warn = QtGui.QColor("#ffb020")
         self.bad = QtGui.QColor("#ff4d4d")
+        self.hull_col = QtGui.QColor("#dfe6ea")
+        self.fin_col = QtGui.QColor("#8fa3b0")
         self.show_readout = True               # the text in the corners; a host may hide it
 
     # -- inputs ---------------------------------------------------------------
@@ -164,6 +202,18 @@ class RocketView(QtWidgets.QWidget):
         self.update()
 
     # -- projection -----------------------------------------------------------
+    def _eye(self):
+        """Unit vector from the rocket to the camera, ENU."""
+        ce = math.cos(self._cam_el)
+        return (math.sin(self._cam_az) * ce, math.cos(self._cam_az) * ce, math.sin(self._cam_el))
+
+    def _light(self):
+        """Unit vector to the lamp: over the camera's left shoulder."""
+        e = self._eye()
+        v = (e[0] + 0.6 * math.cos(self._cam_az), e[1] - 0.6 * math.sin(self._cam_az), e[2] + 0.5)
+        n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+        return (v[0] / n, v[1] / n, v[2] / n)
+
     def _project(self, p, cx, cy, scale):
         """Orthographic: world ENU point -> widget pixels."""
         ca, sa = math.cos(self._cam_az), math.sin(self._cam_az)
@@ -220,49 +270,95 @@ class RocketView(QtWidgets.QWidget):
             # v is in airframe coordinates (fin 1, side, nose)
             return rotate(R, airframe(*v))
 
-        # body: a cylinder of radius r from z = -0.8 (tail) to z = +0.7, cone to +1.0
-        r = 0.09
-        n_seg = 12
-        ring_tail, ring_top = [], []
-        for i in range(n_seg):
-            a = 2 * math.pi * i / n_seg
-            ring_tail.append(body((r * math.cos(a), r * math.sin(a), -0.8)))
-            ring_top.append(body((r * math.cos(a), r * math.sin(a), 0.7)))
-        hull = QtGui.QPen(self.fg, 1.6)
-        for i in range(n_seg):
-            j = (i + 1) % n_seg
-            line(ring_tail[i], ring_tail[j], hull)
-            line(ring_top[i], ring_top[j], hull)
-            if i % 3 == 0:
-                line(ring_tail[i], ring_top[i], hull)
-        tip = body((0, 0, 1.0))
-        nose_pen = QtGui.QPen(self.accent, 2.2)
-        for i in range(0, n_seg, 2):
-            line(ring_top[i], tip, nose_pen)
+        # Everything is a filled, shaded face. The body is convex, so its faces that
+        # look at the camera never cover one another; a fin is either wholly behind
+        # the body or wholly in front of it, by the side of the hull it stands on.
+        eye = self._eye()
 
-        # fins, at the tail. Fin i sits at i*90 deg from body +X; its
-        # deflection is shown by twisting the fin's outer edge.
+        def dot(a, b):
+            return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+        def face(pts, normal, col, edge=None):
+            """One flat face, lit from the camera's upper left."""
+            lit = 0.45 + 0.55 * max(0.0, dot(normal, self._light()))
+            fill = QtGui.QColor(int(col.red() * lit), int(col.green() * lit), int(col.blue() * lit))
+            p.setBrush(fill)
+            p.setPen(QtGui.QPen(edge or fill, 1.3 if edge else 1.2))
+            p.drawPolygon(QtGui.QPolygonF([self._project(v, cx, cy, scale) for v in pts]))
+
+        axis = body((0.0, 0.0, 1.0))
+        fins = []
         for i in range(4):
-            a = math.pi / 2 * i
-            ca, sa = math.cos(a), math.sin(a)
-            d = math.radians(self._fins[i]) * 2.5       # exaggerated to be visible
-            # hinge is radial; the chord runs along z, twisted about the hinge
-            root_a = (r * ca, r * sa, -0.80)
-            root_b = (r * ca, r * sa, -0.50)
-            tx, ty = -sa * math.sin(d) * 0.3, ca * math.sin(d) * 0.3
-            tip_a = (0.34 * ca + tx, 0.34 * sa + ty, -0.82)
-            tip_b = (0.34 * ca - tx * 0.3, 0.34 * sa - ty * 0.3, -0.62)
-            pen = QtGui.QPen(self.good if i == 0 else self.fg, 2.0 if i == 0 else 1.4)
-            pts = [body(root_a), body(tip_a), body(tip_b), body(root_b)]
-            for k in range(3):
-                line(pts[k], pts[k + 1], pen)
+            radial, pts, normal = fin_shape(i, self._fins[i] * self.FIN_EXAGGERATE)
+            radial, normal = body(radial), body(normal)
+            if dot(normal, eye) < 0:
+                normal = (-normal[0], -normal[1], -normal[2])
+            fins.append((dot(radial, eye), i, [body(v) for v in pts], normal, radial))
+        fins.sort(key=lambda fin: fin[0])          # far ones first
 
-        # thrust: out of the nose (airframe +z), tilted by the nozzle
-        if self._burn:
-            sx = math.sin(math.radians(self._tvc[0] / 2.0)) * 4.0
-            sy = math.sin(math.radians(self._tvc[1] / 2.0)) * 4.0
-            flame = QtGui.QPen(self.warn, 3.0)
-            line(tip, body((sx * 0.35, sy * 0.35, 1.45)), flame)
+        def draw_fin(fin):
+            _, i, pts, normal, _ = fin
+            col = self.good if i == 0 else self.fin_col
+            face(pts, normal, col, col.lighter(135))
+
+        def draw_flame():
+            if not self._burn:
+                return
+            # The thrust pushes along b + s1 u1 + s2 u2 (guidance.h FRAMES, u2 = -SIDE):
+            # the flame goes the other way. Nozzle angle x 4 to be visible.
+            s1 = math.sin(math.radians(self._tvc[0] / 2.0)) * 4.0
+            s2 = math.sin(math.radians(self._tvc[1] / 2.0)) * 4.0
+            tip = body((0.0, 0.0, NOSE_Z))
+            end = body((-s1 * 0.32, s2 * 0.32, NOSE_Z + 0.32))
+            for col, w, k in ((self.accent, 9.0, 1.0), (self.warn, 4.0, 0.7)):
+                pen = QtGui.QPen(col, w * scale / 100.0)
+                pen.setCapStyle(QtCore.Qt.PenCapStyle.RoundCap)
+                line(tip, tuple(tip[j] + k * (end[j] - tip[j]) for j in range(3)), pen)
+
+        for fin in fins:
+            if fin[0] < 0:
+                draw_fin(fin)
+        if dot(axis, eye) < 0:
+            draw_flame()
+        n_seg = 28
+        rings = [(TAIL_Z, BODY_R), (SHOULDER_Z, BODY_R)]
+        rings += [(SHOULDER_Z + (NOSE_Z - SHOULDER_Z) * k / 6.0, BODY_R * math.sqrt(1.0 - (k / 6.0) ** 2))
+                  for k in range(1, 7)]                 # a rounded nose
+        for (z0, r0), (z1, r1) in zip(rings, rings[1:]):
+            slope = (r0 - r1) / (z1 - z0)
+            col = self.hull_col if z0 < SHOULDER_Z else self.accent
+            for i in range(n_seg):
+                a0, a1 = 2 * math.pi * i / n_seg, 2 * math.pi * (i + 1) / n_seg
+                am, inv = 0.5 * (a0 + a1), 1.0 / math.hypot(1.0, slope)
+                normal = body((math.cos(am) * inv, math.sin(am) * inv, slope * inv))
+                if dot(normal, eye) <= 0:
+                    continue
+                face([body((r0 * math.cos(a0), r0 * math.sin(a0), z0)), body((r0 * math.cos(a1), r0 * math.sin(a1), z0)),
+                      body((r1 * math.cos(a1), r1 * math.sin(a1), z1)), body((r1 * math.cos(a0), r1 * math.sin(a0), z1))],
+                     normal, col)
+        tail = (-axis[0], -axis[1], -axis[2])
+        if dot(tail, eye) > 0:
+            face([body((BODY_R * math.cos(2 * math.pi * i / n_seg), BODY_R * math.sin(2 * math.pi * i / n_seg), TAIL_Z))
+                  for i in range(n_seg)], tail, self.hull_col, self.dim)
+        if dot(axis, eye) >= 0:
+            draw_flame()
+        for fin in fins:
+            if fin[0] >= 0:
+                draw_fin(fin)
+
+        # fin numbers just outside the tips; none where the body would hide them
+        f.setPointSize(8)
+        f.setBold(True)
+        p.setFont(f)
+        mid = self._project(body((0.0, 0.0, FIN_MID_Z)), cx, cy, scale)
+        for facing, i, _, _, radial in fins:
+            base = body((0.0, 0.0, FIN_MID_Z))
+            pt = self._project(tuple(base[j] + (BODY_R + FIN_SPAN + 0.07) * radial[j] for j in range(3)), cx, cy, scale)
+            if facing < 0 and math.hypot(pt.x() - mid.x(), pt.y() - mid.y()) < BODY_R * scale + 8:
+                continue
+            p.setPen(self.good if i == 0 else self.fg)
+            p.drawText(QtCore.QRectF(pt.x() - 8, pt.y() - 8, 16, 16), QtCore.Qt.AlignmentFlag.AlignCenter, str(i + 1))
+        f.setBold(False)
 
         # read-outs
         if not self.show_readout:
