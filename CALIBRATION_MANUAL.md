@@ -347,15 +347,17 @@ mechaniky. Pyro kanály odpojené.
 
 ### 6.3 Strmost TVC `srv.tvc_us_per_deg`
 
-Navedení posílá **úhel serva**, a tryska se vychýlí o polovinu (`DG_TVC_RATIO = 2`).
-Strmost proto měříte na **trysce** a přepočítáte:
+Parametr je **µs na stupeň serva** (fw 3.41), typicky 10. Převod pákami si raketa počítá sama a každá
+osa má jiný: [`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md). Vnějším rámem
+hýbe servo **Y**, motorem servo **X** (`srv.tvc_outer = 1`, výchozí). Strmost měříte na **trysce** a přepočítáte:
 
 1. Ze středu posuňte servo X o +100 µs, změřte posun laseru `s` na papíře ve vzdálenosti `L`.
 2. Úhel trysky `θ = atan(s / L)` ve stupních.
-3. `srv.tvc_us_per_deg = 100 / (2 · θ)`. Totéž −100 µs a osa Y; vezměte průměr (osy by se
-   neměly lišit o víc než 5 %, jinak jsou páky různé — srovnejte mechaniku).
+3. `srv.tvc_us_per_deg = 100 / (p · θ)`, kde `p` = **1,86** pro osu X (motor) a **1,72** pro osu Y
+   (vnější rám). Totéž −100 µs a druhá osa; vezměte průměr. Liší-li se osy o víc než 5 %, je nejspíš
+   prohozené `srv.tvc_outer`.
 
-Kontrola: celý rozsah serva ±10° musí dát trysku ±5° bez dotyku.
+Kontrola: tryska musí projít ±5,5° bez dotyku (servo ±9,5° u vnějšího rámu, ±10,3° u motoru).
 
 ### 6.4 Znaménka TVC — NEJDŮLEŽITĚJŠÍ TEST
 
@@ -391,10 +393,11 @@ střed jednoho křidélka znamená, že brzda raketu roztáčí. Proto střed na
 
 1. Vytiskněte šablonu 0° (nebo použijte úhloměr přiložený k trupu) a posouvejte každé
    křidélko, dokud jeho tětiva není rovnoběžná s osou rakety. Přesnost lepší než 0,3°.
-2. Strmost: křidélko 1 posuňte o +150 µs, změřte úhel `α` (°). `srv.fin_us_per_deg =
-   150 / α`. Ověřte i na ostatních (společná hodnota pro všechna čtyři — liší-li se o víc než
+2. Strmost (µs na stupeň **serva**, fw 3.41): křidélko 1 posuňte o +150 µs, změřte úhel `α` (°);
+   vyjde asi 7,8°. `srv.fin_us_per_deg = 150 / (1,91 · α)`. Ověřte i na ostatních (společná hodnota pro všechna čtyři — liší-li se o víc než
    5 %, srovnejte páky).
-3. **Kontrola aerobrzdy:** v TEST režimu nastavte křidélka na `trim ± 15° × us_per_deg`
+3. **Kontrola aerobrzdy:** v TEST režimu nastavte křidélka na `trim ± 29,5 × us_per_deg`
+   (15° křidélka = 29,5° serva)
    střídavě (+ na 1 a 3, − na 2 a 4, se svými znaménky). Úhly změřte úhloměrem: všechny
    čtyři 15 ± 0,5°. Toto je přesně poloha, ve které raketa padá.
 

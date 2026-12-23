@@ -1,6 +1,6 @@
 # Daidalos / Ariadna V2 — co ještě zbývá
 
-Stav k firmwaru 3.40. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
+Stav k firmwaru 3.41. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
 Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATION_MANUAL.md).
 
 ## A. Software, který ještě chybí

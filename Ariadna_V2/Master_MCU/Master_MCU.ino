@@ -69,6 +69,7 @@
 // this copy identical to the verified original.
 #include "guidance.h"
 #include "ariadna_params.h"
+#include "ariadna_linkage.h"
 #include "ariadna_seq.h"        // ARIADNA_EV_* event bits, for the downlink
 #include "ariadna_batt.h"       // battery state of charge and time to 20 % (fw 3.29)
 #include "ariadna_actid.h"      // actuator identification on camera, "ACTID"
@@ -245,6 +246,9 @@ static ariadna_params_t s_params;
 #define TVC_TRIM_X_US    PRM(SRV_TVC_TRIM_X)
 #define TVC_TRIM_Y_US    PRM(SRV_TVC_TRIM_Y)
 #define TVC_US_PER_DEG   PRM(SRV_TVC_US_DEG)
+// us per degree of SERVO, not of nozzle or fin (fw 3.41, ariadna_linkage.h)
+#define TVC_LINK_X       (PRM(SRV_TVC_OUTER) < 0.5f ? &ARIADNA_LINK_TVC_OUTER : &ARIADNA_LINK_TVC_INNER)
+#define TVC_LINK_Y       (PRM(SRV_TVC_OUTER) < 0.5f ? &ARIADNA_LINK_TVC_INNER : &ARIADNA_LINK_TVC_OUTER)
 #define TVC_SIGN_X       PRM(SRV_TVC_SIGN_X)
 #define TVC_SIGN_Y       PRM(SRV_TVC_SIGN_Y)
 #define CLAMP_US_CLOSED  PRM(SRV_CLAMP_CLOSED)
@@ -419,6 +423,7 @@ static bool     s_legs_open   = false;
 // parameter sync
 static uint16_t s_param_crc   = 0;
 static bool     s_params_from_flash = false;
+static bool     s_params_link_migrated = false; // us/deg of an older table converted to servo degrees
 static bool     s_params_motor_reset = false;   // the stored table was for another motor (see params_apply_image)
 
 // TEST mode: the diagnostic GUI drives the actuators directly
@@ -606,8 +611,12 @@ static void servos_park(void)
 static void servos_apply(const ariadna_actuator_t *a)
 {
     if (a->flags & ARIADNA_ACT_VALID) {
-        srv_set(SV_TVC_X, TVC_TRIM_X_US + TVC_SIGN_X * a->tvc_x_deg * TVC_US_PER_DEG);
-        srv_set(SV_TVC_Y, TVC_TRIM_Y_US + TVC_SIGN_Y * a->tvc_y_deg * TVC_US_PER_DEG);
+        // The packet carries DG_TVC_RATIO x the NOZZLE angle; the servo angle
+        // that really gives it comes from each axis' own linkage.
+        srv_set(SV_TVC_X, TVC_TRIM_X_US + TVC_SIGN_X * TVC_US_PER_DEG *
+                          ariadna_link4_servo(TVC_LINK_X, a->tvc_x_deg / DG_TVC_RATIO));
+        srv_set(SV_TVC_Y, TVC_TRIM_Y_US + TVC_SIGN_Y * TVC_US_PER_DEG *
+                          ariadna_link4_servo(TVC_LINK_Y, a->tvc_y_deg / DG_TVC_RATIO));
     } else if (a->flags & ARIADNA_ACT_TVC_PARK) {
         srv_set(SV_TVC_X, TVC_TRIM_X_US);
         srv_set(SV_TVC_Y, TVC_TRIM_Y_US);
@@ -628,9 +637,8 @@ static void servos_apply(const ariadna_actuator_t *a)
     const bool fins = (a->flags & ARIADNA_ACT_FINS_LIVE) && (a->flags & ARIADNA_ACT_VALID);
     for (uint8_t i = 0; i < 4; i++) {
         float d = fins ? a->fin_deg[i] : 0.0f;
-        if (d >  30.0f) d =  30.0f;
-        if (d < -30.0f) d = -30.0f;
-        srv_set((uint8_t)(SV_FIN_0 + i), FIN_TRIM_US(i) + FIN_SIGN(i) * d * FIN_US_PER_DEG);
+        srv_set((uint8_t)(SV_FIN_0 + i), FIN_TRIM_US(i) + FIN_SIGN(i) * FIN_US_PER_DEG *
+                                         ariadna_link4_servo(&ARIADNA_LINK_FIN, d));
     }
 
     // Aerocover: a request latches. It is honoured only once the vehicle
@@ -919,6 +927,7 @@ static const char *actid_start(uint8_t axis, uint8_t mask, uint16_t hold_ms, flo
 {
     if (!aid_plan_build(&s_aid_plan, mask, hold_ms)) return "bad mask (1..31) or hold (200..5000 ms)";
     s_aid_axis = axis;
+    float ratio = DG_TVC_RATIO;         // servo deg per nozzle deg at the end of the travel
     s_aid_mask = mask;
     s_aid_hold_ms = hold_ms;
     if (axis == AID_AX_CLAMP) {
@@ -932,12 +941,14 @@ static const char *actid_start(uint8_t axis, uint8_t mask, uint16_t hold_ms, flo
     } else {
         s_aid_sv = axis == AID_AX_X ? SV_TVC_X : SV_TVC_Y;
         s_aid_amax = amax;
-        // nozzle deg -> servo deg (DG_TVC_RATIO) -> pulse, like servos_apply()
+        // nozzle deg -> servo deg (the axis' linkage) -> pulse, like servos_apply();
+        // straight between the end points: within 0.03 deg of nozzle up to 5 deg
+        ratio = ariadna_link4_servo(axis == AID_AX_X ? TVC_LINK_X : TVC_LINK_Y, amax) / amax;
         const float sign = axis == AID_AX_X ? TVC_SIGN_X : TVC_SIGN_Y;
         s_aid_phys0      = 0.0f;
         s_aid_phys_per_u = amax;
         s_aid_us0        = axis == AID_AX_X ? TVC_TRIM_X_US : TVC_TRIM_Y_US;
-        s_aid_us_per_u   = sign * amax * DG_TVC_RATIO * TVC_US_PER_DEG;
+        s_aid_us_per_u   = sign * amax * ratio * TVC_US_PER_DEG;
     }
     servos_park();
     servos_write();
@@ -952,11 +963,11 @@ static const char *actid_start(uint8_t axis, uint8_t mask, uint16_t hold_ms, flo
     const float *lim = &s_params.v[ARIADNA_P_SRV_TVC_X_MIN + 2 * s_aid_sv];
     MASTER_PRINT("KH {\"axis\":\"%s\",\"sv\":%u,\"ch\":%u,\"unit\":\"%s\",\"phys0\":%.4f,"
                  "\"phys_per_u\":%.4f,\"us0\":%.2f,\"us_per_u\":%.3f,\"us_lo\":%.0f,\"us_hi\":%.0f,"
-                 "\"tvc_ratio\":%.2f,\"us_per_deg\":%.3f,\"pwm_hz\":%.1f,\"tick_us\":5000,"
+                 "\"tvc_ratio\":%.4f,\"us_per_deg\":%.3f,\"pwm_hz\":%.1f,\"tick_us\":5000,"
                  "\"mask\":%u,\"hold_ms\":%u,\"nseg\":%u,\"total_ms\":%lu,\"fw\":%d,\"t0_us\":%lu}\n",
                  axis == AID_AX_X ? "X" : axis == AID_AX_Y ? "Y" : "C", s_aid_sv, s_ch[s_aid_sv],
                  axis == AID_AX_CLAMP ? "k" : "deg_nozzle", s_aid_phys0, s_aid_phys_per_u,
-                 s_aid_us0, s_aid_us_per_u, lim[0], lim[1], DG_TVC_RATIO, TVC_US_PER_DEG,
+                 s_aid_us0, s_aid_us_per_u, lim[0], lim[1], ratio, TVC_US_PER_DEG,
                  s_pwm_hz, mask, hold_ms, s_aid_plan.n, (unsigned long)s_aid_plan.total_ms,
                  ARIADNA_FW_VERSION, (unsigned long)t0);
     return nullptr;
@@ -2139,10 +2150,12 @@ static uint16_t pimg_ids(const ParamImage *im)
 {
     if (im->magic != PARAM_MAGIC) return 0;
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
+    // Layout 11 (fw 3.40): 248 ids, us/deg still per output degree - params_apply_image().
+    if (im->layout == 11) return ARIADNA_PARAM_ID_MAX_V11;
     // Layout 9 (fw 3.38): the same 248 ids, but the wind observer (241) was not
     // known yet and holds a zero there - see pimg_trusted_ids().
     // Layout 10 (fw 3.39): the same again, without the turnover and homing (242..246).
-    if (im->layout == 9 || im->layout == 10) return ARIADNA_PARAM_ID_MAX;
+    if (im->layout == 9 || im->layout == 10) return ARIADNA_PARAM_ID_MAX_V11;
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
     // pimg_trusted_ids(): those start at their defaults. Layouts 6..8 hold the
@@ -2228,6 +2241,12 @@ static void params_apply_image(const ParamImage *im)
     for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++) {
         uint8_t id = ARIADNA_PARAM_INFO[i].id;
         if (id < n) (void)ariadna_param_set(&s_params, id, im->v[id]);
+    }
+    if (im->layout < 12) {
+        const float f = PRM(SRV_FIN_US_DEG), t = PRM(SRV_TVC_US_DEG);
+        (void)ariadna_param_set(&s_params, ARIADNA_P_SRV_FIN_US_DEG, ariadna_link_migrate_fin(f));
+        (void)ariadna_param_set(&s_params, ARIADNA_P_SRV_TVC_US_DEG, ariadna_link_migrate_tvc(t));
+        s_params_link_migrated = PRM(SRV_FIN_US_DEG) != f || PRM(SRV_TVC_US_DEG) != t;
     }
     // The image was saved with a firmware built for another motor: its ignition
     // band would light the new motor at the old altitude. Those numbers go back
@@ -4085,6 +4104,9 @@ void setup()
     MASTER_PRINT("# fw %d, servo bus %s, flash %s, parameters from %s\n",
                  ARIADNA_FW_VERSION, s_servo_ok ? "ok" : "FAIL", s_flash_ok ? "ok" : "FAIL",
                  s_params_from_flash ? "FLASH" : "DEFAULTS");
+    if (s_params_link_migrated)
+        MASTER_PRINT("# params: us/deg converted to SERVO degrees (fw 3.41): fin %.2f, tvc %.2f - check with a protractor, then PARAM SAVE\n",
+                     FIN_US_PER_DEG, TVC_US_PER_DEG);
     if (s_params_motor_reset)
         MASTER_PRINT("# PARAMS: the saved table was for another motor - ignition band, propellant, "
                      "thrust scale and nozzle gains are back at this firmware's values. PARAM SAVE keeps them.\n");

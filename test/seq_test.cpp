@@ -8,6 +8,7 @@
 // =====================================================================
 #include "../Ariadna_V2/common/ariadna_seq.h"
 #include "../Ariadna_V2/common/ariadna_params.h"
+#include "../Ariadna_V2/common/ariadna_linkage.h"
 #include "../Ariadna_V2/common/guidance.h"
 
 #include <cmath>
@@ -175,6 +176,45 @@ static void test_sequence()
           "sequencer phase numbers match dg_phase_t");
 }
 
+// The servo angle must close the four-bar loop - checked with the linkage's own
+// geometry (three pins in a plane), not with the formula that produced it.
+static double link_gap(const ariadna_link4_t &k, double s_deg, double q_deg)
+{
+    const double D = M_PI / 180, s = s_deg * D, q = q_deg * D;
+    // link along x; servo axis at (0, 0), arm up; output axis at (l, h + a), arm down
+    const double bx = k.h * sin(s), by = k.h * cos(s);
+    const double cx = k.l + k.a * sin(q), cy = k.h + k.a - k.a * cos(q);
+    return hypot(cx - bx, cy - by) - k.l;
+}
+static void test_linkage()
+{
+    const ariadna_link4_t *L[3] = { &ARIADNA_LINK_FIN, &ARIADNA_LINK_TVC_OUTER, &ARIADNA_LINK_TVC_INNER };
+    for (const ariadna_link4_t *k : L) {
+        bool closes = true, rises = true, odd = true;
+        double last = -1e9;
+        for (double q = -k->q_max; q <= k->q_max + 1e-6; q += 0.25) {
+            const double e = ariadna_link4_exact(k, (float)q), s = ariadna_link4_servo(k, (float)q);
+            closes = closes && fabs(link_gap(*k, e, q)) < 2e-3;
+            rises = rises && s > last;
+            odd = odd && fabs(s + ariadna_link4_servo(k, (float)-q)) < 1e-4;
+            last = s;
+        }
+        CHECK(closes, "the link keeps its length over the whole travel");
+        CHECK(rises && odd, "servo angle rises with the output angle and is odd");
+        CHECK(fabsf(ariadna_link4_servo(k, 0.0f)) < 1e-3f, "neutral stays neutral");
+        CHECK(fabsf(ariadna_link4_servo(k, 0.5f) - 0.5f * ariadna_link4_ratio(k)) < 0.01f, "small angles: a / h");
+        CHECK(ariadna_link4_servo(k, 500.0f) == ariadna_link4_servo(k, k->q_max), "limited, never locked up");
+        CHECK(ariadna_link4_servo(k, NAN) == 0.0f, "NaN = neutral");
+    }
+    CHECK(fabsf(ariadna_link4_servo(L[0], 15.0f) - 29.4f) < 0.3f, "fin 15 deg = 29.4 deg of servo");
+    CHECK(fabsf(ariadna_link4_servo(L[1], 5.0f) - 8.63f) < 0.05f, "outer ring 5 deg = 8.6 deg of servo");
+    CHECK(fabsf(ariadna_link4_servo(L[2], 5.0f) - 9.35f) < 0.05f, "motor 5 deg = 9.35 deg of servo");
+    CHECK(ariadna_link_migrate_fin(10.0f) == 10.0f && ariadna_link_migrate_tvc(10.0f) == 10.0f,
+          "an uncalibrated us/deg stays the servo's own 10");
+    CHECK(fabsf(ariadna_link_migrate_fin(19.0f) - 10.0f) < 0.05f, "19 us per fin degree = 10 us per servo degree");
+    CHECK(fabsf(ariadna_link_migrate_tvc(8.95f) - 10.0f) < 0.05f, "calibrated TVC slope converted too");
+}
+
 static void test_params()
 {
     ariadna_params_t p;
@@ -280,6 +320,10 @@ static void test_params()
           "a layout-9 image holds a zero for the wind observer: it must not be trusted");
     CHECK(ARIADNA_PARAM_ID_MAX_V10 == ARIADNA_P_FIN_APO_TILT && ARIADNA_PARAM_LAYOUT >= 11,
           "a layout-10 image holds zeros for the turnover and homing: they must not be trusted");
+    CHECK(ARIADNA_PARAM_ID_MAX_V11 == ARIADNA_P_SRV_TVC_OUTER && ARIADNA_PARAM_LAYOUT >= 12,
+          "a layout-11 image does not know which servo turns the outer ring");
+    CHECK(p.v[ARIADNA_P_SRV_TVC_OUTER] == 1.0f, "as built: servo Y turns the outer ring, servo X the motor");
+    test_linkage();
     CHECK(ariadna_params_motor_ok(&p, DG_I_TOTAL), "g.motor_ns default is the compiled motor's impulse");
     CHECK(!ariadna_params_motor_ok(&p, DG_I_TOTAL * 1.01f), "another motor is noticed");
     CHECK(ariadna_param_is_motor(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_motor(ARIADNA_P_G_WN_TVC) &&

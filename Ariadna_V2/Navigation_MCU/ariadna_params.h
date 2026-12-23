@@ -42,10 +42,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   11    // stored with the flash image (11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   12    // stored with the flash image (12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
 /** Layout 10 (fw 3.39) knew ids 0 .. 241. */
+#define ARIADNA_PARAM_ID_MAX_V11 248   // layout 11 ended here
 #define ARIADNA_PARAM_ID_MAX_V10 242
 #define ARIADNA_PARAM_ID_MAX_V9 241
 // Layouts 5..8 (fw 3.28..3.37) hold 232 ids; the swinging motor (232..240) starts at its defaults.
@@ -279,14 +280,18 @@
     /*      Which motor this table (tbl.*, propellant, thrust scale, gains) was made  */ \
     /*      for: the total impulse of the firmware's own curve. Written by            */ \
     /*      tools/update_motor.py; do not edit by hand. See ariadna_params_motor_ok(). */ \
-    X(247, G_MOTOR_NS,      "g.motor_ns",       221.8172f, 0.0f, 5000.0f,   "N*s",   'N')
+    X(247, G_MOTOR_NS,      "g.motor_ns",       221.8172f, 0.0f, 5000.0f,   "N*s",   'N') \
+    /* ---- the gimbal linkages (Master, fw 3.41, layout 12). The two TVC axes have   */ \
+    /*      different linkages (common/ariadna_linkage.h): which servo turns the      */ \
+    /*      OUTER ring, 0 = TVC X, 1 = TVC Y (as built). The other sits on the ring.  */ \
+    X(248, SRV_TVC_OUTER,   "srv.tvc_outer",      1.0f,    0.0f,    1.0f,   "0/1",   'M')
 
 // ---- ids --------------------------------------------------------------
 enum {
 #define X(id, NAME, key, def, lo, hi, unit, owner) ARIADNA_P_##NAME = id,
     ARIADNA_PARAM_LIST(X)
 #undef X
-    ARIADNA_PARAM_ID_MAX = 248         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
+    ARIADNA_PARAM_ID_MAX = 249         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
 };
 
 typedef struct {

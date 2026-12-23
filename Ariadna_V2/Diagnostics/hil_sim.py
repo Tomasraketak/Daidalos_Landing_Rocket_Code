@@ -1417,10 +1417,10 @@ class HilPlant:
                 s = rate * sub_dt
                 return cur + (s if d > s else (-s if d < -s else d))
 
-            self.srv1 = _slew(self.srv1, act[0], 500.0)
-            self.srv2 = _slew(self.srv2, act[1], 500.0)
+            self.srv1 = _slew(self.srv1, act[0], 537.0)   # 500 deg/s of servo through the linkage, x DG_TVC_RATIO
+            self.srv2 = _slew(self.srv2, act[1], 581.0)
             for i in range(4):
-                self.defl[i] = _slew(self.defl[i], act[2 + i], 600.0)
+                self.defl[i] = _slew(self.defl[i], act[2 + i], 300.0)   # 1.9:1 linkage
             self.k_act = _slew(self.k_act, act[6], DG_CLAMP_RATE)
 
             # Check landing motor light-up after igniter delay
