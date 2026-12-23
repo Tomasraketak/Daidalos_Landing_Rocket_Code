@@ -26,6 +26,7 @@
 //  ESTIMATES - see STAGES below.
 // =====================================================================
 #include "../Ariadna_V2/common/guidance.h"
+#include "../Ariadna_V2/common/ariadna_linkage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -79,6 +80,13 @@ static void cross(const double a[3], const double b[3], double o[3])
 }
 static double dot(const double a[3], const double b[3]) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 static void unit(double a[3]) { const double n = std::sqrt(dot(a, a)); for (int i = 0; i < 3; i++) a[i] /= n; }
+
+// Actuator speeds seen by the guidance: the servo's own through its linkage.
+//  TVC  500 deg/s of servo; the command is DG_TVC_RATIO x the nozzle angle
+//  fin  30 deg end stop to end stop is 59 deg of servo: 0.10 s loaded (tvc_sim.py FIN_TRAVEL_TIME)
+static const double TVC_RATE[2] = { 500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_OUTER),
+                                    500 * DG_TVC_RATIO / ariadna_link4_ratio(&ARIADNA_LINK_TVC_INNER) };
+static const double FIN_RATE = 300;
 
 static const double G = 9.80665, RHO = 1.225, DEG = M_PI / 180, T_BOOST = 1.2, RAIL_M = 1.5;
 
@@ -188,12 +196,12 @@ static void fly(Flight &p, const dg_params_t &prm)
 
         double sacc[2];
         for (int i = 0; i < 2; i++) {
-            const double d = act[i] - srv[i], s = 500 * DT, m = d > s ? s : (d < -s ? -s : d);
+            const double d = act[i] - srv[i], s = TVC_RATE[i] * DT, m = d > s ? s : (d < -s ? -s : d);
             srv[i] += m;
             sacc[i] = (m / DT - srd[i]) / DT;
             srd[i] = m / DT;
         }
-        for (int i = 0; i < 4; i++) { const double d = act[2 + i] - defl[i], s = 600 * DT; defl[i] += std::fmax(-s, std::fmin(s, d)); }
+        for (int i = 0; i < 4; i++) { const double d = act[2 + i] - defl[i], s = FIN_RATE * DT; defl[i] += std::fmax(-s, std::fmin(s, d)); }
         { const double d = act[6] - k_act, s = 12.84 * DT; k_act += std::fmax(-s, std::fmin(s, d)); }
 
         // ---- the stage the vehicle is in ----

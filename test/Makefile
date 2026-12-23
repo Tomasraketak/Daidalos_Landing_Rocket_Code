@@ -195,6 +195,7 @@ SYNC_PAIRS = \
   $(V2)/common/ariadna_params_tbl.h:$(V2)/Position_MCU/ariadna_params_tbl.h \
   $(V2)/common/ariadna_params.h:$(V2)/Master_MCU/ariadna_params.h \
   $(V2)/common/ariadna_actid.h:$(V2)/Master_MCU/ariadna_actid.h \
+  $(V2)/common/ariadna_linkage.h:$(V2)/Master_MCU/ariadna_linkage.h \
   $(V2)/common/ariadna_params.h:$(V2)/Position_MCU/ariadna_params.h \
   $(V2)/common/ariadna_seq.h:$(NAV_DIR)/ariadna_seq.h \
   $(V2)/common/ariadna_seq.h:$(V2)/Master_MCU/ariadna_seq.h \

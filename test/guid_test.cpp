@@ -351,8 +351,8 @@ static void fly(Plant &p, const dg_params_t *params)
             x += d > s ? s : (d < -s ? -s : d);
         };
         const double srv1_0 = srv1, srv2_0 = srv2;
-        slew(srv1, act[0], 500.0);
-        slew(srv2, act[1], 500.0);
+        slew(srv1, act[0], 581.0);          // 500 deg/s of servo through the linkage, x DG_TVC_RATIO
+        slew(srv2, act[1], 537.0);
         // servo rate and acceleration: the swinging motor kicks the airframe
         const double srd1_n = (srv1 - srv1_0) / DT, srd2_n = (srv2 - srv2_0) / DT;
         const double sacc1 = (srd1_n - srd1) / DT, sacc2 = (srd2_n - srd2) / DT;
@@ -365,7 +365,7 @@ static void fly(Plant &p, const dg_params_t *params)
             if (d1) dir1 = d1;
             if (d2) dir2 = d2;
         }
-        for (int i = 0; i < 4; i++) slew(defl[i], act[2 + i], 600.0);
+        for (int i = 0; i < 4; i++) slew(defl[i], act[2 + i], 300.0);   // 1.9:1 linkage
         slew(k_act, act[6], 12.84);
 
         double mass = DG_M_GROSS - (tb > 0 ? dg_burned((float)tb) : 0.0);

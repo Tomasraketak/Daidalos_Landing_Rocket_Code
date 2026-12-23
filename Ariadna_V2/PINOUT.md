@@ -1,7 +1,7 @@
 # Daidalos / Ariadna V2 — Hardware & Pinout Reference (All 4 PCBs)
 
 Complete, **netlist-verified** hardware reference for all four PCBs in the Daidalos
-ecosystem (**fw 3.40**):
+ecosystem (**fw 3.41**):
 
 1. **Ariadna V2 Flight Computer** (`Netlist_Ariadna_V2_2026-11-19.enet`) — Master + Position + Navigation
 2. **UWB Anchor / Tag PCB** (`Netlist_Anchor-PCB_2026-11-19.enet`) — identical PCB for 4× ground anchors & onboard UWB tag
@@ -17,7 +17,7 @@ netlists and cross-checked against the firmware.
 ## 0. AI / Quick-Lookup Hardware Map (Token-Optimized)
 
 ```yaml
-# Exact netlist-verified hardware map for rapid human & AI lookup (fw 3.40)
+# Exact netlist-verified hardware map for rapid human & AI lookup (fw 3.41)
 boards:
   ariadna_master: # Netlist_Ariadna_V2 | Pico 2 W (RP2350) | Master_MCU/Master_MCU.ino
     uart0_pos: {tx: GP0, rx: GP1, baud: 921600, note: "GP0 also wired to NAV.D11"}
@@ -297,7 +297,7 @@ Connect the magnetic pogo harness to **Navigation MCU `I2CN` uSup** (NOT Master 
 
 ---
 
-## 8. Bidirectional LoRa TDMA & Launch Sequence (fw 3.40)
+## 8. Bidirectional LoRa TDMA & Launch Sequence (fw 3.41)
 
 Defined in [`common/ariadna_link.h`](common/ariadna_link.h) and [`common/ariadna_rampa_link.h`](common/ariadna_rampa_link.h):
 

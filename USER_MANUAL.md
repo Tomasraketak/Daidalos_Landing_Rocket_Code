@@ -966,7 +966,7 @@ python Ground_Visualizer\ground_visualizer.py
 | `tbl.*` | Navigation | pásmo zážehu z LandSim (`tbl.vz0`, `tbl.dvz`, `tbl.hmin_00…31`, `tbl.hmax_00…31`); v záložce Parametry skryté, upravuje se v záložce *Zážeh a LandSim* |
 | `fin.*` | Navigation | křidélka: povolení, mez, brzda, režim při stoupání, drift, adaptace |
 | `gim.*` | Navigation | **kývající se motor na gimbalu** (fw 3.38): statický moment a setrvačnost motoru k ose gimbalu nabitý/prázdný, předfiltr povelu trysky; měření v [`docs/TVC_GIMBAL_REAKCE.md`](docs/TVC_GIMBAL_REAKCE.md) |
-| `srv.*` | Master | kalibrace serv: střed, µs/°, **znaménka**, klapka, aerokryt, **nohy** (`srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`, fw 3.37); od fw 3.28 i **kanál každého serva** (`srv.ch_*`) a **tvrdé min/max pulzu** (`srv.*_min_us/_max_us`) — nejsnáz z tabulky serv v záložce *Aktuátory* tlačítky **Načíst z rakety** / **Zapsat do rakety** (PARAM SET + SAVE, trvale ve flash) |
+| `srv.*` | Master | kalibrace serv: střed, µs/°, **znaménka**, klapka, aerokryt, **nohy** (`srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`, fw 3.37); od fw 3.41 jsou µs/° na stupeň **serva**, převod pákami počítá raketa a `srv.tvc_outer` říká, které servo hýbe vnějším rámem ([`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md)); od fw 3.28 i **kanál každého serva** (`srv.ch_*`) a **tvrdé min/max pulzu** (`srv.*_min_us/_max_us`) — nejsnáz z tabulky serv v záložce *Aktuátory* tlačítky **Načíst z rakety** / **Zapsat do rakety** (PARAM SET + SAVE, trvale ve flash) |
 | `mst.*` | Master | práh detekce startu, automatické zastrčení |
 | `batt.*` | Master | model baterie pro odhad nabití a výdrže (kap. 9, „Baterie“): štítková kapacita, zdraví, vnitřní odpor, limit |
 | `pos.*` | Position | **zpoždění GPS**, lidar (povolení, offset, dosah, **zpoždění po vyklopení nohou**, **montážní odchylka X/Y**), orientace jen z gyra, UWB |
@@ -1403,9 +1403,9 @@ Program (`common/ariadna_actid.h`; „u“ = −1…+1 je plný rozsah osy):
 | 4 sinus velký | totéž s A = 0,8 (omezení rychlostí a proudem) | dtto |
 | 5 náhodný telegraf (PRBS) | ±0,5, výdrže 20/40/80/160/320 ms náhodně (pevné semínko), 20 s | zelená / červená |
 
-Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 5° = letový rozsah
-±10° serva, `DG_SERVO_MAX_DEG / DG_TVC_RATIO`; skoky tedy 0,25 0,5 **1 2** 3 4 **5°**);
-pulz = `srv.tvc_*_trim_us + znaménko · (2 · úhel trysky) · srv.tvc_us_per_deg`, jako za
+Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 5° = letový rozsah,
+`DG_SERVO_MAX_DEG / DG_TVC_RATIO`; skoky tedy 0,25 0,5 **1 2** 3 4 **5°**);
+pulz = `srv.tvc_*_trim_us + znaménko · úhel serva(úhel trysky) · srv.tvc_us_per_deg` podle pák dané osy (`docs/KINEMATIKA_SERV.md`), jako za
 letu. **Klapka** `k = 0,55 + 0,45 u` (k = 0,10 zavřeno … 1,00 otevřeno), pulz lineárně mezi
 `srv.clamp_closed_us` a `srv.clamp_open_us`. Pulz prochází stejnými mezemi `srv.*_min/_max_us`
 a stejným PCA9685 při 339 Hz jako za letu — zpoždění 0–2,95 ms od zápisu do PCA k
