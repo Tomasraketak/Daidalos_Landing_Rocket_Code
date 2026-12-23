@@ -944,7 +944,7 @@ class TVCWidget(QtWidgets.QWidget):
     shows that instantly, where a number does not.
     """
 
-    MAX_DEG = 10.0      # DG_SERVO_MAX_DEG
+    MAX_DEG = 16.5      # widest dg_tvc_limit() travel, servo units
 
     def __init__(self):
         super().__init__()

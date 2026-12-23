@@ -613,10 +613,13 @@ static void servos_apply(const ariadna_actuator_t *a)
     if (a->flags & ARIADNA_ACT_VALID) {
         // The packet carries DG_TVC_RATIO x the NOZZLE angle; the servo angle
         // that really gives it comes from each axis' own linkage.
+        // Last barrier against a gimbal collision, whoever sent the packet.
+        float tx = a->tvc_x_deg, ty = a->tvc_y_deg;
+        dg_tvc_limit(&tx, &ty);
         srv_set(SV_TVC_X, TVC_TRIM_X_US + TVC_SIGN_X * TVC_US_PER_DEG *
-                          ariadna_link4_servo(TVC_LINK_X, a->tvc_x_deg / DG_TVC_RATIO));
+                          ariadna_link4_servo(TVC_LINK_X, tx / DG_TVC_RATIO));
         srv_set(SV_TVC_Y, TVC_TRIM_Y_US + TVC_SIGN_Y * TVC_US_PER_DEG *
-                          ariadna_link4_servo(TVC_LINK_Y, a->tvc_y_deg / DG_TVC_RATIO));
+                          ariadna_link4_servo(TVC_LINK_Y, ty / DG_TVC_RATIO));
     } else if (a->flags & ARIADNA_ACT_TVC_PARK) {
         srv_set(SV_TVC_X, TVC_TRIM_X_US);
         srv_set(SV_TVC_Y, TVC_TRIM_Y_US);
@@ -3095,7 +3098,7 @@ static void console_line(char *line)
     }
     if (!strcmp(cmd, "ACTID")) {
         // Actuator identification on camera (section 3c):
-        //   ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax nozzle deg 0.5..10]
+        //   ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax nozzle deg 0.5..X 7.75 / Y 4.75]
         //   ACTID 0 | STATUS
         if (a1) {
             for (char *q = a1; *q; q++) *q = (char)toupper((unsigned char)*q);
@@ -3117,7 +3120,7 @@ static void console_line(char *line)
         if      (!strcmp(a1, "X")) axis = AID_AX_X;
         else if (!strcmp(a1, "Y")) axis = AID_AX_Y;
         else if (!strcmp(a1, "C") || !strcmp(a1, "CLAMP")) axis = AID_AX_CLAMP;
-        else { usb_printf("ERR ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax_deg 0.5..10] | 0 | STATUS\n"); return; }
+        else { usb_printf("ERR ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax_deg] | 0 | STATUS\n"); return; }
         if (s_aid_on)                       { usb_printf("ERR ACTID already running (send ACTID 0 first)\n"); return; }
         if (s_state != ARIADNA_STATE_IDLE)  { usb_printf("ERR ACTID only in IDLE (state %u; leave TEST/HIL first)\n", s_state); return; }
         if (s_hil || s_test || s_polarity)  { usb_printf("ERR ACTID leave HIL/TEST/POLARITY first\n"); return; }
@@ -3126,10 +3129,13 @@ static void console_line(char *line)
         if (!s_servo_ok || !s_map_ok)       { usb_printf("ERR ACTID servo bus / servo map fault\n"); return; }
         const long  mask = a2 ? strtol(a2, nullptr, 0) : (long)AID_MASK_ALL;
         const long  hold = a3 ? strtol(a3, nullptr, 10) : 1000L;
-        const float amax = a4 ? (float)atof(a4) : DG_SERVO_MAX_DEG / DG_TVC_RATIO;
+        // One axis moves, the other stays at 0: the free travel at that point.
+        const float amax_free = axis == AID_AX_Y ? DG_TVC_Y_MAX_DEG : DG_TVC_X_SAFE_DEG;
+        const float amax = a4 ? (float)atof(a4) : DG_TVC_Y_MAX_DEG;
         if (mask < 1 || mask > (long)AID_MASK_ALL) { usb_printf("ERR ACTID mask 1..31\n"); return; }
         if (hold < 200 || hold > 5000)             { usb_printf("ERR ACTID hold_ms 200..5000\n"); return; }
-        if (!(amax >= 0.5f && amax <= 10.0f))      { usb_printf("ERR ACTID amax_deg 0.5..10\n"); return; }
+        if (!(amax >= 0.5f && (axis == AID_AX_CLAMP || amax <= amax_free))) {
+            usb_printf("ERR ACTID amax_deg 0.5..%.2f (collision above)\n", (double)amax_free); return; }
         const char *err = actid_start(axis, (uint8_t)mask, (uint16_t)hold, amax);
         if (err) { usb_printf("ERR ACTID %s\n", err); return; }
         MASTER_PRINT("OK ACTID %s %u %u %.2f %u %lu\n", a1, (unsigned)mask, (unsigned)hold, (double)amax,

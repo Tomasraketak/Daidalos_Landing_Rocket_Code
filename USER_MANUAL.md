@@ -1415,8 +1415,8 @@ Program (`common/ariadna_actid.h`; „u“ = −1…+1 je plný rozsah osy):
 | 4 sinus velký | totéž s A = 0,8 (omezení rychlostí a proudem) | dtto |
 | 5 náhodný telegraf (PRBS) | ±0,5, výdrže 20/40/80/160/320 ms náhodně (pevné semínko), 20 s | zelená / červená |
 
-Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 5° = letový rozsah,
-`DG_SERVO_MAX_DEG / DG_TVC_RATIO`; skoky tedy 0,25 0,5 **1 2** 3 4 **5°**);
+Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 4,75°, volný v obou
+osách; nejvýš X 7,75°, Y 4,75°);
 pulz = `srv.tvc_*_trim_us + znaménko · úhel serva(úhel trysky) · srv.tvc_us_per_deg` podle pák dané osy (`docs/KINEMATIKA_SERV.md`), jako za
 letu. **Klapka** `k = 0,55 + 0,45 u` (k = 0,10 zavřeno … 1,00 otevřeno), pulz lineárně mezi
 `srv.clamp_closed_us` a `srv.clamp_open_us`. Pulz prochází stejnými mezemi `srv.*_min/_max_us`

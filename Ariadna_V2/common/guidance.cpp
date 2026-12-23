@@ -1425,8 +1425,9 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         float inv = 1.0f / (t_est * DG_L_GIMBAL);
         float sd1 = clampf(dot3(sq, u1) * inv, -0.999f, 0.999f);
         float sd2 = clampf(dot3(sq, u2) * inv, -0.999f, 0.999f);
-        cmd1 = clampf(asinf(sd1) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
-        cmd2 = clampf(asinf(sd2) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+        cmd1 = asinf(sd1) * RAD * DG_TVC_RATIO;
+        cmd2 = asinf(sd2) * RAD * DG_TVC_RATIO;
+        dg_tvc_limit(&cmd1, &cmd2);
 
         // ---- the swinging motor: pre-filter on the nozzle command ----
         // Second order, bandwidth twd_wf_ratio * w_twd(thrust), capped: the
@@ -1446,8 +1447,9 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
                     S.pfd[i] += h * (wf * wf * (nc[i] - S.pf[i]) - 2.0f * DG_TWD_ZETA_F * wf * S.pfd[i]);
                     S.pf[i]  += h * S.pfd[i];
                 }
-            cmd1 = clampf(S.pf[0] * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
-            cmd2 = clampf(S.pf[1] * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+            cmd1 = S.pf[0] * RAD * DG_TVC_RATIO;
+            cmd2 = S.pf[1] * RAD * DG_TVC_RATIO;
+            dg_tvc_limit(&cmd1, &cmd2);
             out->w_twd = w_tw;
             out->twd_wf = wf;
         } else {
@@ -1759,8 +1761,9 @@ void dg_step_polarity(const dg_nav_t *nav, dg_out_t *out,
         const float inv = 1.0f / (t_est * DG_L_GIMBAL);
         const float sd1 = clampf(dot3(sq, u1) * inv, -0.999f, 0.999f);
         const float sd2 = clampf(dot3(sq, u2) * inv, -0.999f, 0.999f);
-        float cmd1 = clampf(asinf(sd1) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
-        float cmd2 = clampf(asinf(sd2) * RAD * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG);
+        float cmd1 = asinf(sd1) * RAD * DG_TVC_RATIO;
+        float cmd2 = asinf(sd2) * RAD * DG_TVC_RATIO;
+        dg_tvc_limit(&cmd1, &cmd2);
         out->servo1_deg = floorf(cmd1 / DG_SERVO_QUANT + 0.5f) * DG_SERVO_QUANT;
         out->servo2_deg = floorf(cmd2 / DG_SERVO_QUANT + 0.5f) * DG_SERVO_QUANT;
     }

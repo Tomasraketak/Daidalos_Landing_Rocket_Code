@@ -51,6 +51,26 @@ Tlak a tah táhla se u křidélka při 15° liší (servo 30,0° a 29,0°). Kter
 závisí na montáži serva a firmware to neví, proto bere průměr. Chyba je nejvýš 0,25° křidélka na
 dorazu a 0,02° trysky.
 
+## Meze náklonu trysky
+
+Podle kolizní mapy z CADu (obě osy, klapka 0° i 44°, upravená páka serva X). Kde je volná dráha přes 5°,
+je ponechaná rezerva 0,5°. V kódu `dg_tvc_limit()` v `common/guidance.h`; uplatňuje ji navedení i Master.
+`+` je směr kladného povelu: X ke CAD +X, Y od serva Y (platí se správně nastaveným `srv.tvc_*_sign`).
+
+**Y:** −5,25° až +4,75°. **X** podle Y:
+
+| Y trysky | X od | X do |
+|---|---|---|
+| do −0,25° | −8,25° | +7,75° |
+| do +0,25° | −7,75° | +7,75° |
+| do +0,75° | −7,25° | +7,75° |
+| do +3,25° | −6,75° | +7,75° |
+| do +3,75° | −5,75° | +7,75° |
+| do +4,25° | −4,75° | +7,75° |
+| do +4,75° | −4,75° | +7,25° |
+
+Ruční `SET` v TEST režimu tyto meze nehlídá (jen `srv.tvc_*_min_us` / `_max_us`).
+
 ## Co se změnilo ve fw 3.41
 
 Do 3.40 se počítalo se servem 1 : 1 u křidélek a 2 : 1 u obou os TVC:

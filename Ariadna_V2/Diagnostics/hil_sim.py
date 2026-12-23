@@ -86,7 +86,8 @@ from sim_tables import (  # noqa: E402
 )
 
 DG_FIN_STALL_MARGIN = 1.5
-DG_SERVO_MAX_DEG = 10.0
+DG_TVC_Y_MIN_DEG = -5.25
+DG_TVC_Y_MAX_DEG = 4.75
 DG_TVC_RATIO = 2.0
 DG_CLAMP_MIN = 0.1
 DG_CLAMP_MAX = 1.0
@@ -119,6 +120,16 @@ def crc16_ccitt_false(data: bytes) -> int:
 
 def _clamp(v: float, lo: float, hi: float) -> float:
     return lo if v < lo else (hi if v > hi else v)
+
+
+def _tvc_limit(s1: float, s2: float) -> tuple[float, float]:
+    """Mirror of dg_tvc_limit() in common/guidance.h (servo units in and out)."""
+    x = s1 / DG_TVC_RATIO
+    y = _clamp(s2 / DG_TVC_RATIO, DG_TVC_Y_MIN_DEG, DG_TVC_Y_MAX_DEG)
+    lo = (-8.25 if y <= -0.25 else -7.75 if y <= 0.25 else -7.25 if y <= 0.75 else
+          -6.75 if y <= 3.25 else -5.75 if y <= 3.75 else -4.75)
+    hi = 7.75 if y <= 4.25 else 7.25
+    return _clamp(x, lo, hi) * DG_TVC_RATIO, y * DG_TVC_RATIO
 
 
 def _clamp_i16(v: float) -> int:
@@ -961,10 +972,10 @@ class ReferenceGuidance:
             s_vec = (bxt[0] / (t_inv * DG_L_GIMBAL),
                      bxt[1] / (t_inv * DG_L_GIMBAL),
                      bxt[2] / (t_inv * DG_L_GIMBAL))
-            sd1 = _clamp(_dot(s_vec, u1), -0.0872, 0.0872)
-            sd2 = _clamp(_dot(s_vec, u2), -0.0872, 0.0872)
-            c1 = _clamp(math.degrees(math.asin(sd1)) * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG)
-            c2 = _clamp(math.degrees(math.asin(sd2)) * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG)
+            sd1 = _clamp(_dot(s_vec, u1), -0.999, 0.999)
+            sd2 = _clamp(_dot(s_vec, u2), -0.999, 0.999)
+            c1, c2 = _tvc_limit(math.degrees(math.asin(sd1)) * DG_TVC_RATIO,
+                                math.degrees(math.asin(sd2)) * DG_TVC_RATIO)
             self.tvc_deg = (c1, c2)
             tau_roll = -Ia * DG_ROLL_GAIN * wr
             self.fin_deg = self._fin_mix(b, u1, u2, vel, (0.0, 0.0, 0.0), tau_roll, 0.0, False)
@@ -1078,8 +1089,8 @@ def polarity_step(b, g, w, cfg: HilConfig | None = None, uz_hint: float = -1.0,
     inv = 1.0 / (t_est * DG_L_GIMBAL)
     sd1 = _clamp(_dot(sq, u1) * inv, -0.999, 0.999)
     sd2 = _clamp(_dot(sq, u2) * inv, -0.999, 0.999)
-    cmd1 = _clamp(math.degrees(math.asin(sd1)) * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG)
-    cmd2 = _clamp(math.degrees(math.asin(sd2)) * DG_TVC_RATIO, -DG_SERVO_MAX_DEG, DG_SERVO_MAX_DEG)
+    cmd1, cmd2 = _tvc_limit(math.degrees(math.asin(sd1)) * DG_TVC_RATIO,
+                            math.degrees(math.asin(sd2)) * DG_TVC_RATIO)
     cmd1 = math.floor(cmd1 / servo_quant + 0.5) * servo_quant
     cmd2 = math.floor(cmd2 / servo_quant + 0.5) * servo_quant
 
