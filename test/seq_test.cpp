@@ -219,7 +219,7 @@ static void test_params()
         { ARIADNA_P_G_FIN_CTRL_LEAD, d.fin_ctrl_lead, "fin_ctrl_lead" },
         { ARIADNA_P_G_FIN_ASCENT, d.fin_ascent_mode, "fin_ascent" },
         { ARIADNA_P_G_FIN_ADAPT, d.fin_adapt, "fin_adapt" }, { ARIADNA_P_G_FIN_GAIN0, d.fin_gain0, "fin_gain0" },
-        { ARIADNA_P_G_CD_BODY, d.cd_body, "cd_body" }, { ARIADNA_P_G_THRUST_SCALE, d.thrust_scale, "thrust_scale" },
+        { ARIADNA_P_G_WIND_OBS, d.wind_obs, "wind_obs" }, { ARIADNA_P_G_CD_BODY, d.cd_body, "cd_body" }, { ARIADNA_P_G_THRUST_SCALE, d.thrust_scale, "thrust_scale" },
         { ARIADNA_P_G_IGN_DELAY_PAD, d.ign_delay_pad, "ign_delay_pad" },
         { ARIADNA_P_G_DRAG_ADAPT, d.drag_adapt, "drag_adapt" }, { ARIADNA_P_G_DIAMETER, d.diameter, "diameter" },
         { ARIADNA_P_G_PLAN_TS_TAU, d.plan_ts_tau, "plan_ts_tau" },
@@ -273,6 +273,8 @@ static void test_params()
     CHECK(ARIADNA_PARAM_ID_MAX_V8 == 232 && ARIADNA_P_GIM_S_FULL >= ARIADNA_PARAM_ID_MAX_V8 &&
           ARIADNA_P_GIM_LAG < ARIADNA_PARAM_ID_MAX && ARIADNA_PARAM_LAYOUT >= 9,
           "a layout-8 image cannot carry the swinging-motor parameters");
+    CHECK(ARIADNA_PARAM_ID_MAX_V9 == ARIADNA_P_G_WIND_OBS && ARIADNA_PARAM_LAYOUT >= 10,
+          "a layout-9 image holds a zero for the wind observer: it must not be trusted");
     CHECK(p.v[ARIADNA_P_GIM_WF_RATIO] > 0.0f && p.v[ARIADNA_P_GIM_COMP] == 0.0f,
           "swinging motor: pre-filter on, momentum feedback off by default");
     CHECK(p.v[ARIADNA_P_POS_GPS_LATENCY] == 50.0f, "GPS latency default 50 ms");

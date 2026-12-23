@@ -251,6 +251,7 @@ static void params_apply(void)
     g.fin_ascent_mode = v[ARIADNA_P_G_FIN_ASCENT];
     g.fin_adapt      = v[ARIADNA_P_G_FIN_ADAPT];
     g.fin_gain0      = v[ARIADNA_P_G_FIN_GAIN0];
+    g.wind_obs       = v[ARIADNA_P_G_WIND_OBS];
     g.cd_body        = v[ARIADNA_P_G_CD_BODY];
     g.thrust_scale   = v[ARIADNA_P_G_THRUST_SCALE];
     g.ign_delay_pad  = v[ARIADNA_P_G_IGN_DELAY_PAD];

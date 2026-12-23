@@ -2123,6 +2123,9 @@ static uint16_t pimg_ids(const ParamImage *im)
 {
     if (im->magic != PARAM_MAGIC) return 0;
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
+    // Layout 9 (fw 3.38): the same 248 ids, but the wind observer (241) was not
+    // known yet and holds a zero there - see pimg_trusted_ids().
+    if (im->layout == 9) return ARIADNA_PARAM_ID_MAX;
     // Layout 5 (fw 3.28): 232 ids, and its CRC covers all 232. The battery model
     // (224..227) did not exist yet and the image holds zeros there - see
     // pimg_trusted_ids(): those start at their defaults. Layouts 6..8 hold the
@@ -2145,6 +2148,7 @@ static uint16_t pimg_trusted_ids(const ParamImage *im)
     if (im->layout == 5 && n > ARIADNA_PARAM_ID_MAX_V5) return ARIADNA_PARAM_ID_MAX_V5;
     if (im->layout == 6 && n > ARIADNA_PARAM_ID_MAX_V6) return ARIADNA_PARAM_ID_MAX_V6;
     if (im->layout == 7 && n > ARIADNA_PARAM_ID_MAX_V7) return ARIADNA_PARAM_ID_MAX_V7;   // leg servo: defaults
+    if (im->layout == 9 && n > ARIADNA_PARAM_ID_MAX_V9) return ARIADNA_PARAM_ID_MAX_V9;   // wind observer: default
     return n;
 }
 

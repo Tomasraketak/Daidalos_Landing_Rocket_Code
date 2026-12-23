@@ -167,6 +167,7 @@ PARAM_HELP = {
     "fin.ascent_mode": "Křidélka při stoupání: 0 neutrál, 1 jen tlumit rotaci, 2 tlumit + držet svislici.",
     "fin.adapt": "1 = za letu se odhaduje skutečná účinnost a offset křidélek.",
     "fin.gain0": "Počáteční účinnost křidélek (1 = podle CFD).",
+    "fin.wind_obs": "1 = ve volném pádu se z gyra odhaduje vítr a křidélka i tryska se řídí rychlostí vůči vzduchu. 0 = rychlost vůči zemi (fw 3.38 a starší).",
     "srv.tvc_x_trim_us": "Pulz, při kterém je tryska v ose X rovně.",
     "srv.tvc_y_trim_us": "Pulz, při kterém je tryska v ose Y rovně.",
     "srv.tvc_us_per_deg": "µs pulzu na stupeň serva TVC.",
