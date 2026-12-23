@@ -614,6 +614,11 @@ Po restartu Masteru za letu se úvodní melodie ani verdikt nehrají.
 | ticho | | IDLE, TEST bez pyro, celý let (ASCENT až LANDED) — za letu bzučák zbytečně žere baterii |
 
 Jinak bzučák **nepíská** — ani při slabé baterii, ani při chybě za provozu. Ty jsou v konzoli, na telemetrii a v LED.
+**Ztlumení:** v diagnostické konzoli v horní liště odškrtněte **Bzučák** (po spuštění je zaškrtnutý = zapnuto).
+Ztlumí všechny zvuky Masteru, i výstražné pípání při ARMED. Platí jen po dobu připojení konzole: po odpojení USB
+bzučák znovu zvučí, takže maják po přistání funguje. Po restartu desky se může ozvat úvodní melodie, než se konzole
+znovu připojí. Potřebuje nahrát aktuální Master_MCU. Bzučáku na rampě se netýká.
+
 Za provozu se zvuky nepřekrývají s úvodní melodií: dokud hraje melodie po zapnutí a verdikt, jsou ostatní zvuky potlačené.
 
 **Před zastrčením má platit:** Master zelená pomalu · Position **zelená trvale** · Navigation **zelená pomalu**
