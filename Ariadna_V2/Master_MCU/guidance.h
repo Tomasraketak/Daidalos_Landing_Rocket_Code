@@ -61,9 +61,33 @@
 #define DG_G              9.80665f
 #define DG_RHO            1.225f
 
-#define DG_SERVO_MAX_DEG  10.0f         // TVC servo travel limit
 #define DG_TVC_RATIO      2.0f          // servo deg per nozzle deg
 #define DG_SERVO_QUANT    0.15f         // deg
+
+// ---- TVC travel: where the gimbal is free of collisions, NOZZLE deg --
+//  Read from the CAD collision map (both axes, clamp 0 and 44 deg, modified
+//  X servo arm), with 0.5 deg of reserve wherever the free travel exceeds
+//  5 deg. The free area is not a rectangle: Y is limited first, then the X
+//  limits depend on Y. + is the direction of a positive command (x: towards
+//  CAD +X, y: away from the Y servo). Diagnostics/hil_sim.py mirrors it.
+#define DG_TVC_Y_MIN_DEG  (-5.25f)
+#define DG_TVC_Y_MAX_DEG  4.75f
+#define DG_TVC_X_SAFE_DEG 7.75f         // |x| usable either way at y = 0
+
+/** Clamp a nozzle command pair, in servo units (DG_TVC_RATIO x nozzle deg). */
+static inline void dg_tvc_limit(float *s1, float *s2)
+{
+    float x = *s1 / DG_TVC_RATIO, y = *s2 / DG_TVC_RATIO;
+    if (y < DG_TVC_Y_MIN_DEG) y = DG_TVC_Y_MIN_DEG;
+    if (y > DG_TVC_Y_MAX_DEG) y = DG_TVC_Y_MAX_DEG;
+    const float lo = y <= -0.25f ? -8.25f : y <= 0.25f ? -7.75f : y <= 0.75f ? -7.25f
+                   : y <=  3.25f ? -6.75f : y <= 3.75f ? -5.75f : -4.75f;
+    const float hi = y <= 4.25f ? 7.75f : 7.25f;
+    if (x < lo) x = lo;
+    if (x > hi) x = hi;
+    *s1 = x * DG_TVC_RATIO;
+    *s2 = y * DG_TVC_RATIO;
+}
 #define DG_CLAMP_MIN      0.10f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
@@ -239,7 +263,7 @@ typedef struct {
 } dg_nav_t;
 
 typedef struct {
-    float servo1_deg;   // TVC servo, g channel, +/-DG_SERVO_MAX_DEG
+    float servo1_deg;   // TVC servo, g channel, limited by dg_tvc_limit()
     float servo2_deg;   // TVC servo, b x g channel
     float clamp;        // thrust clamp command, DG_CLAMP_MIN..MAX
     float fin_deg[4];   // fin deflections, see FRAMES

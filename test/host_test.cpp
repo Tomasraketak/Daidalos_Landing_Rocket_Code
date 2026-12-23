@@ -361,7 +361,7 @@ int main(void)
     const float sv[2] = { out.servo1_deg, out.servo2_deg };
     for (int i = 0; i < 2; i++) {
         float q = sv[i] / DG_SERVO_QUANT;
-        servo_ok = servo_ok && fabsf(sv[i]) <= DG_SERVO_MAX_DEG + 1e-4f
+        servo_ok = servo_ok && fabsf(sv[i]) <= 2.0f * 8.25f + 1e-4f
                             && fabsf(q - roundf(q)) < 1e-3f;
     }
     if (!servo_ok) {

@@ -907,7 +907,7 @@ static void test_polarity()
     n.gx = std::cos(th); n.gz = -std::sin(th);
     n.valid = true;
     dg_step_polarity(&n, &o);
-    CHECK(o.servo1_deg > 4.0f && o.servo1_deg <= DG_SERVO_MAX_DEG + 1e-3f,
+    CHECK(o.servo1_deg > 4.0f && o.servo1_deg <= 2.0f * 8.25f + 1e-3f,
           "polarity landing +X tilt: servo1=%g", o.servo1_deg);
     CHECK(near(o.servo2_deg, 0.0, 0.2), "polarity landing +X tilt: servo2=%g", o.servo2_deg);
     // Opposite tilt must invert TVC sign symmetrically

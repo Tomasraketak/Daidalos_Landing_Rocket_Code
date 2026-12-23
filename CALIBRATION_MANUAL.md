@@ -357,7 +357,8 @@ hýbe servo **Y**, motorem servo **X** (`srv.tvc_outer = 1`, výchozí). Strmost
    (vnější rám). Totéž −100 µs a druhá osa; vezměte průměr. Liší-li se osy o víc než 5 %, je nejspíš
    prohozené `srv.tvc_outer`.
 
-Kontrola: tryska musí projít ±5,5° bez dotyku (servo ±9,5° u vnějšího rámu, ±10,3° u motoru).
+Kontrola: tryska musí bez dotyku projít Y od −5,25° do +4,75° a X ±7,75° (při Y = 0).
+Celá mapa mezí je v [`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md#meze-náklonu-trysky).
 
 ### 6.4 Znaménka TVC — NEJDŮLEŽITĚJŠÍ TEST
 

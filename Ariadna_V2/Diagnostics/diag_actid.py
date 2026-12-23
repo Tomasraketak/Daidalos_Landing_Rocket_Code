@@ -336,15 +336,14 @@ if QtWidgets is not None:
             self.hold_spin.valueChanged.connect(self._update_estimate)
             form.addRow("Prodleva skoku", self.hold_spin)
             self.amax_spin = QtWidgets.QDoubleSpinBox()
-            self.amax_spin.setRange(0.5, 10.0)
+            self.amax_spin.setRange(0.5, 7.75)
             self.amax_spin.setSingleStep(0.5)
             self.amax_spin.setDecimals(2)
-            self.amax_spin.setValue(5.0)
+            self.amax_spin.setValue(4.75)
             self.amax_spin.setSuffix(" ° trysky")
             self.amax_spin.setToolTip(
-                "Plný rozsah TVC (u = ±1) ve stupních TRYSKY. 5° = letový rozsah (±10° serva, "
-                "DG_SERVO_MAX_DEG / DG_TVC_RATIO). Víc jen pokud to mechanika dovolí - pulz stejně "
-                "omezí srv.tvc_*_min_us / _max_us. U klapky se nepoužije (k = 0,10 … 1,00).")
+                "Plný rozsah TVC (u = ±1) ve stupních TRYSKY. Bez kolize: osa X do 7,75°, osa Y do 4,75° "
+                "(druhá osa stojí v nule); Master víc odmítne. U klapky se nepoužije (k = 0,10 … 1,00).")
             form.addRow("Rozsah TVC", self.amax_spin)
             c.lay.addLayout(form)
             row = QtWidgets.QHBoxLayout()
