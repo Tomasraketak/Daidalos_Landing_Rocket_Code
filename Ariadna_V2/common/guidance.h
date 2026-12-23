@@ -53,7 +53,7 @@
 
 #include "guidance_tables.h"
 
-#define DG_VERSION        240          // 2.40 - on-board wind observer; 2.30 - swinging-motor ("tail wags dog") pre-filter on the nozzle
+#define DG_VERSION        250          // 2.50 - pitch-over before apogee, homing to the pad, clamp stays shut after touchdown; 2.40 - on-board wind observer; 2.30 - swinging-motor ("tail wags dog") pre-filter on the nozzle
 
 // ---------------------------------------------------------------------
 //  Fixed constants (the simulation's)
@@ -67,7 +67,6 @@
 #define DG_CLAMP_MIN      0.10f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
-#define DG_CLAMP_HOLD_S   3.0f          // s after the nominal burnout that a landed vehicle keeps it shut
 #define DG_THRUST_GATE    0.30f         // clamp held open below this fraction of peak
 
 #define DG_H_TERM         3.0f          // terminal law below this altitude, m
@@ -81,6 +80,18 @@
 #define DG_FIN_STALL_MARGIN 1.5f        // deg
 #define DG_PLAN_DT        0.02f         // s, projection step in flight
 #define DG_PLAN_NMAX      1500          // 30 s of projection, hard bound
+
+// Touchdown: legs on the ground read as a push along b the motor cannot make.
+#define DG_TD_SPIKE       15.0f         // m/s^2 above the estimated thrust / mass
+#define DG_TD_H           0.40f         // m, only this close to the ground
+
+// Pitch-over (fin.apo_tilt_deg) and homing (nav.home_*).
+#define DG_PITCH_H_MIN    15.0f         // m, no pitch program below this
+#define DG_PITCH_LAG_MAX  35.0f         // deg the reference may run ahead of the vehicle
+#define DG_PITCH_VZ_END   10.0f         // m/s of fall at which the free-fall loop takes over
+#define DG_PITCH_PAD_W    1.5f          // m/s the pull of the pad is worth when the pitch-over picks its direction
+#define DG_BOOST_ACC      5.0f          // m/s^2 along the nose = the ascent motor is burning
+#define DG_HOME_DEAD_M    3.0f          // m, a predicted miss smaller than this picks no direction
 
 // On-board wind observer (LandSim_Light WIND_OBS_*, WIND_SHEAR).
 #define DG_WOBS_L         20.0f         // 1/s, rate-observer gain
@@ -157,6 +168,16 @@ typedef struct {
     float fin_adapt;         // 0 = fixed model, 1 = adapt effectiveness and trim
     float fin_gain0;         // initial effectiveness (1 = the CFD model)
     float wind_obs;          // 1 = estimate the wind in the free fall and fly the fins on AIRspeed
+    // The turnover. While the climb still has airspeed the fins pitch the nose
+    // over, so that it is apo_tilt_deg off the vertical at the apogee and still
+    // turning, instead of hanging tail-first with nothing to steer with.
+    float apo_tilt_deg;      // deg off vertical planned AT the apogee (0 = off, climb straight up)
+    float apo_vz;            // m/s of climb left when the pitch-over starts
+    // Homing: secondary to the soft landing. Only the fins do it, only by a small
+    // lean, and never during the landing burn.
+    float home_en;           // 1 = drift towards the pad, 0 = only cancel the drift
+    float home_tilt_deg;     // largest lean it may use
+    float home_vmax;         // m/s, fastest drift it may ask for
     // the vehicle as the ignition search and the planner see it
     float cd_body;           // bare-body drag coefficient (fins are added from the CFD)
     float thrust_scale;      // multiplies the tabulated motor curve
@@ -212,6 +233,8 @@ typedef struct {
                         // on the thrust axis reads: ~0 in vacuum free fall,
                         // drag/m while falling, thrust/m while burning)
     bool  lidar_ok;     // the altitude is lidar-referenced: drop the altitude pad
+    float px, py;       // m from the pad, world (homing only)
+    bool  pos_ok;       // px, py are measured, not dead-reckoned: homing may use them
     bool  valid;        // false blocks ignition and parks the actuators
 } dg_nav_t;
 

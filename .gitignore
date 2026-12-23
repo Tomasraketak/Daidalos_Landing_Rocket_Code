@@ -23,3 +23,5 @@ test/hil_test
 test/rampa_link_test
 docs/polni_manual/manual.html
 test/actid_test
+
+test/flight_sim

@@ -42,9 +42,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   10    // stored with the flash image (10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   11    // stored with the flash image (11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
+/** Layout 10 (fw 3.39) knew ids 0 .. 241. */
+#define ARIADNA_PARAM_ID_MAX_V10 242
 #define ARIADNA_PARAM_ID_MAX_V9 241
 // Layouts 5..8 (fw 3.28..3.37) hold 232 ids; the swinging motor (232..240) starts at its defaults.
 #define ARIADNA_PARAM_ID_MAX_V8 232
@@ -264,7 +266,20 @@
     /* ---- wind observer (Navigation MCU, fw 3.39, layout 10): the wind is estimated */ \
     /*      in the free fall from the torque the model cannot explain, and the fins   */ \
     /*      and the nozzle are flown on the AIRspeed. 0 = ground velocity, as before. */ \
-    X(241, G_WIND_OBS,      "fin.wind_obs",       1.0f,    0.0f,    1.0f,   "0/1",   'N')
+    X(241, G_WIND_OBS,      "fin.wind_obs",       1.0f,    0.0f,    1.0f,   "0/1",   'N') \
+    /* ---- the turnover and homing (Navigation MCU, fw 3.40, layout 11). The fins    */ \
+    /*      pitch the nose over while the climb still has airspeed, so that it is     */ \
+    /*      apo_tilt_deg off the vertical AT the apogee (0 = off). Homing leans the   */ \
+    /*      vehicle towards the pad in the coast and the free fall, never in the burn. */ \
+    X(242, FIN_APO_TILT,    "fin.apo_tilt_deg",  85.0f,    0.0f,  120.0f,   "deg",   'N') \
+    X(243, FIN_APO_VZ,      "fin.apo_vz",        23.0f,   10.0f,   35.0f,   "m/s",   'N') \
+    X(244, HOME_EN,         "nav.home_en",        1.0f,    0.0f,    1.0f,   "0/1",   'N') \
+    X(245, HOME_TILT,       "nav.home_tilt_deg",  8.0f,    0.0f,   12.0f,   "deg",   'N') \
+    X(246, HOME_VMAX,       "nav.home_vmax",      3.0f,    0.0f,    5.0f,   "m/s",   'N') \
+    /*      Which motor this table (tbl.*, propellant, thrust scale, gains) was made  */ \
+    /*      for: the total impulse of the firmware's own curve. Written by            */ \
+    /*      tools/update_motor.py; do not edit by hand. See ariadna_params_motor_ok(). */ \
+    X(247, G_MOTOR_NS,      "g.motor_ns",       221.8172f, 0.0f, 5000.0f,   "N*s",   'N')
 
 // ---- ids --------------------------------------------------------------
 enum {
@@ -307,6 +322,22 @@ static inline void ariadna_params_default(ariadna_params_t *p)
     for (uint8_t i = 0; i < ARIADNA_PARAM_ID_MAX; i++) p->v[i] = 0.0f;
     for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++)
         p->v[ARIADNA_PARAM_INFO[i].id] = ARIADNA_PARAM_INFO[i].def;
+}
+
+/** Does the table belong to the motor this firmware was built for? */
+static inline bool ariadna_params_motor_ok(const ariadna_params_t *p, float i_total)
+{
+    const float d = p->v[ARIADNA_P_G_MOTOR_NS] - i_total;
+    return d < 0.002f * i_total && d > -0.002f * i_total;
+}
+
+/** Is this one of the numbers that only make sense with one particular motor? */
+static inline bool ariadna_param_is_motor(uint8_t id)
+{
+    return id == ARIADNA_P_G_MOTOR_NS || id == ARIADNA_P_G_MASS_PROP ||
+           id == ARIADNA_P_G_THRUST_SCALE ||
+           (id >= ARIADNA_P_G_WN_TVC && id <= ARIADNA_P_G_SCHED_TVC) ||
+           (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
 }
 
 /**

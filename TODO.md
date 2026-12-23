@@ -1,6 +1,6 @@
 # Daidalos / Ariadna V2 — co ještě zbývá
 
-Stav k firmwaru 3.39. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
+Stav k firmwaru 3.40. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
 Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATION_MANUAL.md).
 
 ## A. Software, který ještě chybí
@@ -8,10 +8,11 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 | | úkol | proč | kde |
 |---|---|---|---|
 | ✅ | **Pozorovatel větru z LandSim_Light** (fw 3.39, `fin.wind_obs`) | vítr ve volném pádu odhadnutý z gyra; v SIL s větrem 2–4 m/s 72 % → 86 % úspěšných přistání, v bezvětří beze změny | `common/guidance.cpp`, `guid_test`; ověřit za letu ze záznamu |
-| ☐ | **Obrat po apogeu do simulace** (0–180° aerodynamika) | nikde není modelovaný: LandSim začíná špičkou dolů, HIL ho kreslí hladkou křivkou. Největší neznámá celého letu | CFD 0–180°, shoz/let bez zážehu, pak `tvc_sim.py` |
+| ✅ | **Obrat po apogeu** – řízený (fw 3.40, `fin.apo_tilt_deg`) a v simulaci celého letu (`test/flight_sim.cpp`, `make flight`) | dřív nikde nebyl; aerodynamika nad 15° je odhad | zbývá CFD podle `docs/CFD_DOPORUCENI.md` a let bez zážehu |
+| ☐ | **Hmotnost, CG a CP pěti letových fází** do `STAGES` v `test/flight_sim.cpp` | dnes odhad; raketa i LandSim letí s jednou sadou čísel (křidélka 0,50 m, gimbal 0,70 m od CG) | zvážit, `CALIBRATION_MANUAL.md` 8.3 |
 | ✅ | **Zpoždění antény UWB** v kódu — konstanty `ANCHOR_ANTENNA_DELAY[]` / `TAG_ANTENNA_DELAY` (0 = výchozí); zbývá **změřit** (C) | firmware používá výchozí hodnotu knihovny arduino-dw1000; konstantní chyba vzdálenosti > 15 cm se dnes jen „schová“ do nejistoty | `Uwb_Anchor.ino` / `Uwb_Tag.ino`: konstanta `ANTENNA_DELAY` + `DW1000.setAntennaDelay()`; postup měření v `CALIBRATION_MANUAL.md` kap. 5.3 |
 | ☐ | Roztažení aerobrzdy do telemetrie / záznamu | firmware ho počítá (`brake_frac`), ale neposílá — po letu by šlo ověřit, jestli brzda opravdu byla venku | `ariadna_nav_status_t` + `LogRecord` |
-| ☐ | Tabulka motoru a geometrie křidélek jako parametry | dnes zakompilované v `guidance_tables.h`; změna motoru = přegenerovat a nahrát firmware | `make tables VEHICLE=…` funguje; parametry by to zjednodušily |
+| ☐ | Tabulka motoru a geometrie křidélek jako parametry | dnes zakompilované v `guidance_tables.h`; změna motoru = přegenerovat a nahrát firmware | motor už jedním příkazem: `tools/update_motor.py`; geometrie křidélek zatím ručně |
 | ☐ | `DG_CLAMP_MIN` (min. tah klapky) z LandSim | pevně 0,10 v `guidance.h`, generátor ho nepřepisuje | `tools/gen_guidance_tables.py` |
 | ☐ | Import CSV z pozemní vizualizace do záložky Letový záznam | dnes umí jen formát záznamu z flash | `Diagnostics/diag_log.py` |
 | ✅ | `tools/daidalos_log.py --flights-only` | GUI už stahuje jen lety, příkazová řádka zatím celé | `LOG FLIGHTS` + `LOG DUMP od počet` |
