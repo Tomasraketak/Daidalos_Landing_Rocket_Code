@@ -410,6 +410,7 @@ class FlightSimBoard(ag.SimBoard):
         self.hil = False
         self.hil_pyro = False
         self.polarity = False
+        self.buzz = True
         self._pol_uz = -1.0
         self._pol_thrust_n = 0.0
         self._pol_speed_ms = 0.0
@@ -574,6 +575,10 @@ class FlightSimBoard(ag.SimBoard):
         if c == "HELLO":
             super()._cmd(line)
             self.q.put("I DAIDALOS 341 FLIGHT guidance 250 params %d" % len(self.params))
+            return
+        if c == "BUZZ" and len(p) > 1:
+            self.buzz = p[1] != "0"
+            self.q.put(f"OK BUZZ {1 if self.buzz else 0}")
             return
         if c == "TEST":
             on = len(p) > 1 and p[1] == "1"
@@ -1036,7 +1041,7 @@ class FlightSimBoard(ag.SimBoard):
                  "peep": 1, "cover": out["cover_open"] if hil_on else 0,
                  "legs": out.get("legs_open", 0) if hil_on else 0, "hl": 0xEF, "usbdrop": 0,
                  "bat": self._demo_bat(t), "su": [1, 0], "hil": (2 if hil_pyro else 1) if hil_on else 0,
-                 "pol": 1 if self.polarity else 0}
+                 "pol": 1 if self.polarity else 0, "bz": 1 if self.buzz else 0}
             return "M " + json.dumps(d, separators=(",", ":"))
         if which == 2:
             if pos_hil:
@@ -1214,6 +1219,7 @@ class DiagWindow(ag.MainWindow):
         self.d_time: dict[str, float] = {"M": 0.0, "N": 0.0, "P": 0.0, "G": 0.0, "R": 0.0, "U": 0.0}
         self.flight_fw = False
         self.fw_info = ""
+        self.buzz_sent = 0.0                      # last BUZZ re-send
         self.test_on = False
         self.params = load_param_table()
         self.param_rows: dict[int, int] = {}
@@ -1313,6 +1319,13 @@ class DiagWindow(ag.MainWindow):
         for c_ in (self.chip_state, self.chip_fw, self.chip_sync, self.chip_err, self.chip_hil, self.chip_pol):
             lay.addWidget(c_)
         lay.addStretch(1)
+        self.buzz_chk = QtWidgets.QCheckBox("Bzučák")
+        self.buzz_chk.setChecked(True)
+        self.buzz_chk.setToolTip("Odškrtnutím ztlumíte bzučák na Masteru. Platí jen po dobu připojení – po "
+                                 "odpojení konzole bzučák znovu zvučí (maják po přistání).\n"
+                                 "Bzučáku na rampě se netýká.")
+        self.buzz_chk.clicked.connect(lambda on: self._cmd(f"BUZZ {1 if on else 0}"))
+        lay.addWidget(self.buzz_chk)
         self.test_btn = button("TEST režim", "primary",
                                "Zapne/vypne TEST režim Masteru. Jen v něm fungují ruční ovládání "
                                "serv a pyro (záložka Aktuátory). Ze stavu ARMED vyjme.")
@@ -1351,6 +1364,15 @@ class DiagWindow(ag.MainWindow):
             QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.Cancel)
         if r == QtWidgets.QMessageBox.StandardButton.Yes:
             self._cmd("FLIGHTARM 1")
+
+    def _sync_buzzer(self, M: dict) -> None:
+        """Keep the board as the checkbox says: after a reconnect or a reboot it beeps again."""
+        if "bz" not in M or bool(M["bz"]) == self.buzz_chk.isChecked():
+            return
+        now = time.monotonic()
+        if self.link.is_open and now - self.buzz_sent > 1.0:
+            self.buzz_sent = now
+            self.link.send(f"BUZZ {1 if self.buzz_chk.isChecked() else 0}")
 
     def toggle_test(self) -> None:
         on = self.test_btn.isChecked()
@@ -2474,6 +2496,7 @@ class DiagWindow(ag.MainWindow):
         G = self.d["G"] if self._fresh_d("G") else {}
         problems: list[tuple[str, str]] = []
         self.calib_tab.on_status(P)
+        self._sync_buzzer(M)
 
         # ---- top bar
         if not self.link.is_open:
