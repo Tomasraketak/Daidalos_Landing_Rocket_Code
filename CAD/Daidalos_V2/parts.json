@@ -1,0 +1,1454 @@
+[
+ {
+  "file": "Spur_Gear_12_teeth",
+  "name": "Spur Gear 12 teeth",
+  "group": "nakupovane/standardni",
+  "vol_cm3": 12.88,
+  "size_mm": [
+   61.0,
+   47.4,
+   39.8
+  ]
+ },
+ {
+  "file": "T25_Horn",
+  "name": "T25 Horn",
+  "group": "nakupovane/standardni",
+  "vol_cm3": 0.19,
+  "size_mm": [
+   4.5,
+   9.0,
+   9.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_A_1",
+  "name": "Landing legs v25 - dil A (1)",
+  "group": "nohy",
+  "vol_cm3": 1.73,
+  "size_mm": [
+   15.1,
+   35.2,
+   15.1
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_B_1",
+  "name": "Landing legs v25 - dil B (1)",
+  "group": "nohy",
+  "vol_cm3": 1.17,
+  "size_mm": [
+   10.7,
+   15.5,
+   10.7
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_C_1",
+  "name": "Landing legs v25 - dil C (1)",
+  "group": "nohy",
+  "vol_cm3": 23.44,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_C_2",
+  "name": "Landing legs v25 - dil C (2)",
+  "group": "nohy",
+  "vol_cm3": 23.44,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_C_3",
+  "name": "Landing legs v25 - dil C (3)",
+  "group": "nohy",
+  "vol_cm3": 23.44,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_C_4",
+  "name": "Landing legs v25 - dil C (4)",
+  "group": "nohy",
+  "vol_cm3": 23.44,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_D_1",
+  "name": "Landing legs v25 - dil D (1)",
+  "group": "nohy",
+  "vol_cm3": 11.26,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_D_2",
+  "name": "Landing legs v25 - dil D (2)",
+  "group": "nohy",
+  "vol_cm3": 11.26,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_D_3",
+  "name": "Landing legs v25 - dil D (3)",
+  "group": "nohy",
+  "vol_cm3": 11.26,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_D_4",
+  "name": "Landing legs v25 - dil D (4)",
+  "group": "nohy",
+  "vol_cm3": 11.26,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_E_1",
+  "name": "Landing legs v25 - dil E (1)",
+  "group": "nohy",
+  "vol_cm3": 11.61,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_E_2",
+  "name": "Landing legs v25 - dil E (2)",
+  "group": "nohy",
+  "vol_cm3": 11.61,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_E_3",
+  "name": "Landing legs v25 - dil E (3)",
+  "group": "nohy",
+  "vol_cm3": 11.61,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_E_4",
+  "name": "Landing legs v25 - dil E (4)",
+  "group": "nohy",
+  "vol_cm3": 11.61,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_1",
+  "name": "Landing legs v25 - dil F (1)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_2",
+  "name": "Landing legs v25 - dil F (2)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_3",
+  "name": "Landing legs v25 - dil F (3)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_4",
+  "name": "Landing legs v25 - dil F (4)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_5",
+  "name": "Landing legs v25 - dil F (5)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_6",
+  "name": "Landing legs v25 - dil F (6)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_7",
+  "name": "Landing legs v25 - dil F (7)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_F_8",
+  "name": "Landing legs v25 - dil F (8)",
+  "group": "nohy",
+  "vol_cm3": 1.94,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_G_1",
+  "name": "Landing legs v25 - dil G (1)",
+  "group": "nohy",
+  "vol_cm3": 11.45,
+  "size_mm": [
+   45.0,
+   403.7,
+   11.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_G_2",
+  "name": "Landing legs v25 - dil G (2)",
+  "group": "nohy",
+  "vol_cm3": 11.45,
+  "size_mm": [
+   11.0,
+   403.7,
+   45.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_G_3",
+  "name": "Landing legs v25 - dil G (3)",
+  "group": "nohy",
+  "vol_cm3": 11.45,
+  "size_mm": [
+   45.0,
+   403.7,
+   11.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_G_4",
+  "name": "Landing legs v25 - dil G (4)",
+  "group": "nohy",
+  "vol_cm3": 11.45,
+  "size_mm": [
+   11.0,
+   403.7,
+   45.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_H_1",
+  "name": "Landing legs v25 - dil H (1)",
+  "group": "nohy",
+  "vol_cm3": 18.81,
+  "size_mm": [
+   43.0,
+   60.4,
+   42.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_H_2",
+  "name": "Landing legs v25 - dil H (2)",
+  "group": "nohy",
+  "vol_cm3": 18.81,
+  "size_mm": [
+   42.9,
+   60.4,
+   43.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_H_3",
+  "name": "Landing legs v25 - dil H (3)",
+  "group": "nohy",
+  "vol_cm3": 18.81,
+  "size_mm": [
+   43.0,
+   60.4,
+   42.9
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_H_4",
+  "name": "Landing legs v25 - dil H (4)",
+  "group": "nohy",
+  "vol_cm3": 18.81,
+  "size_mm": [
+   42.9,
+   60.4,
+   43.0
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_I_1",
+  "name": "Landing legs v25 - dil I (1)",
+  "group": "nohy",
+  "vol_cm3": 10.43,
+  "size_mm": [
+   10.8,
+   367.9,
+   40.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_I_2",
+  "name": "Landing legs v25 - dil I (2)",
+  "group": "nohy",
+  "vol_cm3": 10.43,
+  "size_mm": [
+   40.8,
+   367.9,
+   10.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_I_3",
+  "name": "Landing legs v25 - dil I (3)",
+  "group": "nohy",
+  "vol_cm3": 10.43,
+  "size_mm": [
+   10.8,
+   367.9,
+   40.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_I_4",
+  "name": "Landing legs v25 - dil I (4)",
+  "group": "nohy",
+  "vol_cm3": 10.43,
+  "size_mm": [
+   40.8,
+   367.9,
+   10.8
+  ]
+ },
+ {
+  "file": "Landing_legs_v25_dil_J_1",
+  "name": "Landing legs v25 - dil J (1)",
+  "group": "nohy",
+  "vol_cm3": 0.07,
+  "size_mm": [
+   5.4,
+   3.0,
+   5.4
+  ]
+ },
+ {
+  "file": "3D_Anchor_PCB_2026_11_12",
+  "name": "3D_Anchor-PCB_2026-11-12",
+  "group": "elektronika",
+  "vol_cm3": 4.92,
+  "size_mm": [
+   16.7,
+   60.1,
+   37.0
+  ]
+ },
+ {
+  "file": "trubka_45mm",
+  "name": "trubka 45mm",
+  "group": "trup a mechanika",
+  "vol_cm3": 64.54,
+  "size_mm": [
+   45.0,
+   240.0,
+   45.0
+  ]
+ },
+ {
+  "file": "zatka_45mm",
+  "name": "zatka 45mm",
+  "group": "trup a mechanika",
+  "vol_cm3": 18.95,
+  "size_mm": [
+   45.0,
+   22.1,
+   45.0
+  ]
+ },
+ {
+  "file": "tryska_45mm",
+  "name": "tryska 45mm",
+  "group": "trup a mechanika",
+  "vol_cm3": 16.02,
+  "size_mm": [
+   42.9,
+   28.9,
+   42.9
+  ]
+ },
+ {
+  "file": "inner_tube",
+  "name": "inner tube",
+  "group": "trup a mechanika",
+  "vol_cm3": 51.03,
+  "size_mm": [
+   53.3,
+   138.0,
+   69.9
+  ]
+ },
+ {
+  "file": "kulickove_lozisko_X_1",
+  "name": "kuličkové ložisko X 1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.96,
+  "size_mm": [
+   16.2,
+   16.2,
+   5.2
+  ]
+ },
+ {
+  "file": "kulickove_lozisko_X_2",
+  "name": "kuličkové ložisko X 2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.96,
+  "size_mm": [
+   16.2,
+   16.2,
+   5.2
+  ]
+ },
+ {
+  "file": "drzic_loziska_X1",
+  "name": "držič ložiska X1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.26,
+  "size_mm": [
+   24.4,
+   10.0,
+   6.3
+  ]
+ },
+ {
+  "file": "drzic_loziska_X2",
+  "name": "držič ložiska X2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.26,
+  "size_mm": [
+   24.4,
+   10.0,
+   6.3
+  ]
+ },
+ {
+  "file": "kulickove_lozisky_Y1",
+  "name": "kuličkove ložisky Y1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.96,
+  "size_mm": [
+   5.2,
+   16.2,
+   16.2
+  ]
+ },
+ {
+  "file": "pin_Y1",
+  "name": "pin Y1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.52,
+  "size_mm": [
+   20.0,
+   10.0,
+   10.0
+  ]
+ },
+ {
+  "file": "pin_X1",
+  "name": "pin X1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.39,
+  "size_mm": [
+   10.0,
+   10.0,
+   14.0
+  ]
+ },
+ {
+  "file": "osa_Y",
+  "name": "osa Y",
+  "group": "trup a mechanika",
+  "vol_cm3": 64.76,
+  "size_mm": [
+   70.7,
+   187.3,
+   74.9
+  ]
+ },
+ {
+  "file": "drzic_loziska_Y1",
+  "name": "držič ložiska Y1",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.29,
+  "size_mm": [
+   4.1,
+   9.8,
+   26.0
+  ]
+ },
+ {
+  "file": "kulickove_lozisky_Y2",
+  "name": "kuličkove ložisky Y2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.87,
+  "size_mm": [
+   5.2,
+   15.8,
+   15.8
+  ]
+ },
+ {
+  "file": "pin_Y2",
+  "name": "pin Y2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.52,
+  "size_mm": [
+   20.0,
+   10.0,
+   10.0
+  ]
+ },
+ {
+  "file": "drzic_loziska_Y2",
+  "name": "držič ložiska Y2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.29,
+  "size_mm": [
+   4.1,
+   9.8,
+   26.0
+  ]
+ },
+ {
+  "file": "Servo_SH17_Throtlle",
+  "name": "Servo SH17 Throtlle",
+  "group": "trup a mechanika",
+  "vol_cm3": 11.14,
+  "size_mm": [
+   33.0,
+   40.4,
+   13.2
+  ]
+ },
+ {
+  "file": "AX_konektor",
+  "name": "AX konektor",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.98,
+  "size_mm": [
+   27.5,
+   13.5,
+   7.0
+  ]
+ },
+ {
+  "file": "servo_paka_X",
+  "name": "servo paka X",
+  "group": "trup a mechanika",
+  "vol_cm3": 3.2,
+  "size_mm": [
+   12.5,
+   62.8,
+   10.4
+  ]
+ },
+ {
+  "file": "Horni_trup_P1",
+  "name": "Horní trup P1",
+  "group": "trup a mechanika",
+  "vol_cm3": 221.89,
+  "size_mm": [
+   135.4,
+   206.8,
+   135.4
+  ]
+ },
+ {
+  "file": "GD_servo",
+  "name": "GD servo",
+  "group": "trup a mechanika",
+  "vol_cm3": 34.06,
+  "size_mm": [
+   44.4,
+   56.4,
+   20.2
+  ]
+ },
+ {
+  "file": "Servo_SH17_X",
+  "name": "Servo SH17 X",
+  "group": "trup a mechanika",
+  "vol_cm3": 11.19,
+  "size_mm": [
+   40.4,
+   15.6,
+   33.7
+  ]
+ },
+ {
+  "file": "AY_konektor",
+  "name": "AY konektor",
+  "group": "trup a mechanika",
+  "vol_cm3": 2.28,
+  "size_mm": [
+   19.5,
+   13.0,
+   47.3
+  ]
+ },
+ {
+  "file": "Servo_paka_Y",
+  "name": "Servo paka Y",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.51,
+  "size_mm": [
+   11.0,
+   27.1,
+   12.0
+  ]
+ },
+ {
+  "file": "baterka_2S_2200mAh",
+  "name": "baterka 2S 2200mAh",
+  "group": "trup a mechanika",
+  "vol_cm3": 63.71,
+  "size_mm": [
+   17.1,
+   108.0,
+   34.5
+  ]
+ },
+ {
+  "file": "tryska_45mm_landing",
+  "name": "tryska 45mm landing",
+  "group": "trup a mechanika",
+  "vol_cm3": 16.02,
+  "size_mm": [
+   43.2,
+   28.9,
+   43.2
+  ]
+ },
+ {
+  "file": "trubka_45mm_landing",
+  "name": "trubka 45mm landing",
+  "group": "trup a mechanika",
+  "vol_cm3": 64.54,
+  "size_mm": [
+   45.0,
+   240.0,
+   45.0
+  ]
+ },
+ {
+  "file": "zatka_45mm_landing",
+  "name": "zatka 45mm landing",
+  "group": "trup a mechanika",
+  "vol_cm3": 18.95,
+  "size_mm": [
+   45.0,
+   22.1,
+   45.0
+  ]
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1",
+  "name": "kulickove ložisko Kridelko1",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.88,
+  "size_mm": [
+   6.0,
+   22.4,
+   22.4
+  ]
+ },
+ {
+  "file": "kridelko",
+  "name": "kridelko",
+  "group": "trup a mechanika",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   86.0,
+   119.8,
+   10.0
+  ]
+ },
+ {
+  "file": "kridelka_trup",
+  "name": "kridelka trup",
+  "group": "trup a mechanika",
+  "vol_cm3": 149.6,
+  "size_mm": [
+   102.4,
+   205.0,
+   102.4
+  ]
+ },
+ {
+  "file": "kridelka_trup_2",
+  "name": "kridelka trup",
+  "group": "trup a mechanika",
+  "vol_cm3": 2.98,
+  "size_mm": [
+   49.4,
+   10.0,
+   49.4
+  ]
+ },
+ {
+  "file": "kridelka_trup_3",
+  "name": "kridelka trup",
+  "group": "trup a mechanika",
+  "vol_cm3": 2.98,
+  "size_mm": [
+   49.4,
+   10.0,
+   49.4
+  ]
+ },
+ {
+  "file": "Servo_SH17_Y",
+  "name": "Servo SH17 Y",
+  "group": "trup a mechanika",
+  "vol_cm3": 11.14,
+  "size_mm": [
+   33.0,
+   40.4,
+   13.2
+  ]
+ },
+ {
+  "file": "pripojeni_throttle",
+  "name": "pripojeni throttle",
+  "group": "trup a mechanika",
+  "vol_cm3": 2.16,
+  "size_mm": [
+   30.3,
+   51.7,
+   57.1
+  ]
+ },
+ {
+  "file": "paka_throttle",
+  "name": "paka throttle",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.36,
+  "size_mm": [
+   3.4,
+   14.0,
+   23.2
+  ]
+ },
+ {
+  "file": "servo_throtle_paka",
+  "name": "servo throtle paka",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.79,
+  "size_mm": [
+   9.1,
+   21.2,
+   10.4
+  ]
+ },
+ {
+  "file": "pripojeni_throttle_2",
+  "name": "pripojeni throttle 2",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.04,
+  "size_mm": [
+   22.0,
+   17.3,
+   46.1
+  ]
+ },
+ {
+  "file": "horni_spicka",
+  "name": "horni spicka",
+  "group": "trup a mechanika",
+  "vol_cm3": 83.36,
+  "size_mm": [
+   111.9,
+   200.0,
+   106.2
+  ]
+ },
+ {
+  "file": "Areokryt_servo",
+  "name": "Areokryt servo",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.21,
+  "size_mm": [
+   24.2,
+   33.2,
+   22.0
+  ]
+ },
+ {
+  "file": "horni_spicka_dvere",
+  "name": "horni spicka dveře",
+  "group": "trup a mechanika",
+  "vol_cm3": 11.6,
+  "size_mm": [
+   102.0,
+   195.2,
+   51.0
+  ]
+ },
+ {
+  "file": "areokryt_servo_packa",
+  "name": "areokryt servo pačka",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.25,
+  "size_mm": [
+   9.4,
+   17.3,
+   9.2
+  ]
+ },
+ {
+  "file": "kridelko_1_servo",
+  "name": "kridelko 1 servo",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.21,
+  "size_mm": [
+   23.9,
+   33.2,
+   10.0
+  ]
+ },
+ {
+  "file": "paka_u_kridelka_1",
+  "name": "paka u kridelka 1",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.17,
+  "size_mm": [
+   4.5,
+   12.0,
+   33.0
+  ]
+ },
+ {
+  "file": "kridelka_1_spojovnik",
+  "name": "kridelka 1 spojovnik",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   10.0,
+   39.8,
+   8.0
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_paka",
+  "name": "kridelko 1 servo paka",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.64,
+  "size_mm": [
+   9.5,
+   9.0,
+   20.6
+  ]
+ },
+ {
+  "file": "Body175",
+  "name": "Body175",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.49,
+  "size_mm": [
+   21.1,
+   35.6,
+   18.6
+  ]
+ },
+ {
+  "file": "kuliskove_lozisko_thrust_model",
+  "name": "kuliskove lozisko thrust model",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.11,
+  "size_mm": [
+   5.0,
+   6.0,
+   6.0
+  ]
+ },
+ {
+  "file": "Male_kulickoeve_lozisko",
+  "name": "Male kulickoeve lozisko",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.07,
+  "size_mm": [
+   3.0,
+   6.0,
+   6.0
+  ]
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1_1",
+  "name": "kulickove ložisko Kridelko1 (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.88,
+  "size_mm": [
+   22.4,
+   22.4,
+   6.0
+  ]
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1_3",
+  "name": "kulickove ložisko Kridelko1 (3)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.88,
+  "size_mm": [
+   22.4,
+   22.4,
+   6.0
+  ]
+ },
+ {
+  "file": "kridelko_1",
+  "name": "kridelko (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   10.0,
+   119.8,
+   86.0
+  ]
+ },
+ {
+  "file": "kridelko_2",
+  "name": "kridelko (2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   86.0,
+   119.8,
+   10.0
+  ]
+ },
+ {
+  "file": "kridelko_3",
+  "name": "kridelko (3)",
+  "group": "trup a mechanika",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   10.0,
+   119.8,
+   86.0
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_1",
+  "name": "kridelko 1 servo (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.21,
+  "size_mm": [
+   10.0,
+   33.2,
+   23.9
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_2",
+  "name": "kridelko 1 servo (2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.21,
+  "size_mm": [
+   23.9,
+   33.2,
+   10.0
+  ]
+ },
+ {
+  "file": "landig_legs_servo",
+  "name": "landig legs servo",
+  "group": "trup a mechanika",
+  "vol_cm3": 5.21,
+  "size_mm": [
+   33.2,
+   23.9,
+   10.0
+  ]
+ },
+ {
+  "file": "paka_u_kridelka_1_1",
+  "name": "paka u kridelka 1 (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.17,
+  "size_mm": [
+   33.0,
+   12.0,
+   4.5
+  ]
+ },
+ {
+  "file": "paka_u_kridelka_1_2",
+  "name": "paka u kridelka 1 (2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.17,
+  "size_mm": [
+   4.5,
+   12.0,
+   33.0
+  ]
+ },
+ {
+  "file": "paka_u_kridelka_1_3",
+  "name": "paka u kridelka 1 (3)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.17,
+  "size_mm": [
+   33.0,
+   12.0,
+   4.5
+  ]
+ },
+ {
+  "file": "kridelka_1_spojovnik_1",
+  "name": "kridelka 1 spojovnik (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   8.0,
+   39.8,
+   10.0
+  ]
+ },
+ {
+  "file": "kridelka_1_spojovnik_2",
+  "name": "kridelka 1 spojovnik (2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   10.0,
+   39.8,
+   8.0
+  ]
+ },
+ {
+  "file": "kridelka_1_spojovnik_3",
+  "name": "kridelka 1 spojovnik (3)",
+  "group": "trup a mechanika",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   8.0,
+   39.8,
+   10.0
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_paka_1",
+  "name": "kridelko 1 servo paka (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.64,
+  "size_mm": [
+   20.6,
+   9.0,
+   9.5
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_paka_2",
+  "name": "kridelko 1 servo paka (2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.64,
+  "size_mm": [
+   9.5,
+   9.0,
+   20.6
+  ]
+ },
+ {
+  "file": "kridelko_1_servo_paka_3",
+  "name": "kridelko 1 servo paka (3)",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.64,
+  "size_mm": [
+   20.6,
+   9.0,
+   9.5
+  ]
+ },
+ {
+  "file": "dolni_spicka",
+  "name": "dolni spicka",
+  "group": "trup a mechanika",
+  "vol_cm3": 42.34,
+  "size_mm": [
+   102.4,
+   211.0,
+   102.4
+  ]
+ },
+ {
+  "file": "pojistka_na_Ay",
+  "name": "pojistka na Ay",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   5.5,
+   10.5,
+   2.5
+  ]
+ },
+ {
+  "file": "Trup_P3_prazdny_s_UWB",
+  "name": "Trup P3- prazdný s UWB",
+  "group": "trup a mechanika",
+  "vol_cm3": 165.92,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ]
+ },
+ {
+  "file": "Body1",
+  "name": "Body1",
+  "group": "trup a mechanika",
+  "vol_cm3": 29.07,
+  "size_mm": [
+   22.7,
+   129.7,
+   65.4
+  ]
+ },
+ {
+  "file": "Body13",
+  "name": "Body13",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body14",
+  "name": "Body14",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body15",
+  "name": "Body15",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body16",
+  "name": "Body16",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body17",
+  "name": "Body17",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body18",
+  "name": "Body18",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body19",
+  "name": "Body19",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body20",
+  "name": "Body20",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body21",
+  "name": "Body21",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Body22",
+  "name": "Body22",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.06,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ]
+ },
+ {
+  "file": "Mikro_USB_dvere",
+  "name": "Mikro USB dveře",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.12,
+  "size_mm": [
+   6.0,
+   12.5,
+   1.8
+  ]
+ },
+ {
+  "file": "Trup_P2_el_bay_Ariadna_V2_4_1",
+  "name": "Trup P2- el bay Ariadna V2 (4) (1)",
+  "group": "trup a mechanika",
+  "vol_cm3": 168.82,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ]
+ },
+ {
+  "file": "USB_C_Dvere",
+  "name": "USB C Dveře",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.14,
+  "size_mm": [
+   8.4,
+   13.3,
+   5.2
+  ]
+ },
+ {
+  "file": "USB_C_dvere_2",
+  "name": "USB C dveře 2",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.12,
+  "size_mm": [
+   7.0,
+   12.5,
+   1.8
+  ]
+ },
+ {
+  "file": "Ariadna_Dvere",
+  "name": "Ariadna Dveře",
+  "group": "trup a mechanika",
+  "vol_cm3": 19.49,
+  "size_mm": [
+   20.4,
+   140.1,
+   70.8
+  ]
+ },
+ {
+  "file": "Trup_P4_upevneni_motoru",
+  "name": "Trup P4- upevnění motoru",
+  "group": "trup a mechanika",
+  "vol_cm3": 229.06,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ]
+ },
+ {
+  "file": "motor_areocover",
+  "name": "motor areocover",
+  "group": "trup a mechanika",
+  "vol_cm3": 104.29,
+  "size_mm": [
+   102.4,
+   30.6,
+   102.4
+  ]
+ },
+ {
+  "file": "adon_na_sroub",
+  "name": "adon na šroub",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.04,
+  "size_mm": [
+   3.4,
+   4.9,
+   4.9
+  ]
+ },
+ {
+  "file": "Trup_P3_prazdny_2",
+  "name": "Trup P3- prazdný 2)",
+  "group": "trup a mechanika",
+  "vol_cm3": 149.58,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ]
+ },
+ {
+  "file": "RBF_kryt",
+  "name": "RBF kryt",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.43,
+  "size_mm": [
+   12.0,
+   7.5,
+   14.0
+  ]
+ },
+ {
+  "file": "RBF_pin",
+  "name": "RBF pin",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.59,
+  "size_mm": [
+   10.8,
+   2.9,
+   46.9
+  ]
+ },
+ {
+  "file": "tocidlo_landing_legs_deploy",
+  "name": "tocidlo landing legs deploy",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.38,
+  "size_mm": [
+   12.0,
+   8.7,
+   14.0
+  ]
+ },
+ {
+  "file": "pin_labdung_legs_deploy",
+  "name": "pin labdung legs deploy",
+  "group": "trup a mechanika",
+  "vol_cm3": 0.81,
+  "size_mm": [
+   30.4,
+   5.0,
+   14.4
+  ]
+ },
+ {
+  "file": "lever_odjistovac",
+  "name": "lever odjistovac",
+  "group": "trup a mechanika",
+  "vol_cm3": 4.83,
+  "size_mm": [
+   35.0,
+   16.3,
+   73.5
+  ]
+ }
+]
