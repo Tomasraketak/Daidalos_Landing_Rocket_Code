@@ -1621,6 +1621,7 @@ static void set_state(uint8_t s)
     s_state_since = millis();
 }
 
+static uint32_t s_rest_since = 0;       // last moment the vehicle was NOT at rest
 static bool s_arm_request = false;      // FLIGHTARM from the GUI, when mst.auto_arm = 0
 
 static inline bool nav_status_fresh(void)
@@ -1711,6 +1712,15 @@ static void state_machine(void)
     const bool on_pad  = s_have_nav && fabsf(s_nav.vz) < 2.0f && s_nav.pz < 5.0f;
     const bool bw_open = digitalRead(PIN_BREAKWIRE) == HIGH;
 
+    // How long the vehicle has been lying still, for a launch detected by
+    // mistake on the bench (console TEST, section 13). Neither the boost, the
+    // coast nor the fall shows 1 g, no rotation and no vertical speed together.
+    {
+        const float w2 = s_nav.wx * s_nav.wx + s_nav.wy * s_nav.wy + s_nav.wz * s_nav.wz;
+        if (!(nav_ok && fabsf(s_nav.accel_mag - 1.0f) < 0.15f && w2 < 0.09f && fabsf(s_nav.vz) < 1.5f))
+            s_rest_since = millis();
+    }
+
     if (bw_open) s_flags |= ARIADNA_MST_BREAKWIRE;
     if (s_rbf_out) s_flags |= ARIADNA_MST_RBF_OUT;
     else           s_flags &= (uint8_t)~ARIADNA_MST_RBF_OUT;
@@ -1776,6 +1786,10 @@ static void state_machine(void)
         if ((!s_hil && bw_open) || (nav_ok && s_nav.accel_mag > PRM(MST_LAUNCH_G)) ||
             (nav_ok && s_nav.pz > 15.0f)) {
             s_t_launch_ms = millis();
+            usb_printf("# launch detected: %s (%.1f g, h %.1f m)\n",
+                       (!s_hil && bw_open) ? "breakwire open"
+                       : s_nav.accel_mag > PRM(MST_LAUNCH_G) ? "acceleration" : "altitude",
+                       s_nav.accel_mag, s_nav.pz);
             broadcast_cmd(ARIADNA_CMD_ZERO_CLOCK, 0, s_t_launch_ms);
             set_state(ARIADNA_STATE_ASCENT);
         }
@@ -2698,6 +2712,7 @@ static void test_enter(void)
 {
     if (s_test) return;
     if (s_state == ARIADNA_STATE_ARMED) broadcast_cmd(ARIADNA_CMD_DISARM, 0, 0);
+    const bool false_launch = s_state == ARIADNA_STATE_ASCENT || s_state == ARIADNA_STATE_APOGEE;
     s_test = true;
     s_flags |= ARIADNA_MST_TEST;
     s_flags &= (uint8_t)~ARIADNA_MST_ARMED;
@@ -2706,6 +2721,15 @@ static void test_enter(void)
     for (uint8_t i = 0; i < PCA_N_CH; i++) { s_test_us[i] = 0; s_test_awake[i] = false; }
     test_write_all();
     set_state(ARIADNA_STATE_TEST);
+    if (false_launch) {
+        // The Navigation MCU rewinds its flight logic on a DISARM only when it
+        // already knows the vehicle is on the ground: the state goes first.
+        s_t_launch_ms = 0;
+        s_cover_open  = false;
+        s_legs_open   = false;
+        send_master_state();
+        broadcast_cmd(ARIADNA_CMD_DISARM, 0, 0);
+    }
     broadcast_cmd(ARIADNA_CMD_TEST_MODE, 1, 0);
 }
 
@@ -2910,9 +2934,13 @@ static void console_line(char *line)
                 usb_printf("ERR TEST leave HIL first (send HIL 0)\n");
                 return;
             }
-            if (s_state != ARIADNA_STATE_IDLE && s_state != ARIADNA_STATE_ARMED &&
-                s_state != ARIADNA_STATE_BOOT && s_state != ARIADNA_STATE_ERROR &&
-                s_state != ARIADNA_STATE_TEST) {
+            // A knock over mst.launch_g or a loose breakwire on the bench looks
+            // like a launch, and only a power cycle got out of it. Lying still
+            // for 3 s says it was not one.
+            const bool false_launch =
+                (s_state == ARIADNA_STATE_ASCENT || s_state == ARIADNA_STATE_APOGEE) &&
+                millis() - s_rest_since > 3000u;
+            if (!on_ground_state() && !false_launch) {
                 usb_printf("ERR TEST not on the ground (state %u)\n", s_state);
                 return;
             }
@@ -3937,6 +3965,9 @@ static void rampa_and_uplink_service(void)
     }
 
     // 3. Liftoff detected -> immediately freeze umbilical & clear countdown.
+    static bool was_in_flight = false;
+    if (was_in_flight && !in_flight) s_rampa_detached = false;   // a false launch, left for TEST
+    was_in_flight = in_flight;
     if (in_flight) {
         s_cd_active       = false;
         s_cd_commit_sent  = false;

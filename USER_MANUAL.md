@@ -737,6 +737,13 @@ ze stavu ARMED vyjme (odstrčí). V TEST režimu Master přestane brát povely s
 navedení a výstupy ovládá konzole; při odchodu z TEST se vrátí letový PWM 339 Hz a
 neutrální polohy. Konzole po vstupu do TEST sama pošle PWM, uspávání a meze serv.
 
+**„Serva se nehýbou“ / `ERR TEST not on the ground (state 3)`:** raketa si myslí, že odstartovala.
+S vytaženým RBF se na stole sama odjistí (ARMED) a náraz nad `mst.launch_g` (3 g) nebo rozpojený
+breakwire pak bere jako start; příčinu vypíše řádek `# launch detected: …`. Nechte ji **3 s v klidu**
+a klikněte na TEST znovu (stavy ASCENT a APOGEE; Master musí mít platná data z Position MCU). Jinak
+vypnout a zapnout napájení. Při práci na stole nechávejte **RBF zastrčené**: serva v TESTu fungují
+i s ním. Rampa ani pozemní stanice k tomu potřeba nejsou.
+
 ### Úprava časování a parametrů
 
 1. **Načíst z desky** (dělá se i samo po připojení).
