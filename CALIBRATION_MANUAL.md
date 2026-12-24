@@ -419,7 +419,7 @@ Kontrola: 10× za sebou odjistit pod zátěží pružiny/krytu — pokaždé se 
 ### 6.9 Přistávací nohy `srv.ch_legs`, `srv.legs_stow_us`, `srv.legs_deploy_us`
 
 Od fw 3.37 nohy drží a uvolňuje **servo na PCA9685 Masteru**, ne přepalovaná gumička (PYRO3 je
-teď rezerva). Výchozí kanál **13** (vedle křidélek na 9–12); jiný volný je 14 nebo 15 —
+teď rezerva). Výchozí kanál **13** = konektor **S11** na desce (S9–S15 jsou kanály 15–9; vedle křidélek na 9–12); jiný volný je 14 nebo 15 —
 pak změňte `srv.ch_legs` (v tabulce serv záložky Aktuátory, řádek *Nohy*). Kanál 16 na
 desce (GP22) není PCA9685 a letový software ho nepoužívá. Servo musí být **digitální HV**
 jako křidélka (PCA9685 běží na 339 Hz, větev S9–13 je na 2S).

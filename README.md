@@ -9,8 +9,9 @@
 >   nohou, bezpečnostní pojistky, obě GUI, všechny parametry, předletové testy a
 >   **[audit výpočetní vytíženosti všech 3 MCU](USER_MANUAL.md#16-audit-výpočetní-vytíženosti)**.
 > * **[Audit 12/2026](docs/AUDIT_2026-12.md)** — nálezy, opravy a co ověřit před letem.
-> * **Hardware & Pinouts (all 4 PCBs, human + AI quick-ref):** [`Ariadna_V2/PINOUT.md`](Ariadna_V2/PINOUT.md) —
->   netlist-verified pinouts for Ariadna V2, UWB Anchor/Tag, Ground Station, and **Rampa PCB1**,
+> * **[Desky plošných spojů](hardware/README.md)** — Gerbery, netlisty, 3D modely, projekt EasyEDA a rendery.
+> * **Hardware & Pinouts (all 5 PCBs, human + AI quick-ref):** [`Ariadna_V2/PINOUT.md`](Ariadna_V2/PINOUT.md) —
+>   netlist-verified pinouts for Ariadna V2, UWB Anchor/Tag, Ground Station, GPS extender and **Rampa PCB1**,
 >   plus the bidirectional LoRa TDMA & umbilical I²C protocol.
 > * **Flight software:** [`Ariadna_V2/`](Ariadna_V2/README.md) — Master, Position,
 >   Navigation, Ground Station, UWB Tag/Anchors, (the ramp and the current ground station live in [RampaCode](https://github.com/Tomasraketak/RampaCode) and [GroundStation](https://github.com/Tomasraketak/GroundStation)), firmware 3.41,

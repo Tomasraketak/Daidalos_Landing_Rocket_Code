@@ -97,6 +97,16 @@ Servo nohou nemá vlastní Min/Max — Master ho nikdy nepustí mimo rozsah
 křidélka (**2S**), takže i servo nohou musí být **digitální HV** (339 Hz, až 8,4 V). Master zapisuje jedním I²C přenosem rozsah od
 nejnižšího po nejvyšší použitý kanál — serva vedle sebe = nejkratší zpoždění.
 
+**Popisek konektoru na desce není u S9–S15 číslo kanálu — pořadí je obrácené:**
+
+| konektor na desce | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 | S13 | S14 | S15 | S16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kanál (`srv.ch_*`) | 5 | 6 | 7 | 8 | **15** | **14** | **13** | **12** | **11** | **10** | **9** | GP22 |
+| výchozí použití | TVC X | TVC Y | klapka | aerokryt | volné | volné | nohy | křidélko 4 | křidélko 3 | křidélko 2 | křidélko 1 | volné |
+
+S1–S4 = kanály 1–4, kanál 0 není vyvedený. Napájení S1–S4 volí pájecí propojky `J2S` (2S) / `J5V` (5 V):
+spojit **právě jednu**, obě najednou zkratují 2S na 5 V.
+
 ### Pyro kanály (Navigation MCU)
 
 | kanál | pin | co | kontinuita |
@@ -128,7 +138,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
 
 | okamžik | kdo rozhoduje | podle čeho |
 |---|---|---|
-| start (ASCENT) | Master | přerušený breakwire, NEBO zrychlení > `mst.launch_g` (3 g), NEBO výška > 15 m |
+| start (ASCENT) | Master | přerušený breakwire (⚠ [zatím nezapojovat](Ariadna_V2/PINOUT.md)), NEBO zrychlení > `mst.launch_g` (3 g), NEBO výška > 15 m |
 | apogeum (DESCENT) | Navigation MCU | klesá rychleji než 3 m/s a je 1,5 m pod maximem; maximum ≥ `seq.apogee_min_m` |
 | výška zážehu | Navigation MCU, v apogeu a pak **10× za s během pádu** | pásmo z LandSim + pád s **naměřeným odporem**, kap. 5.1 |
 | aerokryt | sekvencer | odpočet do zážehu ≤ `seq.cover_lead_s` (0,6 s) |
