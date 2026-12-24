@@ -1,2 +1,6 @@
 *.ps1 text eol=crlf
 *.ico binary
+*.step -text -diff
+*.enet -text
+*.epro2 binary
+*.zip binary

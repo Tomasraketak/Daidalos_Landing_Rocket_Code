@@ -1,16 +1,33 @@
-# Daidalos / Ariadna V2 — Hardware & Pinout Reference (All 4 PCBs)
+# Daidalos / Ariadna V2 — Hardware & Pinout Reference (All 5 PCBs)
 
-Complete, **netlist-verified** hardware reference for all four PCBs in the Daidalos
+Complete, **netlist-verified** hardware reference for all five PCBs in the Daidalos
 ecosystem (**fw 3.41**):
 
-1. **Ariadna V2 Flight Computer** (`Netlist_Ariadna_V2_2026-11-19.enet`) — Master + Position + Navigation
-2. **UWB Anchor / Tag PCB** (`Netlist_Anchor-PCB_2026-11-19.enet`) — identical PCB for 4× ground anchors & onboard UWB tag
+1. **Ariadna V2 Flight Computer** ([netlist 2026-12-24](../hardware/Ariadna_V2/Ariadna_V2_Netlist_2026-12-24.enet)) — Master + Position + Navigation
+2. **UWB Anchor / Tag PCB** ([netlist 2026-12-24](../hardware/UWB_Anchor/UWB_Anchor_Netlist_2026-12-24.enet)) — identical PCB for 4× ground anchors & onboard UWB tag
 3. **Ground Station PCB** (`Netlist_PCBGroundStation_2026-11-19.enet`) — populated: Pico 2W, LoRa Ra-02, OLED SSD1306, 3 buttons
 4. **Rampa PCB1 — Launch Pad Controller** (`RampaNetlist_PCB1_2026-11-19.enet`) — Pico 2, umbilical I2C slave, dual-stage pyros, load cell, LoRa
+5. **GPS Extender** ([netlist 2026-12-24](../hardware/GPS_Extender/GPS_Extender_Netlist_2026-12-24.enet)) — LK76 GPS on a cable to Ariadna `uGPS1`
+
+Manufacturing files, 3D models and renders of boards 1, 2 and 5: [`hardware/`](../hardware/README.md).
 
 **This file is the reference; the sketches are the truth.** Every pin, I²C address,
 divider ratio, and active polarity below was extracted directly from the EasyEDA Pro
-netlists and cross-checked against the firmware.
+netlists and cross-checked against the firmware. Boards 1, 2 and 5 were re-checked on
+2026-12-24 (netlist = Gerber on every connected pin); boards 3 and 4 still rest on the
+2026-11-19 netlists.
+
+> ### ⚠ Open hardware findings (2026-12-24)
+>
+> 1. **Breakwire polarity is the opposite of the firmware.** The board has `R26` 10 kΩ from GP10 to
+>    **GND** and `TRH1`/`TRH2` pin 2 = **3V3**: wire connected = HIGH, parted = LOW (~0.55 V against the
+>    internal pull-up). `Master_MCU` reads HIGH as *parted*. With a wire fitted across `TRH1`/`TRH2` the
+>    rocket will not arm, and plugging one in while ARMED reads as a launch. Leave `TRH1`/`TRH2` empty
+>    until this is settled.
+> 2. **`D6` holds the Position MCU in reset.** Anode `PRST` (Position RST), cathode GP6: GP6 LOW is
+>    "servos on", so a fitted `D6` keeps Position in reset from the end of Master start-up. **Do not fit `D6`.**
+> 3. **GPS extender silkscreen: `GND` and `3V3` at the 5-pin header are swapped** (section 5b).
+> 4. **`J2S` and `J5V`: bridge exactly one.** Both bridged shorts 2S to +5V.
 
 ---
 
@@ -27,10 +44,11 @@ boards:
     spi0_lora: {miso: GP16, cs: GP17, sck: GP18, mosi: GP19, dio0: GP20, rst: GP21, ic: "Ra-02 SX1278 433MHz"}
     spi1_flash:{miso: GP12, cs: GP13, sck: GP14, mosi: GP15, ic: "W25Q128JV 16MB"}
     io:        {rgb_sk6812: GP2, buzzer: GP3, pca_oe_low: GP6, nav_rst_low: GP7,
-                breakwire_pu: GP10, aux_s16: GP22}
+                breakwire: "GP10 (R26 10k to GND, TRHx.2=3V3: wired=HIGH! firmware expects wired=LOW, see findings)", aux_s16: GP22}
     adc:       {i_acs712_20a: "GP26 (10k/10k 2:1, 0A=1.252V)", vbat_2s: "GP27 (20k/10k 3:1)",
                 rbf: "GP28 (Q4 IRF9540NS gate network, removed=LOW)"}
-    gotchas:   ["GP6 connects to PCA9685 /OE AND via diode D6 to POS.RUN (PRST)",
+    gotchas:   ["GP6 connects to PCA9685 /OE AND via diode D6 to POS.RUN (PRST): GP6 LOW resets Position, do NOT fit D6",
+                "Servo sockets S9..S15 are PCA9685 channels 15..9 (REVERSED), S1..S8 = 1..8",
                 "Do NOT plug Rampa pogo into Master I2C1/I2C2 (shared with PCA9685); use Navigation I2CN instead"]
 
   ariadna_position: # Netlist_Ariadna_V2 | XIAO RP2350 | Position_MCU/Position_MCU.ino
@@ -55,7 +73,13 @@ boards:
     i2c1_tag:  {sda: D4, scl: D5, pullup: "10k R2/R3", conn: "I2CP/I2CP1 uSup", slave_addr: 0x2A,
                 frames: "reg 0x00=74B full (0xA7), reg 0x01=34B fast (0xA8, 0.79ms @ 400kHz)"}
     rgb:       {pin: "D3 (external SK6812 RGB1 via 200R R23, powered from 3V3 -> pwr=0xFF)"}
-    power:     "1S -> SW1 -> AP7361C-33 (3V3). Tag mode: powered via I2CP cable (no 1S, or cut jumper R)"
+    power:     "1S -> SW1 -> AP7361C-33 (3V3). Tag mode: powered via I2CP cable (no 1S, or leave solder jumper R open)"
+    jumpers:   "R and X are OPEN as manufactured: anchors need both bridged"
+
+  gps_extender: # Netlist GPS_Extender (PCB6_1) | LK76 GPS | cable to Ariadna uGPS1
+    uGPS:      {1: GND, 2: 3V3, 3: "GPS RX (from Position D11)", 4: "GPS TX (to Position D12)"}
+    GPS_hdr:   {1: "GND (square pad)", 2: "GPS RX", 3: "GPS TX", 4: "+5V (only from U2, none over uGPS)", 5: 3V3}
+    gotchas:   ["Silkscreen GND/3V3 at the header is SWAPPED: the square pad is GND", "Leave U2 (XIAO ESP32-C6) unfitted when connected to Ariadna: two TX on one line"]
 
   ground_station: # Netlist_PCBGroundStation | Pico 2 W (RP2350) | Ground_Station/Ground_Station.ino
     populated: ["Pico 2W (RP_M1)", "LoRa Ra-02 (LORA1)", "OLED SSD1306 (U3)", "Buttons BL/BC/BR"]
@@ -111,11 +135,11 @@ Pin numbers are raw `GPnn` GPIO numbers (`Master_MCU/Master_MCU.ino`).
 | GP3 | PWM | Buzzer (`BUZZER1` via `R24` 200 Ω) | `PIN_BUZZER` |
 | GP4 | UART1 TX | Navigation MCU RX (`D7`), 921600 baud | `PIN_NAV_TX` |
 | GP5 | UART1 RX | Navigation MCU TX (`D6`), 921600 baud | `PIN_NAV_RX` |
-| GP6 | digital out | PCA9685 `/OE` (`R25` 10 kΩ PU; LOW = outputs on) + diode `D6` → `PRST` | `PIN_PCA_OE` |
+| GP6 | digital out | PCA9685 `/OE` (`R25` 10 kΩ PU; LOW = outputs on) + diode `D6` → `PRST` — **do not fit `D6`**, LOW would reset the Position MCU | `PIN_PCA_OE` |
 | GP7 | digital out | RESET to Navigation MCU via diode `D7` → `NRST` | `PIN_RST_NAV` |
 | GP8 | I2C0 SDA | **PCA9685 (`0x40`) ONLY** (`R21` 10 kΩ; do NOT plug umbilical into `I2C1`/`I2C2`) | `PIN_I2C_SDA` |
 | GP9 | I2C0 SCL | same bus, `R22` 10 kΩ | `PIN_I2C_SCL` |
-| GP10 | digital in, PU | Breakwire (`TRH1`/`TRH2`, `R26` 10 kΩ) — launch detect | `PIN_BREAKWIRE` |
+| GP10 | digital in | Breakwire (`TRH1`/`TRH2` pin 1; pin 2 = 3V3; `R26` 10 kΩ **to GND**) — launch detect; **polarity conflicts with the firmware, see the findings at the top** | `PIN_BREAKWIRE` |
 | GP11 | — | free | — |
 | GP12 | SPI1 MISO | W25Q128 flash (`U32.2` DO) | `PIN_FLASH_MISO` |
 | GP13 | SPI1 CS | W25Q128 flash (`U32.1` /CS) | `PIN_FLASH_CS` |
@@ -145,7 +169,17 @@ Default channel map (editable via `srv.ch_*` parameters in flash):
 - `7`: thrust clamp (`CH_CLAMP`), `8`: aerocover latch (`CH_COVER`)
 - `9–12`: fins 1–4 (`CH_FIN_0..3`)
 - `13`: landing-leg release servo (`SV_LEGS`, `srv.ch_legs`; stow/deploy `srv.legs_stow_us` / `srv.legs_deploy_us`; fw 3.37 — was PYRO 3)
-- Power rail jumpers on PCB: `S1-4` rail (`SP`) selectable via `J2S` (2S) or `J5V` (+5V LM1085); `S5-8`, `S9-13`, `SR1_2S2` powered from `2S`.
+
+**The socket labels on the board are not all channel numbers.** `S9`–`S15` run backwards:
+
+| Socket on the board | S1–S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 | S13 | S14 | S15 | S16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PCA9685 channel (`srv.ch_*`) | 1–4 | 5 | 6 | 7 | 8 | **15** | **14** | **13** | **12** | **11** | **10** | **9** | — (GP22) |
+| Default use | free | TVC X | TVC Y | clamp | cover | free | free | legs | fin 4 | fin 3 | fin 2 | fin 1 | spare GPIO |
+
+Channel 0 is not brought out. In every socket the row nearest the `S` mark is signal, then +, then −.
+
+- Power rail jumpers on PCB: `S1-4` rail (`SP`) from `J2S` (2S) or `J5V` (+5V LM1085) — solder jumpers, open as manufactured, **bridge exactly one, never both**; `S5-8`, `S9-13`, `SR1_2S2` powered from `2S`.
 
 ---
 
@@ -220,9 +254,27 @@ Identical hardware for all 4 ground anchors (`Uwb_Anchor/Uwb_Anchor.ino`, `ANCHO
 | D8–D10 | SPI0 SCK/MISO/MOSI | DWM1000 (`UWB.20/19/18`) | `PIN_SPI_*` |
 | D11–D12 | spare | `uGPS1.3/4` | — |
 
-- **Power:** 1S LiPo (`1S+1`) → `SW1` → `U34` (`AP7361C-33`) → jumper `R` → `3V3` → jumper `X` → XIAO `3V3`. In **Tag mode**, board is powered through the `I2CP` uSup cable (do NOT fit a 1S battery unless jumper `R` is cut; unplug `I2CP` before USB flashing).
+- **Power:** 1S LiPo (`1S+1`) → `SW1` → `U34` (`AP7361C-33`) → jumper `R` → `3V3` → jumper `X` → XIAO `3V3`. `R` and `X` are solder jumpers, **open as manufactured**: bridge both on an anchor. In **Tag mode**, board is powered through the `I2CP` uSup cable (do NOT fit a 1S battery unless jumper `R` is open; unplug `I2CP` before USB flashing).
 - **Tag I²C protocol (`common/ariadna_uwb_link.h`):** boots in 74 B full frame (`0xA7`, reg `0x00`); Position MCU writes `0x01` once to switch to the **34 B fast frame** (`0xA8`, `0.79 ms` @ 400 kHz, 1 cm range, 1 dBm `rxp_dbm`, 2 ms age steps).
 - **Anchor EUIs (`startAsAnchor(..., false)` mandatory!):** `01:00..04:00:5B:D5:A9:9A:E2:9C` (short addr `0x0001..0x0004`); Tag: `AA:00:5B:D5:A9:9A:E2:9C` (`0x00AA`).
+
+---
+
+## 5b. GPS Extender (`GPS_Extender`, EasyEDA name `PCB6_1`)
+
+Carries the LK76 GPS away from the electronics; a 1:1 four-wire SH 1.0 mm cable joins `uGPS` to Ariadna `uGPS1`.
+
+| `uGPS` pin | Net | Ariadna `uGPS1` | `GPS` header pin |
+|---|---|---|---|
+| 1 | GND | 1 GND | 1 (square pad) |
+| 2 | 3V3 | 2 3V3 | 5 |
+| 3 | GPS RX | 3 Position `D11` (TX) | 2 |
+| 4 | GPS TX | 4 Position `D12` (RX) | 3 |
+| — | +5V | not on the cable | 4 (only from `U2`) |
+
+- **⚠ The silkscreen is swapped:** the text `3V3` sits at the square pad, which is **GND**, and `GND` sits at pin 5, which is **3V3**. Go by the square pad and check with a meter before connecting the GPS.
+- `U2` (XIAO ESP32-C6: TX `D6` = GPS RX, RX `D7` = GPS TX) is for stand-alone use. Leave it unfitted when the board is cabled to Ariadna, otherwise its TX and Position `D11` drive the same line.
+- The pad numbering of `U2` is mirrored against a XIAO lying face up, so it goes on face down with the USB connector in the cut-out (inferred from the pads and the cut-out — check before soldering).
 
 ---
 
