@@ -10,9 +10,13 @@ Zapojení pin po pinu je v [`Ariadna_V2/PINOUT.md`](../Ariadna_V2/PINOUT.md).
 | [Ariadna V2](Ariadna_V2) – letový počítač | 65 × 120 mm, rohy R7 | 6 | zelená / bílý / **ENIG** | `Ariadna V2` | V3 |
 | [UWB Anchor](UWB_Anchor) – kotva i tag | 37 × 50 mm, rohy R4 | 2 | černá / bílý / **HASL** | `Anchor-PCB` | V1 |
 | [GPS Extender](GPS_Extender) – LK76 na kabelu | 25 × 31 mm, rohy R2,54 | 2 | černá / bílý / **HASL** | `PCB6_1` | V2 |
+| [Rampa NADIR](Rampa_NADIR) – odpalovací rampa | 100 × 100 mm | 4 | zelená / bílý / **HASL** | `PCB1` | NADIR |
+
+Podklady rampy jsou převzaté z repozitáře [RampaCode](https://github.com/Tomasraketak/RampaCode/tree/main/hardware/production),
+kde je i její firmware. Navíc obsahují BOM a osazovací data; STEP je v zipu (rozbalený 47 MB, s licencí modelu Pico 2).
 
 V každé složce je Gerber (`.zip`, přímo pro výrobce), netlist (`.enet`), 3D model (`.step`) a `renders/`.
-Projekt pro EasyEDA Pro je jeden pro všechny desky: [`EasyEDA/`](EasyEDA). Barvu masky a povrch Gerber
+Projekt pro EasyEDA Pro je jeden pro všechny desky: [`EasyEDA/`](EasyEDA); rampa má navíc vlastní soubor ve své složce. Barvu masky a povrch Gerber
 neobsahuje, zadávají se při objednávce podle tabulky.
 
 ## ⚠ Před osazením a zapojením
@@ -35,7 +39,10 @@ Kontrola z 2026-12-24 porovnala netlist, Gerber, projekt EasyEDA a firmware.
 8. **Ariadna: RBF nemusí pyro větev úplně odpojit.** Se zasunutým RBF je na `Q4` jen Vgs ≈ −2,8 V
    (při 8,4 V), zatímco práh IRF9540N je −2 až −4 V. Změřit `ARM+` pod zátěží bez zapalovačů.
 
-Netlist a Gerber souhlasí na všech zapojených pinech všech tří desek.
+9. **Rampa: `J11` je na spodní straně chybně popsaný `PYRO 1`.** Je to vstup termistoru s trvalými 5 V přes 10 kΩ,
+   zapalovač tam nepatří. Pyro 1–3 jsou jen svorky `J5`–`J7`. Nápis přelepte.
+
+Netlist a Gerber souhlasí na všech zapojených pinech všech čtyř desek.
 
 ## Letová konfigurace Daidalosu
 
@@ -54,10 +61,11 @@ jen chybějícím modulem `UWB`, který přesahoval přes okraj desky o necelýc
 | **Ariadna V2 – plné osazení podle návrhu** | ![](Ariadna_V2/renders/Ariadna_V2_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_hero_bottom.jpg) |
 | **UWB Anchor** | ![](UWB_Anchor/renders/UWB_Anchor_hero.jpg) | ![](UWB_Anchor/renders/UWB_Anchor_hero_bottom.jpg) |
 | **GPS Extender** | ![](GPS_Extender/renders/GPS_Extender_hero.jpg) | ![](GPS_Extender/renders/GPS_Extender_hero_bottom.jpg) |
+| **Rampa NADIR** | ![](Rampa_NADIR/renders/Nadir_hero.jpg) | ![](Rampa_NADIR/renders/Nadir_bottom.jpg) |
 
 Kolmé pohledy jsou ve stejných složkách jako `*_top.jpg` a `*_bottom.jpg`. Potisk, maska, měď, vrtání a obrys
 jsou z Gerberů, součástky z modelu STEP. V renderu je vidět i to, co se osazovat nemá (v plném osazení Ariadny `UWB` a `D6`,
-na GPS extenderu `U2`, když jde kabel do Ariadny).
+na GPS extenderu `U2`, když jde kabel do Ariadny). Rendery rampy jsou z RampaCode.
 
 ## Doplněné 3D modely
 
