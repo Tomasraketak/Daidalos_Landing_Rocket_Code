@@ -112,7 +112,10 @@ static void report_send(uint32_t now)
     r.active_high = CONT_ACTIVE_HIGH;
     uint8_t frame[ARIADNA_FRAME_MAX];
     const uint16_t n = ariadna_encode(frame, ACTCON_PKT_PYRO_REPORT, &r, sizeof(r));
-    if (MASTER_PORT.availableForWrite() >= (int)n) MASTER_PORT.write(frame, n);
+    // No room check: SerialUART::availableForWrite() returns 0/1, not a byte
+    // count, so ">= n" was never true and the Master never got a report. The
+    // 30 byte frame fits the 32 byte hardware FIFO, so this does not block.
+    MASTER_PORT.write(frame, n);
 }
 
 static void link_service(uint32_t now)
