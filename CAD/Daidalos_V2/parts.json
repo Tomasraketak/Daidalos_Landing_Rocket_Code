@@ -1,0 +1,2122 @@
+[
+ {
+  "file": "Spur_Gear_12_teeth",
+  "name": "Spur Gear 12 teeth",
+  "group": "Samostatné komponenty",
+  "vol_cm3": 12.88,
+  "size_mm": [
+   61.0,
+   47.4,
+   39.8
+  ],
+  "mesh": "occ x0.6/1",
+  "triangles": 10076,
+  "open_edges": 0,
+  "stl_cm3": 12.879,
+  "ok": true
+ },
+ {
+  "file": "T25_Horn",
+  "name": "T25 Horn",
+  "group": "Samostatné komponenty",
+  "vol_cm3": 0.189,
+  "size_mm": [
+   4.5,
+   9.0,
+   9.0
+  ],
+  "mesh": "occ",
+  "triangles": 488,
+  "open_edges": 0,
+  "stl_cm3": 0.187,
+  "ok": true
+ },
+ {
+  "file": "pruzina_stlacena",
+  "name": "pružina stlačená",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.727,
+  "size_mm": [
+   14.5,
+   35.0,
+   14.5
+  ],
+  "mesh": "occ",
+  "triangles": 27238,
+  "open_edges": 0,
+  "stl_cm3": 1.692,
+  "ok": true
+ },
+ {
+  "file": "spring_damper",
+  "name": "spring damper",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.169,
+  "size_mm": [
+   9.9,
+   15.5,
+   9.9
+  ],
+  "mesh": "occ",
+  "triangles": 788,
+  "open_edges": 0,
+  "stl_cm3": 1.163,
+  "ok": true
+ },
+ {
+  "file": "pouzdro_pruziny",
+  "name": "pouzdro pružiny",
+  "group": "Landing legs v25",
+  "vol_cm3": 23.439,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ],
+  "mesh": "occ",
+  "triangles": 646,
+  "open_edges": 0,
+  "stl_cm3": 23.452,
+  "ok": true
+ },
+ {
+  "file": "pist",
+  "name": "píst",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.264,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ],
+  "mesh": "occ",
+  "triangles": 1724,
+  "open_edges": 0,
+  "stl_cm3": 11.289,
+  "ok": true
+ },
+ {
+  "file": "carbon_rod1",
+  "name": "carbon rod1",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.613,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 11.554,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod",
+  "name": "držič secondary rod",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_2",
+  "name": "držič secondary rod 2",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_1",
+  "name": "uhlikova tyčka secondary 1",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.451,
+  "size_mm": [
+   45.0,
+   403.7,
+   11.0
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 11.393,
+  "ok": true
+ },
+ {
+  "file": "Noha_konec",
+  "name": "Noha konec",
+  "group": "Landing legs v25",
+  "vol_cm3": 18.807,
+  "size_mm": [
+   38.0,
+   59.3,
+   37.9
+  ],
+  "mesh": "gmsh",
+  "triangles": 18158,
+  "open_edges": 0,
+  "stl_cm3": 18.669,
+  "deviation_mm": 0.035,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_2",
+  "name": "uhlikova tyčka secondary 2",
+  "group": "Landing legs v25",
+  "vol_cm3": 10.433,
+  "size_mm": [
+   10.8,
+   367.9,
+   40.8
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 10.38,
+  "ok": true
+ },
+ {
+  "file": "spacer_bocnice",
+  "name": "spacer bocnice",
+  "group": "Landing legs v25",
+  "vol_cm3": 0.069,
+  "size_mm": [
+   5.4,
+   3.0,
+   5.4
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 0.068,
+  "ok": true
+ },
+ {
+  "file": "pouzdro_pruziny_1",
+  "name": "pouzdro pružiny (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 23.439,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ],
+  "mesh": "occ",
+  "triangles": 646,
+  "open_edges": 0,
+  "stl_cm3": 23.452,
+  "ok": true
+ },
+ {
+  "file": "pouzdro_pruziny_2",
+  "name": "pouzdro pružiny (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 23.439,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ],
+  "mesh": "occ",
+  "triangles": 646,
+  "open_edges": 0,
+  "stl_cm3": 23.452,
+  "ok": true
+ },
+ {
+  "file": "pouzdro_pruziny_3",
+  "name": "pouzdro pružiny (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 23.439,
+  "size_mm": [
+   33.9,
+   118.0,
+   33.9
+  ],
+  "mesh": "occ",
+  "triangles": 646,
+  "open_edges": 0,
+  "stl_cm3": 23.452,
+  "ok": true
+ },
+ {
+  "file": "carbon_rod1_1",
+  "name": "carbon rod1 (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.613,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 11.554,
+  "ok": true
+ },
+ {
+  "file": "carbon_rod1_2",
+  "name": "carbon rod1 (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.613,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 11.554,
+  "ok": true
+ },
+ {
+  "file": "carbon_rod1_3",
+  "name": "carbon rod1 (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.613,
+  "size_mm": [
+   10.2,
+   375.0,
+   10.2
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 11.554,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_1",
+  "name": "držič secondary rod (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_2_2",
+  "name": "držič secondary rod (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_3",
+  "name": "držič secondary rod (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_2_1",
+  "name": "držič secondary rod 2 (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_2_2_2",
+  "name": "držič secondary rod 2 (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.8,
+   35.3,
+   14.1
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "drzic_secondary_rod_2_3",
+  "name": "držič secondary rod 2 (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 1.944,
+  "size_mm": [
+   14.1,
+   35.3,
+   14.8
+  ],
+  "mesh": "occ",
+  "triangles": 764,
+  "open_edges": 0,
+  "stl_cm3": 1.937,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_1_1",
+  "name": "uhlikova tyčka secondary 1 (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.451,
+  "size_mm": [
+   11.0,
+   403.7,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 11.393,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_1_2",
+  "name": "uhlikova tyčka secondary 1 (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.451,
+  "size_mm": [
+   45.0,
+   403.7,
+   11.0
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 11.393,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_1_3",
+  "name": "uhlikova tyčka secondary 1 (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.451,
+  "size_mm": [
+   11.0,
+   403.7,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 11.393,
+  "ok": true
+ },
+ {
+  "file": "Noha_konec_1",
+  "name": "Noha konec (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 18.807,
+  "size_mm": [
+   37.9,
+   59.3,
+   38.0
+  ],
+  "mesh": "gmsh",
+  "triangles": 18122,
+  "open_edges": 0,
+  "stl_cm3": 18.669,
+  "deviation_mm": 0.035,
+  "ok": true
+ },
+ {
+  "file": "Noha_konec_2",
+  "name": "Noha konec (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 18.807,
+  "size_mm": [
+   38.0,
+   59.3,
+   37.9
+  ],
+  "mesh": "gmsh",
+  "triangles": 18116,
+  "open_edges": 0,
+  "stl_cm3": 18.669,
+  "deviation_mm": 0.038,
+  "ok": true
+ },
+ {
+  "file": "Noha_konec_3",
+  "name": "Noha konec (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 18.807,
+  "size_mm": [
+   37.9,
+   59.3,
+   38.0
+  ],
+  "mesh": "gmsh",
+  "triangles": 18150,
+  "open_edges": 0,
+  "stl_cm3": 18.669,
+  "deviation_mm": 0.039,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_2_1",
+  "name": "uhlikova tyčka secondary 2 (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 10.433,
+  "size_mm": [
+   40.8,
+   367.9,
+   10.8
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 10.38,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_2_2",
+  "name": "uhlikova tyčka secondary 2 (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 10.433,
+  "size_mm": [
+   10.8,
+   367.9,
+   40.8
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 10.38,
+  "ok": true
+ },
+ {
+  "file": "uhlikova_tycka_secondary_2_3",
+  "name": "uhlikova tyčka secondary 2 (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 10.433,
+  "size_mm": [
+   40.8,
+   367.9,
+   10.8
+  ],
+  "mesh": "occ",
+  "triangles": 140,
+  "open_edges": 0,
+  "stl_cm3": 10.38,
+  "ok": true
+ },
+ {
+  "file": "pist_1",
+  "name": "píst (1)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.264,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ],
+  "mesh": "occ",
+  "triangles": 1724,
+  "open_edges": 0,
+  "stl_cm3": 11.289,
+  "ok": true
+ },
+ {
+  "file": "pist_2",
+  "name": "píst (2)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.264,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ],
+  "mesh": "occ",
+  "triangles": 1724,
+  "open_edges": 0,
+  "stl_cm3": 11.289,
+  "ok": true
+ },
+ {
+  "file": "pist_3",
+  "name": "píst (3)",
+  "group": "Landing legs v25",
+  "vol_cm3": 11.264,
+  "size_mm": [
+   20.8,
+   92.0,
+   20.8
+  ],
+  "mesh": "occ",
+  "triangles": 1724,
+  "open_edges": 0,
+  "stl_cm3": 11.289,
+  "ok": true
+ },
+ {
+  "file": "3D_Anchor_PCB_2026_11_12",
+  "name": "3D_Anchor-PCB_2026-11-12",
+  "group": "Samostatné komponenty",
+  "vol_cm3": 4.92,
+  "size_mm": [
+   16.7,
+   60.1,
+   37.0
+  ],
+  "mesh": "occ",
+  "triangles": 88096,
+  "open_edges": 0,
+  "stl_cm3": 4.917,
+  "ok": true
+ },
+ {
+  "file": "trubka_45mm",
+  "name": "trubka 45mm",
+  "group": "Hlavní sestava",
+  "vol_cm3": 64.541,
+  "size_mm": [
+   45.0,
+   240.0,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 3068,
+  "open_edges": 0,
+  "stl_cm3": 64.492,
+  "ok": true
+ },
+ {
+  "file": "zatka_45mm",
+  "name": "zatka 45mm",
+  "group": "Hlavní sestava",
+  "vol_cm3": 18.948,
+  "size_mm": [
+   45.0,
+   21.7,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 51828,
+  "open_edges": 0,
+  "stl_cm3": 18.928,
+  "ok": true
+ },
+ {
+  "file": "tryska_45mm",
+  "name": "tryska 45mm",
+  "group": "Hlavní sestava",
+  "vol_cm3": 16.022,
+  "size_mm": [
+   40.9,
+   28.9,
+   40.9
+  ],
+  "mesh": "gmsh",
+  "triangles": 17858,
+  "open_edges": 0,
+  "stl_cm3": 16.034,
+  "deviation_mm": 0.042,
+  "ok": true
+ },
+ {
+  "file": "inner_tube",
+  "name": "inner tube",
+  "group": "Hlavní sestava",
+  "vol_cm3": 51.032,
+  "size_mm": [
+   49.2,
+   138.0,
+   61.6
+  ],
+  "mesh": "occ",
+  "triangles": 4690,
+  "open_edges": 0,
+  "stl_cm3": 51.057,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisko_X_1",
+  "name": "kuličkové ložisko X 1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.96,
+  "size_mm": [
+   16.2,
+   16.2,
+   5.1
+  ],
+  "mesh": "occ",
+  "triangles": 380,
+  "open_edges": 0,
+  "stl_cm3": 0.956,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisko_X_2",
+  "name": "kuličkové ložisko X 2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.96,
+  "size_mm": [
+   16.2,
+   16.2,
+   5.1
+  ],
+  "mesh": "occ",
+  "triangles": 380,
+  "open_edges": 0,
+  "stl_cm3": 0.956,
+  "ok": true
+ },
+ {
+  "file": "drzic_loziska_X1",
+  "name": "držič ložiska X1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.264,
+  "size_mm": [
+   24.4,
+   10.0,
+   6.3
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 0.264,
+  "ok": true
+ },
+ {
+  "file": "drzic_loziska_X2",
+  "name": "držič ložiska X2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.264,
+  "size_mm": [
+   24.4,
+   10.0,
+   6.3
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 0.264,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisky_Y1",
+  "name": "kuličkove ložisky Y1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.956,
+  "size_mm": [
+   5.2,
+   16.2,
+   16.2
+  ],
+  "mesh": "occ",
+  "triangles": 304,
+  "open_edges": 0,
+  "stl_cm3": 0.952,
+  "ok": true
+ },
+ {
+  "file": "pin_Y1",
+  "name": "pin Y1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.525,
+  "size_mm": [
+   20.0,
+   10.0,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 284,
+  "open_edges": 0,
+  "stl_cm3": 0.522,
+  "ok": true
+ },
+ {
+  "file": "pin_X1",
+  "name": "pin X1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.391,
+  "size_mm": [
+   10.0,
+   10.0,
+   14.0
+  ],
+  "mesh": "occ",
+  "triangles": 429,
+  "open_edges": 0,
+  "stl_cm3": 0.389,
+  "ok": true
+ },
+ {
+  "file": "osa_Y",
+  "name": "osa Y",
+  "group": "Hlavní sestava",
+  "vol_cm3": 64.761,
+  "size_mm": [
+   70.7,
+   187.3,
+   74.9
+  ],
+  "mesh": "occ",
+  "triangles": 4642,
+  "open_edges": 0,
+  "stl_cm3": 64.753,
+  "ok": true
+ },
+ {
+  "file": "drzic_loziska_Y1",
+  "name": "držič ložiska Y1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.287,
+  "size_mm": [
+   4.1,
+   9.8,
+   26.0
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 0.287,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisky_Y2",
+  "name": "kuličkove ložisky Y2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.874,
+  "size_mm": [
+   5.2,
+   15.8,
+   15.8
+  ],
+  "mesh": "occ",
+  "triangles": 304,
+  "open_edges": 0,
+  "stl_cm3": 0.87,
+  "ok": true
+ },
+ {
+  "file": "pin_Y2",
+  "name": "pin Y2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.525,
+  "size_mm": [
+   20.0,
+   10.0,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 284,
+  "open_edges": 0,
+  "stl_cm3": 0.522,
+  "ok": true
+ },
+ {
+  "file": "drzic_loziska_Y2",
+  "name": "držič ložiska Y2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.287,
+  "size_mm": [
+   4.1,
+   9.8,
+   26.0
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 0.287,
+  "ok": true
+ },
+ {
+  "file": "Servo_SH17_Throtlle",
+  "name": "Servo SH17 Throtlle",
+  "group": "Hlavní sestava",
+  "vol_cm3": 11.138,
+  "size_mm": [
+   33.0,
+   40.4,
+   13.2
+  ],
+  "mesh": "occ",
+  "triangles": 584,
+  "open_edges": 0,
+  "stl_cm3": 11.138,
+  "ok": true
+ },
+ {
+  "file": "AX_konektor",
+  "name": "AX konektor",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.978,
+  "size_mm": [
+   26.5,
+   12.5,
+   7.0
+  ],
+  "mesh": "occ",
+  "triangles": 1200,
+  "open_edges": 0,
+  "stl_cm3": 0.976,
+  "ok": true
+ },
+ {
+  "file": "servo_paka_X",
+  "name": "servo paka X",
+  "group": "Hlavní sestava",
+  "vol_cm3": 3.195,
+  "size_mm": [
+   12.5,
+   62.8,
+   10.4
+  ],
+  "mesh": "occ",
+  "triangles": 816,
+  "open_edges": 0,
+  "stl_cm3": 3.192,
+  "ok": true
+ },
+ {
+  "file": "Horni_trup_P1",
+  "name": "Horní trup P1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 221.885,
+  "size_mm": [
+   135.3,
+   205.8,
+   135.3
+  ],
+  "mesh": "gmsh",
+  "triangles": 232446,
+  "open_edges": 0,
+  "stl_cm3": 221.481,
+  "deviation_mm": 0.024,
+  "ok": true
+ },
+ {
+  "file": "GD_servo",
+  "name": "GD servo",
+  "group": "Hlavní sestava",
+  "vol_cm3": 34.055,
+  "size_mm": [
+   44.4,
+   56.3,
+   20.2
+  ],
+  "mesh": "occ",
+  "triangles": 796,
+  "open_edges": 0,
+  "stl_cm3": 34.056,
+  "ok": true
+ },
+ {
+  "file": "Servo_SH17_X",
+  "name": "Servo SH17 X",
+  "group": "Hlavní sestava",
+  "vol_cm3": 11.188,
+  "size_mm": [
+   40.4,
+   15.6,
+   33.7
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 11.188,
+  "ok": true
+ },
+ {
+  "file": "AY_konektor",
+  "name": "AY konektor",
+  "group": "Hlavní sestava",
+  "vol_cm3": 2.279,
+  "size_mm": [
+   19.5,
+   12.0,
+   46.9
+  ],
+  "mesh": "occ",
+  "triangles": 918,
+  "open_edges": 0,
+  "stl_cm3": 2.279,
+  "ok": true
+ },
+ {
+  "file": "Servo_paka_Y",
+  "name": "Servo paka Y",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.506,
+  "size_mm": [
+   11.0,
+   27.1,
+   12.0
+  ],
+  "mesh": "occ",
+  "triangles": 950,
+  "open_edges": 0,
+  "stl_cm3": 1.502,
+  "ok": true
+ },
+ {
+  "file": "baterka_2S_2200mAh",
+  "name": "baterka 2S 2200mAh",
+  "group": "Hlavní sestava",
+  "vol_cm3": 63.715,
+  "size_mm": [
+   17.1,
+   108.0,
+   34.5
+  ],
+  "mesh": "occ",
+  "triangles": 12,
+  "open_edges": 0,
+  "stl_cm3": 63.715,
+  "ok": true
+ },
+ {
+  "file": "tryska_45mm_landing",
+  "name": "tryska 45mm landing",
+  "group": "Hlavní sestava",
+  "vol_cm3": 16.022,
+  "size_mm": [
+   40.9,
+   28.9,
+   40.9
+  ],
+  "mesh": "gmsh",
+  "triangles": 17862,
+  "open_edges": 0,
+  "stl_cm3": 16.034,
+  "deviation_mm": 0.042,
+  "ok": true
+ },
+ {
+  "file": "trubka_45mm_landing",
+  "name": "trubka 45mm landing",
+  "group": "Hlavní sestava",
+  "vol_cm3": 64.541,
+  "size_mm": [
+   45.0,
+   240.0,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 3068,
+  "open_edges": 0,
+  "stl_cm3": 64.492,
+  "ok": true
+ },
+ {
+  "file": "zatka_45mm_landing",
+  "name": "zatka 45mm landing",
+  "group": "Hlavní sestava",
+  "vol_cm3": 18.948,
+  "size_mm": [
+   45.0,
+   21.7,
+   45.0
+  ],
+  "mesh": "occ",
+  "triangles": 51834,
+  "open_edges": 0,
+  "stl_cm3": 18.928,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1",
+  "name": "kulickove ložisko Kridelko1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.883,
+  "size_mm": [
+   6.0,
+   22.4,
+   22.4
+  ],
+  "mesh": "occ",
+  "triangles": 332,
+  "open_edges": 0,
+  "stl_cm3": 1.878,
+  "ok": true
+ },
+ {
+  "file": "kridelko",
+  "name": "kridelko",
+  "group": "Hlavní sestava",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   86.0,
+   119.8,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 970,
+  "open_edges": 0,
+  "stl_cm3": 33.709,
+  "ok": true
+ },
+ {
+  "file": "kridelka_trup",
+  "name": "kridelka trup",
+  "group": "Hlavní sestava",
+  "vol_cm3": 149.596,
+  "size_mm": [
+   102.4,
+   205.0,
+   102.4
+  ],
+  "mesh": "occ+weld",
+  "triangles": 106754,
+  "open_edges": 0,
+  "stl_cm3": 149.205,
+  "ok": true
+ },
+ {
+  "file": "kridelka_trup_2",
+  "name": "kridelka trup",
+  "group": "Hlavní sestava",
+  "vol_cm3": 2.978,
+  "size_mm": [
+   49.4,
+   10.0,
+   49.4
+  ],
+  "mesh": "occ",
+  "triangles": 556,
+  "open_edges": 0,
+  "stl_cm3": 2.978,
+  "ok": true
+ },
+ {
+  "file": "kridelka_trup_3",
+  "name": "kridelka trup",
+  "group": "Hlavní sestava",
+  "vol_cm3": 2.978,
+  "size_mm": [
+   49.4,
+   10.0,
+   49.4
+  ],
+  "mesh": "occ",
+  "triangles": 556,
+  "open_edges": 0,
+  "stl_cm3": 2.978,
+  "ok": true
+ },
+ {
+  "file": "Servo_SH17_Y",
+  "name": "Servo SH17 Y",
+  "group": "Hlavní sestava",
+  "vol_cm3": 11.138,
+  "size_mm": [
+   33.0,
+   40.4,
+   13.2
+  ],
+  "mesh": "occ",
+  "triangles": 584,
+  "open_edges": 0,
+  "stl_cm3": 11.138,
+  "ok": true
+ },
+ {
+  "file": "pripojeni_throttle",
+  "name": "pripojeni throttle",
+  "group": "Hlavní sestava",
+  "vol_cm3": 2.164,
+  "size_mm": [
+   30.3,
+   51.7,
+   57.1
+  ],
+  "mesh": "occ",
+  "triangles": 2526,
+  "open_edges": 0,
+  "stl_cm3": 2.163,
+  "ok": true
+ },
+ {
+  "file": "paka_throttle",
+  "name": "paka throttle",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.365,
+  "size_mm": [
+   3.4,
+   14.0,
+   23.2
+  ],
+  "mesh": "occ",
+  "triangles": 668,
+  "open_edges": 0,
+  "stl_cm3": 0.364,
+  "ok": true
+ },
+ {
+  "file": "servo_throtle_paka",
+  "name": "servo throtle paka",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.792,
+  "size_mm": [
+   9.1,
+   21.2,
+   10.4
+  ],
+  "mesh": "occ",
+  "triangles": 792,
+  "open_edges": 0,
+  "stl_cm3": 0.789,
+  "ok": true
+ },
+ {
+  "file": "pripojeni_throttle_2",
+  "name": "pripojeni throttle 2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.039,
+  "size_mm": [
+   22.0,
+   16.1,
+   46.1
+  ],
+  "mesh": "occ x0.8/0.85",
+  "triangles": 4048,
+  "open_edges": 0,
+  "stl_cm3": 1.037,
+  "ok": true
+ },
+ {
+  "file": "horni_spicka",
+  "name": "horni spicka",
+  "group": "Hlavní sestava",
+  "vol_cm3": 83.358,
+  "size_mm": [
+   101.8,
+   191.2,
+   95.7
+  ],
+  "mesh": "gmsh",
+  "triangles": 28326,
+  "open_edges": 0,
+  "stl_cm3": 83.085,
+  "deviation_mm": 0.031,
+  "ok": true
+ },
+ {
+  "file": "Areokryt_servo",
+  "name": "Areokryt servo",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.213,
+  "size_mm": [
+   24.2,
+   33.2,
+   22.0
+  ],
+  "mesh": "occ",
+  "triangles": 372,
+  "open_edges": 0,
+  "stl_cm3": 5.213,
+  "ok": true
+ },
+ {
+  "file": "horni_spicka_dvere",
+  "name": "horni spicka dveře",
+  "group": "Hlavní sestava",
+  "vol_cm3": 11.598,
+  "size_mm": [
+   66.0,
+   74.0,
+   17.9
+  ],
+  "mesh": "occ",
+  "triangles": 4040,
+  "open_edges": 0,
+  "stl_cm3": 11.59,
+  "ok": true
+ },
+ {
+  "file": "areokryt_servo_packa",
+  "name": "areokryt servo pačka",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.246,
+  "size_mm": [
+   9.4,
+   17.2,
+   9.2
+  ],
+  "mesh": "occ",
+  "triangles": 418,
+  "open_edges": 0,
+  "stl_cm3": 0.245,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo",
+  "name": "kridelko 1 servo",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.213,
+  "size_mm": [
+   23.9,
+   33.2,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 372,
+  "open_edges": 0,
+  "stl_cm3": 5.213,
+  "ok": true
+ },
+ {
+  "file": "paka_u_kridelka_1",
+  "name": "paka u kridelka 1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.166,
+  "size_mm": [
+   4.5,
+   12.0,
+   33.0
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 1.165,
+  "ok": true
+ },
+ {
+  "file": "kridelka_1_spojovnik",
+  "name": "kridelka 1 spojovnik",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   10.0,
+   39.8,
+   8.0
+  ],
+  "mesh": "occ",
+  "triangles": 440,
+  "open_edges": 0,
+  "stl_cm3": 1.519,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_paka",
+  "name": "kridelko 1 servo paka",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.637,
+  "size_mm": [
+   9.5,
+   9.0,
+   20.6
+  ],
+  "mesh": "occ",
+  "triangles": 1150,
+  "open_edges": 0,
+  "stl_cm3": 0.636,
+  "ok": true
+ },
+ {
+  "file": "Body175",
+  "name": "Body175",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.494,
+  "size_mm": [
+   21.1,
+   35.6,
+   18.6
+  ],
+  "mesh": "occ",
+  "triangles": 776,
+  "open_edges": 0,
+  "stl_cm3": 5.494,
+  "ok": true
+ },
+ {
+  "file": "kuliskove_lozisko_thrust_model",
+  "name": "kuliskove lozisko thrust model",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.108,
+  "size_mm": [
+   5.0,
+   6.0,
+   6.0
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 0.108,
+  "ok": true
+ },
+ {
+  "file": "Male_kulickoeve_lozisko",
+  "name": "Male kulickoeve lozisko",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.067,
+  "size_mm": [
+   3.0,
+   6.0,
+   6.0
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 0.067,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1_1",
+  "name": "kulickove ložisko Kridelko1 (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.883,
+  "size_mm": [
+   22.4,
+   22.4,
+   6.0
+  ],
+  "mesh": "occ",
+  "triangles": 332,
+  "open_edges": 0,
+  "stl_cm3": 1.878,
+  "ok": true
+ },
+ {
+  "file": "kulickove_lozisko_Kridelko1_3",
+  "name": "kulickove ložisko Kridelko1 (3)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.883,
+  "size_mm": [
+   22.4,
+   22.4,
+   6.0
+  ],
+  "mesh": "occ",
+  "triangles": 332,
+  "open_edges": 0,
+  "stl_cm3": 1.878,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1",
+  "name": "kridelko (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   10.0,
+   119.8,
+   86.0
+  ],
+  "mesh": "occ",
+  "triangles": 970,
+  "open_edges": 0,
+  "stl_cm3": 33.709,
+  "ok": true
+ },
+ {
+  "file": "kridelko_2",
+  "name": "kridelko (2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   86.0,
+   119.8,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 968,
+  "open_edges": 0,
+  "stl_cm3": 33.709,
+  "ok": true
+ },
+ {
+  "file": "kridelko_3",
+  "name": "kridelko (3)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 33.72,
+  "size_mm": [
+   10.0,
+   119.8,
+   86.0
+  ],
+  "mesh": "occ",
+  "triangles": 970,
+  "open_edges": 0,
+  "stl_cm3": 33.709,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_1",
+  "name": "kridelko 1 servo (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.213,
+  "size_mm": [
+   10.0,
+   33.2,
+   23.9
+  ],
+  "mesh": "occ",
+  "triangles": 372,
+  "open_edges": 0,
+  "stl_cm3": 5.213,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_2",
+  "name": "kridelko 1 servo (2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.213,
+  "size_mm": [
+   23.9,
+   33.2,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 372,
+  "open_edges": 0,
+  "stl_cm3": 5.213,
+  "ok": true
+ },
+ {
+  "file": "landig_legs_servo",
+  "name": "landig legs servo",
+  "group": "Hlavní sestava",
+  "vol_cm3": 5.213,
+  "size_mm": [
+   33.2,
+   23.9,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 552,
+  "open_edges": 0,
+  "stl_cm3": 5.213,
+  "ok": true
+ },
+ {
+  "file": "paka_u_kridelka_1_1",
+  "name": "paka u kridelka 1 (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.166,
+  "size_mm": [
+   33.0,
+   12.0,
+   4.5
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 1.165,
+  "ok": true
+ },
+ {
+  "file": "paka_u_kridelka_1_2",
+  "name": "paka u kridelka 1 (2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.166,
+  "size_mm": [
+   4.5,
+   12.0,
+   33.0
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 1.165,
+  "ok": true
+ },
+ {
+  "file": "paka_u_kridelka_1_3",
+  "name": "paka u kridelka 1 (3)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.166,
+  "size_mm": [
+   33.0,
+   12.0,
+   4.5
+  ],
+  "mesh": "occ",
+  "triangles": 320,
+  "open_edges": 0,
+  "stl_cm3": 1.165,
+  "ok": true
+ },
+ {
+  "file": "kridelka_1_spojovnik_1",
+  "name": "kridelka 1 spojovnik (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   8.0,
+   39.8,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 440,
+  "open_edges": 0,
+  "stl_cm3": 1.519,
+  "ok": true
+ },
+ {
+  "file": "kridelka_1_spojovnik_2",
+  "name": "kridelka 1 spojovnik (2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   10.0,
+   39.8,
+   8.0
+  ],
+  "mesh": "occ",
+  "triangles": 440,
+  "open_edges": 0,
+  "stl_cm3": 1.519,
+  "ok": true
+ },
+ {
+  "file": "kridelka_1_spojovnik_3",
+  "name": "kridelka 1 spojovnik (3)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 1.52,
+  "size_mm": [
+   8.0,
+   39.8,
+   10.0
+  ],
+  "mesh": "occ",
+  "triangles": 440,
+  "open_edges": 0,
+  "stl_cm3": 1.519,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_paka_1",
+  "name": "kridelko 1 servo paka (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.637,
+  "size_mm": [
+   20.6,
+   9.0,
+   9.5
+  ],
+  "mesh": "occ",
+  "triangles": 1150,
+  "open_edges": 0,
+  "stl_cm3": 0.636,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_paka_2",
+  "name": "kridelko 1 servo paka (2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.637,
+  "size_mm": [
+   9.5,
+   9.0,
+   20.6
+  ],
+  "mesh": "occ",
+  "triangles": 1150,
+  "open_edges": 0,
+  "stl_cm3": 0.636,
+  "ok": true
+ },
+ {
+  "file": "kridelko_1_servo_paka_3",
+  "name": "kridelko 1 servo paka (3)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.637,
+  "size_mm": [
+   20.6,
+   9.0,
+   9.5
+  ],
+  "mesh": "occ",
+  "triangles": 1150,
+  "open_edges": 0,
+  "stl_cm3": 0.636,
+  "ok": true
+ },
+ {
+  "file": "dolni_spicka",
+  "name": "dolni spicka",
+  "group": "Hlavní sestava",
+  "vol_cm3": 42.34,
+  "size_mm": [
+   102.0,
+   35.0,
+   102.0
+  ],
+  "mesh": "occ",
+  "triangles": 5028,
+  "open_edges": 0,
+  "stl_cm3": 42.294,
+  "ok": true
+ },
+ {
+  "file": "pojistka_na_Ay",
+  "name": "pojistka na Ay",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.058,
+  "size_mm": [
+   5.5,
+   10.5,
+   2.5
+  ],
+  "mesh": "occ",
+  "triangles": 36,
+  "open_edges": 0,
+  "stl_cm3": 0.058,
+  "ok": true
+ },
+ {
+  "file": "Trup_P3_prazdny_s_UWB",
+  "name": "Trup P3- prazdný s UWB",
+  "group": "Hlavní sestava",
+  "vol_cm3": 165.92,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ],
+  "mesh": "occ",
+  "triangles": 160960,
+  "open_edges": 0,
+  "stl_cm3": 165.551,
+  "ok": true
+ },
+ {
+  "file": "Body1",
+  "name": "Body1",
+  "group": "Hlavní sestava",
+  "vol_cm3": 29.069,
+  "size_mm": [
+   22.2,
+   129.7,
+   65.4
+  ],
+  "mesh": "occ+weld",
+  "triangles": 124016,
+  "open_edges": 0,
+  "stl_cm3": 29.06,
+  "ok": true
+ },
+ {
+  "file": "Body13",
+  "name": "Body13",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body14",
+  "name": "Body14",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body15",
+  "name": "Body15",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body16",
+  "name": "Body16",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body17",
+  "name": "Body17",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body18",
+  "name": "Body18",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body19",
+  "name": "Body19",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body20",
+  "name": "Body20",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body21",
+  "name": "Body21",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Body22",
+  "name": "Body22",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.059,
+  "size_mm": [
+   4.4,
+   5.0,
+   9.8
+  ],
+  "mesh": "occ",
+  "triangles": 192,
+  "open_edges": 0,
+  "stl_cm3": 0.059,
+  "ok": true
+ },
+ {
+  "file": "Mikro_USB_dvere",
+  "name": "Mikro USB dveře",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.118,
+  "size_mm": [
+   6.0,
+   12.5,
+   1.8
+  ],
+  "mesh": "occ",
+  "triangles": 160,
+  "open_edges": 0,
+  "stl_cm3": 0.118,
+  "ok": true
+ },
+ {
+  "file": "Trup_P2_el_bay_Ariadna_V2_4_1",
+  "name": "Trup P2- el bay Ariadna V2 (4) (1)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 168.816,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ],
+  "mesh": "occ x0.8/0.85",
+  "triangles": 191288,
+  "open_edges": 0,
+  "stl_cm3": 168.546,
+  "ok": true
+ },
+ {
+  "file": "USB_C_Dvere",
+  "name": "USB C Dveře",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.142,
+  "size_mm": [
+   7.0,
+   12.5,
+   5.1
+  ],
+  "mesh": "occ",
+  "triangles": 530,
+  "open_edges": 0,
+  "stl_cm3": 0.142,
+  "ok": true
+ },
+ {
+  "file": "USB_C_dvere_2",
+  "name": "USB C dveře 2",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.123,
+  "size_mm": [
+   7.0,
+   12.5,
+   1.8
+  ],
+  "mesh": "occ",
+  "triangles": 212,
+  "open_edges": 0,
+  "stl_cm3": 0.123,
+  "ok": true
+ },
+ {
+  "file": "Ariadna_Dvere",
+  "name": "Ariadna Dveře",
+  "group": "Hlavní sestava",
+  "vol_cm3": 19.49,
+  "size_mm": [
+   20.0,
+   140.1,
+   67.7
+  ],
+  "mesh": "occ",
+  "triangles": 32838,
+  "open_edges": 0,
+  "stl_cm3": 19.487,
+  "ok": true
+ },
+ {
+  "file": "Trup_P4_upevneni_motoru",
+  "name": "Trup P4- upevnění motoru",
+  "group": "Hlavní sestava",
+  "vol_cm3": 229.061,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ],
+  "mesh": "occ",
+  "triangles": 159468,
+  "open_edges": 0,
+  "stl_cm3": 228.649,
+  "ok": true
+ },
+ {
+  "file": "motor_areocover",
+  "name": "motor areocover",
+  "group": "Hlavní sestava",
+  "vol_cm3": 104.287,
+  "size_mm": [
+   102.4,
+   30.6,
+   102.4
+  ],
+  "mesh": "occ",
+  "triangles": 2826,
+  "open_edges": 0,
+  "stl_cm3": 104.217,
+  "ok": true
+ },
+ {
+  "file": "adon_na_sroub",
+  "name": "adon na šroub",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.035,
+  "size_mm": [
+   3.4,
+   4.9,
+   4.9
+  ],
+  "mesh": "occ",
+  "triangles": 288,
+  "open_edges": 0,
+  "stl_cm3": 0.035,
+  "ok": true
+ },
+ {
+  "file": "Trup_P3_prazdny_2",
+  "name": "Trup P3- prazdný 2)",
+  "group": "Hlavní sestava",
+  "vol_cm3": 149.581,
+  "size_mm": [
+   102.4,
+   197.5,
+   102.4
+  ],
+  "mesh": "occ",
+  "triangles": 162874,
+  "open_edges": 0,
+  "stl_cm3": 149.217,
+  "ok": true
+ },
+ {
+  "file": "RBF_kryt",
+  "name": "RBF kryt",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.43,
+  "size_mm": [
+   12.0,
+   7.5,
+   14.0
+  ],
+  "mesh": "occ",
+  "triangles": 580,
+  "open_edges": 0,
+  "stl_cm3": 0.43,
+  "ok": true
+ },
+ {
+  "file": "RBF_pin",
+  "name": "RBF pin",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.59,
+  "size_mm": [
+   10.8,
+   2.9,
+   46.9
+  ],
+  "mesh": "occ",
+  "triangles": 332,
+  "open_edges": 0,
+  "stl_cm3": 0.589,
+  "ok": true
+ },
+ {
+  "file": "tocidlo_landing_legs_deploy",
+  "name": "tocidlo landing legs deploy",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.377,
+  "size_mm": [
+   12.0,
+   8.7,
+   14.0
+  ],
+  "mesh": "occ+weld",
+  "triangles": 1202,
+  "open_edges": 0,
+  "stl_cm3": 0.375,
+  "ok": true
+ },
+ {
+  "file": "pin_labdung_legs_deploy",
+  "name": "pin labdung legs deploy",
+  "group": "Hlavní sestava",
+  "vol_cm3": 0.807,
+  "size_mm": [
+   30.4,
+   5.0,
+   14.4
+  ],
+  "mesh": "occ",
+  "triangles": 304,
+  "open_edges": 0,
+  "stl_cm3": 0.806,
+  "ok": true
+ },
+ {
+  "file": "lever_odjistovac",
+  "name": "lever odjistovac",
+  "group": "Hlavní sestava",
+  "vol_cm3": 4.831,
+  "size_mm": [
+   35.0,
+   16.3,
+   73.5
+  ],
+  "mesh": "occ",
+  "triangles": 272,
+  "open_edges": 0,
+  "stl_cm3": 4.83,
+  "ok": true
+ }
+]
