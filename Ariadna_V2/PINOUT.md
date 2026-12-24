@@ -6,16 +6,16 @@ ecosystem (**fw 3.41**):
 1. **Ariadna V2 Flight Computer** ([netlist 2026-12-24](../hardware/Ariadna_V2/Ariadna_V2_Netlist_2026-12-24.enet)) — Master + Position + Navigation
 2. **UWB Anchor / Tag PCB** ([netlist 2026-12-24](../hardware/UWB_Anchor/UWB_Anchor_Netlist_2026-12-24.enet)) — identical PCB for 4× ground anchors & onboard UWB tag
 3. **Ground Station PCB** (`Netlist_PCBGroundStation_2026-11-19.enet`) — populated: Pico 2W, LoRa Ra-02, OLED SSD1306, 3 buttons
-4. **Rampa PCB1 — Launch Pad Controller** (`RampaNetlist_PCB1_2026-11-19.enet`) — Pico 2, umbilical I2C slave, dual-stage pyros, load cell, LoRa
+4. **Rampa PCB1 — Launch Pad Controller** "NADIR" ([netlist 2026-12-24](../hardware/Rampa_NADIR/Nadir_2026-12-24_Netlist.enet)) — Pico 2 W, two umbilical ports (I2C slave), three pyro channels, load cell, LoRa
 5. **GPS Extender** ([netlist 2026-12-24](../hardware/GPS_Extender/GPS_Extender_Netlist_2026-12-24.enet)) — LK76 GPS on a cable to Ariadna `uGPS1`
 
-Manufacturing files, 3D models and renders of boards 1, 2 and 5: [`hardware/`](../hardware/README.md).
+Manufacturing files, 3D models and renders of boards 1, 2, 4 and 5: [`hardware/`](../hardware/README.md).
 
 **This file is the reference; the sketches are the truth.** Every pin, I²C address,
 divider ratio, and active polarity below was extracted directly from the EasyEDA Pro
-netlists and cross-checked against the firmware. Boards 1, 2 and 5 were re-checked on
-2026-12-24 (netlist = Gerber on every connected pin); boards 3 and 4 still rest on the
-2026-11-19 netlists.
+netlists and cross-checked against the firmware. Boards 1, 2, 4 and 5 were re-checked on
+2026-12-24 (netlist = Gerber on every connected pin); board 3 still rests on the
+2026-11-19 netlist.
 
 > ### ⚠ Open hardware findings (2026-12-24)
 >
@@ -28,6 +28,8 @@ netlists and cross-checked against the firmware. Boards 1, 2 and 5 were re-check
 >    "servos on", so a fitted `D6` keeps Position in reset from the end of Master start-up. **Do not fit `D6`.**
 > 3. **GPS extender silkscreen: `GND` and `3V3` at the 5-pin header are swapped** (section 5b).
 > 4. **`J2S` and `J5V`: bridge exactly one.** Both bridged shorts 2S to +5V.
+> 5. **Ramp: `J11` is labelled `PYRO 1` on the bottom side, but it is a thermistor input** (constant 5 V through
+>    10 kΩ, the ramp cannot fire it). Never connect an igniter there; the pyro outputs are only `J5`–`J7`.
 
 ---
 
@@ -90,7 +92,7 @@ boards:
     buttons:   {BL_test_on: GP3, BC_test_off: GP6, BR_reset: GP10,
                 polarity: "ALL ACTIVE HIGH (switch to 3V3, 10k R31/R32/R33 pull-down to GND)"}
 
-  rampa_pcb1: # RampaNetlist_PCB1 | Pico 2 (RP2350, U7) | Rampa_MCU/Rampa_MCU.ino
+  rampa_pcb1: # NADIR, Netlist 2026-12-24 | Pico 2 W (RP2350, U7) | RampaCode repository: Rampa_MCU/Rampa_MCU.ino
     i2c0_umb:  {sda: "GP0 (R21 1k -> J3.4)", scl: "GP1 (R22 100R -> J3.3)", slave_addr: 0x2B,
                 note: "Detaches (Wire.end + Hi-Z INPUT) at T-100ms after RAMPA_CMD_COMMIT"}
     i2c1_int:  {sda: GP6, scl: GP7, clk_khz: 400, pullup: "4.7k R18/R19",
@@ -104,7 +106,7 @@ boards:
     spi0_log:  {sck: GP2, mosi: GP3, miso: GP4, flash_cs: "GP5 (W25Q128)", ads1220_cs: GP15, ads1220_drdy: GP21}
     spi1_lora: {sck: GP10, mosi: GP11, miso: GP12, cs: GP13, pwr_gate: "U12 TPS22918 via TCA9534.P4"}
     other:     {servos_J12: [GP27, GP28, GP14, GP22], rgb_sk6812: GP20, pressure_J9: "GP26 (4.7k/10k)",
-                umb2_J14: "GP8 SDA/UART1 TX, GP9 SCL/UART1 RX (4.7k PU)", loadcell_J8: "ADS1220 AIN0/1", therm_J10_J11: "ADS1220 AIN2/3"}
+                umb2_J14: "GP8 SDA/UART1 TX, GP9 SCL/UART1 RX (4.7k PU)", loadcell_J8: "ADS1220 AIN0/1", therm_J10_J11: "ADS1220 AIN2/3 (J11 bottom silkscreen says PYRO 1 - WRONG, it is a thermistor)"}
 ```
 
 ---
@@ -119,7 +121,7 @@ boards:
 | **Navigation** | Seeed XIAO RP2350 | guidance, ignition timing, TVC, fins, pyros, **Rampa umbilical I²C master (`I2CN`)** | `Navigation_MCU/Navigation_MCU.ino` |
 | **Ground Station** | Raspberry Pi Pico 2 W | bidirectional LoRa (10 s + T-1 s TDMA), OLED, USB to visualizer | `Ground_Station/Ground_Station.ino` |
 | **UWB Anchor ×4** | Seeed XIAO RP2350 (Anchor PCB) | fixed ground ranging beacons | `Uwb_Anchor/Uwb_Anchor.ino` |
-| **Rampa PCB1** | Raspberry Pi Pico 2 | launch pad controller, umbilical I²C slave `0x2B`, dual-stage igniters | `Rampa_MCU/Rampa_MCU.ino` |
+| **Rampa PCB1** (NADIR) | Raspberry Pi Pico 2 W | launch pad controller, umbilical I²C slave `0x2B`, dual-stage igniters | `Rampa_MCU/Rampa_MCU.ino` |
 
 ---
 
@@ -278,9 +280,9 @@ Carries the LK76 GPS away from the electronics; a 1:1 four-wire SH 1.0 mm cable 
 
 ---
 
-## 6. Rampa PCB1 — Launch Pad Controller (`RampaNetlist_PCB1`)
+## 6. Rampa PCB1 — Launch Pad Controller ("NADIR")
 
-**Target:** Raspberry Pi Pico 2 (`U7`, RP2350), firmware: the [RampaCode](https://github.com/Tomasraketak/RampaCode) repository (J3 + J14, both rockets). `Ariadna_V2/Rampa_MCU/Rampa_MCU.ino` here is an older J3-only reference.
+**Target:** Raspberry Pi Pico 2 W (`U7`, RP2350; the BOM says Pico 2, same pinout, Wi-Fi unused), firmware: the [RampaCode](https://github.com/Tomasraketak/RampaCode) repository (J3 + J14, both rockets). `Ariadna_V2/Rampa_MCU/Rampa_MCU.ino` here is an older J3-only reference.
 
 ### 6.1 Pico 2 (`U7`) GPIO Map
 
@@ -295,7 +297,7 @@ Carries the LK76 GPS away from the electronics; a 1:1 four-wire SH 1.0 mm cable 
 | GP8, GP9 | **I2C0 SDA/SCL (Slave `0x2B`)** or UART1 | `UMB_TX2`/`UMB_RX2` → **`J14`**, 2nd umbilical port with 4.7 kΩ pull-ups — **the recommended one for Ariadna** (RampaCode firmware) | — |
 | GP27, GP28, GP14, GP22 | PWM out | 4× servos (`J12` pins 1, 4, 7, 10 via 100 Ω; powered from `VBAT`) | `PIN_SERVO1..4` |
 | GP10–GP13 | SPI1 SCK/MOSI/MISO/CS | `M1` Ra-02 LoRa (via 1 kΩ series resistors; **powered OFF via `U12` while on umbilical**) | `PIN_LORA_*` |
-| GP15 | SPI0 CS | `U14` ADS1220 24-bit ADC (`R59` 10 kΩ PU) — load cell `J8` + thermistors `J10`/`J11` | `PIN_ADS1220_CS` |
+| GP15 | SPI0 CS | `U14` ADS1220 24-bit ADC (`R59` 10 kΩ PU) — load cell `J8` + thermistors `J10` (`THERM1`, printed TEMP 2) / `J11` (`THERM2`, printed TEMP 1, on the bottom wrongly **PYRO 1**) | `PIN_ADS1220_CS` |
 | GP16 | digital out | **Pyro 1 fire** (`Q22` AO3400A low-side → `J5.2`, `R31` 100 Ω) | `PIN_PYRO1_FIRE` |
 | GP17 | digital out | **Pyro 2 fire** (`Q23` AO3400A low-side → `J6.2`, `R36` 100 Ω) | `PIN_PYRO2_FIRE` |
 | GP18 | digital out | **Pyro 3 fire** (`Q24` AO3400A low-side → `J7.2`, `R41` 100 Ω) | `PIN_PYRO3_FIRE` |

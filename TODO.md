@@ -25,6 +25,7 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 | ☐ | **Breakwire: polarita desky × firmware** | deska: `R26` na GND, `TRHx.2` = 3V3 → zapojený drát = HIGH; firmware čeká zapojený = LOW. Změřit GP10 s drátem a bez, pak sjednotit (`Master_MCU`, `Master_Test`). Do té doby `TRH1`/`TRH2` nechat prázdné |
 | ☐ | **Dioda `D6` na Ariadně** | na současné desce není osazená (správně, držela by Position v resetu, když GP6 = LOW); zbývá ji v EasyEDA vyřadit z BOM |
 | ☐ | **RBF zavřený × `Q4`** | s RBF zasunutým je na hradle jen dělič (Vgs ≈ −2,8 V při 8,4 V, práh IRF9540N je −2 až −4 V) → tranzistor nemusí být úplně zavřený. Změřit napětí na `ARM+` se zátěží (např. 100 Ω, bez zapalovačů) |
+| ☐ | **Rampa: nápis `PYRO 1` u `J11`** | na spodní straně přelepit, je to termistor (správně `TEMP 1`); opravit potisk v EasyEDA |
 | ☐ | **GPS extender: popisky GND/3V3** | u pinové lišty jsou prohozené; opravit potisk v EasyEDA |
 | ☐ | **fw 3.21: link na stole** | GUI → řádek *M*: `pos`/`nav` = [dobré, vadné, živý]; vadné rámce mají růst jen výjimečně, `ok` trvale 1; *P* `hz` ≈ 200–240 (dřív 121); *N* `g` ≈ 1,00 v klidu a `p` drží ~0 m |
 | ☐ | **fw 3.24: montáž TriSense (−Y = špička)** | záložka *Surová data IMU*: raketa svisle na rampě → akcelerometr ≈ (0, −1, 0) g; *Přehled*: 3-D raketa stojí, náklon < 2°; položit špičkou na sever / východ → směr náklonu 0° / 90°; obrátit špičkou dolů → „špička DOLŮ“, tah nahoru. Ověřit, že INSLIB se na rampě (roll desky ±90°) zarovná a nedrifuje |

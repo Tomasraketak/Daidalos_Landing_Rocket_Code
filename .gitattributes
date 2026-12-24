@@ -4,3 +4,4 @@
 *.enet -text
 *.epro2 binary
 *.zip binary
+*.xlsx binary
