@@ -37,7 +37,7 @@
 
 <table class="A">
 <tr><th>Okamžik</th><th>Kdo rozhoduje</th><th>Podle čeho</th><th>Kde to uvidíš</th></tr>
-<tr><td><b>Start</b> (ARMED → ASCENT)</td><td>Master</td><td>přetržený breakwire, NEBO |a| &gt; <code>mst.launch_g</code> (3 g), NEBO výška &gt; 15 m</td><td>GUI stav ASCENT, hlas „Liftoff“</td></tr>
+<tr><td><b>Start</b> (ARMED → ASCENT)</td><td>Master</td><td>přetržený breakwire (byl-li zapojený při zastrčení), NEBO |a| &gt; <code>mst.launch_g</code> (3 g), NEBO výška &gt; 15 m</td><td>GUI stav ASCENT, hlas „Liftoff“</td></tr>
 <tr><td><b>Apogeum</b></td><td>Navigation</td><td>klesá &gt; 3 m/s a je 1,5 m pod maximem; maximum ≥ <code>seq.apogee_min_m</code></td><td>událost APOGEE</td></tr>
 <tr><td><b>Výška zážehu</b></td><td>Navigation, 10×/s</td><td>pásmo z LandSim + pád s měřeným odporem; rezerva |vz|·0,4 s</td><td>dlaždice „Další událost“ = ZÁŽEH za …</td></tr>
 <tr><td><b>Aerokryt</b></td><td>sekvencer</td><td>odpočet do zážehu ≤ 0,6 s</td><td>událost COVER</td></tr>

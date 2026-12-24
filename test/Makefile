@@ -9,6 +9,7 @@
 #   make uwblink  Ariadna V2 UWB tag I2C frame codec
 #   make link     Ariadna V2 inter-processor link codec
 #   make batt     Ariadna V2 battery state of charge and run-time estimate
+#   make breakwire  Ariadna V2 breakwire: parted = launch, not fitted / plugged in late = not
 #   make actid    Ariadna V2 actuator identification program (ACTID: TVC / clamp on camera)
 #   make vib      Ariadna V2 vibration spectrum (tones, Parseval, overrun, 1 kHz, clock error)
 #   make syntax   compile the sketches against a stub Arduino header
@@ -112,6 +113,13 @@ batt_test: batt_test.cpp $(BATT_H)
 # and Master_MCU.ino compile the same file.
 # ---------------------------------------------------------------------
 ACTID_H = $(V2)/common/ariadna_actid.h
+BW_H    = $(V2)/common/ariadna_breakwire.h
+
+breakwire: breakwire_test
+	./breakwire_test
+
+breakwire_test: breakwire_test.cpp $(BW_H)
+	$(CXX) $(CXXFLAGS) -o breakwire_test breakwire_test.cpp
 
 actid: actid_test
 	./actid_test
@@ -206,6 +214,7 @@ SYNC_PAIRS = \
   $(V2)/common/ariadna_rampa_link.h:$(V2)/Master_MCU/ariadna_rampa_link.h \
   $(V2)/common/ariadna_uart_dma.h:$(V2)/Master_MCU/ariadna_uart_dma.h \
   $(V2)/common/ariadna_batt.h:$(V2)/Master_MCU/ariadna_batt.h \
+  $(V2)/common/ariadna_breakwire.h:$(V2)/Master_MCU/ariadna_breakwire.h \
   $(V2)/common/ariadna_rgb.h:$(V2)/Master_MCU/ariadna_rgb.h \
   $(V2)/common/ariadna_rampa_link.h:$(V2)/Rampa_MCU/ariadna_rampa_link.h \
   $(V2)/common/ariadna_rgb.h:$(V2)/Rampa_MCU/ariadna_rgb.h \
@@ -408,7 +417,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid flight seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
+check: all guid flight seq est uwb uwblink rampa link hil batt breakwire actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -416,5 +425,5 @@ golden:
 	python3 gen_golden.py --model $(MODEL) > golden_vectors.h
 
 clean:
-	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test breakwire_test actid_test vib_test bench_test sflink_test sflink_loop_test
+.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt breakwire actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop

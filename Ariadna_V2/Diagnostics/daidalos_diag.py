@@ -2358,7 +2358,7 @@ class DiagWindow(ag.MainWindow):
     TEST_REFUSED = ("Raketa si myslí, že letí, a proto TEST odmítla.\n"
                     "Na stole ji nechte 3 s v klidu a zkuste to znovu. Když to nepomůže, vypněte a zapněte "
                     "napájení.\nAby se to neopakovalo: zastrčte RBF, bez něj se raketa sama odjistí a náraz "
-                    "nebo rozpojený breakwire bere jako start.")
+                    "nebo vytažení zapojeného breakwire bere jako start.")
 
     def _flush(self) -> None:
         """Servo commands work only in TEST: say so once instead of an ERR per movement."""
@@ -2579,7 +2579,10 @@ class DiagWindow(ag.MainWindow):
             self._refresh_startup(kv, M)
             kv.set("Proud", fmt(M.get("i"), 2, "A"))
             kv.set("RBF", "vytažen" if M.get("rbf") else "zasunut", WARN if M.get("rbf") else GOOD)
-            kv.set("Breakwire", "přerušen" if M.get("bw") else "celý", WARN if M.get("bw") else GOOD)
+            # 0 fitted, 1 parted after arming, 2 not fitted (then it plays no part in launch detection)
+            bw = M.get("bw", 0)
+            kv.set("Breakwire", {0: "zapojený", 2: "nezapojený – start podle zrychlení a výšky"}.get(bw, "přetržený"),
+                   {0: GOOD, 2: None}.get(bw, WARN))
             kv.set("PCA9685", "OK" if M.get("servo") else "NEODPOVÍDÁ", GOOD if M.get("servo") else BAD)
             kv.set("Flash log", f"OK, {M.get('log', 0) // 1024} kB zapsáno, zahozeno {M.get('logdrop', 0)}"
                    if M.get("flash") else "CHYBÍ", GOOD if M.get("flash") else WARN)

@@ -32,6 +32,9 @@ enum { D0 = 26, D1, D2, D3, D4 = 6, D5, D6 = 0, D7, D8, D9 = 4, D10 = 3, D11 = 2
 inline void     pinMode(uint8_t, uint8_t) {}
 inline void     digitalWrite(uint8_t, int) {}
 inline int      digitalRead(uint8_t) { return HIGH; }
+// pico-sdk hardware/gpio.h, which the arduino-pico core includes
+inline void gpio_set_input_enabled(unsigned, bool) {}
+inline bool gpio_get(unsigned) { return false; }
 inline int      analogRead(uint8_t) { return 0; }
 inline void     analogReadResolution(int) {}
 inline uint32_t millis(void) { return 0; }

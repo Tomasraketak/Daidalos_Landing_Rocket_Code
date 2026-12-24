@@ -1068,7 +1068,7 @@ Arming needs the RBF tag out, a healthy navigation solution, and the vehicle act
 sitting still on the pad. The pad pressure reference is captured **at arming**, not at boot
 — the vehicle may have sat on the pad for an hour while the weather moved.
 
-Launch is detected by the breakwire parting, *or* by 3 g of acceleration, *or* by the vehicle
+Launch is detected by the breakwire parting (if one was fitted at arming; it is optional), *or* by 3 g of acceleration, *or* by the vehicle
 simply being above 15 m. A breakwire that fails to part is a known failure and it must not
 strand the state machine on the pad while the rocket is in the air.
 
