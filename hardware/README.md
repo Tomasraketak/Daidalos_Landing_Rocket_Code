@@ -37,16 +37,26 @@ Kontrola z 2026-12-24 porovnala netlist, Gerber, projekt EasyEDA a firmware.
 
 Netlist a Gerber souhlasí na všech zapojených pinech všech tří desek.
 
+## Letová konfigurace Daidalosu
+
+Modul `UWB` se na Ariadnu **neosazuje**: je na stejné sběrnici SPI jako TriSense Pro, který při CS = HIGH budí SCK i MOSI.
+UWB místo toho zajišťuje samostatná deska UWB Anchor v režimu tag, připojená kabelem z `I2CP` do `I2CP` na Ariadně
+(I²C adresa `0x2A`, napájení po kabelu, na tagu propojka `X` spojená a `R` rozpojená).
+
+Pro zástavbu do rakety použijte `Ariadna_V2_3D_bez_UWB_2026-12-24.step`; od `Ariadna_V2_3D_2026-12-24.step` se liší
+jen chybějícím modulem `UWB`, který přesahoval přes okraj desky o necelých 10 mm.
+
 ## Rendery
 
 | | shora | zdola |
 |---|---|---|
-| **Ariadna V2** | ![](Ariadna_V2/renders/Ariadna_V2_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_hero_bottom.jpg) |
+| **Ariadna V2 – letová, bez modulu UWB** | ![](Ariadna_V2/renders/Ariadna_V2_bez_UWB_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_bez_UWB_hero_bottom.jpg) |
+| **Ariadna V2 – plné osazení podle návrhu** | ![](Ariadna_V2/renders/Ariadna_V2_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_hero_bottom.jpg) |
 | **UWB Anchor** | ![](UWB_Anchor/renders/UWB_Anchor_hero.jpg) | ![](UWB_Anchor/renders/UWB_Anchor_hero_bottom.jpg) |
 | **GPS Extender** | ![](GPS_Extender/renders/GPS_Extender_hero.jpg) | ![](GPS_Extender/renders/GPS_Extender_hero_bottom.jpg) |
 
 Kolmé pohledy jsou ve stejných složkách jako `*_top.jpg` a `*_bottom.jpg`. Potisk, maska, měď, vrtání a obrys
-jsou z Gerberů, součástky z modelu STEP. V renderu je vidět i to, co se osazovat nemá (na Ariadně `UWB` a `D6`,
+jsou z Gerberů, součástky z modelu STEP. V renderu je vidět i to, co se osazovat nemá (dioda `D6` na Ariadně, v plném osazení i `UWB`,
 na GPS extenderu `U2`, když jde kabel do Ariadny).
 
 ## Doplněné 3D modely
