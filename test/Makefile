@@ -333,6 +333,14 @@ actcon: actcon_test
 actcon_test: actcon_test.cpp $(ACT_H) $(LINK_H)
 	$(CXX) $(CXXFLAGS) -o actcon_test actcon_test.cpp
 
+# The real Pyro_Companion.ino against a UART that behaves like arduino-pico's.
+companion: companion_test
+	./companion_test
+
+companion_test: companion_test.cpp $(EX_DIR)/Pyro_Companion/Pyro_Companion.ino \
+                $(EX_DIR)/Pyro_Companion/actcon_pyro.h $(EX_DIR)/Pyro_Companion/ariadna_link.h
+	$(CXX) $(CXXFLAGS) -Iexample_stub -I$(EX_DIR)/Pyro_Companion -o companion_test companion_test.cpp
+
 # ---------------------------------------------------------------------
 # Static Fire Link (Examples/Static_Fire_Link). It fires an igniter on a
 # signal from another board and moves a clamp on a thrust threshold, so the
@@ -400,7 +408,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid flight seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon sflink sflink-sync sflink-loop
+check: all guid flight seq est uwb uwblink rampa link hil batt actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -408,5 +416,5 @@ golden:
 	python3 gen_golden.py --model $(MODEL) > golden_vectors.h
 
 clean:
-	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test actid_test vib_test bench_test sflink_test sflink_loop_test
+.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
