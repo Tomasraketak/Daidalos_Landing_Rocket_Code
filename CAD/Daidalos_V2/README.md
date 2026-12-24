@@ -8,6 +8,7 @@
 - `parts.json` – objem, rozměry a výsledek kontroly každého STL.
 - Vynechaná tělesa s téměř nulovým objemem: Ariadna Dveře.
 - Kontrola STL (bez děr, objem sedí s CADem): všechny v pořádku.
+- **Upravené díly**, které v CADu sestavy ještě nejsou, jsou v [`upravy/`](upravy/README.md).
 
 ## Samostatné komponenty
 
