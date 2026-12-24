@@ -323,6 +323,8 @@ def write_readme(rows, skipped):
         L.append(f"- Vynechaná tělesa s téměř nulovým objemem: {', '.join(skipped)}.")
     L.append("- Kontrola STL (bez děr, objem sedí s CADem): " + ("všechny v pořádku." if not bad else
              "neprošly " + ", ".join(f"`{r['file']}`" for r in bad) + "; ostatní v pořádku."))
+    if os.path.exists(f"{OPT.out}/upravy/README.md"):
+        L.append("- **Upravené díly**, které v CADu sestavy ještě nejsou, jsou v [`upravy/`](upravy/README.md).")
     for g in dict.fromkeys(r["group"] for r in rows):
         L += ["", f"## {g}", "", "| Soubor | Název v CADu | Objem [cm³] | Rozměry X×Y×Z [mm] |", "|---|---|---:|---|"]
         L += [f"| `{r['file']}` | {r['name'].replace('|', '/')} | {r['vol_cm3']:.2f} | "
