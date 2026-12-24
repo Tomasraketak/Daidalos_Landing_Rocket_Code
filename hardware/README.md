@@ -22,7 +22,7 @@ Kontrola z 2026-12-24 porovnala netlist, Gerber, projekt EasyEDA a firmware.
 1. **GPS Extender: popisky `GND` a `3V3` u pinové lišty jsou prohozené.** U čtvercové plošky je napsáno
    `3V3`, ale je to **GND**; na opačném konci je napsáno `GND`, ale je to **3V3**. Řiďte se čtvercovou
    ploškou a před připojením GPS přeměřte.
-2. **Ariadna: diodu `D6` neosazovat.** Jakmile Master zapne serva (GP6 = LOW), drží `D6` Position MCU v resetu.
+2. **Ariadna: diodu `D6` neosazovat** (na současné desce není). Jakmile Master zapne serva (GP6 = LOW), drží `D6` Position MCU v resetu.
 3. **Ariadna: breakwire (`TRH1`/`TRH2`) zatím nezapojovat.** Deska má opačnou polaritu, než čeká firmware:
    se zapojeným drátem raketa nepřejde do ARMED a zapojení drátu ve stavu ARMED vypadá jako start.
 4. **Ariadna: z propojek `J2S` / `J5V` spojit právě jednu.** Obě najednou zkratují 2S na 5 V.
@@ -43,20 +43,20 @@ Modul `UWB` se na Ariadnu **neosazuje**: je na stejné sběrnici SPI jako TriSen
 UWB místo toho zajišťuje samostatná deska UWB Anchor v režimu tag, připojená kabelem z `I2CP` do `I2CP` na Ariadně
 (I²C adresa `0x2A`, napájení po kabelu, na tagu propojka `X` spojená a `R` rozpojená).
 
-Pro zástavbu do rakety použijte `Ariadna_V2_3D_bez_UWB_2026-12-24.step`; od `Ariadna_V2_3D_2026-12-24.step` se liší
-jen chybějícím modulem `UWB`, který přesahoval přes okraj desky o necelých 10 mm.
+Pro zástavbu do rakety použijte `Ariadna_V2_3D_letova_2026-12-24.step`; od `Ariadna_V2_3D_2026-12-24.step` se liší
+jen chybějícím modulem `UWB`, který přesahoval přes okraj desky o necelých 10 mm, a chybějící diodou `D6`.
 
 ## Rendery
 
 | | shora | zdola |
 |---|---|---|
-| **Ariadna V2 – letová, bez modulu UWB** | ![](Ariadna_V2/renders/Ariadna_V2_bez_UWB_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_bez_UWB_hero_bottom.jpg) |
+| **Ariadna V2 – letová, bez `UWB` a `D6`** | ![](Ariadna_V2/renders/Ariadna_V2_letova_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_letova_hero_bottom.jpg) |
 | **Ariadna V2 – plné osazení podle návrhu** | ![](Ariadna_V2/renders/Ariadna_V2_hero.jpg) | ![](Ariadna_V2/renders/Ariadna_V2_hero_bottom.jpg) |
 | **UWB Anchor** | ![](UWB_Anchor/renders/UWB_Anchor_hero.jpg) | ![](UWB_Anchor/renders/UWB_Anchor_hero_bottom.jpg) |
 | **GPS Extender** | ![](GPS_Extender/renders/GPS_Extender_hero.jpg) | ![](GPS_Extender/renders/GPS_Extender_hero_bottom.jpg) |
 
 Kolmé pohledy jsou ve stejných složkách jako `*_top.jpg` a `*_bottom.jpg`. Potisk, maska, měď, vrtání a obrys
-jsou z Gerberů, součástky z modelu STEP. V renderu je vidět i to, co se osazovat nemá (dioda `D6` na Ariadně, v plném osazení i `UWB`,
+jsou z Gerberů, součástky z modelu STEP. V renderu je vidět i to, co se osazovat nemá (v plném osazení Ariadny `UWB` a `D6`,
 na GPS extenderu `U2`, když jde kabel do Ariadny).
 
 ## Doplněné 3D modely
