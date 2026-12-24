@@ -14,7 +14,7 @@
 <tr><td>Position červená 1×</td><td>IMU nemluví / POST</td><td>konektor TriSense, SPI; restart</td></tr>
 <tr><td>Position oranžová pomalu</td><td>nemá referenci rampy (barometr ještě nenaběhl, nebo nedává tlak)</td><td>počkat 2 s po startu; PADREF ze stanice; jinak chybí barometr (2×)</td></tr>
 <tr><td>Position žlutá 3×</td><td>trim barometru na mezi ±1,5 m: UWB výška nesedí s barometrem</td><td>přeměřit z kotev a <code>UWB_TAG_PAD_H_M</code>, zkontrolovat čísla kotev</td></tr>
-<tr><td>Raketa se nezastrčí po vytažení RBF</td><td>navigace neplatná · raketa „nestojí“ (výška ≥ 5 m, |vz| ≥ 2 m/s) · breakwire přerušený · parametry nesynchronní (chyba 7) · běží kontrola serv · <code>mst.auto_arm = 0</code></td><td>po kontrole serv (~10 s) znovu; PADREF (výška se vynuluje); breakwire; v diagnostice „Zastrčit“</td></tr>
+<tr><td>Raketa se nezastrčí po vytažení RBF</td><td>navigace neplatná · raketa „nestojí“ (výška ≥ 5 m, |vz| ≥ 2 m/s) · parametry nesynchronní (chyba 7) · běží kontrola serv · <code>mst.auto_arm = 0</code></td><td>po kontrole serv (~10 s) znovu; PADREF (výška se vynuluje); v diagnostice „Zastrčit“</td></tr>
 <tr><td>Kontrola serv: „NEREAGUJE“</td><td>servo odpojené, nebo proud pod prahem <code>mst.servo_check_ma</code></td><td>konektor serva; při šumu proudu upravit práh</td></tr>
 <tr><td>Navigation červená 2×</td><td>ARMED, P1 bez kontinuity</td><td>zapalovač přistávacího motoru, konektor; GO řádek „Pyro C1“</td></tr>
 <tr><td>Navigation fialová rychle</td><td>nav_state nechodí &gt; 250 ms</td><td>UART Position→Master→Navigation; čítače rx_bad v diagnostice</td></tr>

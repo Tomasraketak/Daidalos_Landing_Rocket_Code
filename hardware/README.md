@@ -27,8 +27,9 @@ Kontrola z 2026-12-24 porovnala netlist, Gerber, projekt EasyEDA a firmware.
    `3V3`, ale je to **GND**; na opačném konci je napsáno `GND`, ale je to **3V3**. Řiďte se čtvercovou
    ploškou a před připojením GPS přeměřte.
 2. **Ariadna: diodu `D6` neosazovat** (na současné desce není). Jakmile Master zapne serva (GP6 = LOW), drží `D6` Position MCU v resetu.
-3. **Ariadna: breakwire (`TRH1`/`TRH2`) zatím nezapojovat.** Deska má opačnou polaritu, než čeká firmware:
-   se zapojeným drátem raketa nepřejde do ARMED a zapojení drátu ve stavu ARMED vypadá jako start.
+3. **Ariadna: breakwire (`TRH1`/`TRH2`) jen s firmwarem Masteru novějším než 2026-12-24.** Starší ho čte obráceně:
+   s drátem nepřejde do ARMED a zapojení drátu v ARMED bere jako start. Drát je nepovinný, zapojuje se před vytažením RBF.
+   V další verzi desky dát `R26` 4,7 kΩ místo 10 kΩ (chyba E9 čipu RP2350).
 4. **Ariadna: z propojek `J2S` / `J5V` spojit právě jednu.** Obě najednou zkratují 2S na 5 V.
 5. **Ariadna: modul `UWB` (DWM1000) neosazovat.** V BOM je, ale firmware používá samostatný tag a sběrnice
    SPI patří jen TriSense.

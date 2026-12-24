@@ -138,7 +138,7 @@ Stav mise vede Master (`ariadna_state_t`), fáze navedení vede Navigation MCU (
 
 | okamžik | kdo rozhoduje | podle čeho |
 |---|---|---|
-| start (ASCENT) | Master | přerušený breakwire (⚠ [zatím nezapojovat](Ariadna_V2/PINOUT.md)), NEBO zrychlení > `mst.launch_g` (3 g), NEBO výška > 15 m |
+| start (ASCENT) | Master | přetržený breakwire (jen když byl zapojený už při zastrčení), NEBO zrychlení > `mst.launch_g` (3 g), NEBO výška > 15 m |
 | apogeum (DESCENT) | Navigation MCU | klesá rychleji než 3 m/s a je 1,5 m pod maximem; maximum ≥ `seq.apogee_min_m` |
 | výška zážehu | Navigation MCU, v apogeu a pak **10× za s během pádu** | pásmo z LandSim + pád s **naměřeným odporem**, kap. 5.1 |
 | aerokryt | sekvencer | odpočet do zážehu ≤ `seq.cover_lead_s` (0,6 s) |
@@ -496,9 +496,14 @@ Každý pyro kanál vystřelí **nejvýš jednou** za let, aerokryt i nohy se po
 ### Zastrčení (ARMED)
 
 Master zastrčí jen když: **RBF vytažený**, navigace platná, raketa stojí na rampě (výška
-< 5 m, |vz| < 2 m/s), breakwire celý, **obě desky drží stejnou tabulku parametrů** (CRC)
+< 5 m, |vz| < 2 m/s), **obě desky drží stejnou tabulku parametrů** (CRC)
 a buď `mst.auto_arm = 1`, nebo přišla žádost „Zastrčit“ z diagnostiky.
 V okamžiku zastrčení se zachytí referenční tlak a počátek polohy.
+
+**Breakwire je nepovinný.** Drát mezi piny `TRH1` (nebo `TRH2`) zapojte **před vytažením RBF** a v diagnostice
+zkontrolujte *Breakwire: zapojený*. Master ho pak po zastrčení hlídá a jeho přetržení bere jako start. Bez drátu se
+raketa zastrčí také a start pozná podle zrychlení nebo výšky. Drát zapojený až po zastrčení se ignoruje.
+Ručně ho odpojujte **jen se zasunutým RBF**, jinak to Master vyhodnotí jako start.
 
 ### Pyro výstup sepne jen když platí všechno
 
@@ -748,7 +753,7 @@ navedení a výstupy ovládá konzole; při odchodu z TEST se vrátí letový PW
 neutrální polohy. Konzole po vstupu do TEST sama pošle PWM, uspávání a meze serv.
 
 **„Serva se nehýbou“ / `ERR TEST not on the ground (state 3)`:** raketa si myslí, že odstartovala.
-S vytaženým RBF se na stole sama odjistí (ARMED) a náraz nad `mst.launch_g` (3 g) nebo rozpojený
+S vytaženým RBF se na stole sama odjistí (ARMED) a náraz nad `mst.launch_g` (3 g) nebo vytažení zapojeného
 breakwire pak bere jako start; příčinu vypíše řádek `# launch detected: …`. Nechte ji **3 s v klidu**
 a klikněte na TEST znovu (stavy ASCENT a APOGEE; Master musí mít platná data z Position MCU). Jinak
 vypnout a zapnout napájení. Při práci na stole nechávejte **RBF zastrčené**: serva v TESTu fungují

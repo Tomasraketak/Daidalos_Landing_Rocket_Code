@@ -22,7 +22,7 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 
 | | co | jak |
 |---|---|---|
-| ☐ | **Breakwire: polarita desky × firmware** | deska: `R26` na GND, `TRHx.2` = 3V3 → zapojený drát = HIGH; firmware čeká zapojený = LOW. Změřit GP10 s drátem a bez, pak sjednotit (`Master_MCU`, `Master_Test`). Do té doby `TRH1`/`TRH2` nechat prázdné |
+| ☐ | **Breakwire po opravě polarity** | nahrát Master. RBF zasunutý: diagnostika → *Breakwire* „nezapojený“, po propojení pinů `TRH1` „zapojený“. **Bez zapalovačů:** propojit, vytáhnout RBF → v konzoli `# armed, breakwire watched`; vytáhnout drát → `# launch detected: breakwire open`. Pak znovu bez drátu: propojení v ARMED nesmí udělat nic |
 | ☐ | **Dioda `D6` na Ariadně** | na současné desce není osazená (správně, držela by Position v resetu, když GP6 = LOW); zbývá ji v EasyEDA vyřadit z BOM |
 | ☐ | **RBF zavřený × `Q4`** | s RBF zasunutým je na hradle jen dělič (Vgs ≈ −2,8 V při 8,4 V, práh IRF9540N je −2 až −4 V) → tranzistor nemusí být úplně zavřený. Změřit napětí na `ARM+` se zátěží (např. 100 Ω, bez zapalovačů) |
 | ☐ | **Rampa: nápis `PYRO 1` u `J11`** | na spodní straně přelepit, je to termistor (správně `TEMP 1`); opravit potisk v EasyEDA |

@@ -19,11 +19,11 @@ netlists and cross-checked against the firmware. Boards 1, 2, 4 and 5 were re-ch
 
 > ### ⚠ Open hardware findings (2026-12-24)
 >
-> 1. **Breakwire polarity is the opposite of the firmware.** The board has `R26` 10 kΩ from GP10 to
->    **GND** and `TRH1`/`TRH2` pin 2 = **3V3**: wire connected = HIGH, parted = LOW (~0.55 V against the
->    internal pull-up). `Master_MCU` reads HIGH as *parted*. With a wire fitted across `TRH1`/`TRH2` the
->    rocket will not arm, and plugging one in while ARMED reads as a launch. Leave `TRH1`/`TRH2` empty
->    until this is settled.
+> 1. **Breakwire: only with a Master flashed after 2026-12-24.** The board has `R26` 10 kΩ from GP10 to
+>    **GND** and `TRH1`/`TRH2` pin 2 = **3V3**: wire connected = HIGH, parted = LOW. Older `Master_MCU`
+>    builds read it the other way round (no arming with a wire, plugging one in while ARMED = launch).
+>    The wire is optional: fit it across one of `TRH1`/`TRH2` **before** pulling the RBF. In the next board
+>    revision make `R26` 4.7 kΩ (RP2350 erratum E9 wants ≤ 8.2 kΩ; the firmware works around it).
 > 2. **`D6` holds the Position MCU in reset.** Anode `PRST` (Position RST), cathode GP6: GP6 LOW is
 >    "servos on", so a fitted `D6` keeps Position in reset from the end of Master start-up. **Do not fit `D6`.**
 > 3. **GPS extender silkscreen: `GND` and `3V3` at the 5-pin header are swapped** (section 5b).
@@ -46,7 +46,7 @@ boards:
     spi0_lora: {miso: GP16, cs: GP17, sck: GP18, mosi: GP19, dio0: GP20, rst: GP21, ic: "Ra-02 SX1278 433MHz"}
     spi1_flash:{miso: GP12, cs: GP13, sck: GP14, mosi: GP15, ic: "W25Q128JV 16MB"}
     io:        {rgb_sk6812: GP2, buzzer: GP3, pca_oe_low: GP6, nav_rst_low: GP7,
-                breakwire: "GP10 (R26 10k to GND, TRHx.2=3V3: wired=HIGH! firmware expects wired=LOW, see findings)", aux_s16: GP22}
+                breakwire: "GP10 (R26 10k to GND, TRHx.2=3V3: wired=HIGH, parted or not fitted=LOW; optional, watched only if fitted at arming)", aux_s16: GP22}
     adc:       {i_acs712_20a: "GP26 (10k/10k 2:1, 0A=1.252V)", vbat_2s: "GP27 (20k/10k 3:1)",
                 rbf: "GP28 (Q4 IRF9540NS gate network, removed=LOW)"}
     gotchas:   ["GP6 connects to PCA9685 /OE AND via diode D6 to POS.RUN (PRST): GP6 LOW resets Position, do NOT fit D6",
@@ -141,7 +141,7 @@ Pin numbers are raw `GPnn` GPIO numbers (`Master_MCU/Master_MCU.ino`).
 | GP7 | digital out | RESET to Navigation MCU via diode `D7` → `NRST` | `PIN_RST_NAV` |
 | GP8 | I2C0 SDA | **PCA9685 (`0x40`) ONLY** (`R21` 10 kΩ; do NOT plug umbilical into `I2C1`/`I2C2`) | `PIN_I2C_SDA` |
 | GP9 | I2C0 SCL | same bus, `R22` 10 kΩ | `PIN_I2C_SCL` |
-| GP10 | digital in | Breakwire (`TRH1`/`TRH2` pin 1; pin 2 = 3V3; `R26` 10 kΩ **to GND**) — launch detect; **polarity conflicts with the firmware, see the findings at the top** | `PIN_BREAKWIRE` |
+| GP10 | digital in | Breakwire (`TRH1`/`TRH2` pin 1; pin 2 = 3V3; `R26` 10 kΩ **to GND**) — launch detect, optional: connected = HIGH, watched only if fitted at arming (`ariadna_breakwire.h`) | `PIN_BREAKWIRE` |
 | GP11 | — | free | — |
 | GP12 | SPI1 MISO | W25Q128 flash (`U32.2` DO) | `PIN_FLASH_MISO` |
 | GP13 | SPI1 CS | W25Q128 flash (`U32.1` /CS) | `PIN_FLASH_CS` |

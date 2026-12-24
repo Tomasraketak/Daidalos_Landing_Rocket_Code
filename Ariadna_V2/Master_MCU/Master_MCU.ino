@@ -74,6 +74,7 @@
 #include "ariadna_batt.h"       // battery state of charge and time to 20 % (fw 3.29)
 #include "ariadna_actid.h"      // actuator identification on camera, "ACTID"
 #include "actcon_pyro.h"        // bench pyro bridge, TEST mode only
+#include "ariadna_breakwire.h"  // launch by the breakwire, optional
 #include "ariadna_rampa_link.h" // Rocket <-> Rampa umbilical I2C protocol (fw 3.34)
 
 #include <Arduino.h>
@@ -136,9 +137,11 @@ static const uint8_t PIN_I2C_SDA = 8;   // I2C0 -> PCA9685
 static const uint8_t PIN_I2C_SCL = 9;
 
 // ---- launch detect ---------------------------------------------------
-// Breakwire to the pad. Intact (on the pad) reads LOW through the internal
-// pull-up being shorted to ground; it goes HIGH when the wire parts.
+// Breakwire to the pad, between the two pins of TRH1 or TRH2: 3V3 through the
+// wire = HIGH, parted or not fitted = LOW (R26 10k to GND). Optional: it only
+// counts when it was fitted at the moment of arming (ariadna_breakwire.h).
 static const uint8_t PIN_BREAKWIRE = 10;
+static breakwire_t s_breakwire;
 
 // ---- W25Q128 flash log, SPI1 ----------------------------------------
 static const uint8_t PIN_FLASH_MISO = 12;
@@ -1708,12 +1711,28 @@ static bool params_synced(void)
            s_pos_status.param_crc == s_param_crc;
 }
 
+/**
+ * Breakwire pin level: HIGH = wire connected. RP2350 erratum E9: with the input
+ * buffer on, a pad can hold itself near 2 V against a pull-down weaker than
+ * 8.2 kOhm, and R26 is 10 kOhm - a parted wire could keep reading HIGH. So the
+ * buffer is on only while the pin is being read (the documented workaround).
+ */
+static bool breakwire_high(void)
+{
+    gpio_set_input_enabled(PIN_BREAKWIRE, true);
+    delayMicroseconds(2);
+    const bool high = gpio_get(PIN_BREAKWIRE);
+    gpio_set_input_enabled(PIN_BREAKWIRE, false);
+    return high;
+}
+
 static void state_machine(void)
 {
     const bool nav_ok  = s_have_nav && link_alive(s_nav_us) &&
                          (s_nav.flags & ARIADNA_NAV_VALID);
     const bool on_pad  = s_have_nav && fabsf(s_nav.vz) < 2.0f && s_nav.pz < 5.0f;
-    const bool bw_open = digitalRead(PIN_BREAKWIRE) == HIGH;
+    s_breakwire.update(breakwire_high(), millis());
+    const bool bw_open = s_breakwire.parted();      // only a wire that was there at arming
 
     // How long the vehicle has been lying still, for a launch detected by
     // mistake on the bench (console TEST, section 13). Neither the boost, the
@@ -1725,6 +1744,7 @@ static void state_machine(void)
     }
 
     if (bw_open) s_flags |= ARIADNA_MST_BREAKWIRE;
+    else         s_flags &= (uint8_t)~ARIADNA_MST_BREAKWIRE;
     if (s_rbf_out) s_flags |= ARIADNA_MST_RBF_OUT;
     else           s_flags &= (uint8_t)~ARIADNA_MST_RBF_OUT;
 
@@ -1748,6 +1768,7 @@ static void state_machine(void)
         s_flags &= (uint8_t)~(ARIADNA_MST_ARMED | ARIADNA_MST_TEST | ARIADNA_MST_PYRO_INHIBIT);
         s_cover_open = false;                   // the latch re-engages on the ground
         s_legs_open  = false;                   // IDLE only after a power cycle: legs back to stow
+        s_breakwire.disarm();
         // Servo connection check when the RBF tag comes out (section 3b).
         static bool rbf_was_out = true;          // no check for a tag already out at boot
         if (s_rbf_out && !rbf_was_out && PRM(MST_SRV_CHECK_ARM) > 0.5f) srvchk_start();
@@ -1758,7 +1779,7 @@ static void state_machine(void)
         // and it stays safe.
         // ... and the other two boards must hold THIS board's parameter
         // table. A Navigation MCU flying yesterday's timings is not armed.
-        if (s_rbf_out && nav_ok && on_pad && !bw_open && params_synced() &&
+        if (s_rbf_out && nav_ok && on_pad && params_synced() &&
             (PRM(MST_AUTO_ARM) > 0.5f || s_arm_request)) {
             s_arm_request = false;
             // Capture the pad reference at the moment of arming, not at
@@ -1767,6 +1788,8 @@ static void state_machine(void)
             broadcast_cmd(ARIADNA_CMD_SET_PAD_REF, 0, 0);
             broadcast_cmd(ARIADNA_CMD_ARM, 0, 0);
             s_flags |= ARIADNA_MST_ARMED;
+            s_breakwire.arm();
+            usb_printf("# armed, breakwire %s\n", s_breakwire.watched() ? "watched" : "not fitted: launch by acceleration / altitude");
             set_state(ARIADNA_STATE_ARMED);
         }
         break;
@@ -1783,9 +1806,9 @@ static void state_machine(void)
         // Launch: the breakwire parts, or the vehicle is simply gone. The
         // second test exists because a breakwire that fails to part is a
         // known failure and it must not strand the state machine on the
-        // pad while the rocket is in the air. In HIL on a bench the physical
-        // breakwire is usually unplugged (HIGH), so launch relies solely on
-        // the synthetic IMU acceleration or altitude.
+        // pad while the rocket is in the air. A breakwire that was not fitted
+        // at arming never gets here. In HIL launch relies solely on the
+        // synthetic IMU acceleration or altitude.
         if ((!s_hil && bw_open) || (nav_ok && s_nav.accel_mag > PRM(MST_LAUNCH_G)) ||
             (nav_ok && s_nav.pz > 15.0f)) {
             s_t_launch_ms = millis();
@@ -3491,7 +3514,7 @@ static void diag_emit(void)
             "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"bz\":%u}\n",
             (unsigned long)millis(), ARIADNA_FW_VERSION, DG_VERSION, s_state, s_flags,
             (unsigned long)s_t_launch_ms, s_vbat, s_current, s_rbf_out ? 1 : 0,
-            digitalRead(PIN_BREAKWIRE) == HIGH ? 1 : 0, s_post_pass ? 1 : 0, s_servo_ok ? 1 : 0,
+            s_breakwire.status(), s_post_pass ? 1 : 0, s_servo_ok ? 1 : 0,
             s_flash_ok ? 1 : 0, s_lora_ok ? 1 : 0, (unsigned long)s_log_addr,
             (unsigned long)s_log_dropped, (unsigned long)s_tlm_sent, (unsigned long)s_tlm_skipped,
             (unsigned long)s_rx_pos.rx_ok, (unsigned long)(s_rx_pos.rx_crc + s_rx_pos.rx_len),
@@ -4080,7 +4103,8 @@ void setup()
     pinMode(PIN_RST_NAV, OUTPUT); digitalWrite(PIN_RST_NAV, LOW);
     pinMode(PIN_PCA_OE,  OUTPUT); digitalWrite(PIN_PCA_OE,  HIGH);   // servos off
 
-    pinMode(PIN_BREAKWIRE, INPUT_PULLUP);
+    pinMode(PIN_BREAKWIRE, INPUT);          // R26 pulls down; no internal pull
+    gpio_set_input_enabled(PIN_BREAKWIRE, false);   // on only during a read, see breakwire_high()
     pinMode(PIN_RBF,       INPUT_PULLUP);
     pinMode(PIN_AUX_S16,   OUTPUT); digitalWrite(PIN_AUX_S16, LOW);
     pinMode(PIN_BUZZER,    OUTPUT);

@@ -660,7 +660,7 @@ sobě. Ze záznamu akcelerometru při statickém zážehu (TriSense na stojanu, 
 ### 9.6 Detekce startu `mst.launch_g`
 
 Polovina průměrného zrychlení hlavního motoru v prvních 0,2 s (datasheet motoru / tah ÷
-hmotnost), nejméně 2 g. Breakwire je primární, tohle je záloha.
+hmotnost), nejméně 2 g. Bez zapojeného breakwire je to hlavní detekce startu, s ním záloha.
 
 ---
 

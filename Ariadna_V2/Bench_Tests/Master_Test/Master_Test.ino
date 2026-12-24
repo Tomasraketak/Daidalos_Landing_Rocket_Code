@@ -663,7 +663,12 @@ static void inputs_service(void)
         bench_set(MT_CURRENT, ST_WARN, "%.2f A implausible - zero offset %.3f V?", (double)s_amps, (double)i_adc);
 
     const int rbf = digitalRead(PIN_RBF);
-    const int bw  = digitalRead(PIN_BREAKWIRE);
+    // Wire connected = HIGH (3V3), open = LOW (R26 10k to GND). The input buffer is
+    // on only during the read: RP2350 erratum E9, see breakwire_high() in Master_MCU.
+    gpio_set_input_enabled(PIN_BREAKWIRE, true);
+    delayMicroseconds(2);
+    const int bw = gpio_get(PIN_BREAKWIRE) ? 1 : 0;
+    gpio_set_input_enabled(PIN_BREAKWIRE, false);
     if (rbf != rbf_last) {
         if (rbf_last >= 0) bench_printf("[%8.2f s] EVENT RBF %s\n", (double)bench_t_s(),
                                         rbf ? "REMOVED (HIGH)" : "FITTED (LOW)");
@@ -671,15 +676,15 @@ static void inputs_service(void)
     }
     if (bw != bw_last) {
         if (bw_last >= 0) bench_printf("[%8.2f s] EVENT breakwire %s\n", (double)bench_t_s(),
-                                       bw ? "BROKEN (HIGH)" : "INTACT (LOW)");
+                                       bw ? "CONNECTED (HIGH)" : "OPEN (LOW)");
         bw_last = bw;
     }
     rbf_seen[rbf ? 1 : 0] = true;
     bw_seen[bw ? 1 : 0]   = true;
     if (rbf_seen[0] && rbf_seen[1]) bench_set(MT_RBF, ST_PASS, "both states seen, now %s", rbf ? "REMOVED" : "FITTED");
     else bench_set(MT_RBF, ST_INFO, "%s - insert/remove the tag to test", rbf ? "REMOVED (HIGH)" : "FITTED (LOW)");
-    if (bw_seen[0] && bw_seen[1]) bench_set(MT_BREAKWIRE, ST_PASS, "both states seen, now %s", bw ? "BROKEN" : "INTACT");
-    else bench_set(MT_BREAKWIRE, ST_INFO, "%s - connect/disconnect it to test", bw ? "BROKEN (HIGH)" : "INTACT (LOW)");
+    if (bw_seen[0] && bw_seen[1]) bench_set(MT_BREAKWIRE, ST_PASS, "both states seen, now %s", bw ? "CONNECTED" : "OPEN");
+    else bench_set(MT_BREAKWIRE, ST_INFO, "%s - connect/disconnect it to test", bw ? "CONNECTED (HIGH)" : "OPEN (LOW)");
 
 #if AUX_S16_TOGGLE
     digitalWrite(PIN_AUX_S16, (millis() / 500) & 1);
@@ -880,7 +885,7 @@ void setup()
     // the servo outputs off until the PCA9685 holds a neutral pulse.
     pinMode(PIN_RST_NAV, OUTPUT); digitalWrite(PIN_RST_NAV, LOW);
     pinMode(PIN_PCA_OE,  OUTPUT); digitalWrite(PIN_PCA_OE,  HIGH);
-    pinMode(PIN_BREAKWIRE, INPUT_PULLUP);
+    pinMode(PIN_BREAKWIRE, INPUT);
     pinMode(PIN_RBF, INPUT_PULLUP);
     pinMode(PIN_AUX_S16, OUTPUT); digitalWrite(PIN_AUX_S16, LOW);
     pinMode(PIN_BUZZER, OUTPUT);
