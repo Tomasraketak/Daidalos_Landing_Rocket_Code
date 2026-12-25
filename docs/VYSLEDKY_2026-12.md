@@ -153,6 +153,8 @@ Graf momentu je s dnešní pákou, tabulka u nových klapek s pákou 12 mm.
 
 ### Doporučený návrh: bez ozubení, s překříženým táhlem 🟡
 
+> ⚠️ **Rozpracované, zatím neobjednávat.** Poloha čepu a délky ramen klapek se ještě prověřují. Klapky, páka, táhla i čísla k nim se můžou změnit.
+
 Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala otevřenější. Nové klapky spojuje krátké překřížené táhlo na ložiskách a mezi 3,5 a 13° se liší nejvýš o 0,3°.
 
 ![Ozubení a překřížené táhlo](img/vysledky/klapky-bez-ozubeni.png)

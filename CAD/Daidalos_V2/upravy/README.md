@@ -32,7 +32,9 @@ Každý má `.step` i `.stl` (sada zkušebních táhel jen `.stl`). Kromě táhe
 | `horni_spicka_dvere_spicata` | `horni_spicka_dvere` | Dvířka k ní. |
 | `dolni_spicka_drazky25` | `dolni_spicka` | Drážky pro pružiny 25 místo 23 mm. Jen když bude horní špička zamčená celé dny, jinak stačí původní díl. |
 
-## `klapky/`: klapky bez ozubení (návrh)
+## `klapky/`: klapky bez ozubení (rozpracované)
+
+> ⚠️ **Zatím neobjednávat.** Poloha čepu a délky ramen klapek se ještě prověřují, takže se klapky, páka i táhla můžou změnit.
 
 | Soubor | Co to je |
 |---|---|
