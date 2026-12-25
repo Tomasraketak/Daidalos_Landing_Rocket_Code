@@ -427,6 +427,7 @@ static bool     s_legs_open   = false;
 static uint16_t s_param_crc   = 0;
 static bool     s_params_from_flash = false;
 static bool     s_params_link_migrated = false; // us/deg of an older table converted to servo degrees
+static bool     s_params_vehicle_reset = false; // the stored table was for the vehicle and clamp from before fw 3.42
 static bool     s_params_motor_reset = false;   // the stored table was for another motor (see params_apply_image)
 
 // TEST mode: the diagnostic GUI drives the actuators directly
@@ -939,7 +940,7 @@ static const char *actid_start(uint8_t axis, uint8_t mask, uint16_t hold_ms, flo
     if (axis == AID_AX_CLAMP) {
         s_aid_sv = SV_CLAMP;
         s_aid_amax = 0.0f;
-        // k = 0.55 + 0.45 u, mapped like servos_apply(): closed at DG_CLAMP_MIN, open at MAX
+        // k = 0.61 + 0.39 u, mapped like servos_apply(): closed at DG_CLAMP_MIN, open at MAX
         s_aid_phys0      = 0.5f * (DG_CLAMP_MIN + DG_CLAMP_MAX);
         s_aid_phys_per_u = 0.5f * (DG_CLAMP_MAX - DG_CLAMP_MIN);
         s_aid_us0        = 0.5f * (CLAMP_US_CLOSED + CLAMP_US_OPEN);
@@ -2192,6 +2193,8 @@ static uint16_t pimg_ids(const ParamImage *im)
 {
     if (im->magic != PARAM_MAGIC) return 0;
     if (im->layout == ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
+    // Layout 12 (fw 3.41): 249 ids, the old vehicle and clamp - params_apply_image().
+    if (im->layout == 12) return ARIADNA_PARAM_ID_MAX_V12;
     // Layout 11 (fw 3.40): 248 ids, us/deg still per output degree - params_apply_image().
     if (im->layout == 11) return ARIADNA_PARAM_ID_MAX_V11;
     // Layout 9 (fw 3.38): the same 248 ids, but the wind observer (241) was not
@@ -2290,6 +2293,12 @@ static void params_apply_image(const ParamImage *im)
         (void)ariadna_param_set(&s_params, ARIADNA_P_SRV_TVC_US_DEG, ariadna_link_migrate_tvc(t));
         s_params_link_migrated = PRM(SRV_FIN_US_DEG) != f || PRM(SRV_TVC_US_DEG) != t;
     }
+    // The weighed vehicle and the clamp without gears (fw 3.42), see ariadna_params.h.
+    s_params_vehicle_reset = im->layout < 13;
+    if (s_params_vehicle_reset)
+        for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++)
+            if (ariadna_param_is_vehicle_v13(ARIADNA_PARAM_INFO[i].id))
+                s_params.v[ARIADNA_PARAM_INFO[i].id] = ARIADNA_PARAM_INFO[i].def;
     // The image was saved with a firmware built for another motor: its ignition
     // band would light the new motor at the old altitude. Those numbers go back
     // to the ones this firmware brings, everything else (trims, calibration) stays.
@@ -3121,7 +3130,7 @@ static void console_line(char *line)
     }
     if (!strcmp(cmd, "ACTID")) {
         // Actuator identification on camera (section 3c):
-        //   ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax nozzle deg 0.5..X 7.75 / Y 4.75]
+        //   ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax nozzle deg 0.5..X 7.75 / Y 4.5]
         //   ACTID 0 | STATUS
         if (a1) {
             for (char *q = a1; *q; q++) *q = (char)toupper((unsigned char)*q);
@@ -4178,6 +4187,9 @@ void setup()
     if (s_params_link_migrated)
         MASTER_PRINT("# params: us/deg converted to SERVO degrees (fw 3.41): fin %.2f, tvc %.2f - check with a protractor, then PARAM SAVE\n",
                      FIN_US_PER_DEG, TVC_US_PER_DEG);
+    if (s_params_vehicle_reset)
+        MASTER_PRINT("# PARAMS: the saved table was from before fw 3.42 - mass, drag, fin.max_deg, ignition altitude and the "
+                     "clamp pulses are at the new vehicle's values. TUNE srv.clamp_open_us / _closed_us, then PARAM SAVE.\n");
     if (s_params_motor_reset)
         MASTER_PRINT("# PARAMS: the saved table was for another motor - ignition band, propellant, "
                      "thrust scale and nozzle gains are back at this firmware's values. PARAM SAVE keeps them.\n");

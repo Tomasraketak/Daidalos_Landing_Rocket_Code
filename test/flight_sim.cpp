@@ -38,7 +38,9 @@
 #include <vector>
 
 // ---------------------------------------------------------------------
-//  THE STAGES. EDIT ME once the vehicle is weighed (CALIBRATION_MANUAL 8.3).
+//  THE STAGES, from the December 2026 mass table (Google Sheets, "Pro simulaci":
+//  parts weighed or computed from the CAD). EDIT ME once the whole vehicle is
+//  weighed (CALIBRATION_MANUAL 8.3). DG_M_GROSS = the vehicle at the ignition.
 //
 //  mass  kg, everything on board at the START of the stage
 //  cg    m from the reference CG (the one DG_FIN_ARM, DG_L_GIMBAL and DG_L_CP
@@ -49,11 +51,11 @@
 // ---------------------------------------------------------------------
 struct Stage { const char *name; double mass, cg, cp, it; };
 static const Stage STAGES[] = {
-    { "on the pad, ascent motor loaded",    DG_M_GROSS + 0.150, +0.030, 0.000, 1.03 },
-    { "ascent motor burnt out",             DG_M_GROSS,          0.000, 0.000, 1.00 },
-    { "nose cover gone",                    DG_M_GROSS - 0.060, +0.015, 0.000, 0.96 },
-    { "legs out",                           DG_M_GROSS - 0.060, +0.010, 0.000, 0.97 },
-    { "landing motor burnt out",            DG_M_GROSS - 0.060 - DG_M_PROP, +0.070, 0.000, 0.88 },
+    { "on the pad, ascent motor loaded",    DG_M_GROSS + 0.380, +0.031, 0.000, 1.07 },
+    { "ascent motor burnt out",             DG_M_GROSS + 0.104,  0.000, 0.000, 1.00 },
+    { "nose cover gone",                    DG_M_GROSS,         +0.011, 0.000, 0.98 },
+    { "legs out",                           DG_M_GROSS,         -0.031, 0.000, 1.20 },
+    { "landing motor burnt out",            DG_M_GROSS - DG_M_PROP, -0.007, 0.000, 1.24 },
 };
 
 struct Flight {
@@ -447,6 +449,16 @@ static int check()
     CHECK(s.apo45 >= 95, "Monte Carlo: nose >= 45 deg at the apogee in 95 % of flights", s.apo45);
     CHECK(s.ok >= o.ok - 4, "Monte Carlo: homing and the pitch-over do not cost soft landings", s.ok - o.ok);
     CHECK(s.dist50 < o.dist50, "Monte Carlo: homing lands closer to the pad", s.dist50);
+
+    // The control under boost (fw 3.42): the ascent motor's thrust line 0.75 deg off.
+    dg_params_t nb = g;
+    nb.boost_fin_max_deg = nb.boost_wn = nb.boost_spin = nb.asc_roll_max_deg = nb.asc_roll_gain = 0;
+    Flight tl = a, to = a;
+    tl.asc_mis = to.asc_mis = 0.75 * DEG;
+    fly(tl, g);  fly(to, nb);
+    std::printf("  thrust line 0.75 deg off: climb tilt %.1f deg, without the boost control %.1f\n", tl.max_climb_tilt, to.max_climb_tilt);
+    CHECK(tl.ok(), "misaligned ascent motor: soft landing", tl.vz);
+    CHECK(tl.max_climb_tilt < 0.7 * to.max_climb_tilt, "the spin and the faster loop keep the climb upright", tl.max_climb_tilt);
     std::printf("%d checks, %d failures\n", n, fail);
     return fail ? 1 : 0;
 }

@@ -272,7 +272,7 @@ Navigation MCU se z **aktuální** výšky, svislé a vodorovné rychlosti nasim
 (2-D, s odporem, krok 5 ms) a hledá se bod, kde výška klesne pod
 
 ```
-h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,4 s)
+h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,2 s) + g.h_ign_bias_m (+5 m)
 ```
 
 Zapálit **výš** se dá opravit přiškrcením, zapálit **níž** nejde opravit vůbec — proto se
@@ -298,12 +298,12 @@ odpovídá výpočet rakety přímému hledání v simulaci (`find_ignition`) do
 s odporem o 30 % menším nebo o 40 % větším, než čeká model, ho za letu změří (0,71 / 1,36)
 a přistane.
 
-> ⚠️ **Obálka.** S výchozí raketou existuje pásmo do pádové rychlosti ~55 m/s, tj.
-> apogeum zhruba **80–190 m**. Nad tím přistávací motor sám přistání neuzavře; software
-> pak zapálí v „nejlepším pokusu“ (nejnižší dopadová rychlost), ale dosedne tvrdě (test:
-> apogeum 200 m → −8 m/s). Diagnostika (záložka *Zážeh a LandSim*) ukáže obálku pro
-> zadanou hmotnost. Nastavení `g.h_ign_bias_m` posune výšku, `g.h_ign_override_m` ji
-> přepíše (jen pro zkoušky).
+> ⚠️ **Obálka.** Od fw 3.42 kód počítá s raketou 3,81 kg při zážehu a s **odhadem** motoru
+> Mithos V2. Celý let je v simulaci ověřený pro apogea **82–171 m**. Po Fire 4 se tabulky musí
+> přepočítat (`CALIBRATION_MANUAL.md` 9.1a). Diagnostika (záložka *Zážeh a LandSim*) ukáže
+> obálku pro zadanou hmotnost. `g.h_ign_bias_m` posune výšku zážehu, ale vždy jen uvnitř pásma
+> (do fw 3.41 se se zápornou hodnotou motor zapálil až v 5 m), `g.h_ign_override_m` ji přepíše
+> (jen pro zkoušky).
 
 ### 5.2 Kam mířit — zákon navedení (200 Hz)
 
@@ -378,7 +378,7 @@ téměř vždy na bezpečnou stranu — dřív). Noha s lidarem má tedy vždy �
 
 ## 6. Křidélka
 
-Čtyři celopohyblivá křidélka 0,5 m za těžištěm, ±15°. Směšovač (`dg_fin_mix()`):
+Čtyři celopohyblivá křidélka 0,5 m za těžištěm, ±19° (`fin.max_deg`). Směšovač (`dg_fin_mix()`):
 
 ```
 výchylka_i = roll + A·cos(φ_i) + B·sin(φ_i) + příčný_proud_i + brzda·(+,−,+,−)
@@ -396,6 +396,25 @@ Ve volném pádu křidélka drží raketu **svisle**, volitelně mírně naklon�
 (`fin.drift_gain`), aby trup sám brzdil vodorovnou rychlost. 40 m nad zážehem
 (`fin.ctrl_lead_m`) přebírá zákon navedení. Pod 8 m/s (`fin.min_airspeed`) křidélka nemají
 účinek a neřídí se.
+
+### 6.0 Stoupání se startovacím motorem (fw 3.42)
+
+Osa tahu nikdy neprochází přesně těžištěm a její moment raketu za rampou naklání dřív, než mají
+křidélka sílu. Dokud startovací motor hoří (zrychlení nad 5 m/s²), firmware proto:
+
+| co | parametr | výchozí | 0 znamená |
+|---|---|---|---|
+| raketu pomalu točí kolem osy, takže se moment vyruší | `fin.boost_spin` | 6 rad/s (asi 1 otáčka/s) | bez rotace |
+| pustí křidélka dál | `fin.boost_max_deg` | 19° | platí `fin.max_deg` |
+| řídí náklon rychleji | `fin.boost_wn` | 5 rad/s | běžné `g.wn_fin` |
+| dá rotaci víc výchylky, celé stoupání | `fin.ascent_roll_max_deg` | 10° | `g.roll_max_deg` |
+| rotaci rychle roztočí a **po dohoření zastaví** | `fin.ascent_roll_gain` | 6 rad/s | `g.roll_gain` |
+
+Se všemi pěti na 0 stoupá raketa jako ve fw 3.41. Simulace (`make flight`): při ose tahu o 0,75° vedle
+se nakloní o 10° místo 38°.
+
+⚠️ Před letem ověřte v TEST režimu **znaménka křidélek**. Rotace sama nevadí ani opačným směrem, ale
+křidélko s opačným znaménkem raketu za rampou převrátí.
 
 ### 6.1 Adaptace na skutečnou sílu křidélek
 
@@ -434,7 +453,7 @@ se volí směr obratu.
 
 ### 6.3 Klapka po dosednutí (fw 3.40)
 
-V okamžiku dosednutí se klapka **zavře na minimum (10 % tahu) a zůstane zavřená**. Dosednutí se
+V okamžiku dosednutí se klapka **zavře na minimum (asi 22 % tahu) a zůstane zavřená**. Dosednutí se
 pozná podle nárazu nohou (zrychlení o > 15 m/s² nad tah motoru, výška < 0,4 m, dva takty = 10 ms),
 záložně podle toho, že raketa stojí (0,1 s). Vlastní pohyb klapky z plného otevření trvá ~70 ms.
 
@@ -822,11 +841,12 @@ motoru a geometrie křidélek jsou zatím v `guidance_tables.h` (generované z L
 ### Nová tahová křivka přistávacího motoru
 
 ```bash
-python3 tools/update_motor.py --curve krivka.csv --propellant 0.281 --gross 2.86
+python3 tools/update_motor.py --curve krivka.csv --propellant 0.32 --gross 3.81
 ```
 
 Vezme .csv, .txt, .eng, .rse nebo .json (čas, tah), nainstaluje křivku do LandSim_Light
-(`motors/nominal.json` – od té chvíle je výchozím motorem všech simulací) a přegeneruje tabulku motoru,
+(`motors/nominal.json` – od té chvíle je výchozím motorem všech simulací) i do `tools/vehicle_daidalos.json`
+(raketa, pro kterou se tabulky počítají) a přegeneruje tabulku motoru,
 pásmo zážehu, HIL simulátor, výchozí parametry i testovací vektory. Pak:
 
 1. *(doporučeno)* v LandSim_Light `python tvc_sim.py --tune` a znovu `update_motor.py` bez `--curve`,
@@ -1430,10 +1450,10 @@ Program (`common/ariadna_actid.h`; „u“ = −1…+1 je plný rozsah osy):
 | 4 sinus velký | totéž s A = 0,8 (omezení rychlostí a proudem) | dtto |
 | 5 náhodný telegraf (PRBS) | ±0,5, výdrže 20/40/80/160/320 ms náhodně (pevné semínko), 20 s | zelená / červená |
 
-Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 4,75°, volný v obou
-osách; nejvýš X 7,75°, Y 4,75°);
+Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 4,5°, volný v obou
+osách; nejvýš X 7,75°, Y 4,5°);
 pulz = `srv.tvc_*_trim_us + znaménko · úhel serva(úhel trysky) · srv.tvc_us_per_deg` podle pák dané osy (`docs/KINEMATIKA_SERV.md`), jako za
-letu. **Klapka** `k = 0,55 + 0,45 u` (k = 0,10 zavřeno … 1,00 otevřeno), pulz lineárně mezi
+letu. **Klapka** `k = 0,61 + 0,39 u` (k = 0,22 zavřeno … 1,00 otevřeno), pulz lineárně mezi
 `srv.clamp_closed_us` a `srv.clamp_open_us`. Pulz prochází stejnými mezemi `srv.*_min/_max_us`
 a stejným PCA9685 při 339 Hz jako za letu — zpoždění 0–2,95 ms od zápisu do PCA k
 dalšímu pulzu je proto součástí změřeného mrtvého času, stejně jako je součástí letu.

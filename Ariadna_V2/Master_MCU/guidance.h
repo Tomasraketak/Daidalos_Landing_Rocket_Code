@@ -70,8 +70,10 @@
 //  5 deg. The free area is not a rectangle: Y is limited first, then the X
 //  limits depend on Y. + is the direction of a positive command (x: towards
 //  CAD +X, y: away from the Y servo). Diagnostics/hil_sim.py mirrors it.
+//  Y+ touches at 4.6 deg with the trimmed X servo arm WITHOUT its screw head
+//  (3.8 deg with an M3 head): the limit has to stay below the contact.
 #define DG_TVC_Y_MIN_DEG  (-5.25f)
-#define DG_TVC_Y_MAX_DEG  4.75f
+#define DG_TVC_Y_MAX_DEG  4.5f
 #define DG_TVC_X_SAFE_DEG 7.75f         // |x| usable either way at y = 0
 
 /** Clamp a nozzle command pair, in servo units (DG_TVC_RATIO x nozzle deg). */
@@ -88,15 +90,20 @@ static inline void dg_tvc_limit(float *s1, float *s2)
     *s1 = x * DG_TVC_RATIO;
     *s2 = y * DG_TVC_RATIO;
 }
-#define DG_CLAMP_MIN      0.10f
+// The clamp ("klapky", December 2026: no gears, arm 12 mm, rod 11.8 mm). It closes
+// to 3.5 deg per flap and no further - past that the arm meets its bracket - and
+// there it lets 22 % of the thrust through (CFD at 247 N, +-3 points, NOT measured
+// with a motor yet). Between 17 deg (open) and 3.5 deg the thrust is linear in the
+// servo angle: k = 1.017 - 0.044 psi, so the Master's linear map holds.
+#define DG_CLAMP_MIN      0.22f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
 #define DG_THRUST_GATE    0.30f         // clamp held open below this fraction of peak
 
 #define DG_H_TERM         3.0f          // terminal law below this altitude, m
-#define DG_A_TERM         8.0f          // m/s^2, sets the terminal descent profile
+#define DG_A_TERM         2.0f          // m/s^2, sets the terminal descent profile: ~1 m/s at 25 cm (8 aimed at 2.5 m/s until 40 cm)
 #define DG_A_TERM_MAX     70.0f
-#define DG_KP_VZ          3.0f
+#define DG_KP_VZ          12.0f         // 1/s, follow it tightly: the last metre takes ~0.5 s
 #define DG_T_SCHED_REF    100.0f        // N
 #define DG_Q_SCHED_REF    700.0f        // Pa
 #define DG_SCHED_LO       0.35f
@@ -170,7 +177,7 @@ typedef struct {
     // guidance law
     float tilt_min_deg, tilt_slope, tilt_cap_deg;
     float alt_pad;           // m assumed LOWER than read until the lidar acquires
-    float h_ign_bias;        // m added to the table's ignition altitude
+    float h_ign_bias;        // m added to the table's ignition altitude (kept inside the ignition band)
     float h_ign_override;    // > 0: ignite at this altitude instead of the table
     // clamp planner
     float plan_target;       // m/s, touchdown speed aimed for (negative)
@@ -197,6 +204,17 @@ typedef struct {
     // turning, instead of hanging tail-first with nothing to steer with.
     float apo_tilt_deg;      // deg off vertical planned AT the apogee (0 = off, climb straight up)
     float apo_vz;            // m/s of climb left when the pitch-over starts
+    // The boost (ascent motor burning, nose not being pitched over). The ascent
+    // motor's thrust line never passes exactly through the centre of mass and its
+    // torque beats the fins while the vehicle is slow. A slow spin turns that
+    // torque round the vehicle, so it averages out instead of tipping it over;
+    // the spin is stopped after burnout, before the pitch-over needs the fins.
+    // 0 in any of them = that part off, the vehicle behaves as before fw 3.42.
+    float boost_fin_max_deg; // deg, fin travel while the ascent motor burns (0 = fin_max_deg)
+    float boost_wn;          // rad/s, attitude bandwidth while it burns (0 = the scheduled wn_fin)
+    float boost_spin;        // rad/s about the nose while it burns, + or - (0 = hold the roll at rest)
+    float asc_roll_max_deg;  // deg, fin travel for the roll in the whole climb (0 = roll_max_deg)
+    float asc_roll_gain;     // rad/s, roll loop in the whole climb: spin up and STOP (0 = roll_gain)
     // Homing: secondary to the soft landing. Only the fins do it, only by a small
     // lean, and never during the landing burn.
     float home_en;           // 1 = drift towards the pad, 0 = only cancel the drift
@@ -321,7 +339,7 @@ float dg_burned(float t_burn);                     // propellant burned, kg
  * The ignition altitude for a fall starting from (h, vz, vh) with the drag
  * scaled by `drag_scale`: LandSim_Light's find_ignition(), with the band
  * [h_min, h_max] read from the tbl.* table and the fall propagated here.
- * No bias, no override. Optional outputs: the time to reach it, the fall
+ * g.h_ign_bias_m is in it (kept inside the band), the override is not. Optional outputs: the time to reach it, the fall
  * speed there, and the two band edges along this trajectory.
  */
 float dg_ign_compute(float h, float vz, float vh, float drag_scale,

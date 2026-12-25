@@ -60,7 +60,7 @@ void dg_params_default(dg_params_t *p)
     p->tilt_slope    = 1.5f;
     p->tilt_cap_deg  = 20.0f;
     p->alt_pad       = 1.0f;
-    p->h_ign_bias    = 0.0f;
+    p->h_ign_bias    = 5.0f;             // fitted with DG_IGN_DELAY_PAD to the ESTIMATED V2 motor (whole-flight Monte Carlo)
     p->h_ign_override = 0.0f;
     p->plan_target   = -0.5f;
     p->plan_margin   = 0.03f;
@@ -81,6 +81,11 @@ void dg_params_default(dg_params_t *p)
     p->wind_obs      = 1.0f;
     p->apo_tilt_deg  = 85.0f;
     p->apo_vz        = 23.0f;
+    p->boost_fin_max_deg = 19.0f;
+    p->boost_wn      = 5.0f;
+    p->boost_spin    = 6.0f;
+    p->asc_roll_max_deg = 10.0f;
+    p->asc_roll_gain = 6.0f;
     p->home_en       = 1.0f;
     p->home_tilt_deg = 8.0f;
     p->home_vmax     = 3.0f;
@@ -191,6 +196,8 @@ typedef struct {
     bool  pitch_on, pitch_done;
     float pitch_th;              // rad, nose off the vertical, reference
     float pitch_d[2];            // horizontal unit vector the nose goes to
+    // the climb: what the fin mixer may use this tick (0 = the general limits)
+    float mix_fin_max, mix_roll_max;    // deg
     uint8_t td_ticks;            // touchdown spike
 } dg_state_t;
 
@@ -300,7 +307,7 @@ static inline float mass_at(float t_burn)
 //
 //  Then exactly as find_ignition():
 //      pad   = |vz at h_min| * delay + g * delay^2 / 2
-//      h_cmd = min(h_min + pad, h_max)
+//      h_cmd = min(h_min + pad + g.h_ign_bias_m, h_max)
 //  Igniting high is recoverable by throttling down, igniting low is not.
 // =====================================================================
 // h_min of one table entry. A table exported by landsim_export.py writes
@@ -377,7 +384,14 @@ float dg_ign_compute(float h0, float vz0, float vh0, float drag_scale,
         h_lo = h > 0.5f ? h : 0.5f;  v_lo = vz;  t_lo = t;
     }
     const float d   = P.ign_delay_pad;
-    const float pad = fabsf(v_lo) * d + 0.5f * DG_G * d * d;
+    // The bias moves the command inside the band: at most down to its lower edge, and
+    // up to its upper one (the cap below). It must act HERE. This is recomputed ten
+    // times a second from where the vehicle is, and once it is under h_lo + pad the
+    // answer is "now": a bias subtracted from "now" stayed ahead of the vehicle all
+    // the way down and the motor lit at 5 m, and one added to it afterwards was not
+    // in the countdown, so the cover went late (fw <= 3.41).
+    float pad = fabsf(v_lo) * d + 0.5f * DG_G * d * d + P.h_ign_bias;
+    if (pad < 0.0f) pad = 0.0f;
     float h_cmd = h_lo + pad;
     float cap = (no_band || h_hi < 0.0f) ? h0 - 1.0f : h_hi;
     if (cap < h_lo) cap = h_lo;
@@ -406,9 +420,9 @@ float dg_ign_compute(float h0, float vz0, float vh0, float drag_scale,
     return h_cmd;
 }
 
-static float ign_with_bias(float h_cmd, float h_now)
+static float ign_or_override(float h_cmd, float h_now)
 {
-    float h = (P.h_ign_override > 0.0f) ? P.h_ign_override : h_cmd + P.h_ign_bias;
+    float h = (P.h_ign_override > 0.0f) ? P.h_ign_override : h_cmd;
     (void)h_now;
     if (h < 5.0f) h = 5.0f;
     return h;
@@ -430,7 +444,7 @@ void dg_begin_descent(float h_apogee, float vh_apogee)
     // planner's first pass. The planner then replaces it from the real fall.
     float t_to = 0.0f, lo = 0.0f, hi = 0.0f;
     float h = dg_ign_compute(h_apogee, 0.0f, vh_apogee, S.drag_scale, &t_to, nullptr, &lo, &hi);
-    S.h_cmd   = ign_with_bias(h, h_apogee);
+    S.h_cmd   = ign_or_override(h, h_apogee);
     S.band_lo = lo;
     S.band_hi = hi;
     S.t_ign_abs = S.t + t_to;
@@ -701,7 +715,7 @@ void dg_fin_mix(const float b[3], const float u1[3], const float u2[3],
                 float brake, float kappa, const float trim[3],
                 bool control, float out_deg[4])
 {
-    const float fin_max = P.fin_max_deg;
+    const float fin_max = S.mix_fin_max > 0.0f ? S.mix_fin_max : P.fin_max_deg;
     const float amax    = DG_FIN_STALL_DEG - DG_FIN_STALL_MARGIN;
 
     float v2 = dot3(v, v);
@@ -722,7 +736,8 @@ void dg_fin_mix(const float b[3], const float u1[3], const float u2[3],
     }
     if (k_r > 1e-6f) {
         d_roll = (tau_roll / k_r - trim[2]) / kappa;
-        d_roll = clampf(d_roll, -P.roll_max_deg * DEG, P.roll_max_deg * DEG);
+        const float roll_max = (S.mix_roll_max > 0.0f ? S.mix_roll_max : P.roll_max_deg) * DEG;
+        d_roll = clampf(d_roll, -roll_max, roll_max);
     }
     a_cmd  = clampf(a_cmd * RAD, -fin_max, fin_max);
     b_cmd  = clampf(b_cmd * RAD, -fin_max, fin_max);
@@ -1392,6 +1407,12 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
         fac = (P.sched_fin != 0.0f && q > 1.0f) ? powf(q / DG_Q_SCHED_REF, P.sched_fin) : 1.0f;
     }
     wn_a *= clampf(fac, DG_SCHED_LO, DG_SCHED_HI);
+    // The climb under thrust: more fin, a faster loop and a slow spin (guidance.h, boost_*).
+    const bool climb = phase == DG_PHASE_ASCENT && !pitching;
+    const bool boost = climb && nav->a_axial < -DG_BOOST_ACC;
+    if (boost && P.boost_wn > 0.0f) wn_a = P.boost_wn;
+    S.mix_fin_max  = boost ? P.boost_fin_max_deg : 0.0f;
+    S.mix_roll_max = climb ? P.asc_roll_max_deg : 0.0f;
     const float k_rate = 2.0f * zeta_a * wn_a;
     const float k_th   = wn_a / (2.0f * zeta_a);
 
@@ -1497,7 +1518,8 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
             cross3(b, gs, tg);
             for (int i = 0; i < 3; i++) rf[i] -= -DG_L_GIMBAL * t_est * tg[i];
         }
-        float tau_roll = I_a * P.roll_gain * (0.0f - w_roll);
+        const float roll_gain = climb && P.asc_roll_gain > 0.0f ? P.asc_roll_gain : P.roll_gain;
+        float tau_roll = I_a * roll_gain * ((boost ? P.boost_spin : 0.0f) - w_roll);
 
         // The attitude part only flies once the airframe is within reach of
         // its target: after apogee the vehicle turns over by itself, and a
@@ -1630,7 +1652,7 @@ void dg_step_planner(const dg_nav_t *nav)
         float h = dg_ign_compute(h_est, nav->vz, vh, S.drag_scale, &t_to, &vz_cmd, &lo, &hi);
         S.band_lo   = lo;
         S.band_hi   = hi;
-        S.h_cmd     = ign_with_bias(h, h_est);
+        S.h_cmd     = ign_or_override(h, h_est);
         S.t_ign_abs = now + (h_est > S.h_cmd ? t_to : 0.0f);
 
         // Once a second: how long from the command to touchdown, so the

@@ -6,6 +6,7 @@
 does, in this order:
 
   1. LandSim_Light: motor_curve.py install (the simulation, its GUI and exports use it)
+     and tools/vehicle_daidalos.json, the rocket the flight tables are made for
   2. tools/gen_guidance_tables.py: motor table, ignition band, HIL numbers, test vectors
   3. ariadna_params.h: defaults of g.mass_*, g.motor_ns and the fitted gains
   4. the sketches' copies of the headers
@@ -20,6 +21,7 @@ ignition band, propellant mass, thrust scale and nozzle gains by itself; trims a
 calibrations stay. Check it in the GUI and press "Ulozit do flash".
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -91,10 +93,29 @@ def main():
         if args.name:
             cmd += ["--name", args.name]
         run(cmd, sim)
+    vehicle = os.path.join(root, "tools", "vehicle_daidalos.json")
+    if not os.path.exists(vehicle):
+        vehicle = os.path.join(ROOT, "tools", "vehicle_daidalos.json")
+    if args.curve or args.gross:
+        with open(vehicle, encoding="utf-8") as fh:
+            veh = json.load(fh)
+        if args.curve:
+            sys.path.insert(0, sim)
+            import motor_curve
+            nominal = motor_curve.load_nominal(os.path.join(sim, motor_curve.NOMINAL))
+            veh["motor"] = args.name or os.path.splitext(os.path.basename(args.curve))[0]
+            veh["motor_curve"] = nominal["curve"]
+            veh["propellant"] = nominal["propellant_mass_kg"]
+            veh["_MOTOR"] = "installed by tools/update_motor.py from " + os.path.basename(args.curve)
+        if args.gross:                      # the inertia is given at the gross mass
+            veh["mmoi_transverse"] = round(veh["mmoi_transverse"] * args.gross / veh["gross_mass"], 5)
+            veh["gross_mass"] = args.gross
+        with open(vehicle, "w", encoding="utf-8") as fh:
+            json.dump(veh, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+        print("wrote", vehicle)
     gen = [sys.executable, os.path.join(ROOT, "tools", "gen_guidance_tables.py"),
-           "--sim", sim, "--root", root]
-    if args.gross:
-        gen += ["--gross", str(args.gross)]
+           "--sim", sim, "--root", root, "--landsim-vehicle", vehicle]
     run(gen, root)
 
     tbl = open(os.path.join(root, "Ariadna_V2", "common", "guidance_tables.h"),
@@ -109,7 +130,11 @@ def main():
                       ("g.wn_tvc", "DG_WN_TVC"), ("g.zeta_tvc", "DG_ZETA_TVC"),
                       ("g.sched_tvc", "DG_SCHED_TVC"), ("g.wn_fin", "DG_WN_FIN"),
                       ("g.zeta_fin", "DG_ZETA_FIN"), ("g.sched_fin", "DG_SCHED_FIN"),
-                      ("g.roll_gain", "DG_ROLL_GAIN")):
+                      ("g.roll_gain", "DG_ROLL_GAIN"),
+                      ("g.cd_body", "DG_CD_BODY"), ("fin.max_deg", "DG_FIN_MAX_DEG"),
+                      ("g.ign_delay_pad_s", "DG_IGN_DELAY_PAD"),
+                      ("g.fin_dcd_zero", "DG_FIN_CD_ZERO"),
+                      ("g.fin_dcd_brake", "DG_FIN_CD_BRAKE")):
         src = set_default(src, key, num(name))
     with open(path, "w", encoding="utf-8", newline="") as fh:
         fh.write(src)
