@@ -9,6 +9,8 @@
 >   nohou, bezpečnostní pojistky, obě GUI, všechny parametry, předletové testy a
 >   **[audit výpočetní vytíženosti všech 3 MCU](USER_MANUAL.md#16-audit-výpočetní-vytíženosti)**.
 > * **[Audit 12/2026](docs/AUDIT_2026-12.md)** — nálezy, opravy a co ověřit před letem.
+> * **[Výsledky a limity 12/2026](docs/VYSLEDKY_2026-12.md)** — hmotnosti, motory, klapky, dosednutí, CFD, obrázky a animace.
+> * **[Rendery rakety](CAD/rendery/README.md)** a **[upravené díly](CAD/Daidalos_V2/upravy/README.md)** (STEP + STL).
 > * **[Desky plošných spojů](hardware/README.md)** — Gerbery, netlisty, 3D modely, projekt EasyEDA a rendery.
 > * **Hardware & Pinouts (all 5 PCBs, human + AI quick-ref):** [`Ariadna_V2/PINOUT.md`](Ariadna_V2/PINOUT.md) —
 >   netlist-verified pinouts for Ariadna V2, UWB Anchor/Tag, Ground Station, GPS extender and **Rampa PCB1**,
