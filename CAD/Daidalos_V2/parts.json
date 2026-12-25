@@ -1,6 +1,7 @@
 [
  {
   "file": "Spur_Gear_12_teeth",
+  "path": "02_klapky/nepouzivat/klapky_v1_ozubene",
   "name": "Spur Gear 12 teeth",
   "group": "Samostatné komponenty",
   "vol_cm3": 12.88,
@@ -17,6 +18,7 @@
  },
  {
   "file": "T25_Horn",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/servo_T25_unasec",
   "name": "T25 Horn",
   "group": "Samostatné komponenty",
   "vol_cm3": 0.189,
@@ -33,6 +35,7 @@
  },
  {
   "file": "pruzina_stlacena",
+  "path": "05_nohy/nakoupene/pruzina_stlacena",
   "name": "pružina stlačená",
   "group": "Landing legs v25",
   "vol_cm3": 1.727,
@@ -49,6 +52,7 @@
  },
  {
   "file": "spring_damper",
+  "path": "05_nohy/nakoupene/tlumic_pruziny",
   "name": "spring damper",
   "group": "Landing legs v25",
   "vol_cm3": 1.169,
@@ -65,6 +69,7 @@
  },
  {
   "file": "pouzdro_pruziny",
+  "path": "05_nohy/k_vyrobe/pouzdro_pruziny",
   "name": "pouzdro pružiny",
   "group": "Landing legs v25",
   "vol_cm3": 23.439,
@@ -81,6 +86,7 @@
  },
  {
   "file": "pist",
+  "path": "05_nohy/k_vyrobe/pist",
   "name": "píst",
   "group": "Landing legs v25",
   "vol_cm3": 11.264,
@@ -97,6 +103,7 @@
  },
  {
   "file": "carbon_rod1",
+  "path": "05_nohy/nakoupene/tyc_hlavni_karbon",
   "name": "carbon rod1",
   "group": "Landing legs v25",
   "vol_cm3": 11.613,
@@ -113,6 +120,7 @@
  },
  {
   "file": "drzic_secondary_rod",
+  "path": "05_nohy/k_vyrobe/drzak_vzpery_A",
   "name": "držič secondary rod",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -129,6 +137,7 @@
  },
  {
   "file": "drzic_secondary_rod_2",
+  "path": "05_nohy/k_vyrobe/drzak_vzpery_B",
   "name": "držič secondary rod 2",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -145,6 +154,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_1",
+  "path": "05_nohy/nakoupene/tyc_vzpera_A_karbon",
   "name": "uhlikova tyčka secondary 1",
   "group": "Landing legs v25",
   "vol_cm3": 11.451,
@@ -161,6 +171,7 @@
  },
  {
   "file": "Noha_konec",
+  "path": "05_nohy/k_vyrobe/patka",
   "name": "Noha konec",
   "group": "Landing legs v25",
   "vol_cm3": 18.807,
@@ -178,6 +189,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_2",
+  "path": "05_nohy/nakoupene/tyc_vzpera_B_karbon",
   "name": "uhlikova tyčka secondary 2",
   "group": "Landing legs v25",
   "vol_cm3": 10.433,
@@ -194,6 +206,7 @@
  },
  {
   "file": "spacer_bocnice",
+  "path": "05_nohy/k_vyrobe/podlozka_bocnice",
   "name": "spacer bocnice",
   "group": "Landing legs v25",
   "vol_cm3": 0.069,
@@ -210,6 +223,7 @@
  },
  {
   "file": "pouzdro_pruziny_1",
+  "path": "05_nohy/dalsi_kusy/pouzdro_pruziny_kus2",
   "name": "pouzdro pružiny (1)",
   "group": "Landing legs v25",
   "vol_cm3": 23.439,
@@ -226,6 +240,7 @@
  },
  {
   "file": "pouzdro_pruziny_2",
+  "path": "05_nohy/dalsi_kusy/pouzdro_pruziny_kus3",
   "name": "pouzdro pružiny (2)",
   "group": "Landing legs v25",
   "vol_cm3": 23.439,
@@ -242,6 +257,7 @@
  },
  {
   "file": "pouzdro_pruziny_3",
+  "path": "05_nohy/dalsi_kusy/pouzdro_pruziny_kus4",
   "name": "pouzdro pružiny (3)",
   "group": "Landing legs v25",
   "vol_cm3": 23.439,
@@ -258,6 +274,7 @@
  },
  {
   "file": "carbon_rod1_1",
+  "path": "05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus2",
   "name": "carbon rod1 (1)",
   "group": "Landing legs v25",
   "vol_cm3": 11.613,
@@ -274,6 +291,7 @@
  },
  {
   "file": "carbon_rod1_2",
+  "path": "05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus3",
   "name": "carbon rod1 (2)",
   "group": "Landing legs v25",
   "vol_cm3": 11.613,
@@ -290,6 +308,7 @@
  },
  {
   "file": "carbon_rod1_3",
+  "path": "05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus4",
   "name": "carbon rod1 (3)",
   "group": "Landing legs v25",
   "vol_cm3": 11.613,
@@ -306,6 +325,7 @@
  },
  {
   "file": "drzic_secondary_rod_1",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_A_kus2",
   "name": "držič secondary rod (1)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -322,6 +342,7 @@
  },
  {
   "file": "drzic_secondary_rod_2_2",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_A_kus3",
   "name": "držič secondary rod (2)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -338,6 +359,7 @@
  },
  {
   "file": "drzic_secondary_rod_3",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_A_kus4",
   "name": "držič secondary rod (3)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -354,6 +376,7 @@
  },
  {
   "file": "drzic_secondary_rod_2_1",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_B_kus2",
   "name": "držič secondary rod 2 (1)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -370,6 +393,7 @@
  },
  {
   "file": "drzic_secondary_rod_2_2_2",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_B_kus3",
   "name": "držič secondary rod 2 (2)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -386,6 +410,7 @@
  },
  {
   "file": "drzic_secondary_rod_2_3",
+  "path": "05_nohy/dalsi_kusy/drzak_vzpery_B_kus4",
   "name": "držič secondary rod 2 (3)",
   "group": "Landing legs v25",
   "vol_cm3": 1.944,
@@ -402,6 +427,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_1_1",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus2",
   "name": "uhlikova tyčka secondary 1 (1)",
   "group": "Landing legs v25",
   "vol_cm3": 11.451,
@@ -418,6 +444,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_1_2",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus3",
   "name": "uhlikova tyčka secondary 1 (2)",
   "group": "Landing legs v25",
   "vol_cm3": 11.451,
@@ -434,6 +461,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_1_3",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus4",
   "name": "uhlikova tyčka secondary 1 (3)",
   "group": "Landing legs v25",
   "vol_cm3": 11.451,
@@ -450,6 +478,7 @@
  },
  {
   "file": "Noha_konec_1",
+  "path": "05_nohy/dalsi_kusy/patka_kus2",
   "name": "Noha konec (1)",
   "group": "Landing legs v25",
   "vol_cm3": 18.807,
@@ -467,6 +496,7 @@
  },
  {
   "file": "Noha_konec_2",
+  "path": "05_nohy/dalsi_kusy/patka_kus3",
   "name": "Noha konec (2)",
   "group": "Landing legs v25",
   "vol_cm3": 18.807,
@@ -484,6 +514,7 @@
  },
  {
   "file": "Noha_konec_3",
+  "path": "05_nohy/dalsi_kusy/patka_kus4",
   "name": "Noha konec (3)",
   "group": "Landing legs v25",
   "vol_cm3": 18.807,
@@ -501,6 +532,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_2_1",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2",
   "name": "uhlikova tyčka secondary 2 (1)",
   "group": "Landing legs v25",
   "vol_cm3": 10.433,
@@ -517,6 +549,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_2_2",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3",
   "name": "uhlikova tyčka secondary 2 (2)",
   "group": "Landing legs v25",
   "vol_cm3": 10.433,
@@ -533,6 +566,7 @@
  },
  {
   "file": "uhlikova_tycka_secondary_2_3",
+  "path": "05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4",
   "name": "uhlikova tyčka secondary 2 (3)",
   "group": "Landing legs v25",
   "vol_cm3": 10.433,
@@ -549,6 +583,7 @@
  },
  {
   "file": "pist_1",
+  "path": "05_nohy/dalsi_kusy/pist_kus2",
   "name": "píst (1)",
   "group": "Landing legs v25",
   "vol_cm3": 11.264,
@@ -565,6 +600,7 @@
  },
  {
   "file": "pist_2",
+  "path": "05_nohy/dalsi_kusy/pist_kus3",
   "name": "píst (2)",
   "group": "Landing legs v25",
   "vol_cm3": 11.264,
@@ -581,6 +617,7 @@
  },
  {
   "file": "pist_3",
+  "path": "05_nohy/dalsi_kusy/pist_kus4",
   "name": "píst (3)",
   "group": "Landing legs v25",
   "vol_cm3": 11.264,
@@ -597,6 +634,7 @@
  },
  {
   "file": "3D_Anchor_PCB_2026_11_12",
+  "path": "07_trup_P3_uwb/nakoupene/uwb_deska",
   "name": "3D_Anchor-PCB_2026-11-12",
   "group": "Samostatné komponenty",
   "vol_cm3": 4.92,
@@ -613,6 +651,7 @@
  },
  {
   "file": "trubka_45mm",
+  "path": "08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka",
   "name": "trubka 45mm",
   "group": "Hlavní sestava",
   "vol_cm3": 64.541,
@@ -629,6 +668,7 @@
  },
  {
   "file": "zatka_45mm",
+  "path": "08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka",
   "name": "zatka 45mm",
   "group": "Hlavní sestava",
   "vol_cm3": 18.948,
@@ -645,6 +685,7 @@
  },
  {
   "file": "tryska_45mm",
+  "path": "08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska",
   "name": "tryska 45mm",
   "group": "Hlavní sestava",
   "vol_cm3": 16.022,
@@ -662,6 +703,7 @@
  },
  {
   "file": "inner_tube",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru",
   "name": "inner tube",
   "group": "Hlavní sestava",
   "vol_cm3": 51.032,
@@ -678,6 +720,7 @@
  },
  {
   "file": "kulickove_lozisko_X_1",
+  "path": "03_tvc_a_motor_pristani/nakoupene/lozisko_X",
   "name": "kuličkové ložisko X 1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.96,
@@ -694,6 +737,7 @@
  },
  {
   "file": "kulickove_lozisko_X_2",
+  "path": "03_tvc_a_motor_pristani/dalsi_kusy/lozisko_X_kus2",
   "name": "kuličkové ložisko X 2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.96,
@@ -710,6 +754,7 @@
  },
  {
   "file": "drzic_loziska_X1",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X",
   "name": "držič ložiska X1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.264,
@@ -726,6 +771,7 @@
  },
  {
   "file": "drzic_loziska_X2",
+  "path": "03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2",
   "name": "držič ložiska X2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.264,
@@ -742,6 +788,7 @@
  },
  {
   "file": "kulickove_lozisky_Y1",
+  "path": "03_tvc_a_motor_pristani/nakoupene/lozisko_Y1",
   "name": "kuličkove ložisky Y1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.956,
@@ -758,6 +805,7 @@
  },
  {
   "file": "pin_Y1",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/cep_Y",
   "name": "pin Y1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.525,
@@ -774,6 +822,7 @@
  },
  {
   "file": "pin_X1",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/cep_X",
   "name": "pin X1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.391,
@@ -790,6 +839,7 @@
  },
  {
   "file": "osa_Y",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y",
   "name": "osa Y",
   "group": "Hlavní sestava",
   "vol_cm3": 64.761,
@@ -806,6 +856,7 @@
  },
  {
   "file": "drzic_loziska_Y1",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y",
   "name": "držič ložiska Y1",
   "group": "Hlavní sestava",
   "vol_cm3": 0.287,
@@ -822,6 +873,7 @@
  },
  {
   "file": "kulickove_lozisky_Y2",
+  "path": "03_tvc_a_motor_pristani/nakoupene/lozisko_Y2",
   "name": "kuličkove ložisky Y2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.874,
@@ -838,6 +890,7 @@
  },
  {
   "file": "pin_Y2",
+  "path": "03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2",
   "name": "pin Y2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.525,
@@ -854,6 +907,7 @@
  },
  {
   "file": "drzic_loziska_Y2",
+  "path": "03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2",
   "name": "držič ložiska Y2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.287,
@@ -870,6 +924,7 @@
  },
  {
   "file": "Servo_SH17_Throtlle",
+  "path": "02_klapky/nakoupene/servo_klapek",
   "name": "Servo SH17 Throtlle",
   "group": "Hlavní sestava",
   "vol_cm3": 11.138,
@@ -886,6 +941,7 @@
  },
  {
   "file": "AX_konektor",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo",
   "name": "AX konektor",
   "group": "Hlavní sestava",
   "vol_cm3": 0.978,
@@ -902,6 +958,7 @@
  },
  {
   "file": "servo_paka_X",
+  "path": "03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v1",
   "name": "servo paka X",
   "group": "Hlavní sestava",
   "vol_cm3": 3.195,
@@ -918,6 +975,7 @@
  },
  {
   "file": "Horni_trup_P1",
+  "path": "04_trup_P1/nepouzivat/trup_P1_v1",
   "name": "Horní trup P1",
   "group": "Hlavní sestava",
   "vol_cm3": 221.885,
@@ -935,6 +993,7 @@
  },
  {
   "file": "GD_servo",
+  "path": "01_spicka/nepouzivat/GD_servo",
   "name": "GD servo",
   "group": "Hlavní sestava",
   "vol_cm3": 34.055,
@@ -951,6 +1010,7 @@
  },
  {
   "file": "Servo_SH17_X",
+  "path": "03_tvc_a_motor_pristani/nakoupene/servo_X",
   "name": "Servo SH17 X",
   "group": "Hlavní sestava",
   "vol_cm3": 11.188,
@@ -967,6 +1027,7 @@
  },
  {
   "file": "AY_konektor",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo",
   "name": "AY konektor",
   "group": "Hlavní sestava",
   "vol_cm3": 2.279,
@@ -983,6 +1044,7 @@
  },
  {
   "file": "Servo_paka_Y",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka",
   "name": "Servo paka Y",
   "group": "Hlavní sestava",
   "vol_cm3": 1.506,
@@ -999,6 +1061,7 @@
  },
  {
   "file": "baterka_2S_2200mAh",
+  "path": "06_trup_P2_ariadna/nakoupene/baterka_2S_2200mAh",
   "name": "baterka 2S 2200mAh",
   "group": "Hlavní sestava",
   "vol_cm3": 63.715,
@@ -1015,6 +1078,7 @@
  },
  {
   "file": "tryska_45mm_landing",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska",
   "name": "tryska 45mm landing",
   "group": "Hlavní sestava",
   "vol_cm3": 16.022,
@@ -1032,6 +1096,7 @@
  },
  {
   "file": "trubka_45mm_landing",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka",
   "name": "trubka 45mm landing",
   "group": "Hlavní sestava",
   "vol_cm3": 64.541,
@@ -1048,6 +1113,7 @@
  },
  {
   "file": "zatka_45mm_landing",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka",
   "name": "zatka 45mm landing",
   "group": "Hlavní sestava",
   "vol_cm3": 18.948,
@@ -1064,6 +1130,7 @@
  },
  {
   "file": "kulickove_lozisko_Kridelko1",
+  "path": "09_kridelka_a_aerokryt/nakoupene/lozisko_kridelka",
   "name": "kulickove ložisko Kridelko1",
   "group": "Hlavní sestava",
   "vol_cm3": 1.883,
@@ -1080,6 +1147,7 @@
  },
  {
   "file": "kridelko",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/kridelko_v1",
   "name": "kridelko",
   "group": "Hlavní sestava",
   "vol_cm3": 33.72,
@@ -1096,6 +1164,7 @@
  },
  {
   "file": "kridelka_trup",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v1",
   "name": "kridelka trup",
   "group": "Hlavní sestava",
   "vol_cm3": 149.596,
@@ -1112,6 +1181,7 @@
  },
  {
   "file": "kridelka_trup_2",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_predni_v1",
   "name": "kridelka trup",
   "group": "Hlavní sestava",
   "vol_cm3": 2.978,
@@ -1128,6 +1198,7 @@
  },
  {
   "file": "kridelka_trup_3",
+  "path": "09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni",
   "name": "kridelka trup",
   "group": "Hlavní sestava",
   "vol_cm3": 2.978,
@@ -1144,6 +1215,7 @@
  },
  {
   "file": "Servo_SH17_Y",
+  "path": "03_tvc_a_motor_pristani/nakoupene/servo_Y",
   "name": "Servo SH17 Y",
   "group": "Hlavní sestava",
   "vol_cm3": 11.138,
@@ -1160,6 +1232,7 @@
  },
  {
   "file": "pripojeni_throttle",
+  "path": "02_klapky/k_vyrobe/pripojeni_k_motoru_1",
   "name": "pripojeni throttle",
   "group": "Hlavní sestava",
   "vol_cm3": 2.164,
@@ -1176,6 +1249,7 @@
  },
  {
   "file": "paka_throttle",
+  "path": "02_klapky/nepouzivat/servo_tahlo_v1",
   "name": "paka throttle",
   "group": "Hlavní sestava",
   "vol_cm3": 0.365,
@@ -1192,6 +1266,7 @@
  },
  {
   "file": "servo_throtle_paka",
+  "path": "02_klapky/nepouzivat/servo_paka_v1",
   "name": "servo throtle paka",
   "group": "Hlavní sestava",
   "vol_cm3": 0.792,
@@ -1208,6 +1283,7 @@
  },
  {
   "file": "pripojeni_throttle_2",
+  "path": "02_klapky/k_vyrobe/pripojeni_k_motoru_2",
   "name": "pripojeni throttle 2",
   "group": "Hlavní sestava",
   "vol_cm3": 1.039,
@@ -1224,6 +1300,7 @@
  },
  {
   "file": "horni_spicka",
+  "path": "01_spicka/nepouzivat/horni_spicka_v1",
   "name": "horni spicka",
   "group": "Hlavní sestava",
   "vol_cm3": 83.358,
@@ -1241,6 +1318,7 @@
  },
  {
   "file": "Areokryt_servo",
+  "path": "01_spicka/nakoupene/odjisteni_servo",
   "name": "Areokryt servo",
   "group": "Hlavní sestava",
   "vol_cm3": 5.213,
@@ -1257,6 +1335,7 @@
  },
  {
   "file": "horni_spicka_dvere",
+  "path": "01_spicka/nepouzivat/horni_spicka_dvirka_v1",
   "name": "horni spicka dveře",
   "group": "Hlavní sestava",
   "vol_cm3": 11.598,
@@ -1273,6 +1352,7 @@
  },
  {
   "file": "areokryt_servo_packa",
+  "path": "01_spicka/k_vyrobe/odjisteni_servo_packa",
   "name": "areokryt servo pačka",
   "group": "Hlavní sestava",
   "vol_cm3": 0.246,
@@ -1289,6 +1369,7 @@
  },
  {
   "file": "kridelko_1_servo",
+  "path": "09_kridelka_a_aerokryt/nakoupene/servo_kridelka",
   "name": "kridelko 1 servo",
   "group": "Hlavní sestava",
   "vol_cm3": 5.213,
@@ -1305,6 +1386,7 @@
  },
  {
   "file": "paka_u_kridelka_1",
+  "path": "09_kridelka_a_aerokryt/k_vyrobe/paka_na_kridelku",
   "name": "paka u kridelka 1",
   "group": "Hlavní sestava",
   "vol_cm3": 1.166,
@@ -1321,6 +1403,7 @@
  },
  {
   "file": "kridelka_1_spojovnik",
+  "path": "09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka",
   "name": "kridelka 1 spojovnik",
   "group": "Hlavní sestava",
   "vol_cm3": 1.52,
@@ -1337,6 +1420,7 @@
  },
  {
   "file": "kridelko_1_servo_paka",
+  "path": "09_kridelka_a_aerokryt/k_vyrobe/servo_paka",
   "name": "kridelko 1 servo paka",
   "group": "Hlavní sestava",
   "vol_cm3": 0.637,
@@ -1353,6 +1437,7 @@
  },
  {
   "file": "Body175",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/servo_T25_bez_nazvu",
   "name": "Body175",
   "group": "Hlavní sestava",
   "vol_cm3": 5.494,
@@ -1369,6 +1454,7 @@
  },
  {
   "file": "kuliskove_lozisko_thrust_model",
+  "path": "02_klapky/nakoupene/lozisko_klapek_dlouhe",
   "name": "kuliskove lozisko thrust model",
   "group": "Hlavní sestava",
   "vol_cm3": 0.108,
@@ -1385,6 +1471,7 @@
  },
  {
   "file": "Male_kulickoeve_lozisko",
+  "path": "02_klapky/nakoupene/lozisko_klapek_kratke",
   "name": "Male kulickoeve lozisko",
   "group": "Hlavní sestava",
   "vol_cm3": 0.067,
@@ -1401,6 +1488,7 @@
  },
  {
   "file": "kulickove_lozisko_Kridelko1_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka_kus2",
   "name": "kulickove ložisko Kridelko1 (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.883,
@@ -1417,6 +1505,7 @@
  },
  {
   "file": "kulickove_lozisko_Kridelko1_3",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka_kus3",
   "name": "kulickove ložisko Kridelko1 (3)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.883,
@@ -1433,6 +1522,7 @@
  },
  {
   "file": "kridelko_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus2",
   "name": "kridelko (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 33.72,
@@ -1449,6 +1539,7 @@
  },
  {
   "file": "kridelko_2",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus3",
   "name": "kridelko (2)",
   "group": "Hlavní sestava",
   "vol_cm3": 33.72,
@@ -1465,6 +1556,7 @@
  },
  {
   "file": "kridelko_3",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus4",
   "name": "kridelko (3)",
   "group": "Hlavní sestava",
   "vol_cm3": 33.72,
@@ -1481,6 +1573,7 @@
  },
  {
   "file": "kridelko_1_servo_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/servo_kridelka_kus2",
   "name": "kridelko 1 servo (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 5.213,
@@ -1497,6 +1590,7 @@
  },
  {
   "file": "kridelko_1_servo_2",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/servo_kridelka_kus3",
   "name": "kridelko 1 servo (2)",
   "group": "Hlavní sestava",
   "vol_cm3": 5.213,
@@ -1513,6 +1607,7 @@
  },
  {
   "file": "landig_legs_servo",
+  "path": "05_nohy/nakoupene/odjisteni_servo",
   "name": "landig legs servo",
   "group": "Hlavní sestava",
   "vol_cm3": 5.213,
@@ -1529,6 +1624,7 @@
  },
  {
   "file": "paka_u_kridelka_1_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus2",
   "name": "paka u kridelka 1 (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.166,
@@ -1545,6 +1641,7 @@
  },
  {
   "file": "paka_u_kridelka_1_2",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus3",
   "name": "paka u kridelka 1 (2)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.166,
@@ -1561,6 +1658,7 @@
  },
  {
   "file": "paka_u_kridelka_1_3",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus4",
   "name": "paka u kridelka 1 (3)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.166,
@@ -1577,6 +1675,7 @@
  },
  {
   "file": "kridelka_1_spojovnik_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus2",
   "name": "kridelka 1 spojovnik (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.52,
@@ -1593,6 +1692,7 @@
  },
  {
   "file": "kridelka_1_spojovnik_2",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus3",
   "name": "kridelka 1 spojovnik (2)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.52,
@@ -1609,6 +1709,7 @@
  },
  {
   "file": "kridelka_1_spojovnik_3",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus4",
   "name": "kridelka 1 spojovnik (3)",
   "group": "Hlavní sestava",
   "vol_cm3": 1.52,
@@ -1625,6 +1726,7 @@
  },
  {
   "file": "kridelko_1_servo_paka_1",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus2",
   "name": "kridelko 1 servo paka (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 0.637,
@@ -1641,6 +1743,7 @@
  },
  {
   "file": "kridelko_1_servo_paka_2",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus3",
   "name": "kridelko 1 servo paka (2)",
   "group": "Hlavní sestava",
   "vol_cm3": 0.637,
@@ -1657,6 +1760,7 @@
  },
  {
   "file": "kridelko_1_servo_paka_3",
+  "path": "09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus4",
   "name": "kridelko 1 servo paka (3)",
   "group": "Hlavní sestava",
   "vol_cm3": 0.637,
@@ -1673,6 +1777,7 @@
  },
  {
   "file": "dolni_spicka",
+  "path": "01_spicka/k_vyrobe/dolni_spicka_v1_drazky23",
   "name": "dolni spicka",
   "group": "Hlavní sestava",
   "vol_cm3": 42.34,
@@ -1689,6 +1794,7 @@
  },
  {
   "file": "pojistka_na_Ay",
+  "path": "03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka",
   "name": "pojistka na Ay",
   "group": "Hlavní sestava",
   "vol_cm3": 0.058,
@@ -1705,6 +1811,7 @@
  },
  {
   "file": "Trup_P3_prazdny_s_UWB",
+  "path": "07_trup_P3_uwb/nepouzivat/trup_P3_v1",
   "name": "Trup P3- prazdný s UWB",
   "group": "Hlavní sestava",
   "vol_cm3": 165.92,
@@ -1721,6 +1828,7 @@
  },
  {
   "file": "Body1",
+  "path": "06_trup_P2_ariadna/nakoupene/ariadna_deska",
   "name": "Body1",
   "group": "Hlavní sestava",
   "vol_cm3": 29.069,
@@ -1737,6 +1845,7 @@
  },
  {
   "file": "Body13",
+  "path": "06_trup_P2_ariadna/nakoupene/ariadna_konektor",
   "name": "Body13",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1753,6 +1862,7 @@
  },
  {
   "file": "Body14",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus2",
   "name": "Body14",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1769,6 +1879,7 @@
  },
  {
   "file": "Body15",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus3",
   "name": "Body15",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1785,6 +1896,7 @@
  },
  {
   "file": "Body16",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus4",
   "name": "Body16",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1801,6 +1913,7 @@
  },
  {
   "file": "Body17",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus5",
   "name": "Body17",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1817,6 +1930,7 @@
  },
  {
   "file": "Body18",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus6",
   "name": "Body18",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1833,6 +1947,7 @@
  },
  {
   "file": "Body19",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus7",
   "name": "Body19",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1849,6 +1964,7 @@
  },
  {
   "file": "Body20",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus8",
   "name": "Body20",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1865,6 +1981,7 @@
  },
  {
   "file": "Body21",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus9",
   "name": "Body21",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1881,6 +1998,7 @@
  },
  {
   "file": "Body22",
+  "path": "06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus10",
   "name": "Body22",
   "group": "Hlavní sestava",
   "vol_cm3": 0.059,
@@ -1897,6 +2015,7 @@
  },
  {
   "file": "Mikro_USB_dvere",
+  "path": "06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb",
   "name": "Mikro USB dveře",
   "group": "Hlavní sestava",
   "vol_cm3": 0.118,
@@ -1913,6 +2032,7 @@
  },
  {
   "file": "Trup_P2_el_bay_Ariadna_V2_4_1",
+  "path": "06_trup_P2_ariadna/nepouzivat/trup_P2_v1",
   "name": "Trup P2- el bay Ariadna V2 (4) (1)",
   "group": "Hlavní sestava",
   "vol_cm3": 168.816,
@@ -1929,6 +2049,7 @@
  },
  {
   "file": "USB_C_Dvere",
+  "path": "06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1",
   "name": "USB C Dveře",
   "group": "Hlavní sestava",
   "vol_cm3": 0.142,
@@ -1945,6 +2066,7 @@
  },
  {
   "file": "USB_C_dvere_2",
+  "path": "06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2",
   "name": "USB C dveře 2",
   "group": "Hlavní sestava",
   "vol_cm3": 0.123,
@@ -1961,6 +2083,7 @@
  },
  {
   "file": "Ariadna_Dvere",
+  "path": "06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1",
   "name": "Ariadna Dveře",
   "group": "Hlavní sestava",
   "vol_cm3": 19.49,
@@ -1977,6 +2100,7 @@
  },
  {
   "file": "Trup_P4_upevneni_motoru",
+  "path": "08_trup_P4_a_motor_start/nepouzivat/trup_P4_v1",
   "name": "Trup P4- upevnění motoru",
   "group": "Hlavní sestava",
   "vol_cm3": 229.061,
@@ -1993,6 +2117,7 @@
  },
  {
   "file": "motor_areocover",
+  "path": "09_kridelka_a_aerokryt/nepouzivat/aerokryt_v1",
   "name": "motor areocover",
   "group": "Hlavní sestava",
   "vol_cm3": 104.287,
@@ -2009,6 +2134,7 @@
  },
  {
   "file": "adon_na_sroub",
+  "path": "02_klapky/k_vyrobe/servo_vlozka_na_sroub",
   "name": "adon na šroub",
   "group": "Hlavní sestava",
   "vol_cm3": 0.035,
@@ -2025,6 +2151,7 @@
  },
  {
   "file": "Trup_P3_prazdny_2",
+  "path": "07_trup_P3_uwb/nepouzivat/trup_prazdny_navic",
   "name": "Trup P3- prazdný 2)",
   "group": "Hlavní sestava",
   "vol_cm3": 149.581,
@@ -2041,6 +2168,7 @@
  },
  {
   "file": "RBF_kryt",
+  "path": "06_trup_P2_ariadna/k_vyrobe/rbf_kryt",
   "name": "RBF kryt",
   "group": "Hlavní sestava",
   "vol_cm3": 0.43,
@@ -2057,6 +2185,7 @@
  },
  {
   "file": "RBF_pin",
+  "path": "06_trup_P2_ariadna/k_vyrobe/rbf_pin",
   "name": "RBF pin",
   "group": "Hlavní sestava",
   "vol_cm3": 0.59,
@@ -2073,6 +2202,7 @@
  },
  {
   "file": "tocidlo_landing_legs_deploy",
+  "path": "05_nohy/k_vyrobe/odjisteni_tocitko",
   "name": "tocidlo landing legs deploy",
   "group": "Hlavní sestava",
   "vol_cm3": 0.377,
@@ -2089,6 +2219,7 @@
  },
  {
   "file": "pin_labdung_legs_deploy",
+  "path": "05_nohy/k_vyrobe/odjisteni_pin",
   "name": "pin labdung legs deploy",
   "group": "Hlavní sestava",
   "vol_cm3": 0.807,
@@ -2105,6 +2236,7 @@
  },
  {
   "file": "lever_odjistovac",
+  "path": "01_spicka/k_vyrobe/odjisteni_paka",
   "name": "lever odjistovac",
   "group": "Hlavní sestava",
   "vol_cm3": 4.831,

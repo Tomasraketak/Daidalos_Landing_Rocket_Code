@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Split an assembly STEP into one STEP + one checked STL per part.
 
-    pip install cadquery-ocp gmsh numpy        # gmsh also needs: apt install libglu1-mesa libxft2 libxinerama1 libxcursor1
+    pip install "cadquery-ocp<8" gmsh numpy    # gmsh also needs: apt install libglu1-mesa libxft2 libxinerama1 libxcursor1
     python3 tools/cad/step_parts.py rocket.step CAD/Daidalos_V2
 
-Writes step/, stl/, parts.json and README.md; prints only a short summary (details
-are in parts.json). Parts keep their assembly coordinates.
+Writes the parts, parts.json and README.md; prints only a short summary (details are in
+parts.json). Parts keep their assembly coordinates. When the output folder has a
+nazvy_dilu.csv (see prehled_dilu.py), each part goes to the path listed there, STEP next
+to STL, and unlisted parts go to 00_nezarazene/. Without it the output is flat: step/, stl/.
 
 The STEP is read once, then parts are handled in parallel, biggest first. Each STL is
 meshed by OpenCascade and checked (no open edges, volume matches the CAD). Where that
@@ -14,6 +16,7 @@ size derived from local curvature, so the chord error stays near --tol.
 """
 import argparse, collections, contextlib, json, math, multiprocessing as mp, os, re, sys, time, unicodedata
 import numpy as np
+from prehled_dilu import STL, UNSORTED, build, cad_paths, check_stl
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
@@ -136,24 +139,6 @@ def read_parts(path, merge, min_volume):
 
 
 # ---------------------------------------------------------------- STL
-STL = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
-
-
-def check_stl(path):
-    """-> (triangles, open edges, volume mm3, corner array)"""
-    v = np.fromfile(path, STL, offset=84)["v"]
-    _, idx = np.unique(v.reshape(-1, 3) + 0.0, axis=0, return_inverse=True)
-    t = idx.reshape(-1, 3)
-    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
-    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1).astype(np.int64)
-    _, n = np.unique(e[:, 0] * (len(v) * 3 + 1) + e[:, 1], return_counts=True)
-    d = v.astype(np.float64)
-    d0 = d - d.reshape(-1, 3).mean(0)
-    vol = np.einsum("ij,ij->", d0[:, 0], np.cross(d0[:, 1], d0[:, 2])) / 6
-    # an edge shared by 4 faces is a body touching itself: closed, fine for a slicer
-    return len(v), int((n % 2).sum()), float(vol), d
-
-
 def occ_mesh(shape, path, tol, ang):
     BRepTools.Clean_s(shape)
     BRepMesh_IncrementalMesh(shape, tol, False, ang, False)
@@ -287,10 +272,17 @@ def freeze_header(path, name):
         f.write(head + rest)
 
 
+def part_files(row):
+    """step and stl path of a parts.json row; rows without "path" are flat"""
+    return [f"{OPT.out}/{row['path']}.{k}" if row.get("path") else f"{OPT.out}/{k}/{row['file']}.{k}"
+            for k in ("step", "stl")]
+
+
 def export(i):
     t = time.time()
     file, name, shape, group = PARTS[i]
-    step, stl = (f"{OPT.out}/{k}/{file}.{k}" for k in ("step", "stl"))
+    where = dict(path=OPT.names.get(file, f"{UNSORTED}/{file}")) if OPT.names else {}
+    step, stl = part_files(dict(file=file, **where))
     with quiet():
         w = STEPControl_Writer()
         Interface_Static.SetCVal_s("write.step.schema", "AP214IS")
@@ -302,7 +294,7 @@ def export(i):
         vol = volume(shape)
         b = Bnd_Box(); BRepBndLib.AddOptimal_s(shape, b, False, False)
         x0, y0, z0, x1, y1, z1 = b.Get()
-        row = dict(file=file, name=name, group=group, vol_cm3=round(vol / 1000, 3),
+        row = dict(file=file, **where, name=name, group=group, vol_cm3=round(vol / 1000, 3),
                    size_mm=[round(x1 - x0, 1), round(y1 - y0, 1), round(z1 - z0, 1)])
         row.update(make_stl(shape, step, stl, vol, OPT.tol, OPT.angle))
     row["ok"] = row["ok"] and wrote
@@ -323,8 +315,6 @@ def write_readme(rows, skipped):
         L.append(f"- Vynechaná tělesa s téměř nulovým objemem: {', '.join(skipped)}.")
     L.append("- Kontrola STL (bez děr, objem sedí s CADem): " + ("všechny v pořádku." if not bad else
              "neprošly " + ", ".join(f"`{r['file']}`" for r in bad) + "; ostatní v pořádku."))
-    if os.path.exists(f"{OPT.out}/upravy/README.md"):
-        L.append("- **Upravené díly**, které v CADu sestavy ještě nejsou, jsou v [`upravy/`](upravy/README.md).")
     for g in dict.fromkeys(r["group"] for r in rows):
         L += ["", f"## {g}", "", "| Soubor | Název v CADu | Objem [cm³] | Rozměry X×Y×Z [mm] |", "|---|---|---:|---|"]
         L += [f"| `{r['file']}` | {r['name'].replace('|', '/')} | {r['vol_cm3']:.2f} | "
@@ -358,8 +348,10 @@ def main():
     if not PARTS:
         sys.exit("no parts")
     t1 = time.time()
-    for k in ("step", "stl"):
-        os.makedirs(f"{OPT.out}/{k}", exist_ok=True)
+    OPT.names = cad_paths(OPT.out)
+    dirs = {os.path.dirname(OPT.names.get(p[0], UNSORTED + "/x")) for p in PARTS} if OPT.names else ("step", "stl")
+    for d in dirs:
+        os.makedirs(f"{OPT.out}/{d}", exist_ok=True)
     order = sorted(range(len(PARTS)), key=lambda i: -sum(1 for _ in explore(PARTS[i][2], TopAbs_FACE)))
     with mp.get_context("fork").Pool(OPT.jobs) as pool:
         rows = [r for _, r in sorted(pool.imap_unordered(export, order, chunksize=1))]
@@ -367,15 +359,17 @@ def main():
         index = f"{OPT.out}/parts.json"
         if os.path.exists(index):           # drop only files an earlier run listed
             with open(index, encoding="utf-8") as f:
-                for old in {r["file"] for r in json.load(f)} - {r["file"] for r in rows}:
-                    for k in ("step", "stl"):
-                        with contextlib.suppress(FileNotFoundError):
-                            os.remove(f"{OPT.out}/{k}/{old}.{k}")
+                for old in {p for r in json.load(f) for p in part_files(r)} - {p for r in rows for p in part_files(r)}:
+                    with contextlib.suppress(FileNotFoundError):
+                        os.remove(old)
         with open(index, "w", encoding="utf-8") as f:
             json.dump([{k: v for k, v in r.items() if k != "seconds"} for r in rows], f, ensure_ascii=False, indent=1)
-        write_readme(rows, skipped)
-    sizes = {k: [os.path.getsize(f"{OPT.out}/{k}/{r['file']}.{k}") for r in rows
-                 if os.path.exists(f"{OPT.out}/{k}/{r['file']}.{k}")] for k in ("step", "stl")}
+        if OPT.names:
+            print("\n".join(build(OPT.out)) or "nazvy_dilu.csv: OK")
+        else:
+            write_readme(rows, skipped)
+    sizes = {k: [os.path.getsize(p) for r in rows for p in [part_files(r)[i]] if os.path.exists(p)]
+             for i, k in enumerate(("step", "stl"))}
     bad = [r for r in rows if not r["ok"]]
     print(f"{len(rows)} parts in {time.time() - t0:.0f} s (read {t1 - t0:.0f} s); "
           + ", ".join(f"{k} {sum(s) / 1e6:.0f} MB (max {max(s, default=0) / 1e6:.0f})" for k, s in sizes.items()))

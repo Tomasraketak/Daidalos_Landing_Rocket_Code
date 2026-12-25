@@ -1,0 +1,22 @@
+# Trup P4 a startovací motor
+
+Trup s upevněním motoru, motor pro start. [Zpět na přehled dílů](../README.md)
+
+## K výrobě
+
+Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
+
+| Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---:|---|---|---|
+| **trup_P4_v2** | [STL](k_vyrobe/trup_P4_v2.stl) · [STEP](k_vyrobe/trup_P4_v2.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, uvnitř upevnění startovacího motoru. | `Trup_P4_upevneni_motoru_1p2mm` |
+| **motor_start_trubka** | [STL](k_vyrobe/motor_start_trubka.stl) · [STEP](k_vyrobe/motor_start_trubka.step) | 1 | 45.0 × 240.0 × 45.0 | Trubka Ø 45 mm. | `trubka_45mm` |
+| **motor_start_zatka** | [STL](k_vyrobe/motor_start_zatka.stl) · [STEP](k_vyrobe/motor_start_zatka.step) | 1 | 45.0 × 21.7 × 45.0 |  | `zatka_45mm` |
+| **motor_start_tryska** | [STL](k_vyrobe/motor_start_tryska.stl) · [STEP](k_vyrobe/motor_start_tryska.step) | 1 | 40.9 × 28.9 × 40.9 |  | `tryska_45mm` |
+
+## Nepoužívat
+
+Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
+
+| Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---|---|---|
+| **trup_P4_v1** | [STL](nepouzivat/trup_P4_v1.stl) · [STEP](nepouzivat/trup_P4_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v2. | `Trup_P4_upevneni_motoru` |

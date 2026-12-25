@@ -1,0 +1,19 @@
+# Trup P1
+
+Horní trup s uchy na nohy. [Zpět na přehled dílů](../README.md)
+
+## K výrobě
+
+Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
+
+| Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---:|---|---|---|
+| **trup_P1_v2** | [STL](k_vyrobe/trup_P1_v2.stl) · [STEP](k_vyrobe/trup_P1_v2.step) | 1 | 137.0 × 205.8 × 137.0 | Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. | `Horni_trup_P1_upraveny` |
+
+## Nepoužívat
+
+Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
+
+| Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---|---|---|
+| **trup_P1_v1** | [STL](nepouzivat/trup_P1_v1.stl) · [STEP](nepouzivat/trup_P1_v1.step) | 135.3 × 205.8 × 135.3 | Nahrazuje ho v2. | `Horni_trup_P1` |
