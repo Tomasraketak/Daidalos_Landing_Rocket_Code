@@ -37,7 +37,7 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 ## Další kusy
 
-Složka `dalsi_kusy/`: stejné díly na dalších místech sestavy, znovu je netiskni.
+Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 
 <details><summary>Ukázat</summary>
 

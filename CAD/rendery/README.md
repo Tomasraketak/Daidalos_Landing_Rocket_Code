@@ -21,7 +21,7 @@ Rendery z původních dílů (v1) z [`../Daidalos_V2`](../Daidalos_V2/README.md)
 pip install bpy
 cd CAD/rendery/skripty
 python backgrounds.py bg
-python build.py ../../Daidalos_V2 ../../Daidalos_V2/09_kridelka_a_aerokryt/rozpracovane/kridelko_v2_110mm_jen_tvar.stl rocket.blend
+python build.py ../../Daidalos_V2 ../../Daidalos_V2/09_kridelka_a_aerokryt/nepouzivat/kridelko_v2_110mm_jen_tvar.stl rocket.blend
 python render.py louka-dosed 3840 16 louka-dosed.png   # záběry jsou v shots.py
 python glow.py louka-dosed.png louka-dosed.png         # jen záběry s plamenem
 ```

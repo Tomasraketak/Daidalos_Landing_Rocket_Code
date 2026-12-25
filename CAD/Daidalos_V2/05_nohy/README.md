@@ -32,7 +32,7 @@ Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
 
 ## Další kusy
 
-Složka `dalsi_kusy/`: stejné díly na dalších místech sestavy, znovu je netiskni.
+Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 
 <details><summary>Ukázat</summary>
 

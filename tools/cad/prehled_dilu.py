@@ -29,7 +29,7 @@ STATES = {
     "rozpracovane": ("Rozpracované", "zatím nevyrábět"),
     "nakoupene": ("Nakoupené", "kupuje se, model je jen pro sestavu"),
     "nepouzivat": ("Nepoužívat", "stará verze nebo díl, který v raketě nebude"),
-    "dalsi_kusy": ("Další kusy", "stejné díly na dalších místech sestavy, znovu je netiskni"),
+    "dalsi_kusy": ("Další kusy", "modely jen pro sestavu, znovu je netiskni"),
 }
 UNSORTED = "00_nezarazene/rozpracovane"
 STL = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
@@ -78,7 +78,7 @@ def table(rows, state):
          "|---|---|" + ("---:|" if first else "") + "---|---|---|"]
     for r in rows:
         rel = f"{state}/{r['name']}"
-        files = " · ".join(f"[{e.upper()}]({rel}.{e})" for e in ("stl", "step") if e in r["ext"])
+        files = " · ".join(f"[{e.upper()}]({rel}.{e})" for e in ("stl", "step", "3mf") if e in r["ext"])
         old = f"`{os.path.basename(r['puvodni_nazev'])}`" if r["puvodni_nazev"] else "nový díl"
         L.append(f"| **{r['name']}** | {files} |" + (f" {r['kusu'] or '?'} |" if first else "")
                  + f" {r['size']} | {r['popis'] or ''} | {old} |")
@@ -92,7 +92,7 @@ def build(root):
     for d, _, names in os.walk(root):
         for n in names:
             base, ext = os.path.splitext(n)
-            if ext.lower() in (".stl", ".step"):
+            if ext.lower() in (".stl", ".step", ".3mf"):
                 have[os.path.relpath(os.path.join(d, base), root).replace(os.sep, "/")].add(ext[1:].lower())
     listed = collections.Counter(r["nova_cesta"].lower() for r in rows)     # Windows ignores case
     problems += [f"dvakrát v {INDEX}: {p}" for p, n in listed.items() if n > 1]
@@ -108,7 +108,10 @@ def build(root):
         r["sec"], r["state"], r["name"] = parts
         r["ext"] = have.get(r["nova_cesta"], set())
         r["size"] = "?"
-        if "stl" not in r["ext"]:
+        r["link"] = f"{r['nova_cesta']}.{'3mf' if r['ext'] == {'3mf'} else 'stl'}"
+        if r["ext"] == {"3mf"}:             # hotová podložka pro slicer, síť se nekontroluje
+            r["size"] = "podložka"
+        elif "stl" not in r["ext"]:
             problems.append(f"chybí STL: {r['nova_cesta']}")
         else:
             try:
@@ -144,11 +147,11 @@ def build(root):
     warn = [(r, r["popis"].split("Pozor: ", 1)[1]) for r in ok if "Pozor: " in r["popis"]]
     if warn:
         L += ["", "## Na co si dát pozor", ""]
-        L += [f"- [`{r['name']}`]({r['nova_cesta']}.stl): {t}" for r, t in warn]
+        L += [f"- [`{r['name']}`]({r['link']}): {t}" for r, t in warn]
     L += ["", "## Všechno k výrobě", "", "| Část rakety | Díl | Kusů |", "|---|---|---:|"]
     for s in used:
         for i, r in enumerate(by[s, "k_vyrobe"]):
-            L.append(f"| {'' if i else f'**{SECTIONS[s][0]}**'} | [{r['name']}]({r['nova_cesta']}.stl) | {r['kusu'] or '?'} |")
+            L.append(f"| {'' if i else f'**{SECTIONS[s][0]}**'} | [{r['name']}]({r['link']}) | {r['kusu'] or '?'} |")
     L += ["", "## Jak číst názvy", "",
           "- `_v1`, `_v2`, `_v3` je verze dílu. Díl bez čísla má jen jednu.",
           "- `_A` a `_B` jsou dva různé díly k sobě, `_1` a `_2` dva kusy jedné skupiny.",
