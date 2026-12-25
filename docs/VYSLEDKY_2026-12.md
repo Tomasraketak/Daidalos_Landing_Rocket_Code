@@ -133,6 +133,9 @@ Klapky ještě nebyly v proudu spalin, všechno je z CFD při tahu 247 N. „Ote
 
 ![Proč vzniká moment](img/vysledky/klapky-proc-moment.png)
 ![Spaliny a tlak ve 3,5°](img/vysledky/klapky-spaliny-porovnani.png)
+
+Moment 1,7 kg·cm na obrázku je s táhlem 11,5 mm a bez tření, s dnes platným táhlem 11,8 mm a třením je to 2,3 kg·cm.
+
 ![Tlak na klapkách](img/vysledky/klapky-tlak-3d.png)
 
 <details>
@@ -145,7 +148,7 @@ Klapky ještě nebyly v proudu spalin, všechno je z CFD při tahu 247 N. „Ote
 | Možnost | Nejmenší tah | Moment na servu |
 |---|---:|---:|
 | Dnešní stav | 78 % | 6,4 kg·cm |
-| **Nové klapky, páka 12 mm, táhlo 11,5 mm** 🟡 | **22 %** | **1,5 až 1,9 kg·cm** |
+| **Nové klapky, páka 12 mm, táhlo 11,8 mm** 🟡 | **22 %** | **2,3 kg·cm** (i se třením) |
 
 ![Tah a moment](img/vysledky/klapky-tah-a-moment.png)
 
@@ -153,26 +156,25 @@ Graf momentu je s dnešní pákou, tabulka u nových klapek s pákou 12 mm.
 
 ### Doporučený návrh: bez ozubení, s překříženým táhlem 🟡
 
-> ⚠️ **Rozpracované, zatím neobjednávat.** Poloha čepu a délky ramen klapek se ještě prověřují. Klapky, páka, táhla i čísla k nim se můžou změnit.
-
 Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala otevřenější. Nové klapky spojuje krátké překřížené táhlo na ložiskách a mezi 3,5 a 13° se liší nejvýš o 0,3°.
 
 ![Ozubení a překřížené táhlo](img/vysledky/klapky-bez-ozubeni.png)
 
-▶️ [Animace mechanismu a tahu](img/vysledky/animace-klapky.mp4)
+▶️ [Animace mechanismu a tahu](img/vysledky/animace-klapky.mp4) (ještě s táhlem od serva 11,5 mm, úhly serva se proto o něco liší)
 
 - **Před objednáním změřit čepy** na titanovém připojení. V CADu mají Ø 2,5 mm, ložisko má díru 3 mm.
-- **Servo potřebuje 8,4 V.** Chod pak trvá 70 až 75 ms, při 6 V přes 110 ms.
-- **Nezavírat pod 3,5°.** Síla tam rychle roste a pod 3° páka naráží do připojení.
+- **Servo potřebuje 8,4 V.** Chod pak trvá asi 70 až 75 ms, při 6 V přes 110 ms (počítáno s táhlem 11,5 mm, s 11,8 mm je dráha serva o 1° kratší).
+- **Nezavírat pod 3,5°.** Síla tam rychle roste a páka se blíží k připojení, ve 3,5° je mezi nimi 0,6 mm. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
+- **Po složení** nastavit krajní polohy podle změřeného úhlu klapek. Rozdíl 0,3 mm na táhle posune servo o několik stupňů.
 - **Teplota hrany** nové klapky ve 3,5° vychází 800 °C, nepříznivě 970 °C. Ocel 316 se taví od 1 390 °C. Klapka využije nejvýš 43 % pevnosti horké oceli. Po zážehu ji očistit a změřit.
 - **Kabely nevést vedle klapek**, část spalin jde otevřenými boky do stran.
 - Jedno spojovací táhlo stačí. Druhé by při rozdílu délek 0,1 mm vnutilo klapce až 0,9° navíc.
 
 ### Řízení s novými klapkami 🔵
 
-**T = T₀ · (0,99 − 0,040 · ψ)**, kde T₀ je tah bez klapek a ψ je pootočení serva ve stupních od otevřené polohy (17°) k zavřené, 0 až 19°. V kódu by se změnily krajní pulzy serva a `DG_CLAMP_MIN` na 0,22.
+**T = T₀ · (1,017 − 0,044 · ψ)**, nejvýš 0,99 · T₀, kde T₀ je tah bez klapek a ψ je pootočení serva ve stupních od otevřené polohy (17°) k zavřené (3,5°), 0 až 18°, tedy asi 200 µs. Platí pro táhlo 11,8 mm. V kódu by se změnily krajní pulzy serva a `DG_CLAMP_MIN` na 0,22.
 
-![Řízení tahu](img/vysledky/klapky-rizeni-tahu.png)
+![Úhly páky a táhla](img/vysledky/klapky-uhly-paky.png)
 
 ## Rozsahy TVC a křidélek
 

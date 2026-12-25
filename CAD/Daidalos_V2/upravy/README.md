@@ -32,9 +32,9 @@ Každý má `.step` i `.stl` (sada zkušebních táhel jen `.stl`). Kromě táhe
 | `horni_spicka_dvere_spicata` | `horni_spicka_dvere` | Dvířka k ní. |
 | `dolni_spicka_drazky25` | `dolni_spicka` | Drážky pro pružiny 25 místo 23 mm. Jen když bude horní špička zamčená celé dny, jinak stačí původní díl. |
 
-## `klapky/`: klapky bez ozubení (rozpracované)
+## `klapky/`: klapky bez ozubení (návrh)
 
-> ⚠️ **Zatím neobjednávat.** Poloha čepu a délky ramen klapek se ještě prověřují, takže se klapky, páka i táhla můžou změnit.
+> ⚠️ **Před objednáním změř čepy na titanovém připojení.** V CADu mají Ø 2,5 mm, ale ložisko 3 × 6 × 2,5 mm má díru 3 mm.
 
 | Soubor | Co to je |
 |---|---|
@@ -42,9 +42,7 @@ Každý má `.step` i `.stl` (sada zkušebních táhel jen `.stl`). Kromě táhe
 | `klapky_A_B_spojene` | Obě v jednom dílu na rozříznutí. JLC3DP spojené kovové díly nepodporuje, může ji odmítnout. |
 | `tahlo_spojovaci_15_1mm` | Překřížené táhlo mezi klapkami, výchozí rozteč 15,1 mm. |
 | `sada_7_tahel_14_8_az_15_4mm` | Zkušební táhla pro výběr správné rozteče, 1 až 7 zářezů. |
-| `paka_serva_12mm`, `tahlo_11_5mm` | Páka serva klapek a táhlo k ní, nahrazují `servo_throtle_paka` a `paka_throttle`. |
-
-Před objednáním změř čepy na titanovém připojení: v CADu mají Ø 2,5 mm, ložisko 3 × 6 × 2,5 mm má díru 3 mm.
+| `paka_serva_12mm`, `tahlo_11_8mm` | Páka serva klapek a táhlo k ní, nahrazují `servo_throtle_paka` a `paka_throttle`. |
 
 ## Páka serva X
 
