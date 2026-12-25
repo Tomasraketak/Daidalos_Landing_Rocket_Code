@@ -254,6 +254,11 @@ static void params_apply(void)
     g.wind_obs       = v[ARIADNA_P_G_WIND_OBS];
     g.apo_tilt_deg   = v[ARIADNA_P_FIN_APO_TILT];
     g.apo_vz         = v[ARIADNA_P_FIN_APO_VZ];
+    g.boost_fin_max_deg = v[ARIADNA_P_FIN_BOOST_MAX];
+    g.boost_wn       = v[ARIADNA_P_FIN_BOOST_WN];
+    g.boost_spin     = v[ARIADNA_P_FIN_BOOST_SPIN];
+    g.asc_roll_max_deg = v[ARIADNA_P_FIN_ASC_ROLL_MAX];
+    g.asc_roll_gain  = v[ARIADNA_P_FIN_ASC_ROLL_GAIN];
     g.home_en        = v[ARIADNA_P_HOME_EN];
     g.home_tilt_deg  = v[ARIADNA_P_HOME_TILT];
     g.home_vmax      = v[ARIADNA_P_HOME_VMAX];

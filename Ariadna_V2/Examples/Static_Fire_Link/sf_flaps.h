@@ -15,8 +15,9 @@
 //
 //  Percentages are how far the clamp is OPEN: 100 = open (the flight
 //  firmware's position at ignition), 0 = shut as far as the linkage goes.
-//  "Minimum" is the flight software's own floor, DG_CLAMP_MIN = 0.10 (so the
-//  clamp is 90 % closed there); change open_pct[1] to taste.
+//  "Minimum" is 10 % open, not the end stop. These are per cent of the SERVO
+//  travel between the two saved positions, not of the thrust: with the clamp of
+//  fw 3.42 the end stop itself still passes ~22 % of it. Change open_pct[1] to taste.
 //
 //  Fail-safe is always OPEN: no trigger within giveup_us, or the stand
 //  link lost, and the clamp goes to fully open and stays there.
@@ -57,7 +58,7 @@ static inline void sff_cfg_default(sff_cfg_t *c)
     c->step_us     = 300000u;
     c->giveup_us   = 8000000u;
     c->open_pct[0] = 50.0f;
-    c->open_pct[1] = 10.0f;     // DG_CLAMP_MIN
+    c->open_pct[1] = 10.0f;     // "minimum"
     c->open_pct[2] = 75.0f;
     c->open_pct[3] = 100.0f;
 }

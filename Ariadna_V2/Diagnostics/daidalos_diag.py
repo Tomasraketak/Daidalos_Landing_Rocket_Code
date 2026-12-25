@@ -169,6 +169,11 @@ PARAM_HELP = {
     "fin.gain0": "Počáteční účinnost křidélek (1 = podle CFD).",
     "fin.wind_obs": "1 = ve volném pádu se z gyra odhaduje vítr a křidélka i tryska se řídí rychlostí vůči vzduchu. 0 = rychlost vůči zemi (fw 3.38 a starší).",
     "fin.apo_tilt_deg": "O kolik stupňů od svislice má být špička v apogeu – křidélka raketu začnou překlápět ještě při stoupání. 0 = vypnuto (stoupá se svisle).",
+    "fin.boost_max_deg": "Výchylka křidélek, dokud hoří startovací motor (mechanicky smí ±19°). 0 = použije se fin.max_deg.",
+    "fin.boost_wn": "Rychlost řízení náklonu, dokud hoří startovací motor. 0 = běžná (g.wn_fin).",
+    "fin.boost_spin": "Pomalá rotace kolem osy, dokud hoří startovací motor: vyosení tahu se tím vyruší. 6 rad/s ≈ 1 otáčka za sekundu, znaménko = směr, 0 = vypnuto.",
+    "fin.ascent_roll_max_deg": "Výchylka křidélek pro rotaci při celém stoupání (roztočení a zastavení). 0 = g.roll_max_deg.",
+    "fin.ascent_roll_gain": "Jak rychle křidélka při stoupání rotaci roztočí a po dohoření zastaví. 0 = g.roll_gain.",
     "fin.apo_vz": "Rychlost stoupání, při které překlápění začne. Vyšší = víc síly křidélek, ale raketa odletí dál.",
     "g.motor_ns": "Pro který motor je tabulka zážehu (celkový impuls, N·s). Zapisuje tools/update_motor.py – ručně neměnit; při neshodě s firmwarem Navigation nejde raketa odjistit.",
     "nav.home_en": "1 = při doletu a volném pádu se raketa mírně naklání k rampě (jen s GPS/UWB). Při hoření nikdy. 0 = jen ruší drift.",
@@ -180,8 +185,8 @@ PARAM_HELP = {
     "srv.tvc_outer": "Které servo naklápí VNĚJŠÍ rám kardanu: 0 = TVC X, 1 = TVC Y (tak je raketa postavená). Druhé je na rámu a hýbe motorem. Každá osa má jiné páky.",
     "srv.tvc_x_sign": "Znaménko serva X. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
     "srv.tvc_y_sign": "Znaménko serva Y. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
-    "srv.clamp_closed_us": "Pulz serva škrticí klapky: plně zavřeno (nejméně tahu).",
-    "srv.clamp_open_us": "Pulz serva škrticí klapky: plně otevřeno.",
+    "srv.clamp_closed_us": "Pulz serva klapky v koncové poloze 3,5° na klapku (nejméně tahu, asi 22 %). Nastavit podle změřeného úhlu; dál zavírat nesmí, páka narazí do připojení. Od otevřené je asi 200 µs.",
+    "srv.clamp_open_us": "Pulz serva klapky v otevřené poloze: 17° na klapku, naměřit po sestavení.",
     "srv.fin_us_per_deg": "µs pulzu na stupeň SERVA křidélka (ne křidélka), typicky 10 – převod pákami 1,9 : 1 si raketa počítá sama (docs/KINEMATIKA_SERV.md).",
     "srv.fin1_trim_us": "Pulz, při kterém stojí křidélko 1 rovně (neutrál).",
     "srv.fin2_trim_us": "Pulz, při kterém stojí křidélko 2 rovně (neutrál).",
@@ -574,7 +579,7 @@ class FlightSimBoard(ag.SimBoard):
         c = p[0].upper()
         if c == "HELLO":
             super()._cmd(line)
-            self.q.put("I DAIDALOS 341 FLIGHT guidance 250 params %d" % len(self.params))
+            self.q.put("I DAIDALOS 342 FLIGHT guidance 250 params %d" % len(self.params))
             return
         if c == "BUZZ" and len(p) > 1:
             self.buzz = p[1] != "0"
@@ -1034,7 +1039,7 @@ class FlightSimBoard(ag.SimBoard):
             fl = 0x12 | (8 if self.test else 0)
             if hil_on:
                 fl |= (1 if 2 <= st <= 6 else 0) | (0 if hil_pyro else hs.MST_PYRO_INHIBIT)
-            d = {"t": int(t * 1000), "fw": 341, "gv": 250, "st": st, "fl": fl,
+            d = {"t": int(t * 1000), "fw": 342, "gv": 250, "st": st, "fl": fl,
                  "tl": 0, "vbat": round(7.9 - 0.002 * (t % 100), 2), "i": 0.42, "rbf": 1, "bw": 0, "post": 1,
                  "servo": 1, "flash": 1, "lora": 1, "log": 18432, "logdrop": 0, "tlm": [int(t * 10), 0],
                  "pos": [int(t * 260), 0, 1], "nav": [int(t * 220), 0, 1], "pcrc": crc, "psync": 1,
@@ -1060,7 +1065,7 @@ class FlightSimBoard(ag.SimBoard):
                      "g": 1.0, "fl": 0x3CF7, "ql": 230, "ok": 1}
             return "N " + json.dumps(d, separators=(",", ":"))
         if which == 3:
-            d = {"ok": 1, "fw": 341, "pcrc": crc, "pseen": len(self.params),
+            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params),
                  "rpy": [0.0, round(90 - math.degrees(tilt), 1), round(math.degrees(az) % 360, 1)],
                  "lat": h_lat if pos_hil else 497985411,
                  "lon": h_lon if pos_hil else 166912772,
@@ -1075,7 +1080,7 @@ class FlightSimBoard(ag.SimBoard):
         if hil_on:
             tvc = out["tvc_deg"]
             fin = out["fin_deg"]
-            d = {"ok": 1, "fw": 341, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
+            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
                  "k": round(out["k_plan"], 2), "thr": round(out["thr_est"], 1),
                  "hign": round(out["h_ign"], 1), "tc": round(out["tilt_cmd"], 3),
                  "te": round(out["tilt_err"], 3), "roll": 0.0,
@@ -1097,7 +1102,7 @@ class FlightSimBoard(ag.SimBoard):
             self._pol_uz = pol["uz"]
             tvc = pol["tvc_deg"]
             fin = pol["fin_deg"]
-            d = {"ok": 1, "fw": 341, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
+            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
                  "thr": round(pol["ref_thrust_n"], 1),
                  "hign": 0.0, "tc": 0.0, "te": round(pol["tilt_err"], 3), "roll": round(pol["roll_rate"], 2),
                  "tign": -1.0, "ttd": -1.0, "ts": 1.0, "fg": 1.0, "apo": 0.0, "res": 0.0,
@@ -1107,7 +1112,7 @@ class FlightSimBoard(ag.SimBoard):
                  "fin": [round(fin[0], 1), round(fin[1], 1), round(fin[2], 1), round(fin[3], 1)],
                  "afl": 3, "drag": 1.0, "blo": 0.0, "bhi": 0.0}
         else:
-            d = {"ok": 1, "fw": 341, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
+            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
                  "hign": 0.0, "tc": 0.0, "te": 0.0, "roll": 0.0, "tign": -1.0, "ttd": -1.0, "ts": 1.0,
                  "fg": 1.0, "apo": 0.0, "res": 0.0, "rx": [int(t * 240), 0], "plan": int(t * 200),
                  "loop": 64, "ovr": 0, "cont": 0x07, "fired": 0, "act": 0, "nfl": 0x2F, "ev": 0,

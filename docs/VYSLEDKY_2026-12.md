@@ -22,9 +22,10 @@ Souhrn výpočtů a návrhů z prosince 2026. Daidalos ještě neletěl.
 
 ## Letový kód proti skutečnosti
 
-Tímto dokumentem se v kódu (fw 3.41) nic nemění. Tohle v něm nesedí:
+**Opraveno ve fw 3.42:** kód počítá se správným sloupcem (u motoru zatím s odhadem V2, po Fire 4 přepsat podle
+`CALIBRATION_MANUAL.md` 9.1a, pulzy klapek doladit podle kap. 6.5). Tabulka ukazuje, co nesedělo ve fw 3.41:
 
-| Co | V kódu | Správně |
+| Co | V kódu 3.41 | Správně |
 |---|---|---|
 | Hmotnost | 2,85 kg | 🔵 asi 3,81 kg při přistávacím zážehu |
 | Rameno těžiště–kardan | 0,70 m | 🔵 asi 0,30 m |
