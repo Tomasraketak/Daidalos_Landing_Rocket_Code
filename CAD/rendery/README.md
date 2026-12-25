@@ -1,6 +1,8 @@
 # Rendery Daidalosu
 
-Rendery z dílů v [`../Daidalos_V2/stl`](../Daidalos_V2/stl) s většími křidélky (rozpětí 110 mm), Blender Cycles, 3840 × 2160. Tráva, stromy, mraky i pozadí jsou procedurální, takže v nich nejsou cizí fotky ani modely.
+![Dosednutí na louce](louka-dosed.jpg)
+
+Rendery z původních dílů v [`../Daidalos_V2/stl`](../Daidalos_V2/stl) s většími křidélky (rozpětí 110 mm), Blender Cycles, 3840 × 2160. Tráva, stromy, mraky i pozadí jsou procedurální, takže v nich nejsou cizí fotky ani modely.
 
 | Soubor | Co na něm je |
 |---|---|
@@ -19,9 +21,9 @@ Rendery z dílů v [`../Daidalos_V2/stl`](../Daidalos_V2/stl) s většími křid
 pip install bpy
 cd CAD/rendery/skripty
 python backgrounds.py bg
-python build.py ../../Daidalos_V2/stl <kridelko_110.stl> rocket.blend
+python build.py ../../Daidalos_V2/stl ../../Daidalos_V2/upravy/kridelka/kridelko_110.stl rocket.blend
 python render.py louka-dosed 3840 16 louka-dosed.png   # záběry jsou v shots.py
 python glow.py louka-dosed.png louka-dosed.png         # jen záběry s plamenem
 ```
 
-`kridelko_110.stl` (větší křidélko) v repozitáři zatím není. Louku staví `louka.py`, záběr s ní trvá na 4 jádrech asi 10 minut.
+Louku staví `louka.py`, záběr s ní trvá na 4 jádrech asi 10 minut.
