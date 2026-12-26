@@ -532,7 +532,8 @@ I = m · g · d² · T² / (16 · π² · L)
 ```
 
 **Podélný moment (roll):** raketu zavěste svisle na dva provázky upevněné na obvodu trupu
-(vzdálenost `d` = průměr), stejný vzorec. Roll je malý (~0,004 kg·m²), proto použijte delší
+(vzdálenost `d` = průměr), stejný vzorec. Roll je malý (z CADu 0,0077 kg·m² se složenýma nohama,
+0,0365 s vyklopenýma), proto použijte delší
 provázky a měřte 50 kmitů.
 
 Kontrola řádu: tenký válec `I_t ≈ m·l²/12`, `I_r ≈ m·r²/2`. LandSim bez zadání použije

@@ -414,9 +414,11 @@ Se všemi pěti na 0 stoupá raketa jako ve fw 3.41. Simulace (`make flight`): p
 se nakloní o 10° místo 38°.
 
 **Roll při přistávacím zážehu.** Spaliny foukají proti pádu, raketu obalí a křidélkům nechají asi 35–65 % síly
-v neklidném proudu. Dokud přistávací motor hoří, řídí proto firmware roll stejně silně jako při stoupání:
-6 rad/s a nejvýš 10° výchylky (`DG_BURN_ROLL_GAIN`, `DG_BURN_ROLL_MAX_DEG` v `guidance.h`, nejsou to parametry
-v GUI; 0 = běžné `g.roll_gain` a `g.roll_max_deg`). Pod `fin.min_airspeed` (8 m/s) křidélka neřídí.
+v neklidném proudu. Vyklopené nohy navíc zvětší moment setrvačnosti kolem podélné osy asi 5× (z CADu 0,0365 kg·m²).
+Dokud přistávací motor hoří, počítá proto firmware s oběma vlivy a řídí roll 18 rad/s s nejvýš 10° výchylky
+(`DG_BURN_ROLL_GAIN`, `DG_BURN_ROLL_MAX_DEG`, `DG_BURN_IA_PER_KG`, `DG_BURN_FIN_Q` v `guidance.h`, nejsou to parametry
+v GUI; zisk 0 = běžné `g.roll_gain` a `g.roll_max_deg`). Pod `fin.min_airspeed` (8 m/s) křidélka neřídí.
+Když se nohy nevyklopí, je zisk moc velký a raketa rollem kmitá (v simulaci do ~300 °/s), náklon ale tryska udrží.
 
 ⚠️ Před letem ověřte v TEST režimu **znaménka křidélek**. Rotace sama nevadí ani opačným směrem, ale
 křidélko s opačným znaménkem raketu za rampou převrátí.

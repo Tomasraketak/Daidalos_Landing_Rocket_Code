@@ -254,10 +254,10 @@
     /*      docs/TVC_GIMBAL_REAKCE.md - loaded (or a mass dummy) and empty motor.    */ \
     /*      S = static moment of everything that swings, about the pivot, + when its */ \
     /*      centre of mass is on the NOZZLE side; J = its MMOI about the pivot axis. */ \
-    X(232, GIM_S_FULL,      "gim.s_full_kgm",     0.010f,  -0.10f,  0.10f,  "kg*m",  'N') \
-    X(233, GIM_S_EMPTY,     "gim.s_empty_kgm",    0.0058f, -0.10f,  0.10f,  "kg*m",  'N') \
-    X(234, GIM_J_FULL,      "gim.j_full_kgm2",    0.0028f,  0.0f,   0.05f,  "kg*m2", 'N') \
-    X(235, GIM_J_EMPTY,     "gim.j_empty_kgm2",   0.0014f,  0.0f,   0.05f,  "kg*m2", 'N') \
+    X(232, GIM_S_FULL,      "gim.s_full_kgm",     0.0225f, -0.10f,  0.10f,  "kg*m",  'N') \
+    X(233, GIM_S_EMPTY,     "gim.s_empty_kgm",    0.0212f, -0.10f,  0.10f,  "kg*m",  'N') \
+    X(234, GIM_J_FULL,      "gim.j_full_kgm2",    0.0073f,  0.0f,   0.05f,  "kg*m2", 'N') \
+    X(235, GIM_J_EMPTY,     "gim.j_empty_kgm2",   0.0061f,  0.0f,   0.05f,  "kg*m2", 'N') \
     /*      nozzle pre-filter bandwidth = ratio * sqrt(T L / K), capped; 0 = off */ \
     X(236, GIM_WF_RATIO,    "gim.wf_ratio",       2.0f,    0.0f,    6.0f,   "-",     'N') \
     X(237, GIM_WF_MAX,      "gim.wf_max_rads",  150.0f,   20.0f,  300.0f,   "rad/s", 'N') \

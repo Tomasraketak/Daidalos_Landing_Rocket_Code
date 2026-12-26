@@ -296,7 +296,7 @@ static void fly(Flight &p, const dg_params_t &prm)
         a_axial = dot(F, b) / mass;
 
         // ---- rigid body ----
-        const double It = mass * DG_IT_PER_KG * itk, Ia = mass * DG_IA_PER_KG, wr = dot(w, b);
+        const double It = mass * DG_IT_PER_KG * itk, Ia = mass * (t_legs > 0 ? DG_BURN_IA_PER_KG : DG_IA_PER_KG), wr = dot(w, b);
         double wt[3], bw[3], al[3];
         for (int i = 0; i < 3; i++) wt[i] = w[i] - wr * b[i];
         cross(b, wt, bw);

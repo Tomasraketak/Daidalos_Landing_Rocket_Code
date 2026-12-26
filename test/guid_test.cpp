@@ -275,6 +275,7 @@ struct Plant {
     double wind_end[2] = { 0, 0 };   // m/s, what the observer believed at ignition
     double kappa_end = 0, trim_end[3] = { 0, 0, 0 }, drag_scale_end = 0;
     bool   landed = false;
+    bool   legs_jam = false;     // they never open: the roll inertia stays the stowed one
     double t_cover = -1, t_legs = -1, t_cmd = -1, t_td_pred_at_legs = 0;
     double burn_rate_rms = 0, burn_rate_max = 0;   // deg/s, transverse, while the motor burns
     double srv_rev_hz = 0;           // nozzle direction reversals per second of burn
@@ -470,7 +471,8 @@ static void fly(Plant &p, const dg_params_t *params)
         for (int i = 0; i < 3; i++) fsum[i] = Ft[i] + F[i];
         a_axial = dot(fsum, b) / mass;
 
-        double It = mass * DG_IT_PER_KG, Ia = mass * DG_IA_PER_KG;
+        // the legs carry four fifths of the roll inertia once they are out
+        double It = mass * DG_IT_PER_KG, Ia = mass * (p.t_legs > 0 && !p.legs_jam ? DG_BURN_IA_PER_KG : DG_IA_PER_KG);
         double wr = dot(w, b), wt[3], bw[3], tot[3], al[3];
         for (int i = 0; i < 3; i++) wt[i] = w[i] - wr * b[i];
         cross(b, wt, bw);
@@ -587,6 +589,16 @@ static void test_closed_loop()
               "%s: legs %g s before touchdown", c.name, p.td_t - p.t_legs);
         CHECK(p.t_cover > 0 && near(p.t_cmd - p.t_cover, 0.6, 0.08), "%s: cover lead %g s",
               c.name, p.t_cmd - p.t_cover);
+    }
+    // ---- the legs jam: the burn's roll loop is tuned for the inertia they add ----
+    {
+        Plant p;
+        p.legs_jam = true;  p.vx0 = 2;
+        fly(p, nullptr);
+        report("legs jammed in", p);
+        CHECK(p.landed && p.td_vz > -4.5 && p.td_vh < 0.8 && p.td_tilt < 5.0,
+              "legs jammed: vz %g vh %g tilt %g", p.td_vz, p.td_vh, p.td_tilt);
+        CHECK(p.max_roll < 7.0, "legs jammed: roll peaked at %g deg/s", p.max_roll * 180 / M_PI);
     }
     // ---- altitude bias, corrected by the lidar at 7 m ----
     for (double bias : { +1.0, -1.0 }) {
