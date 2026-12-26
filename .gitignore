@@ -2,6 +2,7 @@ test/host_test
 test/link_test
 map_cache/
 *.csv
+!CAD/Daidalos_V2/nazvy_dilu.csv
 *.o
 *.elf
 *.uf2
