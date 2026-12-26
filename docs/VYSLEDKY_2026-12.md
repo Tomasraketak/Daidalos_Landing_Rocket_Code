@@ -9,7 +9,7 @@ Souhrn výpočtů a návrhů z prosince 2026. Daidalos ještě neletěl.
 | 🟣 | **rozhodnuto** |
 | 🟡 | **návrh**, zatím neschválený ani nevyrobený |
 
-- Díly ke stažení (STEP + STL): [`CAD/Daidalos_V2/upravy`](../CAD/Daidalos_V2/upravy/README.md)
+- Díly ke stažení (STEP + STL): [`CAD/Daidalos_V2`](../CAD/Daidalos_V2/README.md), k tisku a objednání jen ze složek `k_vyrobe`
 - Rendery rakety: [`CAD/rendery`](../CAD/rendery/README.md)
 
 ![Daidalos V2](../CAD/rendery/studio-tyrkys.jpg)
@@ -163,11 +163,13 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 ▶️ [Animace mechanismu a tahu](img/vysledky/animace-klapky.mp4) (ještě s táhlem od serva 11,5 mm, úhly serva se proto o něco liší)
 
-- **Před objednáním změřit čepy** na titanovém připojení. V CADu mají Ø 2,5 mm, ložisko má díru 3 mm.
+- **Objednat odlehčenou verzi:** [`klapka_A_v4` a `klapka_B_v4`](../CAD/Daidalos_V2/02_klapky/README.md). Pár váží 75 g, plné klapky v2 91 g a původní 102 g. Zvenku mají kapsu se stěnou 1,8 mm, strana ke spalinám je stejná, proto pro ně platí tah i moment výš.
+- **Čepy na titanovém připojení** mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Připojení už je vytištěné, proto na čepy nasadit mosaznou trubičku 3 × 0,25 mm.
+- **Obě táhla z hliníku**, třeba 6061. Táhlo mezi klapkami má na konci hoření až 107 °C a čep táhla od serva až 141 °C, plast je jen na zkoušky bez motoru.
 - **Servo potřebuje 8,4 V.** Chod pak trvá asi 70 až 75 ms, při 6 V přes 110 ms (počítáno s táhlem 11,5 mm, s 11,8 mm je dráha serva o 1° kratší).
 - **Nezavírat pod 3,5°.** Síla tam rychle roste a páka se blíží k připojení, ve 3,5° je mezi nimi 0,6 mm. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
 - **Po složení** nastavit krajní polohy podle změřeného úhlu klapek. Rozdíl 0,3 mm na táhle posune servo o několik stupňů.
-- **Teplota hrany** nové klapky ve 3,5° vychází 800 °C, nepříznivě 970 °C. Ocel 316 se taví od 1 390 °C. Klapka využije nejvýš 43 % pevnosti horké oceli. Po zážehu ji očistit a změřit.
+- **Teplota hrany** odlehčené klapky ve 3,5° vychází 810 °C, nepříznivě 985 °C (plná 800 a 970 °C). Ocel 316 se taví od 1 390 °C. Odlehčená klapka využije nejvýš 54 % pevnosti horké oceli, plná 43 %. Po zážehu ji očistit a změřit.
 - **Kabely nevést vedle klapek**, část spalin jde otevřenými boky do stran.
 - Jedno spojovací táhlo stačí. Druhé by při rozdílu délek 0,1 mm vnutilo klapce až 0,9° navíc.
 
@@ -204,6 +206,8 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 ![Otáčení při pádu](img/vysledky/cfd-otaceni.png)
 
 🟣 Křidélka mají rozpětí 110 mm místo 70 mm, kořen a sklony hran zůstávají, osa otáčení se posouvá z y = 842,5 na 807 mm.
+
+🟡 Verze k tisku je `kridelko_v2` s trupem `trup_kridelek_v3`: jeden kus tištěný čepem na podložce, uvnitř závitová tyč M4 × 51. [Návod na tisk a montáž](../CAD/Daidalos_V2/09_kridelka_a_aerokryt/kridelko_v2_navod.md). Všechna čtyři křidélka i s tyčemi budou asi o 50 g těžší, než počítá tabulka hmotností, a těžiště se posune zhruba o 6 mm dozadu.
 
 ![Křidélko 110](img/vysledky/kridelko-110.png)
 

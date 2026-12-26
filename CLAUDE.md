@@ -65,4 +65,7 @@ goes in first, then the sketch.
   the sync list in `test/Makefile`.
 - `ARIADNA_FW_VERSION` lives in every copy of `ariadna_link.h`; bumping it means every board
   is reflashed (the GUI compares the versions). Do not bump it for a single-board fix.
+- 3D parts live in `CAD/Daidalos_V2/<section>/<state>/<name>` (`k_vyrobe` = the valid version).
+  `nazvy_dilu.csv` holds every path and old name; after adding or moving a part edit it and run
+  `python3 tools/cad/prehled_dilu.py CAD/Daidalos_V2`, which checks files and writes the READMEs.
 - The owner writes in Czech; answer in Czech.

@@ -1,8 +1,9 @@
 """Sestaví raketu z STL dílů, přiřadí materiály (3D tisk, karbonová tkanina) a uloží rocket.blend.
-python build.py <slozka_stl> <kridelko_110.stl> <rocket.blend>"""
-import bpy, sys, os, glob, math
+python build.py <slozka CAD/Daidalos_V2> <kridelko.stl> <rocket.blend>
+Objekty mají původní názvy z CADu (file v parts.json), cestu k STL dává path."""
+import bpy, sys, os, json, math
 import numpy as np
-STL, FIN, OUT = sys.argv[-3:]
+CAD, FIN, OUT = sys.argv[-3:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 col = bpy.context.scene.collection
 
@@ -122,8 +123,8 @@ def add(path, name, mat):
     o.data.materials.append(M[mat]); o.parent = root
     if mat == 'carbon': print(name, 'R', round(float(tube_uv(o.data)), 1))
     return o
-for f in sorted(glob.glob(STL+'/*.stl')):
-    n = os.path.basename(f)[:-4]
+for r in sorted(json.load(open(CAD+'/parts.json', encoding='utf-8')), key=lambda r: r['file']):
+    n, f = r['file'], f"{CAD}/{r['path']}.stl"
     if n in ('Trup_P3_prazdny_s_UWB', 'GD_servo') or n in ('kridelko', 'kridelko_1', 'kridelko_2', 'kridelko_3'): continue
     add(f, n, pick(n))
 for k in range(4): add(FIN, f'kridelko110_{k}', 'fin').rotation_euler = (0, k*math.pi/2, 0)

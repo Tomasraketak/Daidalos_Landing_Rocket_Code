@@ -1,0 +1,33 @@
+# Křidélko v2 (rozpětí 110 mm): tisk a montáž
+
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v3`. [Zpět na díly](README.md)
+
+![Poloha při tisku a montáž](kridelko_v2_montaz.png)
+
+## Tisk (PETG, MK4, tryska 0,6)
+- `kridelko_v2.3mf` 4×: jedno křidélko a dvě rozpěrky. Tiskárnu, filament a vrstvu 0,2 mm vyber v PrusaSliceru, zbytek je uložený u dílů.
+- Křidélko stojí koncem čepu na podložce, širokou plochou podél osy Y tiskárny, aby se při pohybu podložky co nejmíň kývalo.
+- Podpory jen z podložky (sahají pod kořen, 16 mm vysoko), límec 8 mm. Bez obojího slicer hlásí špatnou přilnavost.
+- 3 perimetry, výplň 15 % gyroid, u čepu a tyče plná výplň (modifikátor do výšky 50 mm).
+- Kvůli spojení vrstev: tryska u horní meze pro daný filament a co nejmenší chlazení. Vršek listu je malý, tak nech zapnuté zpomalení krátkých vrstev.
+- Podle sliceru 56 g i s podporami a necelé 3 hodiny na kus (obecný profil, ne přímo MK4).
+
+## Na jedno křidélko
+Závitová tyč M4 8.8 (nebo nerez A2-70) délky 51 mm, matice M4, velká podložka M4 (vnější Ø12), ložisko 10×22×6, epoxid.
+
+## Montáž
+1. Odstraň podpory a kořen zabruš do roviny. Zkus čep v ložisku a páku na hranolu.
+2. Díru a tyč odmasti, do díry dej epoxid a tyč zvolna zašroubuj, ať má kudy odejít vzduch. Z čepu má koukat 6,4 mm. Nech vytvrdit.
+3. Ložisko zatlač zevnitř trupu až ke stěně a vnější kroužek pojisti kapkou lepidla.
+4. Na čep dej vnější rozpěrku 1,45 mm a křidélko zasuň zvenku. Zevnitř nasaď rozpěrku 4,3 mm, páku, podložku a matici. Dotáhni lehce, zajisti lepidlem na závity; to nesmí na plast.
+
+## Co je spočítané
+- Vnější tvar listu je shodný s modelem pro CFD. Pohyb ±19° je bez kolize, páka serva jde 0,17 mm od trupu.
+- Ohyb při 35 N (odhad pro 80 m/s), tah mezi vrstvami v čepu: s tyčí nejvýš 18 MPa (na hraně ložiska výpočet dává místně 27 MPa), bez tyče 41 MPa.
+- Pevnost PETG mezi vrstvami: 43 MPa v datovém listu PolyLite PETG (plná výplň, vypnuté chlazení), https://polymaker.com/wp-content/uploads/lana-downloads/PolyLite_PETG_TDS_EN_V5.4.pdf. Pro tvůj filament změřená není; pro běžný tisk s chlazením je rozumné počítat jen s 25 MPa (odhad).
+- Tyč asi 300 MPa z 640 MPa meze kluzu pro 8.8. Špička listu se prohne asi 3 mm.
+- Krut 0,7 N·m (odhad síly serva přes převod): smyk v hranolu pro páku do 5 MPa, v přechodu místně 14 MPa.
+- Výpočet bere list jako plný a lepení jako dokonalé. Rázy a dopad na zem v něm nejsou.
+
+## Když už je vytištěný starší trup v2
+Díru ve stěně zvětši z 10 na 13,2 mm. Lůžko ložiska má Ø 23,5 mm a ložisko 22 mm, takže ho vystřeď a zalij epoxidem.

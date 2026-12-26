@@ -1,0 +1,56 @@
+# Trup P2 s Ariadnou
+
+Trup s elektronikou, dvířka, RBF, baterka. [Zpět na přehled dílů](../README.md)
+
+## K výrobě
+
+Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
+
+| Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---:|---|---|---|
+| **trup_P2_v2** | [STL](k_vyrobe/trup_P2_v2.stl) · [STEP](k_vyrobe/trup_P2_v2.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, dvě svislé výztuhy 8 × 15 mm vedle otvoru. | `Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm` |
+| **dvirka_ariadna_v2** | [STL](k_vyrobe/dvirka_ariadna_v2.stl) · [STEP](k_vyrobe/dvirka_ariadna_v2.step) | 1 | 19.6 × 140.1 × 67.7 | Stěna 1,2 mm, k trupu P2 v2. | `Ariadna_Dvere_1p2mm` |
+| **dvirka_usb_c_1** | [STL](k_vyrobe/dvirka_usb_c_1.stl) · [STEP](k_vyrobe/dvirka_usb_c_1.step) | 1 | 7.0 × 12.5 × 5.1 |  | `USB_C_Dvere` |
+| **dvirka_usb_c_2** | [STL](k_vyrobe/dvirka_usb_c_2.stl) · [STEP](k_vyrobe/dvirka_usb_c_2.step) | 1 | 7.0 × 12.5 × 1.8 |  | `USB_C_dvere_2` |
+| **dvirka_micro_usb** | [STL](k_vyrobe/dvirka_micro_usb.stl) · [STEP](k_vyrobe/dvirka_micro_usb.step) | 1 | 6.0 × 12.5 × 1.8 |  | `Mikro_USB_dvere` |
+| **rbf_kryt** | [STL](k_vyrobe/rbf_kryt.stl) · [STEP](k_vyrobe/rbf_kryt.step) | 1 | 12.0 × 7.5 × 14.0 | Kryt vypínače RBF. | `RBF_kryt` |
+| **rbf_pin** | [STL](k_vyrobe/rbf_pin.stl) · [STEP](k_vyrobe/rbf_pin.step) | 1 | 10.8 × 2.9 × 46.9 | Pin, který se vytáhne před letem. | `RBF_pin` |
+
+## Nakoupené
+
+Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
+
+| Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---:|---|---|---|
+| **ariadna_deska** | [STL](nakoupene/ariadna_deska.stl) · [STEP](nakoupene/ariadna_deska.step) | 1 | 22.2 × 129.7 × 65.4 | Deska Ariadny. V CADu bez názvu (Body1). | `Body1` |
+| **ariadna_konektor** | [STL](nakoupene/ariadna_konektor.stl) · [STEP](nakoupene/ariadna_konektor.step) | 10 | 4.4 × 5.0 × 9.8 | Drobný díl v řadě u desky, asi konektor. V CADu bez názvu (Body13 až Body22). | `Body13` |
+| **baterka_2S_2200mAh** | [STL](nakoupene/baterka_2S_2200mAh.stl) · [STEP](nakoupene/baterka_2S_2200mAh.step) | 1 | 17.1 × 108.0 × 34.5 |  | `baterka_2S_2200mAh` |
+
+## Nepoužívat
+
+Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
+
+| Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---|---|---|
+| **trup_P2_v1** | [STL](nepouzivat/trup_P2_v1.stl) · [STEP](nepouzivat/trup_P2_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v2. | `Trup_P2_el_bay_Ariadna_V2_4_1` |
+| **dvirka_ariadna_v1** | [STL](nepouzivat/dvirka_ariadna_v1.stl) · [STEP](nepouzivat/dvirka_ariadna_v1.step) | 20.0 × 140.1 × 67.7 | Nahrazují je dvířka v2. | `Ariadna_Dvere` |
+
+## Další kusy
+
+Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
+
+<details><summary>Ukázat</summary>
+
+| Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---|---|---|
+| **ariadna_konektor_kus2** | [STL](dalsi_kusy/ariadna_konektor_kus2.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus2.step) | 4.4 × 5.0 × 9.8 |  | `Body14` |
+| **ariadna_konektor_kus3** | [STL](dalsi_kusy/ariadna_konektor_kus3.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus3.step) | 4.4 × 5.0 × 9.8 |  | `Body15` |
+| **ariadna_konektor_kus4** | [STL](dalsi_kusy/ariadna_konektor_kus4.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus4.step) | 4.4 × 5.0 × 9.8 |  | `Body16` |
+| **ariadna_konektor_kus5** | [STL](dalsi_kusy/ariadna_konektor_kus5.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus5.step) | 4.4 × 5.0 × 9.8 |  | `Body17` |
+| **ariadna_konektor_kus6** | [STL](dalsi_kusy/ariadna_konektor_kus6.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus6.step) | 4.4 × 5.0 × 9.8 |  | `Body18` |
+| **ariadna_konektor_kus7** | [STL](dalsi_kusy/ariadna_konektor_kus7.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus7.step) | 4.4 × 5.0 × 9.8 |  | `Body19` |
+| **ariadna_konektor_kus8** | [STL](dalsi_kusy/ariadna_konektor_kus8.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus8.step) | 4.4 × 5.0 × 9.8 |  | `Body20` |
+| **ariadna_konektor_kus9** | [STL](dalsi_kusy/ariadna_konektor_kus9.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus9.step) | 4.4 × 5.0 × 9.8 |  | `Body21` |
+| **ariadna_konektor_kus10** | [STL](dalsi_kusy/ariadna_konektor_kus10.stl) · [STEP](dalsi_kusy/ariadna_konektor_kus10.step) | 4.4 × 5.0 × 9.8 |  | `Body22` |
+
+</details>
