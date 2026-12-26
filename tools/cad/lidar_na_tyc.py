@@ -16,12 +16,13 @@ Z0 = -50.6                                 # strana s konektorem, míří od noh
 T = 2.6                                    # deska pod lidarem
 OUSKO, ROZTEC = 12.1, 32.0                 # poloha oušek (z fotek), díry jsou proto protáhlé
 TYC_P, TYC_D = (48.005, -20.0, -32.027), (0.0768624, 0.9952714, 0.0593893)   # osa karbonové tyče
-R_TYC, R_OBJ = 3.1, 5.6                    # vybrání pro tyč Ø6 a vnější poloměr objímky
+R_TYC, R_OBJ = 3.1, 5.2                    # vybrání pro tyč Ø6 a vnější poloměr objímky
 
-R_MAX, R_TRUP = 87.0, 52.2                 # obálka krytu
+R_TRUP = 52.2                              # vůle k trupu
+STENA_D = 1.35            # dutá špička a tloušťka její stěny
 ZAOBLENI = 4.0
 STENA = 1.6                                # boční stěna krytu
-Y_SPICKA, Y_KONEC = 76.0, 146.0            # začátek a konec krytu podél rakety
+Y_SPICKA, Y_KONEC = 66.0, 150.0            # začátek a konec krytu podél rakety
 
 
 def pt(u, b): return (C[0] + U[0] * u + B[0] * b, C[1] + U[1] * u + B[1] * b)
@@ -60,38 +61,36 @@ def luna():
     return t.cut(rect(-5.5, 5.5, 1, 5.5, -1, 3)).clean()
 
 
-def telo():
-    """Průnik bočního obrysu (r, y) a půdorysu (z, y): krátká zaoblená špička, tenké boky, zaoblený zadní roh."""
-    y0 = Y_SPICKA; q0 = tyc(y0); d = LX / 2 + .4
-    p1, p2, p3, p4 = pt(-d - 1.2, 11.6), pt(d + 1.4, 11.6), pt(d + 1.4, -T), pt(-d, -T)
-    zv, zt, ya, yb = Z0 - STENA, tyc(C[1]).z + 1, p1[1], p2[1]
-    bok = (cq.Workplane('XY', origin=(0, 0, -70)).moveTo(q0.x + 3, y0)
-           .spline([p1], tangents=[(1, .9), U], includeCurrent=True).lineTo(*p2)
-           .lineTo(*p3).lineTo(*p4).lineTo(q0.x - 4, y0).close().extrude(60))
-    pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, zt).lineTo(y0, q0.z - 4)
-           .spline([(ya, zv)], tangents=[(1, -.9), (1, 0)], includeCurrent=True).lineTo(yb - 9, zv)
-           .spline([(yb + .5, zv + 12)], tangents=[(1, 0), (0, 1)], includeCurrent=True).lineTo(yb + .5, zt).close().extrude(70))
+def telo(e=0.0):
+    """Tvar krytu: průnik bočního obrysu (r, y) a půdorysu (z, y) s jedním zaoblením; e = odsazení dovnitř pro dutinu."""
+    y0, y1 = Y_SPICKA + 1.5 * e, Y_KONEC; q0, q1 = tyc(y0), tyc(y1); d = LX / 2 + .4
+    p1, p2, p3, p4 = pt(-d - 1.2, 11.6 - e), pt(d + 1.4, 11.6 - e), pt(d + 1.4, -T), pt(-d, -T)
+    zv = Z0 - STENA + e; w = 4.0 - .5 * e
+    bok = (cq.Workplane('XY', origin=(0, 0, -70)).moveTo(q0.x + w - 1, y0)
+           .spline([p1, p2, (p2[0] - 1.5, y1)], tangents=[(1, 1.3), U, U, (0, 1)], includeCurrent=True)
+           .lineTo(48.5, y1).lineTo(*p3).lineTo(*p4).lineTo(q0.x - w, y0).close().extrude(60))
+    pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, q0.z + 1).lineTo(y0, q0.z - w)
+           .spline([(p1[1], zv), (y1 - 15, zv), (y1, zv + 6)], tangents=[(1, -.8), (1, 0), (1, 0), (1, .8)], includeCurrent=True)
+           .lineTo(y1, q1.z + 1).close().extrude(70))
     t = bok.intersect(pud)
-
-    def nahore(h):                         # vnější hrana horní plochy
-        q = h.positionAt(.5)
-        return h.Length() > 15 and q.z < -34 and math.hypot(q.x, q.z) > 72
-    return t.newObject([h for h in t.edges().vals() if nahore(h)])
+    hrany = [h for h in t.edges().vals() if h.Length() > 40 and h.positionAt(.5).z < -34 and h.positionAt(.5).x > 62]
+    return t.newObject(hrany).fillet(ZAOBLENI - e).val()
 
 
 def drzak():
     y0, y1 = Y_SPICKA, Y_KONEC
     d = LX / 2 + .4
     t = telo()
-    for f in (ZAOBLENI, 3.0, 2.0):
-        try:
-            z = t.fillet(f).val()
-            if z.isValid(): break
-        except Exception: z = None
-    t = z or t.end().val()
+    # špička je dutá a otevřená k trupu, přední stěna u lidaru zůstává
+    n0 = -d - .5 - STENA
+    pred = prism([pt(n0, -40), pt(n0, 40), pt(-90, 40), pt(-90, -40)], -80, 0)
+    dut = telo(STENA_D).fuse(prism([(tyc(Y_SPICKA + 8).x - 3, Y_SPICKA + 8), pt(-d, -T + 1), pt(-d, -30), (30, Y_SPICKA + 8)], Z0 - STENA + STENA_D + 3, tyc(Y_SPICKA).z + 1))
+    h0, h1 = tyc(Y_SPICKA), tyc(Y_KONEC)       # strana u tyče zůstane zavřená
+    dut = dut.intersect(cq.Workplane('YZ').polyline([(h0.y, h0.z + 1 - STENA_D), (h1.y, h1.z + 1 - STENA_D), (h1.y, -90), (h0.y, -90)]).close().extrude(120).val())
+    t = t.cut(dut.intersect(pred))
     t = t.fuse(podel(R_OBJ, y0, y1))
+    t = t.intersect(cq.Workplane('XY').box(300, Y_KONEC - Y_SPICKA, 300).translate((0, (Y_KONEC + Y_SPICKA) / 2, 0)).val())   # rovná plocha na podložku
     # vůle k trupu a největší poloměr
-    t = t.intersect(cq.Solid.makeCylinder(R_MAX, 300, V(0, 0, 0), V(0, 1, 0)))
     t = t.cut(cq.Solid.makeCylinder(R_TRUP, 300, V(0, 0, 0), V(0, 1, 0)))
     # tyč se vkládá ze strany od osy nohy
     t = t.cut(podel(R_TYC, y0 - 5, y1 + 5))
@@ -102,9 +101,10 @@ def drzak():
     osa = cq.selectors.ParallelDirSelector(V(B[0], B[1], 0))
     t = t.cut(cq.Workplane(rect(-14.3, 14.3, 0, 40, -.2, LY + .4)).edges(osa).fillet(3.5).val())
     t = t.cut(rect(-d - .5, d + .5, 0, 40, OUSKO - 2.2, OUSKO + 2.2), rect(-8, 8, -.01, 7.5, -8, 2))
+    t = t.cut(prism([pt(-14, 12.5), pt(-14, 0), pt(-14.3 - 4.1, 0)], Z0 + .6, Z0 + LY - .4))   # strop kapsy pod 45°, tiskne se bez podpěr
     # drážky na dva zip tie 2,5 mm
-    for y in (y0 + 7, y1 - 5):
-        t = t.cut(podel(R_OBJ + 1.2, y - 1.7, y + 1.7).cut(podel(R_OBJ - .7, y - 3, y + 3)))
+    for y in (y0 + 8, y1 - 6):
+        t = t.cut(podel(R_OBJ + 1.3, y - 1.7, y + 1.7).cut(podel(R_OBJ - .5, y - 3, y + 3)))
     for s in (-1, 1):                      # protáhlé díry na M2, rozteč 30,5 až 33,5
         u = s * ROZTEC / 2; q = rect(u - .75, u + .75, -9, 1, OUSKO - 1.2, OUSKO + 1.2)
         t = t.cut(q.fuse(valec(1.2, u - .75, OUSKO, -9, 1), valec(1.2, u + .75, OUSKO, -9, 1)))
