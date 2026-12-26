@@ -42,7 +42,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   14    // stored with the flash image (14: the ids of 13, the clamp closes to 2 deg; 13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   15    // stored with the flash image (15: the ids of 13, mass, band and gim.* with the steel flaps; 14: the ids of 13, the clamp closes to 2 deg; 13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
 /** Layout 10 (fw 3.39) knew ids 0 .. 241. */
@@ -83,7 +83,7 @@
     X( 8, SEQ_LEGS_H_MAX,   "seq.legs_h_max_m",  60.0f,  5.0f, 200.0f, "m",   'N') \
     X( 9, SEQ_APOGEE_MIN,   "seq.apogee_min_m",  40.0f, 10.0f, 500.0f, "m",   'N') \
     /* ---- guidance: vehicle ---- */ \
-    X(10, G_MASS_GROSS,     "g.mass_gross_kg",    3.808f, 1.0f, 10.0f, "kg",   'N') \
+    X(10, G_MASS_GROSS,     "g.mass_gross_kg",    3.876f, 1.0f, 10.0f, "kg",   'N') \
     X(11, G_MASS_PROP,      "g.mass_prop_kg",     0.32f, 0.05f, 2.0f, "kg",  'N') \
     /* ---- guidance: nozzle attitude loop ---- */ \
     X(12, G_WN_TVC,         "g.wn_tvc",           8.230423f, 1.0f, 20.0f, "rad/s", 'N') \
@@ -378,6 +378,19 @@ static inline bool ariadna_param_is_vehicle_v13(uint8_t id)
 static inline bool ariadna_param_is_clamp_v14(uint8_t id)
 {
     return id == ARIADNA_P_SRV_CLAMP_CLOSED ||
+           (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
+}
+
+/**
+ * fw 3.44: the clamp flaps are steel and their bracket titanium, so the vehicle is 3.876 kg
+ * at the ignition (4.257 on the pad), with its own ignition band, and what swings on the
+ * gimbal is computed from the CAD instead of guessed. A table saved by an older firmware
+ * takes these from the defaults once.
+ */
+static inline bool ariadna_param_is_steel_v15(uint8_t id)
+{
+    return id == ARIADNA_P_G_MASS_GROSS ||
+           (id >= ARIADNA_P_GIM_S_FULL && id <= ARIADNA_P_GIM_J_EMPTY) ||
            (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
 }
 

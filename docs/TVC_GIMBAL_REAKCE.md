@@ -321,7 +321,7 @@ S > 0), raketa je pevně uchycená.
 3. ```
    J_p = S · g · T² / (4π²)          g = 9,81 m/s²
    ```
-   Očekávej T ≈ 1 s (S = 0,010 kg·m, J_p = 0,0028 kg·m²).
+   Očekávej T ≈ 1,1 s (S = 0,0225 kg·m, J_p = 0,0073 kg·m²).
 4. **Když je S malé** (< 3 g·m, kyvadlo se kývá líně a tření ho zastaví): přilep na konec
    trysky **zkušební závaží** `m_t` ve vzdálenosti `r_t` od osy a pak
    ```

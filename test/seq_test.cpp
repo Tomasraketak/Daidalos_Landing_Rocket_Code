@@ -335,6 +335,11 @@ static void test_params()
           ariadna_param_is_clamp_v14(ARIADNA_P_TBL_HMAX_00) && !ariadna_param_is_clamp_v14(ARIADNA_P_SRV_CLAMP_OPEN) &&
           !ariadna_param_is_clamp_v14(ARIADNA_P_G_THRUST_SCALE),
           "a layout-13 table keeps everything but the closed clamp pulse and the ignition band");
+    CHECK(ARIADNA_PARAM_LAYOUT >= 15 && ariadna_param_is_steel_v15(ARIADNA_P_G_MASS_GROSS) &&
+          ariadna_param_is_steel_v15(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_steel_v15(ARIADNA_P_GIM_S_FULL) &&
+          ariadna_param_is_steel_v15(ARIADNA_P_GIM_J_EMPTY) && !ariadna_param_is_steel_v15(ARIADNA_P_GIM_WF_RATIO) &&
+          !ariadna_param_is_steel_v15(ARIADNA_P_SRV_CLAMP_CLOSED) && !ariadna_param_is_steel_v15(ARIADNA_P_IMU_ACC_OFF_X),
+          "a table from before fw 3.44 takes the steel flaps' mass, band and gim.*, and keeps its pulses and calibration");
     CHECK(std::fabs(p.v[ARIADNA_P_SRV_CLAMP_OPEN] - p.v[ARIADNA_P_SRV_CLAMP_CLOSED]) <= 250.0f,
           "the clamp without gears travels 21 deg of servo: its end pulses are ~236 us apart");
     CHECK(DG_TVC_Y_MAX_DEG < 4.6f, "TVC Y+ stops before the contact at 4.6 deg");

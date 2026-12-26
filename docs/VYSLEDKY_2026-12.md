@@ -27,7 +27,7 @@ Souhrn výpočtů a návrhů z prosince 2026. Daidalos ještě neletěl.
 
 | Co | V kódu 3.41 | Správně |
 |---|---|---|
-| Hmotnost | 2,85 kg | 🔵 asi 3,81 kg při přistávacím zážehu |
+| Hmotnost | 2,85 kg | 🔵 asi 3,88 kg při přistávacím zážehu |
 | Rameno těžiště–kardan | 0,70 m | 🔵 asi 0,30 m |
 | Motor v tabulkách | V1 | přistává se s V2, po změření tabulky vygenerovat znovu (`tools/gen_guidance_tables.py`) |
 | Mez TVC Y (`DG_TVC_Y_MAX_DEG`) | 4,75° | 🔵 v CADu díly narazí už při +4,6°, s hlavou šroubu páky při +3,8° |
@@ -37,16 +37,17 @@ Souhrn výpočtů a návrhů z prosince 2026. Daidalos ještě neletěl.
 ## Hmotnost a těžiště 🔵
 
 🟣 Platí lehčí verze: stěna trupu 1,2 mm, vnější průměr 101,6 mm, baterie 2S 900 mAh. Raketa není zvážená.
-Vzdálenosti jsou od původního hrotu špičky, i když už je odhozená.
+Vzdálenosti jsou od původního hrotu špičky, i když už je odhozená. Klapky jsou ocelové (76,6 g pár) a jejich
+připojení titanové; starší tabulka 4,19 kg je počítala z plastu.
 
 | Fáze | Hmotnost | Těžiště | Střed tlaku (CP) |
 |---|---:|---:|---|
-| Na rampě | 4,19 kg | 58,1 cm | asi 62 cm |
-| Startovací motor dohořel | 3,91 kg | 54,9 cm | asi 62 cm |
-| Špička odhozená | 3,81 kg | 56,0 cm | 64 cm (±4) |
-| Brzdění, půlka paliva | 3,65 kg | 57,4 cm | asi 52 cm (odhad) |
-| Nohy venku, půlka paliva | 3,65 kg | 52,9 cm | 43 až 72 cm, nejisté |
-| Dosednutí | 3,49 kg | 54,2 cm | 43 až 72 cm, nejisté |
+| Na rampě | 4,26 kg | 57,3 cm | asi 62 cm |
+| Startovací motor dohořel | 3,98 kg | 54,2 cm | asi 62 cm |
+| Špička odhozená | 3,88 kg | 55,3 cm | 64 cm (±4) |
+| Brzdění, půlka paliva | 3,72 kg | 56,6 cm | asi 52 cm (odhad) |
+| Nohy venku, půlka paliva | 3,72 kg | 52,2 cm | 43 až 72 cm, nejisté |
+| Dosednutí | 3,56 kg | 53,4 cm | 43 až 72 cm, nejisté |
 
 Bez tahu a se složenýma nohama je raketa stabilní. Při brzdění ji musí držet vychýlená tryska.
 
@@ -78,7 +79,8 @@ Dva motory stejné konstrukce se lišily ve špičkovém tahu 2,2×. Výpočty l
 
 | Hmotnost na rampě, motor V1 | jako Fire 1 | jako Fire 3 |
 |---|---:|---:|
-| **4,19 kg** (lehčí verze) | **142 m** | **83 m** |
+| **4,26 kg** (lehčí verze, ocelové klapky) | **asi 138 m** | **asi 80 m** |
+| 4,19 kg (lehčí verze, plastové klapky) | 142 m | 83 m |
 | 4,41 kg (původní) | 129 m | 73 m |
 | 3,4 kg | 198 m | 130 m |
 

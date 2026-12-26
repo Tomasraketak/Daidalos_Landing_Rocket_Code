@@ -298,7 +298,7 @@ odpovídá výpočet rakety přímému hledání v simulaci (`find_ignition`) do
 s odporem o 30 % menším nebo o 40 % větším, než čeká model, ho za letu změří (0,71 / 1,36)
 a přistane.
 
-> ⚠️ **Obálka.** Od fw 3.42 kód počítá s raketou 3,81 kg při zážehu a s **odhadem** motoru
+> ⚠️ **Obálka.** Od fw 3.44 kód počítá s raketou 3,88 kg při zážehu (4,26 kg na rampě, ocelové klapky) a s **odhadem** motoru
 > Mithos V2. Celý let je v simulaci ověřený pro apogea **82–171 m**. Po Fire 4 se tabulky musí
 > přepočítat (`CALIBRATION_MANUAL.md` 9.1a). Diagnostika (záložka *Zážeh a LandSim*) ukáže
 > obálku pro zadanou hmotnost. `g.h_ign_bias_m` posune výšku zážehu, ale vždy jen uvnitř pásma
@@ -793,6 +793,19 @@ i s ním. Rampa ani pozemní stanice k tomu potřeba nejsou.
 4. **Uložit do flash** (jinak se po restartu vrátí původní).
 5. Zkontrolovat v horní liště „Parametry: synchronní“.
 
+**Návrat na výchozí hodnoty** (sloupec *výchozí*) je pod tlačítkem **Výchozí hodnoty**, nebo pod pravým
+tlačítkem myši na řádku či na názvu skupiny:
+
+| volba | co vrátí |
+|---|---|
+| Vybrané řádky | označené řádky (víc najednou s Ctrl nebo Shift) |
+| Celá skupina | třeba jen *Houpající se motor (TVC)* |
+| Všechny kromě kalibrace | všechno mimo `srv.*`, `imu.*`, `batt.*`, polohu rampy a odchylku lidaru |
+| Úplně všechny (i kalibrace)… | celou tabulku hned v Masteru; kalibraci senzorů a serv je pak nutné udělat znovu |
+
+První tři volby hodnoty jen označí žlutě, dál platí kroky 3 a 4. Výchozí hodnoty posílá připojená raketa,
+takže odpovídají firmwaru, který v ní právě je.
+
 Měnit jde jen v IDLE nebo TEST. Za letu Master tabulku neposílá a desky ji nepřijímají.
 
 **Kam se parametry ukládají.** RP2350 **nemá EEPROM**. Knihovna `EEPROM` v arduino-pico ji
@@ -1030,7 +1043,9 @@ vynutila nové zisky přefitované v LandSim po druhém auditu). Po
 nahrání firmwaru s jiným rozložením se načtou výchozí hodnoty — uložené profily
 (export z konzole) jde znovu importovat. Výjimka: **rozložení 8 (fw 3.37)** načte uložená data
 verzí 3–7 a jen servo nohou (`srv.ch_legs`, `srv.legs_*_us`) začne na výchozích hodnotách —
-po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b).
+po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b). **Rozložení 15 (fw 3.44)** z tabulky uložené
+starším firmwarem samo vrátí na výchozí hmotnost `g.mass_gross_kg`, pásmo zážehu `tbl.*` a `gim.s_*`, `gim.j_*`
+(ocelové klapky); trimy, kalibrace a pulzy klapek nechá. Pak stačí **Uložit do flash**.
 
 Výchozí hodnoty v `ariadna_params.h` jsou **stejné jako v navedení** — test `make seq` to
 kontroluje, takže nemůže dojít k tomu, že by raketa letěla s jinými zisky, než jaké byly
