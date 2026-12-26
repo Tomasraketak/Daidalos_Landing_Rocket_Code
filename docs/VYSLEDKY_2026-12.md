@@ -229,6 +229,8 @@ Kolikrát z 30 dosednutí něco praskne (3,70 kg, náklon do 5°, do strany až 
 
 Pevnost PETG i tvrdost louky jsou odhady, přesnost asi ±30 %. Mapy a animace níž jsou pro **původní díly a 3,40 kg**.
 
+🟡 K tisku jsou `pouzdro_pruziny_v2` a `pist_v2`. Mají západku, která nespoléhá na tření. Tabulka počítá ještě s jejich původním tvarem. [Návod na tisk a zkoušku](../CAD/Daidalos_V2/05_nohy/nohy_navod.md)
+
 ▶️ [Animace dosednutí na louku](img/vysledky/animace-dosednuti.mp4)
 
 ![Dosednutí při náklonu 0 až 5°](img/vysledky/dosednuti-0-5st.png)

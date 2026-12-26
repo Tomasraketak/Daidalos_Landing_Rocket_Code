@@ -8,8 +8,8 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **pouzdro_pruziny** | [STL](k_vyrobe/pouzdro_pruziny.stl) · [STEP](k_vyrobe/pouzdro_pruziny.step) | 4 | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny` |
-| **pist** | [STL](k_vyrobe/pist.stl) · [STEP](k_vyrobe/pist.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. | `pist` |
+| **pouzdro_pruziny_v2** | [STL](k_vyrobe/pouzdro_pruziny_v2.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v2.step) | 4 | 33.9 × 118.0 × 33.9 | Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`. | nový díl |
+| **pist_v2** | [STL](k_vyrobe/pist_v2.stl) · [STEP](k_vyrobe/pist_v2.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2. | nový díl |
 | **patka** | [STL](k_vyrobe/patka.stl) · [STEP](k_vyrobe/patka.step) | 4 | 38.0 × 59.3 × 37.9 | Spodní konec nohy. | `Noha_konec` |
 | **drzak_vzpery_A** | [STL](k_vyrobe/drzak_vzpery_A.stl) · [STEP](k_vyrobe/drzak_vzpery_A.step) | 4 | 14.1 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. | `drzic_secondary_rod` |
 | **drzak_vzpery_B** | [STL](k_vyrobe/drzak_vzpery_B.stl) · [STEP](k_vyrobe/drzak_vzpery_B.step) | 4 | 14.8 × 35.3 × 14.1 | Zrcadlově proti A. | `drzic_secondary_rod_2` |
@@ -30,6 +30,15 @@ Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
 | **tlumic_pruziny** | [STL](nakoupene/tlumic_pruziny.stl) · [STEP](nakoupene/tlumic_pruziny.step) | 4 | 9.9 × 15.5 × 9.9 | Tlumič uvnitř pružiny, v CADu jen jednou. | `spring_damper` |
 | **odjisteni_servo** | [STL](nakoupene/odjisteni_servo.stl) · [STEP](nakoupene/odjisteni_servo.step) | 1 | 33.2 × 23.9 × 10.0 | Malé servo, které pouští nohy. Sedí v trupu P3. | `landig_legs_servo` |
 
+## Nepoužívat
+
+Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
+
+| Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
+|---|---|---|---|---|
+| **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v2. | `pouzdro_pruziny` |
+| **pist_v1** | [STL](nepouzivat/pist_v1.stl) · [STEP](nepouzivat/pist_v1.step) | 20.8 × 92.0 × 20.8 | Rovné zuby, nahrazuje ho v2. | `pist` |
+
 ## Další kusy
 
 Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
@@ -38,12 +47,12 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **pouzdro_pruziny_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus2.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_1` |
-| **pouzdro_pruziny_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus3.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_2` |
-| **pouzdro_pruziny_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus4.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_3` |
-| **pist_kus2** | [STL](dalsi_kusy/pist_kus2.stl) · [STEP](dalsi_kusy/pist_kus2.step) | 20.8 × 92.0 × 20.8 |  | `pist_1` |
-| **pist_kus3** | [STL](dalsi_kusy/pist_kus3.stl) · [STEP](dalsi_kusy/pist_kus3.step) | 20.8 × 92.0 × 20.8 |  | `pist_2` |
-| **pist_kus4** | [STL](dalsi_kusy/pist_kus4.stl) · [STEP](dalsi_kusy/pist_kus4.step) | 20.8 × 92.0 × 20.8 |  | `pist_3` |
+| **pouzdro_pruziny_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus2.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_1` |
+| **pouzdro_pruziny_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus3.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_2` |
+| **pouzdro_pruziny_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus4.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_3` |
+| **pist_kus2** | [STL](dalsi_kusy/pist_kus2.stl) · [STEP](dalsi_kusy/pist_kus2.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_1` |
+| **pist_kus3** | [STL](dalsi_kusy/pist_kus3.stl) · [STEP](dalsi_kusy/pist_kus3.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_2` |
+| **pist_kus4** | [STL](dalsi_kusy/pist_kus4.stl) · [STEP](dalsi_kusy/pist_kus4.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_3` |
 | **patka_kus2** | [STL](dalsi_kusy/patka_kus2.stl) · [STEP](dalsi_kusy/patka_kus2.step) | 37.9 × 59.3 × 38.0 |  | `Noha_konec_1` |
 | **patka_kus3** | [STL](dalsi_kusy/patka_kus3.stl) · [STEP](dalsi_kusy/patka_kus3.step) | 38.0 × 59.3 × 37.9 |  | `Noha_konec_2` |
 | **patka_kus4** | [STL](dalsi_kusy/patka_kus4.stl) · [STEP](dalsi_kusy/patka_kus4.step) | 37.9 × 59.3 × 38.0 |  | `Noha_konec_3` |

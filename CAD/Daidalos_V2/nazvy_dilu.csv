@@ -63,8 +63,10 @@ drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
 drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
 upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/k_vyrobe/trup_P1_v2,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm."
 Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v2.
-pouzdro_pruziny,05_nohy/k_vyrobe/pouzdro_pruziny,4,
-pist,05_nohy/k_vyrobe/pist,4,"Píst pod pružinou, drží hlavní tyč."
+,05_nohy/k_vyrobe/pouzdro_pruziny_v2,4,"Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`."
+pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,"Západku drží jen tření. Nahrazuje ho v2."
+,05_nohy/k_vyrobe/pist_v2,4,"Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2."
+pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v2."
 Noha_konec,05_nohy/k_vyrobe/patka,4,Spodní konec nohy.
 drzic_secondary_rod,05_nohy/k_vyrobe/drzak_vzpery_A,4,"Zrcadlově proti B, na každou nohu jeden od každého."
 drzic_secondary_rod_2,05_nohy/k_vyrobe/drzak_vzpery_B,4,Zrcadlově proti A.
@@ -77,12 +79,12 @@ uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Karbonová v
 pruzina_stlacena,05_nohy/nakoupene/pruzina_stlacena,4,"Pružina nohy ve stlačeném stavu, v CADu jen jednou."
 spring_damper,05_nohy/nakoupene/tlumic_pruziny,4,"Tlumič uvnitř pružiny, v CADu jen jednou."
 landig_legs_servo,05_nohy/nakoupene/odjisteni_servo,1,"Malé servo, které pouští nohy. Sedí v trupu P3."
-pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_kus2,,
-pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_kus3,,
-pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_kus4,,
-pist_1,05_nohy/dalsi_kusy/pist_kus2,,
-pist_2,05_nohy/dalsi_kusy/pist_kus3,,
-pist_3,05_nohy/dalsi_kusy/pist_kus4,,
+pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_kus2,,Ještě tvar v1.
+pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_kus3,,Ještě tvar v1.
+pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_kus4,,Ještě tvar v1.
+pist_1,05_nohy/dalsi_kusy/pist_kus2,,Ještě tvar v1.
+pist_2,05_nohy/dalsi_kusy/pist_kus3,,Ještě tvar v1.
+pist_3,05_nohy/dalsi_kusy/pist_kus4,,Ještě tvar v1.
 Noha_konec_1,05_nohy/dalsi_kusy/patka_kus2,,
 Noha_konec_2,05_nohy/dalsi_kusy/patka_kus3,,
 Noha_konec_3,05_nohy/dalsi_kusy/patka_kus4,,
