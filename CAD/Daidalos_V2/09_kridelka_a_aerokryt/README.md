@@ -9,10 +9,9 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
 | **trup_kridelek_v3** | [STL](k_vyrobe/trup_kridelek_v3.stl) · [STEP](k_vyrobe/trup_kridelek_v3.step) | 1 | 101.6 × 205.0 × 101.6 | Ø 101,6 mm, osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí. Sedí jen k větším křidélkům v2. | nový díl |
-| **kridelko_v2_podlozka** | [3MF](k_vyrobe/kridelko_v2_podlozka.3mf) | 4 | podložka | Hotová podložka pro PrusaSlicer: obě půlky a rozpěrka, tedy jedno celé křidélko. Pozor: do každého křidélka patří závitová tyč M4 × 56, bez ní je plast u ložiska na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`. | nový díl |
-| **kridelko_v2_pulka_A** | [STL](k_vyrobe/kridelko_v2_pulka_A.stl) · [STEP](k_vyrobe/kridelko_v2_pulka_A.step) | v podložce | 125.8 × 119.8 × 6.3 | Rozpětí 110 mm, půlky se lepí k sobě. Samostatně jen když netiskneš z 3MF. | nový díl |
-| **kridelko_v2_pulka_B** | [STL](k_vyrobe/kridelko_v2_pulka_B.stl) · [STEP](k_vyrobe/kridelko_v2_pulka_B.step) | v podložce | 125.8 × 119.8 × 6.2 | Druhá půlka. | nový díl |
-| **kridelko_v2_rozperka_loziska** | [STL](k_vyrobe/kridelko_v2_rozperka_loziska.stl) · [STEP](k_vyrobe/kridelko_v2_rozperka_loziska.step) | v podložce | 13.0 × 13.0 × 4.3 | Mezi ložisko a páku křidélka. | nový díl |
+| **kridelko_v2** | [STL](k_vyrobe/kridelko_v2.stl) · [STEP](k_vyrobe/kridelko_v2.step) · [3MF](k_vyrobe/kridelko_v2.3mf) | 4 | 10.0 × 119.8 × 125.8 | Rozpětí 110 mm, jeden kus tištěný čepem na podložce. V 3MF je nastavení tisku i obě rozpěrky. Pozor: do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`. | nový díl |
+| **kridelko_v2_rozperka_vnitrni_4_3mm** | [STL](k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm.stl) · [STEP](k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm.step) | 4 | 13.0 × 13.0 × 4.3 | Mezi ložisko a páku křidélka. Je už i v 3MF křidélka. | nový díl |
+| **kridelko_v2_rozperka_vnejsi_1_45mm** | [STL](k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm.stl) · [STEP](k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm.step) | 4 | 12.5 × 12.5 × 1.5 | Mezi list a ložisko. Je už i v 3MF křidélka. | nový díl |
 | **stredici_krouzek_predni_v2** | [STL](k_vyrobe/stredici_krouzek_predni_v2.stl) · [STEP](k_vyrobe/stredici_krouzek_predni_v2.step) | 1 | 49.4 × 10.0 × 49.4 | Tvar jako v1, v sestavě o 36,5 mm výš. | `kridelka_trup_2_posunuty` |
 | **stredici_krouzek_zadni** | [STL](k_vyrobe/stredici_krouzek_zadni.stl) · [STEP](k_vyrobe/stredici_krouzek_zadni.step) | 1 | 49.4 × 10.0 × 49.4 |  | `kridelka_trup_3` |
 | **aerokryt_v2** | [STL](k_vyrobe/aerokryt_v2.stl) · [STEP](k_vyrobe/aerokryt_v2.step) | 1 | 101.6 × 30.6 × 101.6 | Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka. | `motor_aerocover_101p6` |
@@ -68,6 +67,5 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 | **kridelko_v1_kus2** | [STL](dalsi_kusy/kridelko_v1_kus2.stl) · [STEP](dalsi_kusy/kridelko_v1_kus2.step) | 10.0 × 119.8 × 86.0 |  | `kridelko_1` |
 | **kridelko_v1_kus3** | [STL](dalsi_kusy/kridelko_v1_kus3.stl) · [STEP](dalsi_kusy/kridelko_v1_kus3.step) | 86.0 × 119.8 × 10.0 |  | `kridelko_2` |
 | **kridelko_v1_kus4** | [STL](dalsi_kusy/kridelko_v1_kus4.stl) · [STEP](dalsi_kusy/kridelko_v1_kus4.step) | 10.0 × 119.8 × 86.0 |  | `kridelko_3` |
-| **kridelko_v2_cele** | [STL](dalsi_kusy/kridelko_v2_cele.stl) · [STEP](dalsi_kusy/kridelko_v2_cele.step) | 125.8 × 119.8 × 12.5 | Celé křidélko pro sestavu ve Fusion, tisknou se půlky. | nový díl |
 
 </details>

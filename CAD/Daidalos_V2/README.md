@@ -30,7 +30,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 - [`klapka_A_v3`](02_klapky/k_vyrobe/klapka_A_v3.stl): před objednáním změř čepy na titanovém připojení. V CADu mají Ø 2,5 mm, ale ložisko má díru 3 mm.
 - [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
-- [`kridelko_v2_podlozka`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_podlozka.3mf): do každého křidélka patří závitová tyč M4 × 56, bez ní je plast u ložiska na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
+- [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
 ## Všechno k výrobě
 
@@ -87,10 +87,9 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
 | **Křidélka a aerokryt** | [trup_kridelek_v3](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v3.stl) | 1 |
-|  | [kridelko_v2_podlozka](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_podlozka.3mf) | 4 |
-|  | [kridelko_v2_pulka_A](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_pulka_A.stl) | v podložce |
-|  | [kridelko_v2_pulka_B](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_pulka_B.stl) | v podložce |
-|  | [kridelko_v2_rozperka_loziska](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_loziska.stl) | v podložce |
+|  | [kridelko_v2](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl) | 4 |
+|  | [kridelko_v2_rozperka_vnitrni_4_3mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm.stl) | 4 |
+|  | [kridelko_v2_rozperka_vnejsi_1_45mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm.stl) | 4 |
 |  | [stredici_krouzek_predni_v2](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_predni_v2.stl) | 1 |
 |  | [stredici_krouzek_zadni](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni.stl) | 1 |
 |  | [aerokryt_v2](09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2.stl) | 1 |
@@ -106,7 +105,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 - `X` a `Y` jsou osy naklápění motoru.
 - Názvy jsou bez diakritiky a mezer.
 
-Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen táhla a spojené klapky.
+Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen křidélko v2 s rozpěrkami, táhla a spojené klapky.
 
 ## Nová verze dílu
 

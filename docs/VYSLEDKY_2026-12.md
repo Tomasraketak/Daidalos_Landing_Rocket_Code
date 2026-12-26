@@ -206,7 +206,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 🟣 Křidélka mají rozpětí 110 mm místo 70 mm, kořen a sklony hran zůstávají, osa otáčení se posouvá z y = 842,5 na 807 mm.
 
-🟡 Verze k tisku je `kridelko_v2` s trupem `trup_kridelek_v3`: dvě lepené půlky a uvnitř závitová tyč M4. [Návod na tisk a montáž](../CAD/Daidalos_V2/09_kridelka_a_aerokryt/kridelko_v2_navod.md). Všechna čtyři křidélka i s tyčemi budou asi o 50 g těžší, než počítá tabulka hmotností, a těžiště se posune zhruba o 6 mm dozadu.
+🟡 Verze k tisku je `kridelko_v2` s trupem `trup_kridelek_v3`: jeden kus tištěný čepem na podložce, uvnitř závitová tyč M4 × 51. [Návod na tisk a montáž](../CAD/Daidalos_V2/09_kridelka_a_aerokryt/kridelko_v2_navod.md). Všechna čtyři křidélka i s tyčemi budou asi o 50 g těžší, než počítá tabulka hmotností, a těžiště se posune zhruba o 6 mm dozadu.
 
 ![Křidélko 110](img/vysledky/kridelko-110.png)
 
