@@ -110,6 +110,25 @@ static inline void dg_tvc_limit(float *s1, float *s2)
 #define DG_SCHED_LO       0.35f
 #define DG_SCHED_HI       2.0f
 #define DG_FIN_STALL_MARGIN 1.5f        // deg
+// Roll loop during the landing burn. The exhaust blows against the fall, wraps the
+// vehicle and leaves the fins about 35-65 % of their force in an unsteady flow (CFD,
+// docs/VYSLEDKY_2026-12.md), and the legs are out: they carry four fifths of the roll
+// inertia, so the free-fall numbers (DG_IA_PER_KG, g.roll_gain, g.roll_max_deg) ask for
+// seven times too little torque and the vehicle spins up.
+// If the legs jam, the loop is far too fast and hunts at up to ~200-300 deg/s; the travel
+// limit is what bounds it. DG_BURN_ROLL_GAIN 0 = the free-fall setting, inertia included.
+#ifndef DG_BURN_ROLL_GAIN
+#define DG_BURN_ROLL_GAIN    18.0f      // rad/s
+#endif
+#ifndef DG_BURN_ROLL_MAX_DEG
+#define DG_BURN_ROLL_MAX_DEG 10.0f      // deg of fin travel
+#endif
+#ifndef DG_BURN_IA_PER_KG
+#define DG_BURN_IA_PER_KG    0.0098f    // roll MMOI / mass, legs OUT (from the CAD, 0.0365 kg m2)
+#endif
+#ifndef DG_BURN_FIN_Q
+#define DG_BURN_FIN_Q        0.5f       // share of the dynamic pressure the fins keep in the exhaust
+#endif
 #define DG_PLAN_DT        0.02f         // s, projection step in flight
 #define DG_PLAN_NMAX      1500          // 30 s of projection, hard bound
 
@@ -134,12 +153,14 @@ static inline void dg_tvc_limit(float *s1, float *s2)
                                         // the fins are past the stall, the linear model is wrong and so
                                         // is the wind it yields (closed-loop Monte Carlo of this code)
 
-// The swinging motor: defaults until the vehicle is measured (LandSim_Light
-// GIM_* / TWD_*). The pre-filter is a critically-ish damped second order.
-#define DG_GIM_S_FULL     0.010f        // kg m
-#define DG_GIM_S_EMPTY    0.0058f
-#define DG_GIM_J_FULL     0.0028f       // kg m2
-#define DG_GIM_J_EMPTY    0.0014f
+// The swinging motor: defaults until the vehicle is measured, computed from the CAD
+// and the mass table with the steel clamp flaps (docs/TVC_GIMBAL_REAKCE.md, chapter 2).
+// The motor in the ring (axis X), whose K is the larger one; the outer ring (axis Y)
+// comes out 7-10 % lower. The pre-filter is a critically-ish damped second order.
+#define DG_GIM_S_FULL     0.0225f       // kg m
+#define DG_GIM_S_EMPTY    0.0212f
+#define DG_GIM_J_FULL     0.0073f       // kg m2
+#define DG_GIM_J_EMPTY    0.0061f
 #define DG_TWD_WF_RATIO   2.0f
 #define DG_TWD_WF_MAX     150.0f        // rad/s
 #define DG_TWD_ZETA_F     0.7f

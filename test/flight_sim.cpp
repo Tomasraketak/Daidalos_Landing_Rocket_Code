@@ -54,8 +54,8 @@ static const Stage STAGES[] = {
     { "on the pad, ascent motor loaded",    DG_M_GROSS + 0.380, +0.031, 0.000, 1.07 },
     { "ascent motor burnt out",             DG_M_GROSS + 0.104,  0.000, 0.000, 1.00 },
     { "nose cover gone",                    DG_M_GROSS,         +0.011, 0.000, 0.98 },
-    { "legs out",                           DG_M_GROSS,         -0.031, 0.000, 1.20 },
-    { "landing motor burnt out",            DG_M_GROSS - DG_M_PROP, -0.007, 0.000, 1.24 },
+    { "legs out",                           DG_M_GROSS,         -0.031, 0.000, 1.18 },
+    { "landing motor burnt out",            DG_M_GROSS - DG_M_PROP, -0.007, 0.000, 1.23 },
 };
 
 struct Flight {
@@ -296,7 +296,7 @@ static void fly(Flight &p, const dg_params_t &prm)
         a_axial = dot(F, b) / mass;
 
         // ---- rigid body ----
-        const double It = mass * DG_IT_PER_KG * itk, Ia = mass * DG_IA_PER_KG, wr = dot(w, b);
+        const double It = mass * DG_IT_PER_KG * itk, Ia = mass * (t_legs > 0 ? DG_BURN_IA_PER_KG : DG_IA_PER_KG), wr = dot(w, b);
         double wt[3], bw[3], al[3];
         for (int i = 0; i < 3; i++) wt[i] = w[i] - wr * b[i];
         cross(b, wt, bw);

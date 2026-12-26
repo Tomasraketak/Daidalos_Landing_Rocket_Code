@@ -94,18 +94,41 @@ Vedlejší účinky:
 
 ## 2. Kdy je to nebezpečné: čísla pro Daidalos
 
-Výchozí odhad (dokud nezměříš): sestava 0,50 kg nabitá / 0,23 kg prázdná, těžiště 20 / 25 mm
-od osy na straně trysky, `J_p` z válce 240 × 38 mm:
+Spočítané z CADu a tabulky hmotností (26. 12. 2026) s **ocelovými klapkami v6** (76,6 g), servem klapek
+a titanovým připojením. Není to měření, kabely chybí. `K = J_p + S·L`, L od těžiště s vyklopenýma nohama
+(25,5 cm nabitý, 27,8 cm prázdný):
 
-| | S [g·m] | J_p [kg·cm²] | K [kg·cm²] | K / I |
-|---|---|---|---|---|
-| nabitý | 10,0 | 28 | 98 | 2,1 % |
-| prázdný | 5,8 | 14 | 55 | 1,3 % |
+| osa | motor | co se kývá | S [g·m] | J_p [kg·cm²] | K [kg·cm²] | K / I |
+|---|---|---|---|---|---|---|
+| **X** (motor v rámu, kolem CAD Z) | nabitý | 0,93 kg, těžiště 24 mm k trysce | **22,5** | **73** | 130 | 2,6 % |
+| | prázdný | 0,61 kg, 35 mm | **21,2** | **61** | 120 | 2,5 % |
+| **Y** (vnější rám i s motorem, kolem CAD X) | nabitý | 1,06 kg, 13 mm | 14,2 | 84 | 121 | 2,4 % |
+| | prázdný | 0,74 kg, 17 mm | 12,9 | 73 | 109 | 2,3 % |
 
-| tah | 8 N | 12 N (klapka 10 %) | 40 N | 120 N (plný) |
-|---|---|---|---|---|
-| ω_twd nabitý [rad/s] | 24 | 29 | 54 | 93 |
-| ω_twd nabitý [Hz] | 3,8 | 4,6 | 8,6 | 15 |
+Vnější rám má větší `J_p`, ale servo X a rám nad osou jeho těžiště vyvažují, takže je K obou os skoro
+stejné. Raketa má jednu sadu čísel, proto jsou výchozí hodnoty **osa X (větší K)**. Do fw s tímto
+výpočtem byl výchozí odhad zhruba poloviční (S 10 / 5,8 g·m, J_p 28 / 14 kg·cm²), klapky z oceli v něm nebyly.
+
+| tah | 8 N | 12 N | 20 N (klapky 8 %) | 40 N | 120 N |
+|---|---|---|---|---|---|
+| ω_twd nabitý [rad/s] | 16 | 19 | 25 | 35 | 61 |
+| ω_twd nabitý [Hz] | 2,5 | 3,0 | 4,0 | 5,6 | 9,7 |
+
+S těmito čísly vychází `twd_analysis.py` takto: se servem 60 rad/s je smyčka stabilní i bez ochrany (zisková
+rezerva od 5 dB), se servem 200 rad/s je bez ochrany **nestabilní do 20 N** a s předfiltrem stabilní všude
+(fáze aspoň 29°, zisk 6 dB). Předfiltr proto nevypínejte.
+
+Momenty celé rakety ze stejného výpočtu (kolem těžiště, příčně jsou osy X a Z stejné):
+
+| stav | hmotnost | příčný [kg·m²] | roll [kg·m²] |
+|---|---|---|---|
+| na rampě | 4,26 kg | 0,496 | 0,0078 |
+| po startovacím motoru | 3,98 kg | 0,435 | 0,0077 |
+| bez špičky, nohy složené | 3,88 kg | 0,416 | 0,0075 |
+| zážeh, **nohy venku** | 3,88 kg | 0,500 | **0,0365** |
+| dosednutí, prázdný motor | 3,56 kg | 0,476 | 0,0363 |
+
+Zbytek kapitoly je starší rozbor s původním odhadem (motor bez klapek), nechaný pro srovnání.
 
 Rozbor stability (`twd_analysis.py`, kap. 3), firmwarová zesílení, **bez ochrany**:
 
@@ -298,7 +321,7 @@ S > 0), raketa je pevně uchycená.
 3. ```
    J_p = S · g · T² / (4π²)          g = 9,81 m/s²
    ```
-   Očekávej T ≈ 1 s (S = 0,010 kg·m, J_p = 0,0028 kg·m²).
+   Očekávej T ≈ 1,1 s (S = 0,0225 kg·m, J_p = 0,0073 kg·m²).
 4. **Když je S malé** (< 3 g·m, kyvadlo se kývá líně a tření ho zastaví): přilep na konec
    trysky **zkušební závaží** `m_t` ve vzdálenosti `r_t` od osy a pak
    ```
@@ -380,10 +403,10 @@ rakety.
 
 | parametr | výchozí | význam |
 |---|---|---|
-| `gim.s_full_kgm` | 0,010 | S nabitý, kg·m, + = strana trysky |
-| `gim.s_empty_kgm` | 0,0058 | S prázdný |
-| `gim.j_full_kgm2` | 0,0028 | J_p nabitý, kg·m² |
-| `gim.j_empty_kgm2` | 0,0014 | J_p prázdný |
+| `gim.s_full_kgm` | 0,0225 | S nabitý, kg·m, + = strana trysky |
+| `gim.s_empty_kgm` | 0,0212 | S prázdný |
+| `gim.j_full_kgm2` | 0,0073 | J_p nabitý, kg·m² |
+| `gim.j_empty_kgm2` | 0,0061 | J_p prázdný |
 | `gim.wf_ratio` | 2,0 | předfiltr = poměr × ω_twd (0 = vypnuto, nedoporučeno) |
 | `gim.wf_max_rads` | 150 | strop šířky pásma předfiltru |
 | `gim.comp` | 0 | zpětná vazba momentem hybnosti (pokus) |

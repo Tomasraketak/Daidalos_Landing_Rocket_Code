@@ -86,6 +86,7 @@ from sim_tables import (  # noqa: E402
 )
 
 DG_FIN_STALL_MARGIN = 1.5
+DG_BURN_IA_PER_KG = 0.0098   # guidance.h: roll MMOI / mass with the legs out
 DG_TVC_Y_MIN_DEG = -5.25
 DG_TVC_Y_MAX_DEG = 4.5
 DG_TVC_RATIO = 2.0
@@ -1608,7 +1609,7 @@ class HilPlant:
             self.a_pad = [fsum[0] / self.mass, fsum[1] / self.mass, fsum[2] / self.mass - G_ACCEL]
 
             It = self.mass * DG_IT_PER_KG
-            Ia = self.mass * DG_IA_PER_KG
+            Ia = self.mass * (DG_BURN_IA_PER_KG if engine_on else DG_IA_PER_KG)   # legs out during the burn
             wr = _dot(self.w, b)
             wt = (self.w[0] - wr * b[0], self.w[1] - wr * b[1], self.w[2] - wr * b[2])
             bw = _cross(b, wt)

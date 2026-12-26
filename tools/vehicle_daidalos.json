@@ -1,8 +1,8 @@
 {
   "_1": "The landing vehicle the flight tables are generated for (LandSim_Light's vehicle.json format).",
   "_2": "tools/gen_guidance_tables.py and tools/update_motor.py read it by default; keys starting with _ are notes.",
-  "_3": "Mass, inertia, l_gimbal: the December 2026 mass table (Google Sheets, sheet 'Pro simulaci'): 4.188 kg on the pad, 3.912 ascent motor burnt out, 3.808 nose cover gone = at the landing ignition, 3.487 landed. l_gimbal and fin_arm are measured from the CG with the ascent motor burnt out (55.0 cm from the original nose tip).",
-  "_4": "fin_arm: where the fins' extra force acts according to the CFD (99.7 cm from the nose tip minus the CG). The hinge itself is 51.8 cm behind the CG.",
+  "_3": "Mass, inertia, l_gimbal: the December 2026 mass table (Google Sheets, sheet 'Pro simulaci') with the steel clamp flaps v6 (76.6 g) and their titanium bracket instead of plastic ones: 4.257 kg on the pad, 3.980 ascent motor burnt out, 3.876 nose cover gone = at the landing ignition, 3.556 landed. l_gimbal and fin_arm are measured from the CG with the ascent motor burnt out (54.2 cm from the original nose tip).",
+  "_4": "fin_arm: where the fins' extra force acts according to the CFD (99.7 cm from the nose tip minus the CG). The hinge itself is 52.6 cm behind the CG.",
   "_MOTOR": "!!! ESTIMATE, NOT MEASURED !!! Mithos V2 has not been fired. This curve is scaled from the V1 firing no. 1 to the V2 grain: 295 N.s, 247 N. REPLACE IT AFTER STATIC FIRE 4: python3 tools/update_motor.py --curve fire4.csv --propellant <kg> --name 'Mithos V2 Fire 4', then retune g.h_ign_bias_m. See CALIBRATION_MANUAL.md 9.1a.",
   "motor": "Mithos V2 ESTIMATE (as Fire 1)",
   "motor_curve": [
@@ -39,20 +39,20 @@
     [1.6, 6.579],
     [1.600001, 0.0]
   ],
-  "gross_mass": 3.808,
+  "gross_mass": 3.876,
   "propellant": 0.32,
   "diameter": 0.105,
   "body_length": 1.17,
   "cd": 0.7,
-  "mmoi_transverse": 0.409,
-  "l_gimbal": 0.293,
-  "l_cp": -0.4,
+  "mmoi_transverse": 0.423,
+  "l_gimbal": 0.286,
+  "l_cp": -0.392,
   "xflow_arm": 0.08,
   "fin_root": 0.119,
   "fin_tip": 0.031,
   "fin_span": 0.11,
-  "fin_arm": 0.44,
+  "fin_arm": 0.448,
   "fin_max_deflect": 19.0,
-  "_5": "delay_pad and g.h_ign_bias_m (+5 m) were fitted together, whole-flight Monte Carlo, apogees 82 to 171 m, igniter delay 0..0.3 s.",
+  "_5": "delay_pad and g.h_ign_bias_m (+3.5 m) were fitted together, whole-flight Monte Carlo, apogees 82 to 171 m, igniter delay 0..0.3 s.",
   "delay_pad": 0.2
 }

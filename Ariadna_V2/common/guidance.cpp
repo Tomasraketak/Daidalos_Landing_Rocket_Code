@@ -60,7 +60,7 @@ void dg_params_default(dg_params_t *p)
     p->tilt_slope    = 1.5f;
     p->tilt_cap_deg  = 20.0f;
     p->alt_pad       = 1.0f;
-    p->h_ign_bias    = 5.0f;             // fitted with DG_IGN_DELAY_PAD to the ESTIMATED V2 motor (whole-flight Monte Carlo)
+    p->h_ign_bias    = 3.5f;             // fitted with DG_IGN_DELAY_PAD to the ESTIMATED V2 motor (whole-flight Monte Carlo)
     p->h_ign_override = 0.0f;
     p->plan_target   = -0.5f;
     p->plan_margin   = 0.03f;
@@ -198,6 +198,7 @@ typedef struct {
     float pitch_d[2];            // horizontal unit vector the nose goes to
     // the climb: what the fin mixer may use this tick (0 = the general limits)
     float mix_fin_max, mix_roll_max;    // deg
+    float mix_q;                        // share of the dynamic pressure at the fins, 0 = all of it
     uint8_t td_ticks;            // touchdown spike
 } dg_state_t;
 
@@ -719,7 +720,7 @@ void dg_fin_mix(const float b[3], const float u1[3], const float u2[3],
     const float amax    = DG_FIN_STALL_DEG - DG_FIN_STALL_MARGIN;
 
     float v2 = dot3(v, v);
-    float q  = 0.5f * DG_RHO * v2;
+    float q  = 0.5f * DG_RHO * v2 * (S.mix_q > 0.0f ? S.mix_q : 1.0f);
     float k_t = 2.0f * DG_FIN_ARM * q * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT;
     float k_r = 4.0f * DG_FIN_ROLL_ARM * q * DG_FIN_AREA * DG_FIN_CL_ALPHA * DG_FIN_K_INT;
     // Below this airspeed the 1/q in the inversion runs away and the four
@@ -1317,6 +1318,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
 
     const float I_t = mass * DG_IT_PER_KG;
     const float I_a = mass * DG_IA_PER_KG;
+    const bool  burn_roll = engine_on && DG_BURN_ROLL_GAIN > 0.0f;     // guidance.h
 
     // ---- the swinging motor: momentum-consistent feedback (optional) ----
     // The airframe's rate is w = w_H - (K/I)(b x s'), w_H being what the
@@ -1412,7 +1414,8 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     const bool boost = climb && nav->a_axial < -DG_BOOST_ACC;
     if (boost && P.boost_wn > 0.0f) wn_a = P.boost_wn;
     S.mix_fin_max  = boost ? P.boost_fin_max_deg : 0.0f;
-    S.mix_roll_max = climb ? P.asc_roll_max_deg : 0.0f;
+    S.mix_roll_max = climb ? P.asc_roll_max_deg : (burn_roll ? DG_BURN_ROLL_MAX_DEG : 0.0f);
+    S.mix_q        = burn_roll ? DG_BURN_FIN_Q : 0.0f;
     const float k_rate = 2.0f * zeta_a * wn_a;
     const float k_th   = wn_a / (2.0f * zeta_a);
 
@@ -1518,8 +1521,10 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
             cross3(b, gs, tg);
             for (int i = 0; i < 3; i++) rf[i] -= -DG_L_GIMBAL * t_est * tg[i];
         }
-        const float roll_gain = climb && P.asc_roll_gain > 0.0f ? P.asc_roll_gain : P.roll_gain;
-        float tau_roll = I_a * roll_gain * ((boost ? P.boost_spin : 0.0f) - w_roll);
+        float roll_gain = P.roll_gain;
+        if (climb && P.asc_roll_gain > 0.0f) roll_gain = P.asc_roll_gain;
+        else if (burn_roll)                  roll_gain = DG_BURN_ROLL_GAIN;
+        float tau_roll = (burn_roll ? mass * DG_BURN_IA_PER_KG : I_a) * roll_gain * ((boost ? P.boost_spin : 0.0f) - w_roll);
 
         // The attitude part only flies once the airframe is within reach of
         // its target: after apogee the vehicle turns over by itself, and a

@@ -312,6 +312,9 @@ PARAM_GROUPS: list[tuple[str, str, tuple[str, ...]]] = [
 ]
 PARAM_OTHER = ("Ostatní", "parametry bez skupiny", ())
 
+# What was measured or tuned on THIS rocket: "all but the calibration" leaves these alone.
+PARAM_CALIBRATION = ("srv.", "imu.", "batt.", "pos.pad_", "pos.lidar_offset_m", "pos.lidar_tilt_")
+
 
 def _param_id_max(path: str = PARAMS_H) -> int:
     try:
@@ -579,7 +582,7 @@ class FlightSimBoard(ag.SimBoard):
         c = p[0].upper()
         if c == "HELLO":
             super()._cmd(line)
-            self.q.put("I DAIDALOS 343 FLIGHT guidance 250 params %d" % len(self.params))
+            self.q.put("I DAIDALOS 344 FLIGHT guidance 250 params %d" % len(self.params))
             return
         if c == "BUZZ" and len(p) > 1:
             self.buzz = p[1] != "0"
@@ -1039,7 +1042,7 @@ class FlightSimBoard(ag.SimBoard):
             fl = 0x12 | (8 if self.test else 0)
             if hil_on:
                 fl |= (1 if 2 <= st <= 6 else 0) | (0 if hil_pyro else hs.MST_PYRO_INHIBIT)
-            d = {"t": int(t * 1000), "fw": 343, "gv": 250, "st": st, "fl": fl,
+            d = {"t": int(t * 1000), "fw": 344, "gv": 250, "st": st, "fl": fl,
                  "tl": 0, "vbat": round(7.9 - 0.002 * (t % 100), 2), "i": 0.42, "rbf": 1, "bw": 0, "post": 1,
                  "servo": 1, "flash": 1, "lora": 1, "log": 18432, "logdrop": 0, "tlm": [int(t * 10), 0],
                  "pos": [int(t * 260), 0, 1], "nav": [int(t * 220), 0, 1], "pcrc": crc, "psync": 1,
@@ -1065,7 +1068,7 @@ class FlightSimBoard(ag.SimBoard):
                      "g": 1.0, "fl": 0x3CF7, "ql": 230, "ok": 1}
             return "N " + json.dumps(d, separators=(",", ":"))
         if which == 3:
-            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params),
+            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params),
                  "rpy": [0.0, round(90 - math.degrees(tilt), 1), round(math.degrees(az) % 360, 1)],
                  "lat": h_lat if pos_hil else 497985411,
                  "lon": h_lon if pos_hil else 166912772,
@@ -1080,7 +1083,7 @@ class FlightSimBoard(ag.SimBoard):
         if hil_on:
             tvc = out["tvc_deg"]
             fin = out["fin_deg"]
-            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
+            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
                  "k": round(out["k_plan"], 2), "thr": round(out["thr_est"], 1),
                  "hign": round(out["h_ign"], 1), "tc": round(out["tilt_cmd"], 3),
                  "te": round(out["tilt_err"], 3), "roll": 0.0,
@@ -1102,7 +1105,7 @@ class FlightSimBoard(ag.SimBoard):
             self._pol_uz = pol["uz"]
             tvc = pol["tvc_deg"]
             fin = pol["fin_deg"]
-            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
+            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
                  "thr": round(pol["ref_thrust_n"], 1),
                  "hign": 0.0, "tc": 0.0, "te": round(pol["tilt_err"], 3), "roll": round(pol["roll_rate"], 2),
                  "tign": -1.0, "ttd": -1.0, "ts": 1.0, "fg": 1.0, "apo": 0.0, "res": 0.0,
@@ -1112,7 +1115,7 @@ class FlightSimBoard(ag.SimBoard):
                  "fin": [round(fin[0], 1), round(fin[1], 1), round(fin[2], 1), round(fin[3], 1)],
                  "afl": 3, "drag": 1.0, "blo": 0.0, "bhi": 0.0}
         else:
-            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
+            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
                  "hign": 0.0, "tc": 0.0, "te": 0.0, "roll": 0.0, "tign": -1.0, "ttd": -1.0, "ts": 1.0,
                  "fg": 1.0, "apo": 0.0, "res": 0.0, "rx": [int(t * 240), 0], "plan": int(t * 200),
                  "loop": 64, "ovr": 0, "cont": 0x07, "fired": 0, "act": 0, "nfl": 0x2F, "ev": 0,
@@ -2017,7 +2020,8 @@ class DiagWindow(ag.MainWindow):
         note = label(
             "Tabulka parametrů žije ve flash W25Q128 Masteru a ten ji na rampě posílá Position i Navigation MCU. "
             "Měnit lze jen v IDLE nebo TEST. Postup: Načíst z desky → klepnout na hodnotu a upravit (žlutě) → "
-            "Odeslat změny → Uložit do flash. Modře = jiná než výchozí. Tabulka zážehu má vlastní záložku. "
+            "Odeslat změny → Uložit do flash. Modře = jiná než výchozí. Na výchozí hodnoty: tlačítko, nebo pravé "
+            "tlačítko myši na řádku či skupině (víc řádků s Ctrl/Shift). Tabulka zážehu má vlastní záložku. "
             "Zastrčit lze jen, když obě desky drží stejnou tabulku (CRC souhlasí).", "muted")
         note.setWordWrap(True)
         lay.addWidget(note)
@@ -2027,12 +2031,14 @@ class DiagWindow(ag.MainWindow):
                 ("Odeslat změny", "primary", self.param_send, "PARAM SET pro každou žlutou hodnotu"),
                 ("Uložit do flash", "", lambda: self._cmd("PARAM SAVE"), "PARAM SAVE: přežije restart (W25Q128)"),
                 ("Načíst z flash", "", lambda: self._cmd("PARAM LOAD"), "PARAM LOAD: zahodí neuložené změny"),
-                ("Výchozí hodnoty", "danger", self.param_defaults, "PARAM DEFAULTS (neuloží)"),
                 ("Export profilu…", "", self.param_export, "Uloží tabulku do JSON na počítači"),
                 ("Import profilu…", "", self.param_import, "Načte JSON a označí rozdíly k odeslání")):
             b = button(txt, kind, tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+        b = button("Výchozí hodnoty", "", "Vrátí vybrané parametry, celou skupinu nebo všechno na výchozí hodnoty")
+        b.setMenu(self._param_defaults_menu(b))
+        row.addWidget(b)
         row.addStretch(1)
         lay.addLayout(row)
 
@@ -2062,7 +2068,9 @@ class DiagWindow(ag.MainWindow):
         t.setWordWrap(False)
         t.setIndentation(14)
         t.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)  # value column only, below
-        t.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
+        t.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
+        t.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        t.customContextMenuRequested.connect(self._param_context_menu)
         t.setStyleSheet(
             f"QTreeWidget {{ background: {ag.C['bg_raised']}; border: 1px solid {ag.C['line']}; "
             f"border-radius: 10px; }}"
@@ -2183,6 +2191,9 @@ class DiagWindow(ag.MainWindow):
         self.ptree.blockSignals(False)
 
     def _param_item_clicked(self, it: QtWidgets.QTreeWidgetItem, col: int) -> None:
+        if QtWidgets.QApplication.keyboardModifiers() & (Qt.KeyboardModifier.ControlModifier |
+                                                         Qt.KeyboardModifier.ShiftModifier):
+            return                                          # selecting several rows, not editing
         if it.data(0, Qt.ItemDataRole.UserRole) is not None and col == self.PC_VAL:
             self.ptree.editItem(it, self.PC_VAL)
 
@@ -2238,11 +2249,81 @@ class DiagWindow(ag.MainWindow):
         self.log(f"> PARAM SET × {len(self.param_edits)}")
 
     def param_defaults(self) -> None:
-        r = QtWidgets.QMessageBox.question(self, APP_NAME, "Vrátit všechny parametry na výchozí? "
-                                           "(do flash se zapíše až tlačítkem Uložit)")
+        """Everything, at once, in the Master (PARAM DEFAULTS)."""
+        if not self.link.is_open:
+            QtWidgets.QMessageBox.information(self, APP_NAME, "Nejdřív se připojte k raketě.")
+            return
+        r = QtWidgets.QMessageBox.warning(
+            self, APP_NAME, "Vrátit OPRAVDU VŠECHNY parametry na výchozí?\n\nZmizí i kalibrace senzorů, trimy, "
+            "znaménka a meze serv a poloha rampy. Před letem se pak musí udělat znovu. Zálohu uloží „Export profilu…“."
+            "\n\nDo flash se to zapíše až tlačítkem „Uložit do flash“.",
+            QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.Cancel,
+            QtWidgets.QMessageBox.StandardButton.Cancel)
         if r == QtWidgets.QMessageBox.StandardButton.Yes:
             self._cmd("PARAM DEFAULTS")
             QtCore.QTimer.singleShot(300, lambda: self._cmd("PARAM LIST"))
+
+    def param_to_default(self, params: list[dict], what: str) -> None:
+        """Marks the defaults of these parameters as edits (yellow); "Odeslat změny" sends them."""
+        n = 0
+        for p in params:
+            if self._param_changed(p):
+                n += 1
+            if abs(p["val"] - p["def"]) > 1e-6 * (1 + abs(p["def"])):
+                self.param_edits[p["id"]] = p["def"]
+            else:
+                self.param_edits.pop(p["id"], None)          # the board already has the default
+            self._param_show(p["id"], p["def"] if p["id"] in self.param_edits else p["val"])
+        self._param_filter()
+        self.log(f"# výchozí hodnoty ({what}): " + (f"{n} změn, odešlete tlačítkem „Odeslat změny“ a pak "
+                 "„Uložit do flash“" if n else "všechno už výchozí je"))
+
+    def _param_selected(self) -> list[dict]:
+        ids = [it.data(0, Qt.ItemDataRole.UserRole) for it in self.ptree.selectedItems() if not it.isHidden()]
+        return [self.params[self.param_rows[i]] for i in ids if i is not None]
+
+    def param_selected_defaults(self) -> None:
+        sel = self._param_selected()
+        if not sel:
+            QtWidgets.QMessageBox.information(self, APP_NAME, "Nejdřív v tabulce označte řádky (víc najednou s Ctrl nebo Shift).")
+            return
+        self.param_to_default(sel, "vybrané řádky")
+
+    def param_group_defaults(self, i: int) -> None:
+        name = (PARAM_GROUPS + [PARAM_OTHER])[i][0]
+        self.param_to_default([p for p in self.params if param_group(p["key"]) == i], name)
+
+    def param_defaults_keep_calibration(self) -> None:
+        self.param_to_default([p for p in self.params if not p["key"].startswith(PARAM_CALIBRATION)],
+                              "vše kromě kalibrace")
+
+    def _param_defaults_menu(self, parent: QtWidgets.QWidget) -> QtWidgets.QMenu:
+        m = QtWidgets.QMenu(parent)
+        m.setToolTipsVisible(True)
+        m.addAction("Vybrané řádky", self.param_selected_defaults)
+        sub = m.addMenu("Celá skupina")
+        for i, (name, _, _) in enumerate(PARAM_GROUPS):
+            sub.addAction(name, lambda _=False, i=i: self.param_group_defaults(i))
+        a = m.addAction("Všechny kromě kalibrace", self.param_defaults_keep_calibration)
+        a.setToolTip("Nechá serva, kalibraci senzorů a lidaru, polohu rampy a baterii")
+        m.addSeparator()
+        a = m.addAction("Úplně všechny (i kalibrace)…", self.param_defaults)
+        a.setToolTip("PARAM DEFAULTS: hned v raketě, do flash až tlačítkem Uložit")
+        return m
+
+    def _param_context_menu(self, pos: QtCore.QPoint) -> None:
+        it = self.ptree.itemAt(pos)
+        if it is None:
+            return
+        m = QtWidgets.QMenu(self.ptree)
+        if it.data(0, Qt.ItemDataRole.UserRole) is None:
+            i = [g[0] for g in PARAM_GROUPS + [PARAM_OTHER]].index(it.text(0))
+            m.addAction(f"Skupina „{it.text(0)}“ na výchozí", lambda: self.param_group_defaults(i))
+        else:
+            n = len(self._param_selected())
+            m.addAction("Na výchozí hodnotu" if n < 2 else f"Vybrané ({n}) na výchozí hodnoty",
+                        self.param_selected_defaults)
+        m.exec(self.ptree.viewport().mapToGlobal(pos))
 
     def param_export(self) -> None:
         path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Export", ag.user_path("daidalos_params.json"), "JSON (*.json)")

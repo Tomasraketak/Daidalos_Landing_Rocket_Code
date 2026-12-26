@@ -532,7 +532,8 @@ I = m · g · d² · T² / (16 · π² · L)
 ```
 
 **Podélný moment (roll):** raketu zavěste svisle na dva provázky upevněné na obvodu trupu
-(vzdálenost `d` = průměr), stejný vzorec. Roll je malý (~0,004 kg·m²), proto použijte delší
+(vzdálenost `d` = průměr), stejný vzorec. Roll je malý (z CADu 0,0077 kg·m² se složenýma nohama,
+0,0365 s vyklopenýma), proto použijte delší
 provázky a měřte 50 kmitů.
 
 Kontrola řádu: tenký válec `I_t ≈ m·l²/12`, `I_r ≈ m·r²/2`. LandSim bez zadání použije
@@ -645,7 +646,7 @@ cd test && make check && ../tools/arduino_build.sh
 | co | kde | jak |
 |---|---|---|
 | křivka tahu, impulz, špička, palivo, pásmo zážehu | `tools/vehicle_daidalos.json`, `guidance_tables.h`, `tbl.*`, `g.motor_ns` | přepíše příkaz výše |
-| posun výšky zážehu `g.h_ign_bias_m` (+5 m) a `g.ign_delay_pad_s` (0,2 s) | `ariadna_params.h` a `dg_params_default()` | **naladit znovu** simulací celého letu, sedí jen na odhadnutou křivku |
+| posun výšky zážehu `g.h_ign_bias_m` (+3,5 m) a `g.ign_delay_pad_s` (0,2 s) | `ariadna_params.h` a `dg_params_default()` | **naladit znovu** simulací celého letu, sedí jen na odhadnutou křivku |
 | nejmenší tah `DG_CLAMP_MIN` (0,08) | `guidance.h` | jen když se střílí s klapkami: změřený podíl tahu |
 | hmotnost přistávacího motoru a paliva | `STAGES` v `test/flight_sim.cpp`, `--gross` | podle váhy |
 

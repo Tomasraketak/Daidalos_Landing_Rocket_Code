@@ -272,7 +272,7 @@ Navigation MCU se z **aktuální** výšky, svislé a vodorovné rychlosti nasim
 (2-D, s odporem, krok 5 ms) a hledá se bod, kde výška klesne pod
 
 ```
-h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,2 s) + g.h_ign_bias_m (+5 m)
+h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,2 s) + g.h_ign_bias_m (+3,5 m)
 ```
 
 Zapálit **výš** se dá opravit přiškrcením, zapálit **níž** nejde opravit vůbec — proto se
@@ -298,7 +298,7 @@ odpovídá výpočet rakety přímému hledání v simulaci (`find_ignition`) do
 s odporem o 30 % menším nebo o 40 % větším, než čeká model, ho za letu změří (0,71 / 1,36)
 a přistane.
 
-> ⚠️ **Obálka.** Od fw 3.42 kód počítá s raketou 3,81 kg při zážehu a s **odhadem** motoru
+> ⚠️ **Obálka.** Od fw 3.44 kód počítá s raketou 3,88 kg při zážehu (4,26 kg na rampě, ocelové klapky) a s **odhadem** motoru
 > Mithos V2. Celý let je v simulaci ověřený pro apogea **82–171 m**. Po Fire 4 se tabulky musí
 > přepočítat (`CALIBRATION_MANUAL.md` 9.1a). Diagnostika (záložka *Zážeh a LandSim*) ukáže
 > obálku pro zadanou hmotnost. `g.h_ign_bias_m` posune výšku zážehu, ale vždy jen uvnitř pásma
@@ -412,6 +412,13 @@ křidélka sílu. Dokud startovací motor hoří (zrychlení nad 5 m/s²), firmw
 
 Se všemi pěti na 0 stoupá raketa jako ve fw 3.41. Simulace (`make flight`): při ose tahu o 0,75° vedle
 se nakloní o 10° místo 38°.
+
+**Roll při přistávacím zážehu.** Spaliny foukají proti pádu, raketu obalí a křidélkům nechají asi 35–65 % síly
+v neklidném proudu. Vyklopené nohy navíc zvětší moment setrvačnosti kolem podélné osy asi 5× (z CADu 0,0365 kg·m²).
+Dokud přistávací motor hoří, počítá proto firmware s oběma vlivy a řídí roll 18 rad/s s nejvýš 10° výchylky
+(`DG_BURN_ROLL_GAIN`, `DG_BURN_ROLL_MAX_DEG`, `DG_BURN_IA_PER_KG`, `DG_BURN_FIN_Q` v `guidance.h`, nejsou to parametry
+v GUI; zisk 0 = běžné `g.roll_gain` a `g.roll_max_deg`). Pod `fin.min_airspeed` (8 m/s) křidélka neřídí.
+Když se nohy nevyklopí, je zisk moc velký a raketa rollem kmitá (v simulaci do ~300 °/s), náklon ale tryska udrží.
 
 ⚠️ Před letem ověřte v TEST režimu **znaménka křidélek**. Rotace sama nevadí ani opačným směrem, ale
 křidélko s opačným znaménkem raketu za rampou převrátí.
@@ -786,6 +793,19 @@ i s ním. Rampa ani pozemní stanice k tomu potřeba nejsou.
 4. **Uložit do flash** (jinak se po restartu vrátí původní).
 5. Zkontrolovat v horní liště „Parametry: synchronní“.
 
+**Návrat na výchozí hodnoty** (sloupec *výchozí*) je pod tlačítkem **Výchozí hodnoty**, nebo pod pravým
+tlačítkem myši na řádku či na názvu skupiny:
+
+| volba | co vrátí |
+|---|---|
+| Vybrané řádky | označené řádky (víc najednou s Ctrl nebo Shift) |
+| Celá skupina | třeba jen *Houpající se motor (TVC)* |
+| Všechny kromě kalibrace | všechno mimo `srv.*`, `imu.*`, `batt.*`, polohu rampy a odchylku lidaru |
+| Úplně všechny (i kalibrace)… | celou tabulku hned v Masteru; kalibraci senzorů a serv je pak nutné udělat znovu |
+
+První tři volby hodnoty jen označí žlutě, dál platí kroky 3 a 4. Výchozí hodnoty posílá připojená raketa,
+takže odpovídají firmwaru, který v ní právě je.
+
 Měnit jde jen v IDLE nebo TEST. Za letu Master tabulku neposílá a desky ji nepřijímají.
 
 **Kam se parametry ukládají.** RP2350 **nemá EEPROM**. Knihovna `EEPROM` v arduino-pico ji
@@ -1023,7 +1043,9 @@ vynutila nové zisky přefitované v LandSim po druhém auditu). Po
 nahrání firmwaru s jiným rozložením se načtou výchozí hodnoty — uložené profily
 (export z konzole) jde znovu importovat. Výjimka: **rozložení 8 (fw 3.37)** načte uložená data
 verzí 3–7 a jen servo nohou (`srv.ch_legs`, `srv.legs_*_us`) začne na výchozích hodnotách —
-po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b).
+po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b). **Rozložení 15 (fw 3.44)** z tabulky uložené
+starším firmwarem samo vrátí na výchozí hmotnost `g.mass_gross_kg`, posun zážehu `g.h_ign_bias_m`, pásmo zážehu `tbl.*` a `gim.s_*`, `gim.j_*`
+(ocelové klapky); trimy, kalibrace a pulzy klapek nechá. Pak stačí **Uložit do flash**.
 
 Výchozí hodnoty v `ariadna_params.h` jsou **stejné jako v navedení** — test `make seq` to
 kontroluje, takže nemůže dojít k tomu, že by raketa letěla s jinými zisky, než jaké byly

@@ -429,6 +429,7 @@ static bool     s_params_from_flash = false;
 static bool     s_params_link_migrated = false; // us/deg of an older table converted to servo degrees
 static bool     s_params_vehicle_reset = false; // the stored table was for the vehicle and clamp from before fw 3.42
 static bool     s_params_clamp_reset = false;   // ... or its clamp pulse and ignition band were for 3.5 deg (fw 3.42)
+static bool     s_params_steel_reset = false;   // ... or it was from before fw 3.44: mass, ignition band and gim.* without the steel flaps
 static bool     s_params_motor_reset = false;   // the stored table was for another motor (see params_apply_image)
 
 // TEST mode: the diagnostic GUI drives the actuators directly
@@ -2193,8 +2194,8 @@ static void flash_wait_idle(uint32_t timeout_ms)
 static uint16_t pimg_ids(const ParamImage *im)
 {
     if (im->magic != PARAM_MAGIC) return 0;
-    // Layout 13 (fw 3.42): the same ids, only the closed clamp pulse means another angle.
-    if (im->layout == ARIADNA_PARAM_LAYOUT || im->layout == 13) return ARIADNA_PARAM_ID_MAX;
+    // Layouts 13 and 14 (fw 3.42, 3.43): the same ids, some defaults changed - params_apply_image().
+    if (im->layout >= 13 && im->layout <= ARIADNA_PARAM_LAYOUT) return ARIADNA_PARAM_ID_MAX;
     // Layout 12 (fw 3.41): 249 ids, the old vehicle and clamp - params_apply_image().
     if (im->layout == 12) return ARIADNA_PARAM_ID_MAX_V12;
     // Layout 11 (fw 3.40): 248 ids, us/deg still per output degree - params_apply_image().
@@ -2306,6 +2307,12 @@ static void params_apply_image(const ParamImage *im)
     if (s_params_clamp_reset)
         for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++)
             if (ariadna_param_is_clamp_v14(ARIADNA_PARAM_INFO[i].id))
+                s_params.v[ARIADNA_PARAM_INFO[i].id] = ARIADNA_PARAM_INFO[i].def;
+    // The steel flaps and the swinging motor computed from the CAD (fw 3.44).
+    s_params_steel_reset = im->layout < 15;
+    if (s_params_steel_reset)
+        for (uint8_t i = 0; i < ARIADNA_PARAM_COUNT; i++)
+            if (ariadna_param_is_steel_v15(ARIADNA_PARAM_INFO[i].id))
                 s_params.v[ARIADNA_PARAM_INFO[i].id] = ARIADNA_PARAM_INFO[i].def;
     // The image was saved with a firmware built for another motor: its ignition
     // band would light the new motor at the old altitude. Those numbers go back
@@ -4201,6 +4208,9 @@ void setup()
     if (s_params_clamp_reset)
         MASTER_PRINT("# PARAMS: the saved table was from fw 3.42 - srv.clamp_closed_us and the ignition band are back at "
                      "the defaults, closed is now 2 deg per flap. TUNE the pulse, then PARAM SAVE.\n");
+    if (s_params_steel_reset)
+        MASTER_PRINT("# PARAMS: the saved table was from before fw 3.44 - g.mass_gross_kg, g.h_ign_bias_m, the ignition band and gim.s_* / gim.j_* "
+                     "are at the values for the steel clamp flaps. PARAM SAVE keeps them.\n");
     if (s_params_motor_reset)
         MASTER_PRINT("# PARAMS: the saved table was for another motor - ignition band, propellant, "
                      "thrust scale and nozzle gains are back at this firmware's values. PARAM SAVE keeps them.\n");
