@@ -256,11 +256,12 @@ Pevnost PETG i tvrdost louky jsou odhady, přesnost asi ±30 %. Mapy a animace n
 ![Trup křidélek a aerokryt](img/vysledky/trup-kridelek-aerokryt.png)
 ![Špičatá horní špička](img/vysledky/spicka-spicata.png)
 
-### Dolní špička: dvě varianty
+### Dolní špička: drážky pro pružiny
 
-| | Původní, drážka 23 mm | Drážka 25 mm |
+🟣 K výrobě platí verze s drážkou 25 mm.
+
+| | Původní, drážka 23 mm | Platná, drážka 25 mm |
 |---|---|---|
-| Kdy ji použít | špička se zamkne krátce před startem | špička bude zamčená celé dny |
 | Síla jedné pružiny | 51 N | 42 N |
 | Stlačení | 1,6 mm za limitem výrobce (24,6 mm) | v limitu |
 | Odhoz při tření 0,3 / 0,4 / 0,5 🔵 | 2,4 / 2,2 / 2,0 m/s | 1,8 / 1,6 m/s / zasekne se |

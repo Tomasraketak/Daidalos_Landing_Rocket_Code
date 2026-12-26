@@ -40,8 +40,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |---|---|---:|
 | **Špička** | [horni_spicka_v2](01_spicka/k_vyrobe/horni_spicka_v2.stl) | 1 |
 |  | [horni_spicka_dvirka_v2](01_spicka/k_vyrobe/horni_spicka_dvirka_v2.stl) | 1 |
-|  | [dolni_spicka_v1_drazky23](01_spicka/k_vyrobe/dolni_spicka_v1_drazky23.stl) | 1 |
-|  | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 místo v1 |
+|  | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 |
 |  | [odjisteni_paka](01_spicka/k_vyrobe/odjisteni_paka.stl) | 1 |
 |  | [odjisteni_servo_packa](01_spicka/k_vyrobe/odjisteni_servo_packa.stl) | 1 |
 | **Klapky** | [klapka_A_v6_poloha_tisku](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl) | 1 |
