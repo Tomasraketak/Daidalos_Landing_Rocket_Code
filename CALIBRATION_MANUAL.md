@@ -368,17 +368,18 @@ výtok k +Z. **Obě osy, vždy.** Špatné znaménko = raketa se do 1 s převrá
 
 ### 6.5 Klapka (clamp) `srv.clamp_closed_us`, `srv.clamp_open_us`
 
-Platí pro **nové klapky bez ozubení, páka 12 mm, táhlo 11,8 mm** (fw 3.42). `k = 1` je plný tah,
-`k = 0,22` minimum (`DG_CLAMP_MIN`, z CFD, se zážehem neověřeno). Firmware mapuje `k` na pulz
+Platí pro **nové klapky bez ozubení, páka 12 mm, táhlo 11,8 mm** (od fw 3.43). `k = 1` je plný tah,
+`k = 0,08` minimum (`DG_CLAMP_MIN`, z CFD, se zážehem neověřeno). Firmware mapuje `k` na pulz
 **lineárně** mezi `closed` a `open`; podle CFD to v tomhle rozsahu sedí na ±0,03.
 
-⚠️ Výchozí pulzy (1900 otevřeno, 1700 zavřeno) jsou jen odhad. **Po sestavení je nastavte podle
+⚠️ Výchozí pulzy (1900 otevřeno, 1664 zavřeno) jsou jen odhad. **Po sestavení je nastavte podle
 změřeného úhlu**, bez motoru, v TEST režimu a po krocích 10 µs:
 
 1. `srv.clamp_open_us`: pulz, při kterém má každá klapka **17°**.
-2. `srv.clamp_closed_us`: pulz, při kterém má každá klapka **3,5°**. Od otevřené polohy je to asi
-   18° serva, tedy asi 200 µs. Smysl (víc, nebo míň µs) záleží na montáži serva.
-3. ⚠️ **Dál než na 3,5° nezavírat.** Pod 2,75° páka narazí do připojení a servo se zasekne.
+2. `srv.clamp_closed_us`: pulz, při kterém má každá klapka **2°**. Od otevřené polohy je to asi
+   21° serva, tedy asi 236 µs. Smysl (víc, nebo míň µs) záleží na montáži serva.
+3. ⚠️ **Jen s pákou `servo_paka_v3_12mm`**, starší narazí pod 2,75° do připojení a servo se zasekne.
+   Pod 2° nezavírat s motorem: mezera je pak menší než 2,7 mm a může se ucpat struskou.
    Po naladění proto nastavte `srv.clamp_min_us` a `srv.clamp_max_us` asi 10 µs za oba konce.
 4. Chod z otevřené do zavřené musí trvat nejvýš asi 80 ms. To servo stihne na 8,4 V, na 6 V ne.
 5. Kolik tahu `closed` opravdu pustí, ověří statický zážeh (kap. 9.4).
@@ -642,7 +643,7 @@ cd test && make check && ../tools/arduino_build.sh
 |---|---|---|
 | křivka tahu, impulz, špička, palivo, pásmo zážehu | `tools/vehicle_daidalos.json`, `guidance_tables.h`, `tbl.*`, `g.motor_ns` | přepíše příkaz výše |
 | posun výšky zážehu `g.h_ign_bias_m` (+5 m) a `g.ign_delay_pad_s` (0,2 s) | `ariadna_params.h` a `dg_params_default()` | **naladit znovu** simulací celého letu, sedí jen na odhadnutou křivku |
-| nejmenší tah `DG_CLAMP_MIN` (0,22) | `guidance.h` | jen když se střílí s klapkami: změřený podíl tahu |
+| nejmenší tah `DG_CLAMP_MIN` (0,08) | `guidance.h` | jen když se střílí s klapkami: změřený podíl tahu |
 | hmotnost přistávacího motoru a paliva | `STAGES` v `test/flight_sim.cpp`, `--gross` | podle váhy |
 
 Zpoždění roznětu musí být **do 0,3 s**. Simulace s ním tak počítá, s rozptylem 0 až 0,5 s klesne
@@ -675,7 +676,7 @@ tahu**, proto se příkaz posílá dřív o rezervu `g.ign_delay_pad_s`.
 Při statickém zážehu s klapkou: v TEST režimu nastavte klapku na pevnou polohu (zážeh je
 krátký — jedna poloha na motor), změřte poměr tahu proti zážehu s klapkou otevřenou.
 
-* `srv.clamp_closed_us` má dát ~22 % tahu (`DG_CLAMP_MIN = 0,22`). Pokud dává jinak, přepište
+* `srv.clamp_closed_us` má dát ~8 % tahu (`DG_CLAMP_MIN = 0,08`). Pokud dává jinak, přepište
   `DG_CLAMP_MIN` v `guidance.h` a spusťte `tools/update_motor.py` bez `--curve`: generátor si
   hodnotu z `guidance.h` vezme sám a přepočítá pásmo zážehu.
 * Linearita: změřte aspoň `k` při pulzu uprostřed. Odchylka do ±10 % nevadí (plánovač

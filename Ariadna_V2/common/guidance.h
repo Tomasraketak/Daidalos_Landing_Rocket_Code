@@ -91,11 +91,12 @@ static inline void dg_tvc_limit(float *s1, float *s2)
     *s2 = y * DG_TVC_RATIO;
 }
 // The clamp ("klapky", December 2026: no gears, arm 12 mm, rod 11.8 mm). It closes
-// to 3.5 deg per flap and no further - past that the arm meets its bracket - and
-// there it lets 22 % of the thrust through (CFD at 247 N, +-3 points, NOT measured
-// with a motor yet). Between 17 deg (open) and 3.5 deg the thrust is linear in the
+// to 2 deg per flap - only with the arm servo_paka_v3_12mm, the older one meets its
+// bracket at about 2.75 deg - and there it lets 8 % of the thrust through (CFD at
+// 247 N, +-3 points, NOT measured with a motor yet; no further, the gap is 2.7 mm).
+// Between 17 deg (open) and 2 deg the thrust is linear in the
 // servo angle: k = 1.017 - 0.044 psi, so the Master's linear map holds.
-#define DG_CLAMP_MIN      0.22f
+#define DG_CLAMP_MIN      0.08f
 #define DG_CLAMP_MAX      1.00f
 #define DG_CLAMP_RATE     12.84f        // clamp fraction per second
 #define DG_THRUST_GATE    0.30f         // clamp held open below this fraction of peak

@@ -185,7 +185,7 @@ class ActidSim:
         self.seq = 0
         self.active = bool(self.plan)
         if axis == "C":
-            self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.61, 0.39, 1800.0, 100.0, "k"
+            self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.54, 0.46, 1782.0, 118.0, "k"
         else:
             self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.0, amax, 1500.0, amax * 20.0, "deg_nozzle"
         self.mask, self.hold_ms = mask, hold_ms
@@ -343,7 +343,7 @@ if QtWidgets is not None:
             self.amax_spin.setSuffix(" ° trysky")
             self.amax_spin.setToolTip(
                 "Plný rozsah TVC (u = ±1) ve stupních TRYSKY. Bez kolize: osa X do 7,75°, osa Y do 4,5° "
-                "(druhá osa stojí v nule); Master víc odmítne. U klapky se nepoužije (k = 0,22 … 1,00).")
+                "(druhá osa stojí v nule); Master víc odmítne. U klapky se nepoužije (k = 0,08 … 1,00).")
             form.addRow("Rozsah TVC", self.amax_spin)
             c.lay.addLayout(form)
             row = QtWidgets.QHBoxLayout()

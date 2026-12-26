@@ -149,7 +149,7 @@ Moment 1,7 kg·cm na obrázku je s táhlem 11,5 mm a bez tření, s dnes platný
 | Možnost | Nejmenší tah | Moment na servu |
 |---|---:|---:|
 | Dnešní stav | 78 % | 6,4 kg·cm |
-| **Nové klapky, páka 12 mm, táhlo 11,8 mm** 🟡 | **22 %** | **2,3 kg·cm** (i se třením) |
+| **Nové klapky, páka 12 mm, táhlo 11,8 mm** 🟡 | **22 %** (3,5°), 8 % (2°, od fw 3.43) | **2,3 kg·cm** ve 3,5°, 3,9 ve 2° (i se třením) |
 
 ![Tah a moment](img/vysledky/klapky-tah-a-moment.png)
 
@@ -167,7 +167,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 - **Čepy na titanovém připojení** mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Připojení už je vytištěné, proto na čepy nasadit mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, aby klapky nedřely o titan.
 - **Obě táhla z hliníku**, třeba 6061. Táhlo mezi klapkami má na konci hoření až 107 °C a čep táhla od serva až 141 °C, plast je jen na zkoušky bez motoru.
 - **Servo potřebuje 8,4 V.** Chod pak trvá asi 70 až 75 ms, při 6 V přes 110 ms (počítáno s táhlem 11,5 mm, s 11,8 mm je dráha serva o 1° kratší).
-- **Nezavírat pod 3,5°.** S motorem tam síla rychle roste. Bez motoru jdou klapky kvůli kalibraci zavřít až na dotyk, ale jen s pákou `servo_paka_v3_12mm`, starší naráží do připojení. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
+- **S motorem nezavírat pod 2°** (od fw 3.43, 8 % tahu, 3,9 kg·cm na servu při 247 N i se třením). Mezera je tam 2,7 mm a mohla by se ucpat struskou. Bez motoru jdou klapky kvůli kalibraci zavřít až na dotyk, ale jen s pákou `servo_paka_v3_12mm`, starší naráží do připojení. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
 - **Po složení** nastavit krajní polohy podle změřeného úhlu klapek. Rozdíl 0,3 mm na táhle posune servo o několik stupňů.
 - **Teplota hrany** odlehčené klapky ve 3,5° vychází (počítáno na v3) 810 °C, nepříznivě 985 °C (plná 800 a 970 °C). Ocel 316 se taví od 1 390 °C. Klapka v6 využije nejvýš 50 % pevnosti horké oceli. Po zážehu ji očistit a změřit.
 - **Kabely nevést vedle klapek**, část spalin jde otevřenými boky do stran.
@@ -175,7 +175,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 ### Řízení s novými klapkami 🔵
 
-**T = T₀ · (1,017 − 0,044 · ψ)**, nejvýš 0,99 · T₀, kde T₀ je tah bez klapek a ψ je pootočení serva ve stupních od otevřené polohy (17°) k zavřené (3,5°), 0 až 18°, tedy asi 200 µs. Platí pro táhlo 11,8 mm. V kódu by se změnily krajní pulzy serva a `DG_CLAMP_MIN` na 0,22.
+**T = T₀ · (1,017 − 0,044 · ψ)**, nejvýš 0,99 · T₀, kde T₀ je tah bez klapek a ψ je pootočení serva ve stupních od otevřené polohy (17°) k zavřené (2°), 0 až 21°, tedy asi 236 µs. Platí pro táhlo 11,8 mm. V kódu tomu odpovídají krajní pulzy serva a `DG_CLAMP_MIN` 0,08 (fw 3.43).
 
 ![Úhly páky a táhla](img/vysledky/klapky-uhly-paky.png)
 

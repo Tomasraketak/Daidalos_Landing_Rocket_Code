@@ -22,7 +22,7 @@ Ariadna_V2/Diagnostics/diag_actid.py.
 - Master MCU (RP2350, Pico 2 W) v režimu ACTID hýbe JEDNOU osou (TVC X, TVC Y nebo
   klapka) pevným programem z common/ariadna_actid.h. Příkaz u = -1..+1 je plný rozsah osy.
   TVC: úhel TRYSKY = u * phys_per_u stupňů (výchozí 5°; servo se točí víc,
-  tvc_ratio v hlavičce: 1,86 osa X = motor, 1,72 osa Y = vnější rám). Klapka: k = 0.61 + 0.39 u (k = 0.22 zavřeno .. 1.00 otevřeno).
+  tvc_ratio v hlavičce: 1,86 osa X = motor, 1,72 osa Y = vnější rám). Klapka: k = 0.54 + 0.46 u (k = 0.08 zavřeno .. 1.00 otevřeno).
 - Skupiny programu: 1 skoky (A = 0.05 0.1 0.2 0.4 0.6 0.8 1.0: +A, 0, -A, 0, každý
   hold_ms; pak přeběhy -A,+A,-A,0 pro A >= 0.2), 2 rampy (1 2 4 10 20 40 100 u/s,
   0 -> -1 -> +1 -> 0 se stáním 0.5 s), 3 sinus A = 0.2 a 4 sinus A = 0.8 při

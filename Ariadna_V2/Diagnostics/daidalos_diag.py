@@ -185,7 +185,7 @@ PARAM_HELP = {
     "srv.tvc_outer": "Které servo naklápí VNĚJŠÍ rám kardanu: 0 = TVC X, 1 = TVC Y (tak je raketa postavená). Druhé je na rámu a hýbe motorem. Každá osa má jiné páky.",
     "srv.tvc_x_sign": "Znaménko serva X. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
     "srv.tvc_y_sign": "Znaménko serva Y. ŠPATNÉ ZNAMÉNKO = KLADNÁ ZPĚTNÁ VAZBA.",
-    "srv.clamp_closed_us": "Pulz serva klapky v koncové poloze 3,5° na klapku (nejméně tahu, asi 22 %). Nastavit podle změřeného úhlu; dál zavírat nesmí, páka narazí do připojení. Od otevřené je asi 200 µs.",
+    "srv.clamp_closed_us": "Pulz serva klapky v koncové poloze 2° na klapku (nejméně tahu, asi 8 %). Nastavit podle změřeného úhlu, jen s pákou servo_paka_v3_12mm (starší narazí do připojení). Od otevřené je asi 236 µs.",
     "srv.clamp_open_us": "Pulz serva klapky v otevřené poloze: 17° na klapku, naměřit po sestavení.",
     "srv.fin_us_per_deg": "µs pulzu na stupeň SERVA křidélka (ne křidélka), typicky 10 – převod pákami 1,9 : 1 si raketa počítá sama (docs/KINEMATIKA_SERV.md).",
     "srv.fin1_trim_us": "Pulz, při kterém stojí křidélko 1 rovně (neutrál).",
