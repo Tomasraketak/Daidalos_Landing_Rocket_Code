@@ -65,16 +65,29 @@ def telo(e=0.0):
     """Tvar krytu: průnik bočního obrysu (r, y) a půdorysu (z, y) s jedním zaoblením; e = odsazení dovnitř pro dutinu."""
     y0, y1 = Y_SPICKA + 1.5 * e, Y_KONEC; q0, q1 = tyc(y0), tyc(y1); d = LX / 2 + .4
     p1, p2, p3, p4 = pt(-d - 1.2, 11.6 - e), pt(d + 1.4, 11.6 - e), pt(d + 1.4, -T), pt(-d, -T)
-    zv = Z0 - STENA + e; w = 4.0 - .5 * e
+    zv = Z0 - STENA + e; w = 3.2 - .4 * e
     bok = (cq.Workplane('XY', origin=(0, 0, -70)).moveTo(q0.x + w - 1, y0)
-           .spline([p1, p2, (p2[0] - 1.5, y1)], tangents=[(1, 1.3), U, U, (0, 1)], includeCurrent=True)
-           .lineTo(48.5, y1).lineTo(*p3).lineTo(*p4).lineTo(q0.x - w, y0).close().extrude(60))
+           .spline([p1, p2, (p2[0] - 2.2, y1)], tangents=[(1, 1.3), U, U, (-.4, 1)], includeCurrent=True)
+           .lineTo(46.5, y1).lineTo(*p3).lineTo(*p4).lineTo(q0.x - w, y0).close().extrude(60))
+    roh = lambda p, k: bok.edges(cq.selectors.NearestToPointSelector((p[0], p[1], -40))).fillet(k)
+    bok = roh(p3, 6.0); bok = roh(p4, 10.0)              # dno bez zlomů
     pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, q0.z + 1).lineTo(y0, q0.z - w)
-           .spline([(p1[1], zv), (y1 - 15, zv), (y1, zv + 6)], tangents=[(1, -.8), (1, 0), (1, 0), (1, .8)], includeCurrent=True)
+           .spline([(p1[1], zv), (134, zv), (y1, zv + 8)], tangents=[(1, -.8), (1, 0), (1, 0), (1, 1.1)], includeCurrent=True)
            .lineTo(y1, q1.z + 1).close().extrude(70))
     t = bok.intersect(pud)
     hrany = [h for h in t.edges().vals() if h.Length() > 40 and h.positionAt(.5).z < -34 and h.positionAt(.5).x > 62]
-    return t.newObject(hrany).fillet(ZAOBLENI - e).val()
+    t = cq.Workplane(t.newObject(hrany).fillet(ZAOBLENI - e).val())
+    if e: return t.val()
+    dole = [h for h in t.edges().vals() if h.Length() > 1 and h.positionAt(.5).z < -28 and h.positionAt(.5).x < 62
+            and abs(h.startPoint().y - h.endPoint().y) > 1 and h.positionAt(.5).y > Y_SPICKA + 2]
+    for f, g in ((2.0, 1.0), (1.5, 1.0), (1.5, .8), (1.0, 1.0)):        # zadní hrana jen málo, aby díl na podložce držel
+        try:
+            z = t.newObject(dole).fillet(f)
+            zad = [h for h in z.edges().vals() if min(h.startPoint().y, h.endPoint().y) > y1 - .01 and h.positionAt(.5).z < q1.z - 1]
+            z = z.newObject(zad).fillet(g).val()
+            if z.isValid(): return z
+        except Exception: pass
+    raise RuntimeError('spodní hrana nejde zaoblit')
 
 
 def drzak():
@@ -88,7 +101,8 @@ def drzak():
     h0, h1 = tyc(Y_SPICKA), tyc(Y_KONEC)       # strana u tyče zůstane zavřená
     dut = dut.intersect(cq.Workplane('YZ').polyline([(h0.y, h0.z + 1 - STENA_D), (h1.y, h1.z + 1 - STENA_D), (h1.y, -90), (h0.y, -90)]).close().extrude(120).val())
     t = t.cut(dut.intersect(pred))
-    t = t.fuse(podel(R_OBJ, y0, y1))
+    kuzel = cq.Solid.makeCone(R_OBJ - 1.3, R_OBJ, 3.0, tyc(y0 + .1), V(*TYC_D))   # sražené čelo objímky
+    t = t.fuse(podel(R_OBJ, y0 + 3, y1)).fuse(kuzel)
     t = t.intersect(cq.Workplane('XY').box(300, Y_KONEC - Y_SPICKA, 300).translate((0, (Y_KONEC + Y_SPICKA) / 2, 0)).val())   # rovná plocha na podložku
     # vůle k trupu a největší poloměr
     t = t.cut(cq.Solid.makeCylinder(R_TRUP, 300, V(0, 0, 0), V(0, 1, 0)))

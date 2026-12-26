@@ -14,11 +14,11 @@ Lidar je v držáku `drzak_lidaru_na_tyc` na boční karbonové tyči jedné noh
 - Náraz: hrubým odhadem má tyč při 100 g na lidaru napětí asi 100 MPa, což karbon snese s velkou rezervou. Samotný držák počítaný není.
 
 ## Tisk a montáž
-1. Vytiskni `drzak_lidaru_na_tyc_poloha_tisku.stl` tak, jak stojí: špičkou nahoru, bez podpěr, s límcem (brim) 5 mm. Se dvěma perimetry, třemi plnými vrstvami a 5% výplní vychází asi 15,3 g bez límce a tisk trvá asi 55 minut.
+1. Vytiskni `drzak_lidaru_na_tyc_poloha_tisku.stl` tak, jak stojí: špičkou nahoru, bez podpěr, s límcem (brim) 5 mm. Se dvěma perimetry, třemi plnými vrstvami a 5% výplní vychází asi 15 g bez límce a tisk trvá asi 55 minut.
 2. Lidar přišroubuj za ouška dvěma šrouby M2 s maticí, konektorem k oknu v boční stěně. Díry jsou protáhlé na rozteč 30,5 až 33,5 mm, protože ji máme jen z fotek.
 3. Patří na nohu, ke které je díra na kabel v P1 dál, na její tyč na straně té díry (viz obrázek vlevo).
 4. Nacvakni držák na tyč ze strany od osy nohy, kulatou špičkou k závěsu. Spodní konec objímky má být 115 mm od osy závěsu, měřeno podél tyče.
-5. Vyklop nohu, natoč lidar svisle dolů a zajisti ho dvěma zip tie 2,5 mm v drážkách. Pak ho přilep epoxidem, aby se na tyči nepootočil.
+5. Vyklop nohu, natoč lidar svisle dolů a zajisti ho dvěma zip tie 2,5 mm. Patří do dvou drážek na objímce, aby neklouzaly a nevyčuhovaly. Pak ho přilep epoxidem, aby se na tyči nepootočil.
 6. Kabel veď z díry v P1 po trupu dolů k závěsu nohy a pak po tyči zpátky k lidaru. Venku ho bude asi 35 cm. U závěsu nech smyčku a vyzkoušej vyklopení rukou.
 
 ## Kdy mají být nohy venku
