@@ -31,6 +31,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
 - [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
+- [`pouzdro_pruziny_v2`](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl): tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
 ## Všechno k výrobě
@@ -69,8 +70,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
 | **Trup P1** | [trup_P1_v2](04_trup_P1/k_vyrobe/trup_P1_v2.stl) | 1 |
-| **Nohy** | [pouzdro_pruziny](05_nohy/k_vyrobe/pouzdro_pruziny.stl) | 4 |
-|  | [pist](05_nohy/k_vyrobe/pist.stl) | 4 |
+| **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
+|  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
 |  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
 |  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
 |  | [drzak_vzpery_B](05_nohy/k_vyrobe/drzak_vzpery_B.stl) | 4 |

@@ -69,7 +69,7 @@
  },
  {
   "file": "pouzdro_pruziny",
-  "path": "05_nohy/k_vyrobe/pouzdro_pruziny",
+  "path": "05_nohy/nepouzivat/pouzdro_pruziny_v1",
   "name": "pouzdro pružiny",
   "group": "Landing legs v25",
   "vol_cm3": 23.439,
@@ -86,7 +86,7 @@
  },
  {
   "file": "pist",
-  "path": "05_nohy/k_vyrobe/pist",
+  "path": "05_nohy/nepouzivat/pist_v1",
   "name": "píst",
   "group": "Landing legs v25",
   "vol_cm3": 11.264,
