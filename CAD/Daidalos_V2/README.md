@@ -68,16 +68,18 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_trubka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka.stl) | 1 |
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
-| **Trup P1** | [trup_P1_v2](04_trup_P1/k_vyrobe/trup_P1_v2.stl) | 1 |
+| **Trup P1** | [trup_P1_v3](04_trup_P1/k_vyrobe/trup_P1_v3.stl) | 1 |
 | **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
 |  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
 |  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
 |  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
+|  | [drzak_lidaru_na_tyc](05_nohy/k_vyrobe/drzak_lidaru_na_tyc.stl) | 1 |
+|  | [drzak_lidaru_na_tyc_poloha_tisku](05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? |
 |  | [drzak_vzpery_B](05_nohy/k_vyrobe/drzak_vzpery_B.stl) | 4 |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |
 |  | [odjisteni_pin](05_nohy/k_vyrobe/odjisteni_pin.stl) | 1 |
-| **Trup P2 s Ariadnou** | [trup_P2_v2](06_trup_P2_ariadna/k_vyrobe/trup_P2_v2.stl) | 1 |
+| **Trup P2 s Ariadnou** | [trup_P2_v3](06_trup_P2_ariadna/k_vyrobe/trup_P2_v3.stl) | 1 |
 |  | [dvirka_ariadna_v2](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v2.stl) | 1 |
 |  | [dvirka_usb_c_1](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1.stl) | 1 |
 |  | [dvirka_usb_c_2](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2.stl) | 1 |
