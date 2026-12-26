@@ -2,7 +2,7 @@
 
 Díly jsou seřazené **od špičky dolů**, každá část rakety má svou složku. U každého dílu leží `.stl` pro slicer a `.step` pro CAD.
 
-**Chceš tisknout nebo objednávat? Ber jen ze složek `k_vyrobe`.** Nic z verzí v2 a v3 zatím není vyzkoušené, výpočty jsou ve [výsledcích](../../docs/VYSLEDKY_2026-12.md).
+**Chceš tisknout nebo objednávat? Ber jen ze složek `k_vyrobe`.** Nic z verzí v2 a vyšších zatím není vyzkoušené, výpočty jsou ve [výsledcích](../../docs/VYSLEDKY_2026-12.md).
 
 | Složka | Co v ní je |
 |---|---|
@@ -28,7 +28,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 ## Na co si dát pozor
 
-- [`klapka_A_v3`](02_klapky/k_vyrobe/klapka_A_v3.stl): před objednáním změř čepy na titanovém připojení. V CADu mají Ø 2,5 mm, ale ložisko má díru 3 mm.
+- [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Před objednáním je zvětši na 3,3 mm a po tisku opiluj na 3 mm, u hotového dílu na ně nasaď trubičku 3 × 0,25 mm.
 - [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
@@ -42,8 +42,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 místo v1 |
 |  | [odjisteni_paka](01_spicka/k_vyrobe/odjisteni_paka.stl) | 1 |
 |  | [odjisteni_servo_packa](01_spicka/k_vyrobe/odjisteni_servo_packa.stl) | 1 |
-| **Klapky** | [klapka_A_v3](02_klapky/k_vyrobe/klapka_A_v3.stl) | 1 |
-|  | [klapka_B_v3](02_klapky/k_vyrobe/klapka_B_v3.stl) | 1 |
+| **Klapky** | [klapka_A_v4](02_klapky/k_vyrobe/klapka_A_v4.stl) | 1 |
+|  | [klapka_B_v4](02_klapky/k_vyrobe/klapka_B_v4.stl) | 1 |
 |  | [tahlo_mezi_klapkami_15_1mm](02_klapky/k_vyrobe/tahlo_mezi_klapkami_15_1mm.stl) | 1 |
 |  | [tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm](02_klapky/k_vyrobe/tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm.stl) | 1 |
 |  | [servo_paka_v2_12mm](02_klapky/k_vyrobe/servo_paka_v2_12mm.stl) | 1 |

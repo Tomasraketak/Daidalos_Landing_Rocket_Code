@@ -139,7 +139,7 @@ def build(root):
 
     L = ["# Daidalos V2: 3D díly", "",
          "Díly jsou seřazené **od špičky dolů**, každá část rakety má svou složku. U každého dílu leží `.stl` pro slicer a `.step` pro CAD.", "",
-         "**Chceš tisknout nebo objednávat? Ber jen ze složek `k_vyrobe`.** Nic z verzí v2 a v3 zatím není vyzkoušené, výpočty jsou ve [výsledcích](../../docs/VYSLEDKY_2026-12.md).", "",
+         "**Chceš tisknout nebo objednávat? Ber jen ze složek `k_vyrobe`.** Nic z verzí v2 a vyšších zatím není vyzkoušené, výpočty jsou ve [výsledcích](../../docs/VYSLEDKY_2026-12.md).", "",
          "| Složka | Co v ní je |", "|---|---|"]
     L += [f"| **[{s}]({s}/README.md)** | {SECTIONS[s][1]} |" for s in used]
     L += ["", "## Podsložky", "", "| Podsložka | Význam |", "|---|---|"]
