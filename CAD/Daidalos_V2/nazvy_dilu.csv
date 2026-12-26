@@ -2,7 +2,7 @@ puvodni_nazev,nova_cesta,kusu,popis
 upravy/spicka/horni_spicka_spicata,01_spicka/k_vyrobe/horni_spicka_v2,1,"Ostrý hrot, stěna 1,2 mm, dole vnitřní lem proti ohybu od pružin."
 upravy/spicka/horni_spicka_dvere_spicata,01_spicka/k_vyrobe/horni_spicka_dvirka_v2,1,Dvířka k horní špičce v2.
 dolni_spicka,01_spicka/nepouzivat/dolni_spicka_v1_drazky23,,"Nahrazuje ji v2. Drážky 23 mm stlačí pružiny o 1,6 mm víc, než výrobce dovoluje."
-upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1,"Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi."
+upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1,Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi.
 lever_odjistovac,01_spicka/k_vyrobe/odjisteni_paka,1,"Páka, která pustí horní špičku."
 areokryt_servo_packa,01_spicka/k_vyrobe/odjisteni_servo_packa,1,Páčka na serva odjištění špičky.
 Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjišťuje špičku."
@@ -32,7 +32,7 @@ upravy/klapky/tahlo_11_8mm,02_klapky/nepouzivat/servo_tahlo_v2_11_8mm,,Nahrazuje
 upravy/klapky/klapka_A_s_cepem,02_klapky/nepouzivat/klapka_A_v2,,"Plná, těžší verze. Nahrazuje ji v6."
 upravy/klapky/klapka_B,02_klapky/nepouzivat/klapka_B_v2,,"Plná, těžší verze. Nahrazuje ji v6."
 upravy/klapky/klapky_A_B_spojene,02_klapky/nepouzivat/klapky_v2_spojene,,Obě klapky v2 v jednom dílu na rozříznutí. JLC3DP spojené kovové díly nepodporuje.
-upravy/klapky/paka_serva_12mm,02_klapky/nepouzivat/servo_paka_v2_12mm,,"Při úplném zavření klapek naráží do připojení. Nahrazuje ji páka v3."
+upravy/klapky/paka_serva_12mm,02_klapky/nepouzivat/servo_paka_v2_12mm,,Při úplném zavření klapek naráží do připojení. Nahrazuje ji páka v3.
 servo_throtle_paka,02_klapky/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v3.
 paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
 ,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
@@ -61,17 +61,18 @@ kulickove_lozisko_X_2,03_tvc_a_motor_pristani/dalsi_kusy/lozisko_X_kus2,,
 pin_Y2,03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2,,
 drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
 drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
-,04_trup_P1/k_vyrobe/trup_P1_v3,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel."
-upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v3.
-Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v3.
+,04_trup_P1/nepouzivat/trup_P1_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
+,04_trup_P1/k_vyrobe/trup_P1_v4,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8."
+upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v4.
+Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
 ,05_nohy/k_vyrobe/pouzdro_pruziny_v2,4,"Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`."
-pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,"Západku drží jen tření. Nahrazuje ho v2."
+pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v2.
 ,05_nohy/k_vyrobe/pist_v2,4,"Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2."
 pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v2."
 Noha_konec,05_nohy/k_vyrobe/patka,4,Spodní konec nohy.
 drzic_secondary_rod,05_nohy/k_vyrobe/drzak_vzpery_A,4,"Zrcadlově proti B, na každou nohu jeden od každého."
 ,05_nohy/k_vyrobe/drzak_lidaru_na_tyc,1,"Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`."
-,05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku,,"Totéž natočené do polohy pro tisk."
+,05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku,,Totéž natočené do polohy pro tisk.
 drzic_secondary_rod_2,05_nohy/k_vyrobe/drzak_vzpery_B,4,Zrcadlově proti A.
 spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
 tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
@@ -107,10 +108,11 @@ uhlikova_tycka_secondary_1_3,05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus4,,
 uhlikova_tycka_secondary_2_1,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2,,
 uhlikova_tycka_secondary_2_2,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3,,
 uhlikova_tycka_secondary_2_3,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4,,
-trup_P2_v3,06_trup_P2_ariadna/k_vyrobe/trup_P2_v3,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie."
-upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/nepouzivat/trup_P2_v2,,Lůžko na baterku 2200 mAh. Nahrazuje ho v3.
+trup_P2_v3,06_trup_P2_ariadna/nepouzivat/trup_P2_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
+,06_trup_P2_ariadna/k_vyrobe/trup_P2_v4,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. Větší díry na šrouby (M4×8 do spojů, M3×10 do dvířek), vložka do P1 o 0,15 mm na stranu menší, P3 už dosedne."
+upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/nepouzivat/trup_P2_v2,,Lůžko na baterku 2200 mAh. Nahrazuje ho v4.
 upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v2,,Nahrazují je dvířka v3 (v rozích bez vůle).
-,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3,1,"K trupu P2 v3. Vůle 0,35 mm, stěna 1,2 mm, rovné dosednutí pro 4 šrouby M3×10."
+,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3,1,"K trupu P2 v4. Vůle 0,35 mm, stěna 1,2 mm, rovné dosednutí pro 4 šrouby M3×10."
 USB_C_Dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1,1,
 USB_C_dvere_2,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2,1,
 Mikro_USB_dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb,1,
@@ -120,7 +122,7 @@ Body1,06_trup_P2_ariadna/nakoupene/ariadna_deska,1,Deska Ariadny. V CADu bez ná
 Body13,06_trup_P2_ariadna/nakoupene/ariadna_konektor,10,"Drobný díl v řadě u desky, asi konektor. V CADu bez názvu (Body13 až Body22)."
 baterka_2S_900mAh,06_trup_P2_ariadna/nakoupene/baterka_2S_900mAh,1,"Zjednodušený tvar 30 × 15,5 × 51 mm + 5 mm vývody; jejich šířka 36 mm je odhad."
 baterka_2S_2200mAh,06_trup_P2_ariadna/nepouzivat/baterka_2S_2200mAh,,Nahrazuje ji 900 mAh.
-Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v3.
+Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v4.
 Ariadna_Dvere,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1,,Nahrazují je dvířka v3.
 Body14,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus2,,
 Body15,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus3,,
@@ -131,9 +133,10 @@ Body19,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus7,,
 Body20,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus8,,
 Body21,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus9,,
 Body22,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus10,,
-upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/k_vyrobe/trup_P3_v2,1,"Stěna 1,2 mm, s místem pro UWB."
+upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/nepouzivat/trup_P3_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
+,07_trup_P3_uwb/k_vyrobe/trup_P3_v3,1,"Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší."
 3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
-Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v2.
+Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v3.
 Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
 upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v2,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru."
 trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.

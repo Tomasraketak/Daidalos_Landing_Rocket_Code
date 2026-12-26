@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P1_v3** | [STL](k_vyrobe/trup_P1_v3.stl) · [STEP](k_vyrobe/trup_P1_v3.step) | 1 | 137.0 × 205.8 × 137.0 | Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. | nový díl |
+| **trup_P1_v4** | [STL](k_vyrobe/trup_P1_v4.stl) · [STEP](k_vyrobe/trup_P1_v4.step) | 1 | 137.0 × 205.8 × 137.0 | Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. | nový díl |
 
 ## Nepoužívat
 
@@ -16,5 +16,6 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **trup_P1_v2** | [STL](nepouzivat/trup_P1_v2.stl) · [STEP](nepouzivat/trup_P1_v2.step) | 137.0 × 205.8 × 137.0 | Bez díry na kabel k lidaru. Nahrazuje ho v3. | `Horni_trup_P1_upraveny` |
-| **trup_P1_v1** | [STL](nepouzivat/trup_P1_v1.stl) · [STEP](nepouzivat/trup_P1_v1.step) | 135.3 × 205.8 × 135.3 | Nahrazuje ho v3. | `Horni_trup_P1` |
+| **trup_P1_v3** | [STL](nepouzivat/trup_P1_v3.stl) · [STEP](nepouzivat/trup_P1_v3.step) | 137.0 × 205.8 × 137.0 | Nahrazuje ho v4, díry na šrouby byly těsné. | nový díl |
+| **trup_P1_v2** | [STL](nepouzivat/trup_P1_v2.stl) · [STEP](nepouzivat/trup_P1_v2.step) | 137.0 × 205.8 × 137.0 | Bez díry na kabel k lidaru. Nahrazuje ho v4. | `Horni_trup_P1_upraveny` |
+| **trup_P1_v1** | [STL](nepouzivat/trup_P1_v1.stl) · [STEP](nepouzivat/trup_P1_v1.step) | 135.3 × 205.8 × 135.3 | Nahrazuje ho v4. | `Horni_trup_P1` |

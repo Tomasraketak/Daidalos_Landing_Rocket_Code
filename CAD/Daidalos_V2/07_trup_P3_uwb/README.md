@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P3_v2** | [STL](k_vyrobe/trup_P3_v2.stl) · [STEP](k_vyrobe/trup_P3_v2.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, s místem pro UWB. | `Trup_P3_prazdny_s_UWB_1p2mm` |
+| **trup_P3_v3** | [STL](k_vyrobe/trup_P3_v3.stl) · [STEP](k_vyrobe/trup_P3_v3.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. | nový díl |
 
 ## Nakoupené
 
@@ -24,5 +24,6 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **trup_P3_v1** | [STL](nepouzivat/trup_P3_v1.stl) · [STEP](nepouzivat/trup_P3_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v2. | `Trup_P3_prazdny_s_UWB` |
+| **trup_P3_v2** | [STL](nepouzivat/trup_P3_v2.stl) · [STEP](nepouzivat/trup_P3_v2.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v3, díry na šrouby byly těsné. | `Trup_P3_prazdny_s_UWB_1p2mm` |
+| **trup_P3_v1** | [STL](nepouzivat/trup_P3_v1.stl) · [STEP](nepouzivat/trup_P3_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v3. | `Trup_P3_prazdny_s_UWB` |
 | **trup_prazdny_navic** | [STL](nepouzivat/trup_prazdny_navic.stl) · [STEP](nepouzivat/trup_prazdny_navic.step) | 102.4 × 197.5 × 102.4 | Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3. | `Trup_P3_prazdny_2` |
