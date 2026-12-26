@@ -1,4 +1,4 @@
-"""Lidar TF-Luna na boční tyči přistávací nohy: držák na karbonovou tyč Ø6 a model lidaru podle fotek.
+"""Lidar TF-Luna na boční tyči přistávací nohy: držák s krytem na karbonovou tyč Ø6 a model lidaru podle fotek.
 
 Lidar leží vedle tyče, v mezeře mezi dvěma nohama (noha u azimutu -45°, tyč blíž k azimutu 0°), aby
 nezakrýval díru na kabel v P1 u azimutu 13°. Počítá se v rovině nohy u 45° a na konci se zrcadlí.
@@ -18,7 +18,10 @@ OUSKO, ROZTEC = 12.1, 32.0                 # poloha oušek (z fotek), díry jsou
 TYC_P, TYC_D = (48.005, -20.0, -32.027), (0.0768624, 0.9952714, 0.0593893)   # osa karbonové tyče
 R_TYC, R_OBJ = 3.1, 5.6                    # vybrání pro tyč Ø6 a vnější poloměr objímky
 
-R_MAX, R_TRUP = 84.4, 52.2                 # obálka držáku; vnější poloměr je stejný jako u pouzdra pružiny
+R_MAX, R_TRUP = 87.0, 52.2                 # obálka krytu
+ZAOBLENI = 4.0
+STENA = 1.6                                # boční stěna krytu
+Y_SPICKA, Y_KONEC = 58.0, 172.0            # začátek a konec krytu podél rakety
 
 
 def pt(u, b): return (C[0] + U[0] * u + B[0] * b, C[1] + U[1] * u + B[1] * b)
@@ -57,32 +60,43 @@ def luna():
     return t.cut(rect(-5.5, 5.5, 1, 5.5, -1, 3)).clean()
 
 
+def telo():
+    """Kapka: průnik bočního obrysu (r, y) a půdorysu (z, y), hrany do proudu zaoblené."""
+    y0, y1 = Y_SPICKA, Y_KONEC; q0, q1 = tyc(y0), tyc(y1); d = LX / 2 + .4
+    p1, p2, p3, p4 = pt(-d - 2, 11.6), pt(d + 1.5, 11.6), pt(d, -T), pt(-d, -T)
+    bok = (cq.Workplane('XY', origin=(0, 0, -70)).moveTo(q0.x + 3, y0)
+           .spline([p1, p2, (q1.x + 1, y1)], tangents=[(1, 1.0), U, U, (.1, 1)], includeCurrent=True).lineTo(q1.x - 4, y1).lineTo(*p3).lineTo(*p4).lineTo(q0.x - 4, y0).close().extrude(60))
+    zv, ya, yb = Z0 - STENA, p1[1], p2[1]
+    pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, q0.z + 1).lineTo(y0, q0.z - 4)
+           .spline([(ya, zv), (yb, zv), (y1, q1.z - 4)], tangents=[(1, -1.0), (1, 0), (1, 0), (1, 1.2)], includeCurrent=True).lineTo(y1, q1.z + 1).close().extrude(70))
+    t = bok.intersect(pud)
+    # vnější hrana horní plochy, celá v jednom hladkém řetězci
+    def nahore(h):
+        q = h.positionAt(.5); return h.Length() > 20 and q.z < -34 and math.hypot(q.x, q.z) > 72
+    hrany = [h for h in t.edges().vals() if nahore(h)]
+    return t.newObject(hrany).fillet(ZAOBLENI).val()
+
+
 def drzak():
-    y0, y1 = C[1] - 52, C[1] + 15
-    a, b = tyc(y0), tyc(y1)
+    y0, y1 = Y_SPICKA, Y_KONEC
     d = LX / 2 + .4
-    # deska pod lidarem a náběh proti proudu; všechno od roviny Z0, na které se tiskne
-    obrys = [pt(d, 0), pt(-d, 0), pt(-d, 11.0), pt(-d - 2, 11.0), (a.x + 2.5, y0), (a.x - 3.5, y0), pt(-d, -T), pt(d, -T)]
-    t = cq.Workplane(prism(obrys, Z0, a.z)).val()
-    # šikmý bok náběhu (45°, tiskne se bez podpěr), ať se zužuje i do strany, a nic nesmí čnít víc než samotný lidar
-    klin = cq.Workplane('YZ', origin=(30, 0, 0)).polyline([(y0 - 1, Z0 - 1), (y0 - 1, a.z - 4.5), (y0 + 1, a.z - 4.5), (y0 + a.z - 3.5 - Z0, Z0), (y0 + a.z - 3.5 - Z0, Z0 - 1)]).close().extrude(70).val()
-    t = t.cut(klin)
-    # objímka tyče spojená s deskou
-    most = prism([(a.x - 3.5, y0), (a.x + 2.5, y0), (b.x + 2.5, y1), (b.x - 5, y1)], Z0 + LY + .5, (a.z + b.z) / 2)
-    t = t.fuse(podel(R_OBJ, y0, y1), most)
-    # tyč se vkládá ze strany od osy nohy
-    t = t.cut(podel(R_TYC, y0 - 5, y1 + 5))
-    e = V(*TYC_D).cross(V(0, 0, 1)).normalized(); n = e.cross(V(*TYC_D)).normalized()
-    if n.z < 0: n = n * -1
-    pl = cq.Plane(origin=tyc(y0 - 5), xDir=e, normal=V(*TYC_D)); sg = 1 if pl.yDir.z > 0 else -1
-    t = t.cut(cq.Workplane(pl).center(0, sg * 6).rect(2 * R_TYC - .3, 12).extrude(y1 - y0 + 12).val())
+    t = telo()
+    t = t.fuse(podel(R_OBJ, y0, y1))
+    # vůle k trupu a největší poloměr
     t = t.intersect(cq.Solid.makeCylinder(R_MAX, 300, V(0, 0, 0), V(0, 1, 0)))
     t = t.cut(cq.Solid.makeCylinder(R_TRUP, 300, V(0, 0, 0), V(0, 1, 0)))
-    # místo pro lidar a konektor
-    t = t.cut(rect(-d, d, 0, 30, -3, LY + .4))
+    # tyč se vkládá ze strany od osy nohy
+    t = t.cut(podel(R_TYC, y0 - 5, y1 + 5))
+    e = V(*TYC_D).cross(V(0, 0, 1)).normalized()
+    pl = cq.Plane(origin=tyc(y0 - 5), xDir=e, normal=V(*TYC_D)); sg = 1 if pl.yDir.z > 0 else -1
+    t = t.cut(cq.Workplane(pl).center(0, sg * 6).rect(2 * R_TYC - .3, 12).extrude(y1 - y0 + 12).val())
+    # kapsa: tělo lidaru, ouška a okno pro konektor; nad lidarem je volno
+    osa = cq.selectors.ParallelDirSelector(V(B[0], B[1], 0))
+    t = t.cut(cq.Workplane(rect(-14.3, 14.3, 0, 40, -.2, LY + .4)).edges(osa).fillet(3.5).val())
+    t = t.cut(rect(-d - .5, d + .5, 0, 40, OUSKO - 2.2, OUSKO + 2.2), rect(-8, 8, -.01, 7.5, -8, 2))
     # drážky na dva zip tie 2,5 mm
-    for y in (y0 + 10, y1 - 5):
-        k = podel(R_OBJ + 1.2, y - 1.7, y + 1.7).cut(podel(R_OBJ - .7, y - 3, y + 3)); t = t.cut(k)
+    for y in (y0 + 9, y1 - 9):
+        t = t.cut(podel(R_OBJ + 1.2, y - 1.7, y + 1.7).cut(podel(R_OBJ - .7, y - 3, y + 3)))
     for s in (-1, 1):                      # protáhlé díry na M2, rozteč 30,5 až 33,5
         u = s * ROZTEC / 2; q = rect(u - .75, u + .75, -9, 1, OUSKO - 1.2, OUSKO + 1.2)
         t = t.cut(q.fuse(valec(1.2, u - .75, OUSKO, -9, 1), valec(1.2, u + .75, OUSKO, -9, 1)))

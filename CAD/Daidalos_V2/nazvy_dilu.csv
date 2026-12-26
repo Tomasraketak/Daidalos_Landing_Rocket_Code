@@ -70,7 +70,7 @@ pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,"Západku drží jen tře
 pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v2."
 Noha_konec,05_nohy/k_vyrobe/patka,4,Spodní konec nohy.
 drzic_secondary_rod,05_nohy/k_vyrobe/drzak_vzpery_A,4,"Zrcadlově proti B, na každou nohu jeden od každého."
-,05_nohy/k_vyrobe/drzak_lidaru_na_tyc,1,"Držák lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`."
+,05_nohy/k_vyrobe/drzak_lidaru_na_tyc,1,"Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`."
 ,05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku,,"Totéž natočené do polohy pro tisk."
 drzic_secondary_rod_2,05_nohy/k_vyrobe/drzak_vzpery_B,4,Zrcadlově proti A.
 spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
