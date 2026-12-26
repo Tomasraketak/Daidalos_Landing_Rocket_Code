@@ -1,8 +1,8 @@
 puvodni_nazev,nova_cesta,kusu,popis
 upravy/spicka/horni_spicka_spicata,01_spicka/k_vyrobe/horni_spicka_v2,1,"Ostrý hrot, stěna 1,2 mm, dole vnitřní lem proti ohybu od pružin."
 upravy/spicka/horni_spicka_dvere_spicata,01_spicka/k_vyrobe/horni_spicka_dvirka_v2,1,Dvířka k horní špičce v2.
-dolni_spicka,01_spicka/k_vyrobe/dolni_spicka_v1_drazky23,1,"Výchozí varianta, když se špička zamkne krátce před startem. Drážky pro pružiny 23 mm."
-upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1 místo v1,"Vyrob místo v1, jen když bude špička zamčená celé dny. Drážky pro pružiny 25 mm."
+dolni_spicka,01_spicka/nepouzivat/dolni_spicka_v1_drazky23,,"Nahrazuje ji v2. Drážky 23 mm stlačí pružiny o 1,6 mm víc, než výrobce dovoluje."
+upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1,"Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi."
 lever_odjistovac,01_spicka/k_vyrobe/odjisteni_paka,1,"Páka, která pustí horní špičku."
 areokryt_servo_packa,01_spicka/k_vyrobe/odjisteni_servo_packa,1,Páčka na serva odjištění špičky.
 Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjišťuje špičku."
