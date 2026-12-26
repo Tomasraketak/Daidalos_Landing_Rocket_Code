@@ -1,0 +1,166 @@
+puvodni_nazev,nova_cesta,kusu,popis
+upravy/spicka/horni_spicka_spicata,01_spicka/k_vyrobe/horni_spicka_v2,1,"Ostrý hrot, stěna 1,2 mm, dole vnitřní lem proti ohybu od pružin."
+upravy/spicka/horni_spicka_dvere_spicata,01_spicka/k_vyrobe/horni_spicka_dvirka_v2,1,Dvířka k horní špičce v2.
+dolni_spicka,01_spicka/k_vyrobe/dolni_spicka_v1_drazky23,1,"Výchozí varianta, když se špička zamkne krátce před startem. Drážky pro pružiny 23 mm."
+upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1 místo v1,"Vyrob místo v1, jen když bude špička zamčená celé dny. Drážky pro pružiny 25 mm."
+lever_odjistovac,01_spicka/k_vyrobe/odjisteni_paka,1,"Páka, která pustí horní špičku."
+areokryt_servo_packa,01_spicka/k_vyrobe/odjisteni_servo_packa,1,Páčka na serva odjištění špičky.
+Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjišťuje špičku."
+horni_spicka,01_spicka/nepouzivat/horni_spicka_v1,,Nahrazuje ji v2.
+horni_spicka_dvere,01_spicka/nepouzivat/horni_spicka_dvirka_v1,,Nahrazují je dvířka v2.
+GD_servo,01_spicka/nepouzivat/GD_servo,,V raketě nakonec nebude.
+,02_klapky/k_vyrobe/klapka_A_v5_poloha_tisku,1,"Ocel 316L, 38,5 g, nová ramena bez zbytků ozubení. Natočená pro tisk. Pozor: před objednáním přečti `klapky_v5_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění."
+,02_klapky/k_vyrobe/klapka_B_v5_poloha_tisku,1,"Ocel 316L, k ní patří klapka A v5. Natočená pro tisk."
+upravy/klapky/tahlo_spojovaci_15_1mm,02_klapky/k_vyrobe/tahlo_mezi_klapkami_15_1mm,1,"Z hliníku, třeba 6061. Překřížené táhlo mezi klapkou A a B, výchozí rozteč 15,1 mm."
+upravy/klapky/sada_7_tahel_14_8_az_15_4mm,02_klapky/k_vyrobe/tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm,1,"Sedm zkušebních táhel pro výběr rozteče, označených 1 až 7 zářezy. Jen STL. Z plastu, jen na zkoušky bez motoru."
+upravy/klapky/paka_serva_12mm,02_klapky/k_vyrobe/servo_paka_v2_12mm,1,"Páka na servo klapek, rameno 12 mm."
+,02_klapky/k_vyrobe/servo_tahlo_v3_11_8mm,1,"Z hliníku, třeba 6061. Táhlo od páky serva ke klapce A v5, má větší otvor, aby se o čep nedřelo."
+pripojeni_throttle,02_klapky/k_vyrobe/pripojeni_k_motoru_1,1,"Titanové připojení klapek na motor, větší část. Už je vytištěné, znovu neobjednávat. Pozor: čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubičku 3 × 0,25 mm."
+pripojeni_throttle_2,02_klapky/k_vyrobe/pripojeni_k_motoru_2,1,"Titanové připojení klapek na motor, menší část. Už je vytištěné, znovu neobjednávat. O čepech platí totéž co u části 1."
+adon_na_sroub,02_klapky/k_vyrobe/servo_vlozka_na_sroub,1,Vložka na šroub mezi pákou serva a táhlem.
+Servo_SH17_Throtlle,02_klapky/nakoupene/servo_klapek,1,Servo klapek (v CADu SH17).
+kuliskove_lozisko_thrust_model,02_klapky/nakoupene/lozisko_klapek_dlouhe,1,"Ložisko v ose klapek, v CADu 5 mm dlouhé."
+Male_kulickoeve_lozisko,02_klapky/nakoupene/lozisko_klapek_kratke,1,"Ložisko v ose klapek, v CADu 3 mm dlouhé."
+Spur_Gear_12_teeth,02_klapky/nepouzivat/klapky_v1_ozubene,,"Původní klapky s ozubením, obě v jednom souboru. Nahrazují je klapky v5."
+,02_klapky/nepouzivat/klapka_A_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v5."
+,02_klapky/nepouzivat/klapka_B_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v5."
+upravy/klapky/tahlo_11_8mm,02_klapky/nepouzivat/servo_tahlo_v2_11_8mm,,Nahrazuje ho v3.
+,02_klapky/nepouzivat/klapka_A_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v5."
+,02_klapky/nepouzivat/klapka_B_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v5."
+upravy/klapky/klapka_A_s_cepem,02_klapky/nepouzivat/klapka_A_v2,,"Plná, těžší verze. Nahrazuje ji v5."
+upravy/klapky/klapka_B,02_klapky/nepouzivat/klapka_B_v2,,"Plná, těžší verze. Nahrazuje ji v5."
+upravy/klapky/klapky_A_B_spojene,02_klapky/nepouzivat/klapky_v2_spojene,,Obě klapky v2 v jednom dílu na rozříznutí. JLC3DP spojené kovové díly nepodporuje.
+servo_throtle_paka,02_klapky/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v2.
+paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
+,02_klapky/dalsi_kusy/klapka_A_v5_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
+,02_klapky/dalsi_kusy/klapka_B_v5_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
+inner_tube,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru,1,"Vnitřní trubka, ve které drží přistávací motor (osa X)."
+osa_Y,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y,1,Rám kardanu.
+upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná."
+AX_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo,1,Táhlo od serva X.
+Servo_paka_Y,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka,1,
+AY_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo,1,Táhlo od serva Y.
+pojistka_na_Ay,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka,1,Pojistka na táhlo serva Y.
+pin_X1,03_tvc_a_motor_pristani/k_vyrobe/cep_X,1,V CADu je jen jeden kus.
+pin_Y1,03_tvc_a_motor_pristani/k_vyrobe/cep_Y,2,
+drzic_loziska_X1,03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X,2,
+drzic_loziska_Y1,03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y,2,
+trubka_45mm_landing,03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka,1,Trubka Ø 45 mm. V CADu stejný tvar jako u startovacího motoru.
+zatka_45mm_landing,03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka,1,
+tryska_45mm_landing,03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska,1,
+Servo_SH17_X,03_tvc_a_motor_pristani/nakoupene/servo_X,1,V CADu je i s pákou omylem nakloněné o 5°.
+Servo_SH17_Y,03_tvc_a_motor_pristani/nakoupene/servo_Y,1,
+kulickove_lozisko_X_1,03_tvc_a_motor_pristani/nakoupene/lozisko_X,2,
+kulickove_lozisky_Y1,03_tvc_a_motor_pristani/nakoupene/lozisko_Y1,1,
+kulickove_lozisky_Y2,03_tvc_a_motor_pristani/nakoupene/lozisko_Y2,1,"V CADu má trochu menší průměr než Y1 (15,8 místo 16,2 mm)."
+servo_paka_X,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v1,,Nahrazuje ji páka v2.
+kulickove_lozisko_X_2,03_tvc_a_motor_pristani/dalsi_kusy/lozisko_X_kus2,,
+pin_Y2,03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2,,
+drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
+drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
+upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/k_vyrobe/trup_P1_v2,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm."
+Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v2.
+pouzdro_pruziny,05_nohy/k_vyrobe/pouzdro_pruziny,4,
+pist,05_nohy/k_vyrobe/pist,4,"Píst pod pružinou, drží hlavní tyč."
+Noha_konec,05_nohy/k_vyrobe/patka,4,Spodní konec nohy.
+drzic_secondary_rod,05_nohy/k_vyrobe/drzak_vzpery_A,4,"Zrcadlově proti B, na každou nohu jeden od každého."
+drzic_secondary_rod_2,05_nohy/k_vyrobe/drzak_vzpery_B,4,Zrcadlově proti A.
+spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
+tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
+pin_labdung_legs_deploy,05_nohy/k_vyrobe/odjisteni_pin,1,"Pin, který drží složené nohy."
+carbon_rod1,05_nohy/nakoupene/tyc_hlavni_karbon,4,Karbonová tyč Ø 10 × 375 mm.
+uhlikova_tycka_secondary_1,05_nohy/nakoupene/tyc_vzpera_A_karbon,4,"Karbonová vzpěra, delší."
+uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Karbonová vzpěra, kratší."
+pruzina_stlacena,05_nohy/nakoupene/pruzina_stlacena,4,"Pružina nohy ve stlačeném stavu, v CADu jen jednou."
+spring_damper,05_nohy/nakoupene/tlumic_pruziny,4,"Tlumič uvnitř pružiny, v CADu jen jednou."
+landig_legs_servo,05_nohy/nakoupene/odjisteni_servo,1,"Malé servo, které pouští nohy. Sedí v trupu P3."
+pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_kus2,,
+pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_kus3,,
+pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_kus4,,
+pist_1,05_nohy/dalsi_kusy/pist_kus2,,
+pist_2,05_nohy/dalsi_kusy/pist_kus3,,
+pist_3,05_nohy/dalsi_kusy/pist_kus4,,
+Noha_konec_1,05_nohy/dalsi_kusy/patka_kus2,,
+Noha_konec_2,05_nohy/dalsi_kusy/patka_kus3,,
+Noha_konec_3,05_nohy/dalsi_kusy/patka_kus4,,
+drzic_secondary_rod_1,05_nohy/dalsi_kusy/drzak_vzpery_A_kus2,,
+drzic_secondary_rod_2_2,05_nohy/dalsi_kusy/drzak_vzpery_A_kus3,,
+drzic_secondary_rod_3,05_nohy/dalsi_kusy/drzak_vzpery_A_kus4,,
+drzic_secondary_rod_2_1,05_nohy/dalsi_kusy/drzak_vzpery_B_kus2,,
+drzic_secondary_rod_2_2_2,05_nohy/dalsi_kusy/drzak_vzpery_B_kus3,,
+drzic_secondary_rod_2_3,05_nohy/dalsi_kusy/drzak_vzpery_B_kus4,,
+carbon_rod1_1,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus2,,
+carbon_rod1_2,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus3,,
+carbon_rod1_3,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus4,,
+uhlikova_tycka_secondary_1_1,05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus2,,
+uhlikova_tycka_secondary_1_2,05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus3,,
+uhlikova_tycka_secondary_1_3,05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus4,,
+uhlikova_tycka_secondary_2_1,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2,,
+uhlikova_tycka_secondary_2_2,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3,,
+uhlikova_tycka_secondary_2_3,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4,,
+upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/k_vyrobe/trup_P2_v2,1,"Stěna 1,2 mm, dvě svislé výztuhy 8 × 15 mm vedle otvoru."
+upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v2,1,"Stěna 1,2 mm, k trupu P2 v2."
+USB_C_Dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1,1,
+USB_C_dvere_2,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2,1,
+Mikro_USB_dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb,1,
+RBF_kryt,06_trup_P2_ariadna/k_vyrobe/rbf_kryt,1,Kryt vypínače RBF.
+RBF_pin,06_trup_P2_ariadna/k_vyrobe/rbf_pin,1,"Pin, který se vytáhne před letem."
+Body1,06_trup_P2_ariadna/nakoupene/ariadna_deska,1,Deska Ariadny. V CADu bez názvu (Body1).
+Body13,06_trup_P2_ariadna/nakoupene/ariadna_konektor,10,"Drobný díl v řadě u desky, asi konektor. V CADu bez názvu (Body13 až Body22)."
+baterka_2S_2200mAh,06_trup_P2_ariadna/nakoupene/baterka_2S_2200mAh,1,
+Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v2.
+Ariadna_Dvere,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1,,Nahrazují je dvířka v2.
+Body14,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus2,,
+Body15,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus3,,
+Body16,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus4,,
+Body17,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus5,,
+Body18,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus6,,
+Body19,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus7,,
+Body20,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus8,,
+Body21,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus9,,
+Body22,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus10,,
+upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/k_vyrobe/trup_P3_v2,1,"Stěna 1,2 mm, s místem pro UWB."
+3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
+Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v2.
+Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
+upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v2,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru."
+trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.
+zatka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka,1,
+tryska_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska,1,
+Trup_P4_upevneni_motoru,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v1,,Nahrazuje ho v2.
+,09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v3,1,"Ø 101,6 mm, osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí. Sedí jen k větším křidélkům v2."
+,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2,4,"Rozpětí 110 mm, jeden kus tištěný čepem na podložce. V 3MF je nastavení tisku i obě rozpěrky. Pozor: do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`."
+,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm,4,Mezi ložisko a páku křidélka. Je už i v 3MF křidélka.
+,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm,4,Mezi list a ložisko. Je už i v 3MF křidélka.
+upravy/kridelka/kridelka_trup_2_posunuty,09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_predni_v2,1,"Tvar jako v1, v sestavě o 36,5 mm výš."
+kridelka_trup_3,09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni,1,
+upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2,1,"Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka."
+paka_u_kridelka_1,09_kridelka_a_aerokryt/k_vyrobe/paka_na_kridelku,4,
+kridelka_1_spojovnik,09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka,4,Táhlo mezi pákou serva a pákou na křidélku.
+kridelko_1_servo_paka,09_kridelka_a_aerokryt/k_vyrobe/servo_paka,4,
+kridelko_1_servo,09_kridelka_a_aerokryt/nakoupene/servo_kridelka,4,"V CADu jsou jen tři kusy, čtvrtý chybí."
+kulickove_lozisko_Kridelko1,09_kridelka_a_aerokryt/nakoupene/lozisko_kridelka,4,"V CADu jsou jen tři kusy, čtvrtý chybí."
+upravy/kridelka/kridelka_trup_1p2mm_osa807,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v2,,"Nahrazuje ho v3: v2 má lůžko Ø 23,5 mm na ložisko Ø 22 a díru bez vůle na čep."
+upravy/kridelka/kridelko_110,09_kridelka_a_aerokryt/nepouzivat/kridelko_v2_110mm_jen_tvar,,"Zjednodušený tvar pro CFD a rendery, k tisku není. List je stejný jako u křidélka v2."
+kridelko,09_kridelka_a_aerokryt/nepouzivat/kridelko_v1,,Rozpětí 70 mm. Nahrazuje ho v2.
+kridelka_trup,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v1,,Nahrazuje ho v2.
+kridelka_trup_2,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_predni_v1,,Nahrazuje ho v2.
+motor_areocover,09_kridelka_a_aerokryt/nepouzivat/aerokryt_v1,,Nahrazuje ho v2.
+Body175,09_kridelka_a_aerokryt/nepouzivat/servo_T25_bez_nazvu,,"V CADu bez názvu (Body175), k čemu patří není jisté."
+T25_Horn,09_kridelka_a_aerokryt/nepouzivat/servo_T25_unasec,,Unášeč k servu bez názvu.
+paka_u_kridelka_1_1,09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus2,,
+paka_u_kridelka_1_2,09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus3,,
+paka_u_kridelka_1_3,09_kridelka_a_aerokryt/dalsi_kusy/paka_na_kridelku_kus4,,
+kridelka_1_spojovnik_1,09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus2,,
+kridelka_1_spojovnik_2,09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus3,,
+kridelka_1_spojovnik_3,09_kridelka_a_aerokryt/dalsi_kusy/tahlo_kridelka_kus4,,
+kridelko_1_servo_paka_1,09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus2,,
+kridelko_1_servo_paka_2,09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus3,,
+kridelko_1_servo_paka_3,09_kridelka_a_aerokryt/dalsi_kusy/servo_paka_kus4,,
+kridelko_1_servo_1,09_kridelka_a_aerokryt/dalsi_kusy/servo_kridelka_kus2,,
+kridelko_1_servo_2,09_kridelka_a_aerokryt/dalsi_kusy/servo_kridelka_kus3,,
+kulickove_lozisko_Kridelko1_1,09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka_kus2,,
+kulickove_lozisko_Kridelko1_3,09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka_kus3,,
+kridelko_1,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus2,,
+kridelko_2,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus3,,
+kridelko_3,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus4,,
