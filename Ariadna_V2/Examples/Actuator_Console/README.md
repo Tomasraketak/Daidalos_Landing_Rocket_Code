@@ -45,7 +45,7 @@ setup) is copied there automatically on the first start. On macOS / Linux the co
 |---|---|
 | **TVC X / Y** | 2-D pad (drag, double-click = centre, arrow keys), a slider and direct µs entry per axis, centre, cross and circle test patterns |
 | **Křidélka** | four sliders with direct entry and centre; *Společně* moves all four by the same share of their travel; a motion test (centre → +50 % → −50 % → centre) |
-| **Clamp** | slider, direct entry, *closed (min) / centre / open (max)* |
+| **Clamp** | slider, direct entry, *closed / centre / open*, a slow motion test; a switch between the new flaps and the original geared ones (bench only), with end points you can store from the slider |
 | **Aerokryt** | *Zajistit* / *Odjistit* drive the two stored positions; the fine slider plus *uložit jako zajištěno / odjištěno* store the current position as either |
 | **Pyro kanály** | continuity (ADC counts and threshold), fired flag, pulse length, *Aktivovat* with a confirmation, *hold-to-fire* buttons, *Deaktivovat* (also **Esc**) |
 | **Nastavení** | per servo: PCA9685 channel, min / centre / max µs, reverse, µs per degree, and the two aerocover positions; saved to `Documents/Daidalos/actuator_config.json` (**Ctrl+S**) |

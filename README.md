@@ -16,7 +16,7 @@
 >   netlist-verified pinouts for Ariadna V2, UWB Anchor/Tag, Ground Station, GPS extender and **Rampa PCB1**,
 >   plus the bidirectional LoRa TDMA & umbilical I²C protocol.
 > * **Flight software:** [`Ariadna_V2/`](Ariadna_V2/README.md) — Master, Position,
->   Navigation, Ground Station, UWB Tag/Anchors, (the ramp and the current ground station live in [RampaCode](https://github.com/Tomasraketak/RampaCode) and [GroundStation](https://github.com/Tomasraketak/GroundStation)), firmware 3.42,
+>   Navigation, Ground Station, UWB Tag/Anchors, (the ramp and the current ground station live in [RampaCode](https://github.com/Tomasraketak/RampaCode) and [GroundStation](https://github.com/Tomasraketak/GroundStation)), firmware 3.43,
 >   flying the [LandSim_Light](https://github.com/Tomasraketak/LandSim_Light) algorithm
 >   (`Ariadna_V2/common/guidance.cpp`).
 > * **Vibration analysis in flight (fw 3.35):** 0.5–500 Hz spectrum of the vehicle every 0.5 s,

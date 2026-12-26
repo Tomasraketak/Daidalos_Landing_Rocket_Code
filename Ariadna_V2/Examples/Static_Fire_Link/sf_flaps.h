@@ -17,7 +17,7 @@
 //  firmware's position at ignition), 0 = shut as far as the linkage goes.
 //  "Minimum" is 10 % open, not the end stop. These are per cent of the SERVO
 //  travel between the two saved positions, not of the thrust: with the clamp of
-//  fw 3.42 the end stop itself still passes ~22 % of it. Change open_pct[1] to taste.
+//  fw 3.43 the end stop itself still passes ~8 % of it. Change open_pct[1] to taste.
 //
 //  Fail-safe is always OPEN: no trigger within giveup_us, or the stand
 //  link lost, and the clamp goes to fully open and stays there.

@@ -453,7 +453,7 @@ se volí směr obratu.
 
 ### 6.3 Klapka po dosednutí (fw 3.40)
 
-V okamžiku dosednutí se klapka **zavře na minimum (asi 22 % tahu) a zůstane zavřená**. Dosednutí se
+V okamžiku dosednutí se klapka **zavře na minimum (asi 8 % tahu) a zůstane zavřená**. Dosednutí se
 pozná podle nárazu nohou (zrychlení o > 15 m/s² nad tah motoru, výška < 0,4 m, dva takty = 10 ms),
 záložně podle toho, že raketa stojí (0,1 s). Vlastní pohyb klapky z plného otevření trvá ~70 ms.
 
@@ -1453,7 +1453,7 @@ Program (`common/ariadna_actid.h`; „u“ = −1…+1 je plný rozsah osy):
 Jednotky: **TVC** `u · rozsah` ve **stupních trysky** (výchozí rozsah 4,5°, volný v obou
 osách; nejvýš X 7,75°, Y 4,5°);
 pulz = `srv.tvc_*_trim_us + znaménko · úhel serva(úhel trysky) · srv.tvc_us_per_deg` podle pák dané osy (`docs/KINEMATIKA_SERV.md`), jako za
-letu. **Klapka** `k = 0,61 + 0,39 u` (k = 0,22 zavřeno … 1,00 otevřeno), pulz lineárně mezi
+letu. **Klapka** `k = 0,54 + 0,46 u` (k = 0,08 zavřeno … 1,00 otevřeno), pulz lineárně mezi
 `srv.clamp_closed_us` a `srv.clamp_open_us`. Pulz prochází stejnými mezemi `srv.*_min/_max_us`
 a stejným PCA9685 při 339 Hz jako za letu — zpoždění 0–2,95 ms od zápisu do PCA k
 dalšímu pulzu je proto součástí změřeného mrtvého času, stejně jako je součástí letu.

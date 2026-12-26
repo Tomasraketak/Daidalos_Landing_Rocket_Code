@@ -15,7 +15,7 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 | ✅ | **Zpoždění antény UWB** v kódu — konstanty `ANCHOR_ANTENNA_DELAY[]` / `TAG_ANTENNA_DELAY` (0 = výchozí); zbývá **změřit** (C) | firmware používá výchozí hodnotu knihovny arduino-dw1000; konstantní chyba vzdálenosti > 15 cm se dnes jen „schová“ do nejistoty | `Uwb_Anchor.ino` / `Uwb_Tag.ino`: konstanta `ANTENNA_DELAY` + `DW1000.setAntennaDelay()`; postup měření v `CALIBRATION_MANUAL.md` kap. 5.3 |
 | ☐ | Roztažení aerobrzdy do telemetrie / záznamu | firmware ho počítá (`brake_frac`), ale neposílá — po letu by šlo ověřit, jestli brzda opravdu byla venku | `ariadna_nav_status_t` + `LogRecord` |
 | ☐ | Tabulka motoru a geometrie křidélek jako parametry | dnes zakompilované v `guidance_tables.h`; změna motoru = přegenerovat a nahrát firmware | motor už jedním příkazem: `tools/update_motor.py`; geometrie křidélek zatím ručně |
-| ☐ | `DG_CLAMP_MIN` (min. tah klapky) změřit | 0,22 v `guidance.h` je z CFD nových klapek; generátor si ho odtud bere | `tools/gen_guidance_tables.py` |
+| ☐ | `DG_CLAMP_MIN` (min. tah klapky) změřit | 0,08 v `guidance.h` je z CFD nových klapek; generátor si ho odtud bere | `tools/gen_guidance_tables.py` |
 | ☐ | Import CSV z pozemní vizualizace do záložky Letový záznam | dnes umí jen formát záznamu z flash | `Diagnostics/diag_log.py` |
 | ✅ | `tools/daidalos_log.py --flights-only` | GUI už stahuje jen lety, příkazová řádka zatím celé | `LOG FLIGHTS` + `LOG DUMP od počet` |
 | ☐ | Celý odhadovač polohy do hlavičky a do `make check` | dnes testovaný po částech (filtr, UWB, trim), třída `Estimator` je v `.ino` | `Position_MCU.ino` → `common/` |

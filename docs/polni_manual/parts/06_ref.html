@@ -2,7 +2,7 @@
 <section class="R">
 <h2 class="sec"><span class="no">21</span>Klíčové parametry a čísla<span class="tag">reference</span></h2>
 <span class="pgmark">@@S21@@</span>
-<p class="lead">Výchozí hodnoty firmwaru 3.42. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry a časování → odeslat → <b>uložit do flash</b>.</p>
+<p class="lead">Výchozí hodnoty firmwaru 3.43. Parametry žijí ve flash Masteru (A/B kopie) a Master je na zemi rozesílá ostatním deskám – <b>zastrčit jde jen se stejnou tabulkou (CRC) na všech třech</b>. Úprava: diagnostika → Parametry a časování → odeslat → <b>uložit do flash</b>.</p>
 <div class="cols">
 <table class="R params"><tr><th>Parametr</th><th>Výchozí</th><th>Význam</th></tr>
 <tr><td colspan="3" class="grp">Sekvence a pyro</td></tr>
@@ -49,7 +49,7 @@
 <tr><td><code>srv.*_sign</code></td><td>+1</td><td><b>znaménka – ověřit polaritním testem</b></td></tr>
 <tr><td><code>srv.tvc_x/y_trim_us</code></td><td>1500</td><td>střed trysky</td></tr>
 <tr><td><code>srv.tvc_us_per_deg</code></td><td>10 µs/°</td><td>µs na stupeň <b>serva</b>; páky počítá raketa</td></tr>
-<tr><td><code>srv.clamp_closed/open_us</code></td><td>1700 / 1900</td><td>klapka 22 % … 100 % tahu, doladit podle úhlu 3,5° / 17°</td></tr>
+<tr><td><code>srv.clamp_closed/open_us</code></td><td>1664 / 1900</td><td>klapka 8 % … 100 % tahu, doladit podle úhlu 2° / 17°</td></tr>
 <tr><td><code>srv.cover_lock/unlock_us</code></td><td>1200 / 1800</td><td>aerokryt</td></tr>
 <tr><td><code>srv.legs_stow/deploy_us</code></td><td>1200 / 1800</td><td>nohy složeno / vysunuto (seřídit!)</td></tr>
 </table>
@@ -117,7 +117,7 @@
 <h2 class="sec"><span class="no">23</span>Změny firmwaru a známá omezení<span class="tag">reference</span></h2>
 <span class="pgmark">@@S23@@</span>
 <p class="lead">Co se změnilo od první verze manuálu (fw 3.36) a co je vědomě nedořešené. Formáty rádiových a pupečních rámců se od 3.36 nezměnily – pozemní stanice 2.01 a NADIR fungují s 3.42 beze změny.</p>
-<h3>Novinky 3.37 – 3.42 a ACTID</h3>
+<h3>Novinky 3.37 – 3.43 a ACTID</h3>
 <table class="R">
 <tr><th style="width:24%">Změna</th><th style="width:44%">Co dělá</th><th>Dopad na práci v poli</th></tr>
 <tr><td><b>Nohy na servu</b> <span class="pill" style="background:var(--ari)">3.37</span></td><td>Nohy uvolňuje servo na kanálu 13 Masteru (<code>srv.legs_stow/deploy_us</code>) místo přepalovaného drátu na PYRO3. Master je drží složené, vysune je jen za letu a drží do vypnutí.</td><td>P3 je rezerva, nic nepřipojovat. Polohy složeno/vysunuto seřídit v diagnostice; kontrola serv po RBF pohne i servem nohou (hlouběji do zámku).</td></tr>
@@ -125,7 +125,7 @@
 <tr><td><b>Vítr a dosednutí</b> <span class="pill" style="background:var(--ari)">3.39</span></td><td>Odhad větru ve volném pádu (<code>fin.wind_obs</code>). LANDED až po 1 s klidu. Potvrzení COMMIT od rampy se páruje pořadovým číslem. Mrtvá IMU zruší platnost navigace.</td><td>Startovat jen do 2–3 m/s větru u země. Po dosednutí čekat na dohoření. Přeflashovat všechny tři desky.</td></tr>
 <tr><td><b>Obrat, návrat, klapka</b> <span class="pill" style="background:var(--ari)">3.40</span></td><td>Křidélka začnou raketu překlápět už při stoupání (<code>fin.apo_tilt_deg</code>), v apogeu je špička ~85° od svislice. V doletu a pádu mírný náklon k rampě (<code>nav.home_*</code>), při hoření nikdy. Klapka se při nárazu nohou zavře a zůstane zavřená.</td><td>Obrat bokem je záměr, ne porucha. GPS fix je potřeba, aby se raketa vracela. Vítr dál jen do 2–3 m/s. Klapku otevře až DISARM nebo restart.</td></tr>
 <tr><td><b>Páky serv</b> <span class="pill" style="background:var(--ari)">3.41</span></td><td>Převod servo → křidélko (1,90 : 1) a tryska (1,72 a 1,86 : 1) podle skutečných rozměrů. µs/° je na stupeň serva.</td><td>Servo Y = vnější rám, X = motor (<code>srv.tvc_outer</code> = 1). Výchylky ověřit úhloměrem. Přeflashovat všechny tři desky.</td></tr>
-<tr><td><b>Skutečná raketa a řízení za tahu</b> <span class="pill" style="background:var(--ari)">3.42</span></td><td>Raketa 4,19 kg a odhad motoru V2. Při hoření startovacího motoru se raketa schválně pomalu točí a křidélka jdou až na ±19° (<code>fin.boost_*</code>), po dohoření rotaci zastaví. Měkčí dosednutí, nové klapky.</td><td>Rotace za rampou je záměr. Pulzy klapek seřídit podle úhlu 17° / 3,5°, dál nezavírat. Po Fire 4 přegenerovat tabulky. Přeflashovat všechny tři desky.</td></tr>
+<tr><td><b>Skutečná raketa a řízení za tahu</b> <span class="pill" style="background:var(--ari)">3.42</span></td><td>Raketa 4,19 kg a odhad motoru V2. Při hoření startovacího motoru se raketa schválně pomalu točí a křidélka jdou až na ±19° (<code>fin.boost_*</code>), po dohoření rotaci zastaví. Měkčí dosednutí, nové klapky.</td><td>Rotace za rampou je záměr. Pulzy klapek seřídit podle úhlu 17° / 2° (od fw 3.43, dřív 3,5°), dál nezavírat. Po Fire 4 přegenerovat tabulky. Přeflashovat všechny tři desky.</td></tr>
 <tr><td><b>ACTID</b> <span class="pill" style="background:#7c3aed">Master</span></td><td>Měření skutečné rychlosti, zrychlení a mrtvého času TVC a klapky kamerou; LED Masteru synchronizuje video s příkazy (kap. 20).</td><td>Jen na stole (IDLE, RBF zasunutý). Výsledek zpřesní model serva v simulacích. Číslo verze se kvůli tomu neměnilo.</td></tr>
 <tr><td><b>Diagnostika</b></td><td>Nové záložky <i>LandSim simulace</i> a <i>Kinematika TVC</i>.</td><td>Viz kap. 20.</td></tr>
 </table>

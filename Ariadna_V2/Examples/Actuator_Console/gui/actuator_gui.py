@@ -6,7 +6,7 @@ One screen for every actuator on the Master's PCA9685 and the three pyro
 channels on the Navigation MCU:
 
   * TVC X / Y      2-D pad, sliders, direct entry, centre
-  * clamp          slider, closed / centre / open
+  * clamp          slider, closed / centre / open, slow motion test, new or original flaps
   * aerocover      lock / unlock (two configured positions) + fine slider
   * 4 fins         sliders, gang mode, centre, motion test
   * pyro 1-3       continuity, arm with confirmation, hold-to-fire
@@ -292,7 +292,7 @@ def default_servos() -> list[ServoCfg]:
     return [
         ServoCfg("tvc_x", "TVC X", 5, 1400, 1500, 1600),
         ServoCfg("tvc_y", "TVC Y", 6, 1400, 1500, 1600),
-        ServoCfg("clamp", "Clamp", 7, 1150, 1500, 1900),
+        ServoCfg("clamp", "Clamp", 7, 900, 1782, 2100),
         ServoCfg("cover", "Aerokryt", 8, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
         ServoCfg("fin1", "Křidélko 1", 9, 1200, 1500, 1800),
         ServoCfg("fin2", "Křidélko 2", 10, 1200, 1500, 1800),
@@ -302,6 +302,17 @@ def default_servos() -> list[ServoCfg]:
     ] + [ServoCfg(f"aux_ch{ch}", f"Volný {ch}", ch, 1000, 1500, 2000) for ch in AUX_CHANNELS]
 
 
+# The two sets of thrust flaps: key -> (name, closed us, open us, what "closed" is).
+# "new" are the defaults of srv.clamp_closed_us / srv.clamp_open_us. "orig" are the first,
+# geared flaps with the first servo arm: by the CAD 17 deg per flap is 15.2 deg of servo from
+# shut and 2 deg is 2.0 deg, at ~11 us/deg. Bench only - the flight firmware does not know them.
+# All of it is an estimate until the servo horn is on, so the end points can be stored again.
+FLAP_SETS = {
+    "new": ("Nové (bez ozubení)", 1664, 1900, "2° na klapku"),
+    "orig": ("Původní (ozubené)", 1755, 1900, "asi 2° na klapku"),
+}
+
+
 @dataclass
 class AppConfig:
     servos: list[ServoCfg] = field(default_factory=default_servos)
@@ -309,13 +320,15 @@ class AppConfig:
     pulse_ms: list[int] = field(default_factory=lambda: [250, 250, 250])
     port: str = ""
     idle_ms: int = 500          # servo pulse stops after this long without a change, 0 = never
+    flaps: str = "new"          # which flaps are on the rocket, FLAP_SETS
+    flap_us: dict = field(default_factory=lambda: {k: [v[1], v[2]] for k, v in FLAP_SETS.items()})   # [closed, open]
 
     def servo(self, key: str) -> ServoCfg:
         return next(s for s in self.servos if s.key == key)
 
     def to_json(self) -> dict:
         return {"version": 1, "pwm_hz": self.pwm_hz, "pulse_ms": self.pulse_ms, "idle_ms": self.idle_ms,
-                "port": self.port, "servos": [asdict(s) for s in self.servos]}
+                "port": self.port, "flaps": self.flaps, "flap_us": self.flap_us, "servos": [asdict(s) for s in self.servos]}
 
     @classmethod
     def from_json(cls, d: dict) -> "AppConfig":
@@ -325,6 +338,10 @@ class AppConfig:
         pm = list(d.get("pulse_ms", []))
         cfg.pulse_ms = [max(20, min(1000, int(x))) for x in (pm + [250, 250, 250])[:3]]
         cfg.port = d.get("port", "")
+        cfg.flaps = d.get("flaps") if d.get("flaps") in FLAP_SETS else "new"
+        for k, v in (d.get("flap_us") or {}).items():
+            if k in FLAP_SETS and isinstance(v, list) and len(v) == 2:
+                cfg.flap_us[k] = [max(ABS_US_MIN, min(ABS_US_MAX, int(x))) for x in v]
         by_key = {s.get("key"): s for s in d.get("servos", [])}
         for s in cfg.servos:  # unknown keys ignored, missing keys keep defaults
             src = by_key.get(s.key)
@@ -472,7 +489,7 @@ class SimBoard:
                  "us": self.us, "nav": 1, "arm": armed, "arm_left": round(left, 1),
                  "cont": [2930 + noise, 2915 + noise, 41 + noise], "thr": 1200, "cmask": 3,
                  "fired": self.fired, "firing": (1 << self.fire_ch) if self.fire_ch >= 0 else 0,
-                 "rej": self.rej}
+                 "rej": self.rej, "test": int(getattr(self, "test", True))}
             return "T " + json.dumps(t, separators=(",", ":"))
         try:
             return self.q.get(timeout=timeout)
@@ -970,6 +987,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui_timer = QtCore.QTimer(self, interval=250, timeout=self._refresh_status)
         self.ui_timer.start()
         self.fin_timer = QtCore.QTimer(self, interval=700, timeout=self._fin_test_tick)
+        self.flap_timer = QtCore.QTimer(self, interval=40, timeout=self._flap_test_tick)
 
         QtGui.QShortcut(QtGui.QKeySequence(Qt.Key.Key_Escape), self, activated=self.disarm)
         QtGui.QShortcut(QtGui.QKeySequence("Ctrl+S"), self, activated=self.save)
@@ -1044,6 +1062,9 @@ class MainWindow(QtWidgets.QMainWindow):
             for k, v in asdict(s_new).items():
                 setattr(s_old, k, v)
         self.cfg.pwm_hz, self.cfg.pulse_ms = new.pwm_hz, new.pulse_ms
+        self.cfg.flap_us = new.flap_us
+        self.flap_box.setCurrentIndex(self.flap_box.findData(new.flaps))
+        self._flap_selected()
         self.idle_spin.setValue(new.idle_ms)
         self._fill_config_table()
         for s in self.cfg.servos:
@@ -1254,18 +1275,79 @@ class MainWindow(QtWidgets.QMainWindow):
         ax = AxisControl(self.cfg.servo("clamp"), show_name=False)
         ax.changed.connect(self.on_axis)
         self.axes["clamp"] = ax
+        self.flap_box = QtWidgets.QComboBox()
+        self.flap_box.setToolTip("Které klapky jsou na raketě. Mění jen tlačítka na téhle kartě, letový software ne.")
+        for k, v in FLAP_SETS.items():
+            self.flap_box.addItem(v[0], k)
+        self.flap_box.setCurrentIndex(self.flap_box.findData(self.cfg.flaps))
+        self.flap_box.currentIndexChanged.connect(self._flap_selected)
+        card.head.addWidget(self.flap_box)
         card.lay.addWidget(ax)
         row = QtWidgets.QHBoxLayout()
-        for txt, which in (("Zavřeno (min)", "min"), ("Střed", "center"), ("Otevřeno (max)", "max")):
+        for txt, which in (("Zavřeno", "min"), ("Střed", "center"), ("Otevřeno", "max")):
             bb = button(txt)
             bb.clicked.connect(lambda _=False, w=which: self._clamp_to(w))
             row.addWidget(bb)
+        bb = button("Test pohybu", tip="Pomalu z otevřené do zavřené a zpátky, 2 s na každou stranu")
+        bb.clicked.connect(self._flap_test_start)
+        row.addWidget(bb)
         card.lay.addLayout(row)
+        row = QtWidgets.QHBoxLayout()
+        for txt, i in (("Uložit polohu jako zavřeno", 0), ("Uložit polohu jako otevřeno", 1)):
+            bb = button(txt, tip="Vezme současnou polohu posuvníku pro vybrané klapky")
+            bb.clicked.connect(lambda _=False, n=i: self._flap_store(n))
+            row.addWidget(bb)
+        card.lay.addLayout(row)
+        self.flap_lbl = label("", "muted")
+        self.flap_lbl.setWordWrap(True)
+        card.lay.addWidget(self.flap_lbl)
+        self._flap_seq: list[int] = []
+        self._flap_selected()
         return card
 
-    def _clamp_to(self, which: str) -> None:
+    def _flap_ends(self) -> tuple[int, int]:
+        """(closed, open) in us for the selected flaps."""
+        c, o = self.cfg.flap_us[self.cfg.flaps]
+        return int(c), int(o)
+
+    def _flap_selected(self, *_) -> None:
+        """New selection or new end points. Moves nothing."""
+        if hasattr(self, "flap_timer"):
+            self.flap_timer.stop()
+        key = self.flap_box.currentData()
+        if key != self.cfg.flaps:
+            self.cfg.flaps = key
+            self._dirty = True
+        c, o = self._flap_ends()
         s = self.cfg.servo("clamp")
-        self.axes["clamp"].set_us({"min": s.min_us, "center": s.center_us, "max": s.max_us}[which], emit=True)
+        s.center_us = s.clamp((c + o) / 2)          # "Střed" and "Vše střed" stay between the end points
+        self.axes["clamp"].apply_cfg()
+        txt = f"Zavřeno {c} µs ({FLAP_SETS[key][3]}), otevřeno {o} µs. "
+        txt += ("Původní klapky jen na zkoušku bez motoru, letět s nimi firmware neumí. " if key == "orig" else "")
+        self.flap_lbl.setText(txt + "Pulzy jsou odhad, dokud je nenastavíte: k dorazu jeďte posuvníkem po malých krocích.")
+
+    def _flap_store(self, i: int) -> None:
+        self.cfg.flap_us[self.cfg.flaps][i] = self.axes["clamp"].value()
+        self._dirty = True
+        self._flap_selected()
+
+    def _clamp_to(self, which: str) -> None:
+        self.flap_timer.stop()
+        c, o = self._flap_ends()
+        self.axes["clamp"].set_us({"min": c, "center": (c + o) // 2, "max": o}[which], emit=True)
+
+    def _flap_test_start(self) -> None:
+        c, o = self._flap_ends()
+        n = 50                                      # 50 steps of 40 ms = 2 s each way
+        go = [round(o + (c - o) * i / n) for i in range(n + 1)]
+        self._flap_seq = [o] * 12 + go + [c] * 12 + go[::-1]
+        self.flap_timer.start()
+
+    def _flap_test_tick(self) -> None:
+        if not self._flap_seq:
+            self.flap_timer.stop()
+            return
+        self.axes["clamp"].set_us(self._flap_seq.pop(0), emit=True)
 
     # ------------------------------------------------------- spare outputs
     def _build_aux(self) -> QtWidgets.QWidget:
@@ -1781,6 +1863,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.link.send("HB")
 
     def all_center(self) -> None:
+        self.flap_timer.stop()
         for s in self.cfg.servos:
             if s.key in AUX_KEYS:          # spare outputs move only from their own card
                 continue
@@ -1793,6 +1876,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self._update_cover_state()
 
     def all_off(self) -> None:
+        self.flap_timer.stop()
         if self.link.is_open:
             self.link.send("OFF ALL")
             self.log("> OFF ALL")

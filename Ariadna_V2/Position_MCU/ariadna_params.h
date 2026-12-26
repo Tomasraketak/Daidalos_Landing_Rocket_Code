@@ -42,7 +42,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   13    // stored with the flash image (13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   14    // stored with the flash image (14: the ids of 13, the clamp closes to 2 deg; 13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
 /** Layout 10 (fw 3.39) knew ids 0 .. 241. */
@@ -136,7 +136,7 @@
     X(52, SRV_TVC_US_DEG,   "srv.tvc_us_per_deg", 10.0f,  2.0f,  30.0f, "us/deg", 'M') \
     X(53, SRV_TVC_SIGN_X,   "srv.tvc_x_sign",     1.0f, -1.0f,   1.0f, "+1/-1", 'M') \
     X(54, SRV_TVC_SIGN_Y,   "srv.tvc_y_sign",     1.0f, -1.0f,   1.0f, "+1/-1", 'M') \
-    X(55, SRV_CLAMP_CLOSED, "srv.clamp_closed_us", 1700.0f, 500.0f, 2500.0f, "us", 'M') \
+    X(55, SRV_CLAMP_CLOSED, "srv.clamp_closed_us", 1664.0f, 500.0f, 2500.0f, "us", 'M') \
     X(56, SRV_CLAMP_OPEN,   "srv.clamp_open_us",  1900.0f, 500.0f, 2500.0f, "us", 'M') \
     X(57, SRV_FIN_US_DEG,   "srv.fin_us_per_deg", 10.0f,  2.0f,  30.0f, "us/deg", 'M') \
     X(58, SRV_FIN1_TRIM,    "srv.fin1_trim_us",  1500.0f, 900.0f, 2100.0f, "us", 'M') \
@@ -368,6 +368,17 @@ static inline bool ariadna_param_is_vehicle_v13(uint8_t id)
            id == ARIADNA_P_G_FIN_DCD_ZERO || id == ARIADNA_P_G_FIN_DCD_BRAKE ||
            id == ARIADNA_P_G_FIN_MAX || id == ARIADNA_P_G_H_IGN_BIAS || id == ARIADNA_P_G_IGN_DELAY_PAD ||
            id == ARIADNA_P_SRV_CLAMP_CLOSED || id == ARIADNA_P_SRV_CLAMP_OPEN;
+}
+
+/**
+ * fw 3.43: closed is 2 deg per flap (DG_CLAMP_MIN 0.08), not 3.5 deg (0.22). A table saved
+ * by fw 3.42 holds the pulse of the old position and the ignition band that belongs to the
+ * old minimum thrust, so those go back to the defaults once.
+ */
+static inline bool ariadna_param_is_clamp_v14(uint8_t id)
+{
+    return id == ARIADNA_P_SRV_CLAMP_CLOSED ||
+           (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
 }
 
 /**
