@@ -12,6 +12,8 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | **pist_v2** | [STL](k_vyrobe/pist_v2.stl) · [STEP](k_vyrobe/pist_v2.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2. | nový díl |
 | **patka** | [STL](k_vyrobe/patka.stl) · [STEP](k_vyrobe/patka.step) | 4 | 38.0 × 59.3 × 37.9 | Spodní konec nohy. | `Noha_konec` |
 | **drzak_vzpery_A** | [STL](k_vyrobe/drzak_vzpery_A.stl) · [STEP](k_vyrobe/drzak_vzpery_A.step) | 4 | 14.1 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. | `drzic_secondary_rod` |
+| **drzak_lidaru_na_tyc** | [STL](k_vyrobe/drzak_lidaru_na_tyc.stl) · [STEP](k_vyrobe/drzak_lidaru_na_tyc.step) | 1 | 33.0 × 68.6 × 37.5 | Držák lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`. | nový díl |
+| **drzak_lidaru_na_tyc_poloha_tisku** | [STL](k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? | 29.0 × 68.6 × 32.7 | Totéž natočené do polohy pro tisk. | nový díl |
 | **drzak_vzpery_B** | [STL](k_vyrobe/drzak_vzpery_B.stl) · [STEP](k_vyrobe/drzak_vzpery_B.step) | 4 | 14.8 × 35.3 × 14.1 | Zrcadlově proti A. | `drzic_secondary_rod_2` |
 | **podlozka_bocnice** | [STL](k_vyrobe/podlozka_bocnice.stl) · [STEP](k_vyrobe/podlozka_bocnice.step) | 1 | 5.4 × 3.0 × 5.4 | V CADu je jen jeden kus, skutečný počet ověř. | `spacer_bocnice` |
 | **odjisteni_tocitko** | [STL](k_vyrobe/odjisteni_tocitko.stl) · [STEP](k_vyrobe/odjisteni_tocitko.step) | 1 | 12.0 × 8.7 × 14.0 | Kolečko na serva odjištění nohou. | `tocidlo_landing_legs_deploy` |
@@ -28,6 +30,7 @@ Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
 | **tyc_vzpera_B_karbon** | [STL](nakoupene/tyc_vzpera_B_karbon.stl) · [STEP](nakoupene/tyc_vzpera_B_karbon.step) | 4 | 10.8 × 367.9 × 40.8 | Karbonová vzpěra, kratší. | `uhlikova_tycka_secondary_2` |
 | **pruzina_stlacena** | [STL](nakoupene/pruzina_stlacena.stl) · [STEP](nakoupene/pruzina_stlacena.step) | 4 | 14.5 × 35.0 × 14.5 | Pružina nohy ve stlačeném stavu, v CADu jen jednou. | `pruzina_stlacena` |
 | **tlumic_pruziny** | [STL](nakoupene/tlumic_pruziny.stl) · [STEP](nakoupene/tlumic_pruziny.step) | 4 | 9.9 × 15.5 × 9.9 | Tlumič uvnitř pružiny, v CADu jen jednou. | `spring_damper` |
+| **lidar_tf_luna** | [STL](nakoupene/lidar_tf_luna.stl) · [STEP](nakoupene/lidar_tf_luna.step) | 1 | 28.0 × 33.6 × 29.1 | Lidar TF-Luna, 35 × 21,25 × 13,5 mm přes ouška, konektor a čočky. Detaily jsou odečtené z fotek. | `lidar_tf_luna` |
 | **odjisteni_servo** | [STL](nakoupene/odjisteni_servo.stl) · [STEP](nakoupene/odjisteni_servo.step) | 1 | 33.2 × 23.9 × 10.0 | Malé servo, které pouští nohy. Sedí v trupu P3. | `landig_legs_servo` |
 
 ## Nepoužívat
