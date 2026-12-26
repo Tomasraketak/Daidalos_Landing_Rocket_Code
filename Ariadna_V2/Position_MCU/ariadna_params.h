@@ -102,7 +102,7 @@
     X(23, G_TILT_SLOPE,     "g.tilt_slope",       1.5f,  0.0f,  5.0f, "deg/m", 'N') \
     X(24, G_TILT_CAP,       "g.tilt_cap_deg",    20.0f,  2.0f, 45.0f, "deg",  'N') \
     X(25, G_ALT_PAD,        "g.alt_pad_m",        1.0f,  0.0f,  5.0f, "m",    'N') \
-    X(26, G_H_IGN_BIAS,     "g.h_ign_bias_m",     5.0f, -20.0f, 30.0f, "m",   'N') \
+    X(26, G_H_IGN_BIAS,     "g.h_ign_bias_m",     3.5f, -20.0f, 30.0f, "m",   'N') \
     X(27, G_H_IGN_OVERRIDE, "g.h_ign_override_m", 0.0f,  0.0f, 300.0f, "m",   'N') \
     /* ---- guidance: clamp planner ---- */ \
     X(28, G_PLAN_TARGET,    "g.plan_target_mps", -0.5f, -3.0f,  0.0f, "m/s",  'N') \
@@ -383,13 +383,13 @@ static inline bool ariadna_param_is_clamp_v14(uint8_t id)
 
 /**
  * fw 3.44: the clamp flaps are steel and their bracket titanium, so the vehicle is 3.876 kg
- * at the ignition (4.257 on the pad), with its own ignition band, and what swings on the
+ * at the ignition (4.257 on the pad), with its own ignition band and altitude bias, and what swings on the
  * gimbal is computed from the CAD instead of guessed. A table saved by an older firmware
  * takes these from the defaults once.
  */
 static inline bool ariadna_param_is_steel_v15(uint8_t id)
 {
-    return id == ARIADNA_P_G_MASS_GROSS ||
+    return id == ARIADNA_P_G_MASS_GROSS || id == ARIADNA_P_G_H_IGN_BIAS ||
            (id >= ARIADNA_P_GIM_S_FULL && id <= ARIADNA_P_GIM_J_EMPTY) ||
            (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
 }

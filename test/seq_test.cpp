@@ -336,7 +336,7 @@ static void test_params()
           !ariadna_param_is_clamp_v14(ARIADNA_P_G_THRUST_SCALE),
           "a layout-13 table keeps everything but the closed clamp pulse and the ignition band");
     CHECK(ARIADNA_PARAM_LAYOUT >= 15 && ariadna_param_is_steel_v15(ARIADNA_P_G_MASS_GROSS) &&
-          ariadna_param_is_steel_v15(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_steel_v15(ARIADNA_P_GIM_S_FULL) &&
+          ariadna_param_is_steel_v15(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_steel_v15(ARIADNA_P_G_H_IGN_BIAS) && ariadna_param_is_steel_v15(ARIADNA_P_GIM_S_FULL) &&
           ariadna_param_is_steel_v15(ARIADNA_P_GIM_J_EMPTY) && !ariadna_param_is_steel_v15(ARIADNA_P_GIM_WF_RATIO) &&
           !ariadna_param_is_steel_v15(ARIADNA_P_SRV_CLAMP_CLOSED) && !ariadna_param_is_steel_v15(ARIADNA_P_IMU_ACC_OFF_X),
           "a table from before fw 3.44 takes the steel flaps' mass, band and gim.*, and keeps its pulses and calibration");

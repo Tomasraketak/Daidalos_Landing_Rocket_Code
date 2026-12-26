@@ -60,7 +60,7 @@ void dg_params_default(dg_params_t *p)
     p->tilt_slope    = 1.5f;
     p->tilt_cap_deg  = 20.0f;
     p->alt_pad       = 1.0f;
-    p->h_ign_bias    = 5.0f;             // fitted with DG_IGN_DELAY_PAD to the ESTIMATED V2 motor (whole-flight Monte Carlo)
+    p->h_ign_bias    = 3.5f;             // fitted with DG_IGN_DELAY_PAD to the ESTIMATED V2 motor (whole-flight Monte Carlo)
     p->h_ign_override = 0.0f;
     p->plan_target   = -0.5f;
     p->plan_margin   = 0.03f;

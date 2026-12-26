@@ -53,6 +53,6 @@
   "fin_span": 0.11,
   "fin_arm": 0.448,
   "fin_max_deflect": 19.0,
-  "_5": "delay_pad and g.h_ign_bias_m (+5 m) were fitted together, whole-flight Monte Carlo, apogees 82 to 171 m, igniter delay 0..0.3 s.",
+  "_5": "delay_pad and g.h_ign_bias_m (+3.5 m) were fitted together, whole-flight Monte Carlo, apogees 82 to 171 m, igniter delay 0..0.3 s.",
   "delay_pad": 0.2
 }

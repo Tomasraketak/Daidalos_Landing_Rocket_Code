@@ -4209,7 +4209,7 @@ void setup()
         MASTER_PRINT("# PARAMS: the saved table was from fw 3.42 - srv.clamp_closed_us and the ignition band are back at "
                      "the defaults, closed is now 2 deg per flap. TUNE the pulse, then PARAM SAVE.\n");
     if (s_params_steel_reset)
-        MASTER_PRINT("# PARAMS: the saved table was from before fw 3.44 - g.mass_gross_kg, the ignition band and gim.s_* / gim.j_* "
+        MASTER_PRINT("# PARAMS: the saved table was from before fw 3.44 - g.mass_gross_kg, g.h_ign_bias_m, the ignition band and gim.s_* / gim.j_* "
                      "are at the values for the steel clamp flaps. PARAM SAVE keeps them.\n");
     if (s_params_motor_reset)
         MASTER_PRINT("# PARAMS: the saved table was for another motor - ignition band, propellant, "

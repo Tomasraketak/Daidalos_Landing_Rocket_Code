@@ -272,7 +272,7 @@ Navigation MCU se z **aktuální** výšky, svislé a vodorovné rychlosti nasim
 (2-D, s odporem, krok 5 ms) a hledá se bod, kde výška klesne pod
 
 ```
-h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,2 s) + g.h_ign_bias_m (+5 m)
+h_cmd = min(h_min(|vz|) + pad, h_max(|vz|))       pad = |vz| · g.ign_delay_pad_s (0,2 s) + g.h_ign_bias_m (+3,5 m)
 ```
 
 Zapálit **výš** se dá opravit přiškrcením, zapálit **níž** nejde opravit vůbec — proto se
@@ -1044,7 +1044,7 @@ nahrání firmwaru s jiným rozložením se načtou výchozí hodnoty — ulože
 (export z konzole) jde znovu importovat. Výjimka: **rozložení 8 (fw 3.37)** načte uložená data
 verzí 3–7 a jen servo nohou (`srv.ch_legs`, `srv.legs_*_us`) začne na výchozích hodnotách —
 po nahrání fw 3.37 je proto nastavte a uložte (kap. 12, bod 7b). **Rozložení 15 (fw 3.44)** z tabulky uložené
-starším firmwarem samo vrátí na výchozí hmotnost `g.mass_gross_kg`, pásmo zážehu `tbl.*` a `gim.s_*`, `gim.j_*`
+starším firmwarem samo vrátí na výchozí hmotnost `g.mass_gross_kg`, posun zážehu `g.h_ign_bias_m`, pásmo zážehu `tbl.*` a `gim.s_*`, `gim.j_*`
 (ocelové klapky); trimy, kalibrace a pulzy klapek nechá. Pak stačí **Uložit do flash**.
 
 Výchozí hodnoty v `ariadna_params.h` jsou **stejné jako v navedení** — test `make seq` to

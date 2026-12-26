@@ -203,7 +203,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 - Dřívější Cd 7,5 s nohama venku neplatí, způsobila ho hrubá síť.
 - Kontrolní případ křidélka z [CFD_DOPORUCENI](CFD_DOPORUCENI.md) nevyšel do 5 %, takže čísla jsou odhad.
 - Při brzdění mají křidélka asi 35 až 65 % síly, protože motor fouká proti letu a plyn raketu obalí. Prvních asi 0,08 s po zážehu ještě drží plnou sílu. Proud se u nich neobrátí. Výpočet nezná vyklopené nohy ani blízkost země.
-- Roll při přistávacím zážehu (1000 letů, 26. 12. 2026, vyklopené nohy mají v rollu 0,0365 kg·m²): největší rychlost v 95 % letů do 36 °/s, bez úpravy řízení 101 °/s. Počítá s kolísáním proudu u křidélek o 10 %, což je předpoklad. Při 20 % je to 89 místo 225 °/s. Úspěšnost přistání se tím skoro nemění.
+- Roll při přistávacím zážehu (1000 letů, 26. 12. 2026, vyklopené nohy mají v rollu 0,0365 kg·m²): největší rychlost v 95 % letů do 35 °/s, bez úpravy řízení 101 °/s. Počítá s kolísáním proudu u křidélek o 10 %, což je předpoklad. Při 20 % je to 86 místo 225 °/s. Úspěšnost přistání se tím skoro nemění.
 
 ![Paprsek proti proudu](img/vysledky/cfd-paprsek-kridelka.png)
 ![Otáčení při pádu](img/vysledky/cfd-otaceni.png)
