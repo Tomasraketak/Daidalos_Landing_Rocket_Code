@@ -103,7 +103,8 @@ uhlikova_tycka_secondary_1_3,05_nohy/dalsi_kusy/tyc_vzpera_A_karbon_kus4,,
 uhlikova_tycka_secondary_2_1,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2,,
 uhlikova_tycka_secondary_2_2,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3,,
 uhlikova_tycka_secondary_2_3,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4,,
-upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/k_vyrobe/trup_P2_v2,1,"Stěna 1,2 mm, dvě svislé výztuhy 8 × 15 mm vedle otvoru."
+trup_P2_v3,06_trup_P2_ariadna/k_vyrobe/trup_P2_v3,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie."
+upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/nepouzivat/trup_P2_v2,,Lůžko na baterku 2200 mAh. Nahrazuje ho v3.
 upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v2,1,"Stěna 1,2 mm, k trupu P2 v2."
 USB_C_Dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1,1,
 USB_C_dvere_2,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2,1,
@@ -112,8 +113,9 @@ RBF_kryt,06_trup_P2_ariadna/k_vyrobe/rbf_kryt,1,Kryt vypínače RBF.
 RBF_pin,06_trup_P2_ariadna/k_vyrobe/rbf_pin,1,"Pin, který se vytáhne před letem."
 Body1,06_trup_P2_ariadna/nakoupene/ariadna_deska,1,Deska Ariadny. V CADu bez názvu (Body1).
 Body13,06_trup_P2_ariadna/nakoupene/ariadna_konektor,10,"Drobný díl v řadě u desky, asi konektor. V CADu bez názvu (Body13 až Body22)."
-baterka_2S_2200mAh,06_trup_P2_ariadna/nakoupene/baterka_2S_2200mAh,1,
-Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v2.
+baterka_2S_900mAh,06_trup_P2_ariadna/nakoupene/baterka_2S_900mAh,1,"Zjednodušený tvar 30 × 15,5 × 51 mm + 5 mm vývody; jejich šířka 36 mm je odhad."
+baterka_2S_2200mAh,06_trup_P2_ariadna/nepouzivat/baterka_2S_2200mAh,,Nahrazuje ji 900 mAh.
+Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v3.
 Ariadna_Dvere,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1,,Nahrazují je dvířka v2.
 Body14,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus2,,
 Body15,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus3,,

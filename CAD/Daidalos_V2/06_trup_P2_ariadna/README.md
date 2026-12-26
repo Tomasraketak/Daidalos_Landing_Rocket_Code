@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P2_v2** | [STL](k_vyrobe/trup_P2_v2.stl) · [STEP](k_vyrobe/trup_P2_v2.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, dvě svislé výztuhy 8 × 15 mm vedle otvoru. | `Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm` |
+| **trup_P2_v3** | [STL](k_vyrobe/trup_P2_v3.stl) · [STEP](k_vyrobe/trup_P2_v3.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. | `trup_P2_v3` |
 | **dvirka_ariadna_v2** | [STL](k_vyrobe/dvirka_ariadna_v2.stl) · [STEP](k_vyrobe/dvirka_ariadna_v2.step) | 1 | 19.6 × 140.1 × 67.7 | Stěna 1,2 mm, k trupu P2 v2. | `Ariadna_Dvere_1p2mm` |
 | **dvirka_usb_c_1** | [STL](k_vyrobe/dvirka_usb_c_1.stl) · [STEP](k_vyrobe/dvirka_usb_c_1.step) | 1 | 7.0 × 12.5 × 5.1 |  | `USB_C_Dvere` |
 | **dvirka_usb_c_2** | [STL](k_vyrobe/dvirka_usb_c_2.stl) · [STEP](k_vyrobe/dvirka_usb_c_2.step) | 1 | 7.0 × 12.5 × 1.8 |  | `USB_C_dvere_2` |
@@ -24,7 +24,7 @@ Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
 |---|---|---:|---|---|---|
 | **ariadna_deska** | [STL](nakoupene/ariadna_deska.stl) · [STEP](nakoupene/ariadna_deska.step) | 1 | 22.2 × 129.7 × 65.4 | Deska Ariadny. V CADu bez názvu (Body1). | `Body1` |
 | **ariadna_konektor** | [STL](nakoupene/ariadna_konektor.stl) · [STEP](nakoupene/ariadna_konektor.step) | 10 | 4.4 × 5.0 × 9.8 | Drobný díl v řadě u desky, asi konektor. V CADu bez názvu (Body13 až Body22). | `Body13` |
-| **baterka_2S_2200mAh** | [STL](nakoupene/baterka_2S_2200mAh.stl) · [STEP](nakoupene/baterka_2S_2200mAh.step) | 1 | 17.1 × 108.0 × 34.5 |  | `baterka_2S_2200mAh` |
+| **baterka_2S_900mAh** | [STL](nakoupene/baterka_2S_900mAh.stl) · [STEP](nakoupene/baterka_2S_900mAh.step) | 1 | 15.5 × 56.0 × 36.0 | Zjednodušený tvar 30 × 15,5 × 51 mm + 5 mm vývody; jejich šířka 36 mm je odhad. | `baterka_2S_900mAh` |
 
 ## Nepoužívat
 
@@ -32,7 +32,9 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **trup_P2_v1** | [STL](nepouzivat/trup_P2_v1.stl) · [STEP](nepouzivat/trup_P2_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v2. | `Trup_P2_el_bay_Ariadna_V2_4_1` |
+| **trup_P2_v2** | [STL](nepouzivat/trup_P2_v2.stl) · [STEP](nepouzivat/trup_P2_v2.step) | 101.6 × 197.5 × 101.6 | Lůžko na baterku 2200 mAh. Nahrazuje ho v3. | `Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm` |
+| **baterka_2S_2200mAh** | [STL](nepouzivat/baterka_2S_2200mAh.stl) · [STEP](nepouzivat/baterka_2S_2200mAh.step) | 17.1 × 108.0 × 34.5 | Nahrazuje ji 900 mAh. | `baterka_2S_2200mAh` |
+| **trup_P2_v1** | [STL](nepouzivat/trup_P2_v1.stl) · [STEP](nepouzivat/trup_P2_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v3. | `Trup_P2_el_bay_Ariadna_V2_4_1` |
 | **dvirka_ariadna_v1** | [STL](nepouzivat/dvirka_ariadna_v1.stl) · [STEP](nepouzivat/dvirka_ariadna_v1.step) | 20.0 × 140.1 × 67.7 | Nahrazují je dvířka v2. | `Ariadna_Dvere` |
 
 ## Další kusy
