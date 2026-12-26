@@ -1412,7 +1412,7 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
     const bool boost = climb && nav->a_axial < -DG_BOOST_ACC;
     if (boost && P.boost_wn > 0.0f) wn_a = P.boost_wn;
     S.mix_fin_max  = boost ? P.boost_fin_max_deg : 0.0f;
-    S.mix_roll_max = climb ? P.asc_roll_max_deg : 0.0f;
+    S.mix_roll_max = climb ? P.asc_roll_max_deg : (engine_on ? DG_BURN_ROLL_MAX_DEG : 0.0f);
     const float k_rate = 2.0f * zeta_a * wn_a;
     const float k_th   = wn_a / (2.0f * zeta_a);
 
@@ -1518,7 +1518,9 @@ void dg_step_control(const dg_nav_t *nav, dg_out_t *out)
             cross3(b, gs, tg);
             for (int i = 0; i < 3; i++) rf[i] -= -DG_L_GIMBAL * t_est * tg[i];
         }
-        const float roll_gain = climb && P.asc_roll_gain > 0.0f ? P.asc_roll_gain : P.roll_gain;
+        float roll_gain = P.roll_gain;
+        if (climb && P.asc_roll_gain > 0.0f)             roll_gain = P.asc_roll_gain;
+        else if (engine_on && DG_BURN_ROLL_GAIN > 0.0f)  roll_gain = DG_BURN_ROLL_GAIN;
         float tau_roll = I_a * roll_gain * ((boost ? P.boost_spin : 0.0f) - w_roll);
 
         // The attitude part only flies once the airframe is within reach of

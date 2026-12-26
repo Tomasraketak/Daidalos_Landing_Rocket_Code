@@ -413,6 +413,11 @@ křidélka sílu. Dokud startovací motor hoří (zrychlení nad 5 m/s²), firmw
 Se všemi pěti na 0 stoupá raketa jako ve fw 3.41. Simulace (`make flight`): při ose tahu o 0,75° vedle
 se nakloní o 10° místo 38°.
 
+**Roll při přistávacím zážehu.** Spaliny foukají proti pádu, raketu obalí a křidélkům nechají asi 35–65 % síly
+v neklidném proudu. Dokud přistávací motor hoří, řídí proto firmware roll stejně silně jako při stoupání:
+6 rad/s a nejvýš 10° výchylky (`DG_BURN_ROLL_GAIN`, `DG_BURN_ROLL_MAX_DEG` v `guidance.h`, nejsou to parametry
+v GUI; 0 = běžné `g.roll_gain` a `g.roll_max_deg`). Pod `fin.min_airspeed` (8 m/s) křidélka neřídí.
+
 ⚠️ Před letem ověřte v TEST režimu **znaménka křidélek**. Rotace sama nevadí ani opačným směrem, ale
 křidélko s opačným znaménkem raketu za rampou převrátí.
 

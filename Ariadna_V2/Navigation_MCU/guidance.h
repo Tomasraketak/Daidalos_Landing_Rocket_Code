@@ -110,6 +110,16 @@ static inline void dg_tvc_limit(float *s1, float *s2)
 #define DG_SCHED_LO       0.35f
 #define DG_SCHED_HI       2.0f
 #define DG_FIN_STALL_MARGIN 1.5f        // deg
+// Roll loop during the landing burn. The exhaust blows against the fall, wraps the
+// vehicle and leaves the fins about 35-65 % of their force in an unsteady flow (CFD,
+// docs/VYSLEDKY_2026-12.md); the free-fall setting (g.roll_gain, g.roll_max_deg) lets
+// the vehicle spin up there. Same numbers as the climb. 0 = the free-fall setting.
+#ifndef DG_BURN_ROLL_GAIN
+#define DG_BURN_ROLL_GAIN    6.0f       // rad/s
+#endif
+#ifndef DG_BURN_ROLL_MAX_DEG
+#define DG_BURN_ROLL_MAX_DEG 10.0f      // deg of fin travel
+#endif
 #define DG_PLAN_DT        0.02f         // s, projection step in flight
 #define DG_PLAN_NMAX      1500          // 30 s of projection, hard bound
 

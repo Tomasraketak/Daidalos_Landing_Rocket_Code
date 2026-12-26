@@ -200,7 +200,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 - Dřívější Cd 7,5 s nohama venku neplatí, způsobila ho hrubá síť.
 - Kontrolní případ křidélka z [CFD_DOPORUCENI](CFD_DOPORUCENI.md) nevyšel do 5 %, takže čísla jsou odhad.
-- Při brzdění mají křidélka jen asi 40 % účinnosti, protože motor fouká proti letu a plyn raketu obalí.
+- Při brzdění mají křidélka asi 35 až 65 % síly, protože motor fouká proti letu a plyn raketu obalí. Prvních asi 0,08 s po zážehu ještě drží plnou sílu. Proud se u nich neobrátí. Výpočet nezná vyklopené nohy ani blízkost země.
 
 ![Paprsek proti proudu](img/vysledky/cfd-paprsek-kridelka.png)
 ![Otáčení při pádu](img/vysledky/cfd-otaceni.png)
