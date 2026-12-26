@@ -158,7 +158,7 @@ def build(root):
           "- `_kus2` až `_kus4` jsou stejné díly na jiném místě sestavy.",
           "- `X` a `Y` jsou osy naklápění motoru.",
           "- Názvy jsou bez diakritiky a mezer.",
-          "", "Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen křidélko v2 s rozpěrkami, klapky `_poloha_tisku`, táhla a spojené klapky.",
+          "", "Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen křidélko v2 s rozpěrkami, klapky `_poloha_tisku` a `_zkouska_z_plastu`, táhla a spojené klapky.",
           "", "## Nová verze dílu", "",
           "1. Soubory dej do `k_vyrobe` s vyšším číslem verze a starou verzi přesuň do `nepouzivat`.",
           f"2. Uprav cesty v [`{INDEX}`]({INDEX}). Je v něm i **starý název každého dílu**.",

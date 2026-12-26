@@ -9,31 +9,34 @@ Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjiš
 horni_spicka,01_spicka/nepouzivat/horni_spicka_v1,,Nahrazuje ji v2.
 horni_spicka_dvere,01_spicka/nepouzivat/horni_spicka_dvirka_v1,,Nahrazují je dvířka v2.
 GD_servo,01_spicka/nepouzivat/GD_servo,,V raketě nakonec nebude.
-,02_klapky/k_vyrobe/klapka_A_v5_poloha_tisku,1,"Ocel 316L, 38,5 g, nová ramena bez zbytků ozubení. Natočená pro tisk. Pozor: před objednáním přečti `klapky_v5_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění."
-,02_klapky/k_vyrobe/klapka_B_v5_poloha_tisku,1,"Ocel 316L, k ní patří klapka A v5. Natočená pro tisk."
+,02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku,1,"Ocel 316L, 38 g, hladká ramena bez zbytků ozubení. Natočená pro tisk. Pozor: před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění."
+,02_klapky/k_vyrobe/klapka_B_v6_poloha_tisku,1,"Ocel 316L, k ní patří klapka A v6. Natočená pro tisk."
+,02_klapky/k_vyrobe/klapka_A_v6_zkouska_z_plastu,1,"Jen na zkoušku z plastu bez motoru. Stejná klapka A položená na rovnou zadní plochu pro tisk na Pruse, potřebuje podpory pod rameny. Jen STL."
+,02_klapky/k_vyrobe/klapka_B_v6_zkouska_z_plastu,1,"Jen na zkoušku z plastu bez motoru. Stejná klapka B položená na rovnou zadní plochu pro tisk na Pruse, potřebuje podpory pod rameny. Jen STL."
 upravy/klapky/tahlo_spojovaci_15_1mm,02_klapky/k_vyrobe/tahlo_mezi_klapkami_15_1mm,1,"Z hliníku, třeba 6061. Překřížené táhlo mezi klapkou A a B, výchozí rozteč 15,1 mm."
 upravy/klapky/sada_7_tahel_14_8_az_15_4mm,02_klapky/k_vyrobe/tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm,1,"Sedm zkušebních táhel pro výběr rozteče, označených 1 až 7 zářezy. Jen STL. Z plastu, jen na zkoušky bez motoru."
-upravy/klapky/paka_serva_12mm,02_klapky/k_vyrobe/servo_paka_v2_12mm,1,"Páka na servo klapek, rameno 12 mm."
-,02_klapky/k_vyrobe/servo_tahlo_v3_11_8mm,1,"Z hliníku, třeba 6061. Táhlo od páky serva ke klapce A v5, má větší otvor, aby se o čep nedřelo."
-pripojeni_throttle,02_klapky/k_vyrobe/pripojeni_k_motoru_1,1,"Titanové připojení klapek na motor, větší část. Už je vytištěné, znovu neobjednávat. Pozor: čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubičku 3 × 0,25 mm."
+,02_klapky/k_vyrobe/servo_paka_v3_12mm,1,"Páka na servo klapek, rameno 12 mm. Dovolí klapky úplně zavřít. Šroub u táhla nejvýš M3 × 10."
+,02_klapky/k_vyrobe/servo_tahlo_v3_11_8mm,1,"Z hliníku, třeba 6061. Táhlo od páky serva ke klapce A v6, má větší otvor, aby se o čep nedřelo."
+pripojeni_throttle,02_klapky/k_vyrobe/pripojeni_k_motoru_1,1,"Titanové připojení klapek na motor, větší část. Už je vytištěné, znovu neobjednávat. Pozor: čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`."
 pripojeni_throttle_2,02_klapky/k_vyrobe/pripojeni_k_motoru_2,1,"Titanové připojení klapek na motor, menší část. Už je vytištěné, znovu neobjednávat. O čepech platí totéž co u části 1."
 adon_na_sroub,02_klapky/k_vyrobe/servo_vlozka_na_sroub,1,Vložka na šroub mezi pákou serva a táhlem.
 Servo_SH17_Throtlle,02_klapky/nakoupene/servo_klapek,1,Servo klapek (v CADu SH17).
 kuliskove_lozisko_thrust_model,02_klapky/nakoupene/lozisko_klapek_dlouhe,1,"Ložisko v ose klapek, v CADu 5 mm dlouhé."
 Male_kulickoeve_lozisko,02_klapky/nakoupene/lozisko_klapek_kratke,1,"Ložisko v ose klapek, v CADu 3 mm dlouhé."
-Spur_Gear_12_teeth,02_klapky/nepouzivat/klapky_v1_ozubene,,"Původní klapky s ozubením, obě v jednom souboru. Nahrazují je klapky v5."
-,02_klapky/nepouzivat/klapka_A_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v5."
-,02_klapky/nepouzivat/klapka_B_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v5."
+Spur_Gear_12_teeth,02_klapky/nepouzivat/klapky_v1_ozubene,,"Původní klapky s ozubením, obě v jednom souboru. Nahrazují je klapky v6."
+,02_klapky/nepouzivat/klapka_A_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v6."
+,02_klapky/nepouzivat/klapka_B_v4,,"Neobjednávat, ramena se zbytky ozubení. Nahrazuje ji v6."
 upravy/klapky/tahlo_11_8mm,02_klapky/nepouzivat/servo_tahlo_v2_11_8mm,,Nahrazuje ho v3.
-,02_klapky/nepouzivat/klapka_A_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v5."
-,02_klapky/nepouzivat/klapka_B_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v5."
-upravy/klapky/klapka_A_s_cepem,02_klapky/nepouzivat/klapka_A_v2,,"Plná, těžší verze. Nahrazuje ji v5."
-upravy/klapky/klapka_B,02_klapky/nepouzivat/klapka_B_v2,,"Plná, těžší verze. Nahrazuje ji v5."
+,02_klapky/nepouzivat/klapka_A_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v6."
+,02_klapky/nepouzivat/klapka_B_v3,,"Neobjednávat: díra Ø 2,5 mm je na čep moc těsná. Nahrazuje ji v6."
+upravy/klapky/klapka_A_s_cepem,02_klapky/nepouzivat/klapka_A_v2,,"Plná, těžší verze. Nahrazuje ji v6."
+upravy/klapky/klapka_B,02_klapky/nepouzivat/klapka_B_v2,,"Plná, těžší verze. Nahrazuje ji v6."
 upravy/klapky/klapky_A_B_spojene,02_klapky/nepouzivat/klapky_v2_spojene,,Obě klapky v2 v jednom dílu na rozříznutí. JLC3DP spojené kovové díly nepodporuje.
-servo_throtle_paka,02_klapky/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v2.
+upravy/klapky/paka_serva_12mm,02_klapky/nepouzivat/servo_paka_v2_12mm,,"Při úplném zavření klapek naráží do připojení. Nahrazuje ji páka v3."
+servo_throtle_paka,02_klapky/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v3.
 paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
-,02_klapky/dalsi_kusy/klapka_A_v5_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
-,02_klapky/dalsi_kusy/klapka_B_v5_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
+,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
+,02_klapky/dalsi_kusy/klapka_B_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 inner_tube,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru,1,"Vnitřní trubka, ve které drží přistávací motor (osa X)."
 osa_Y,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y,1,Rám kardanu.
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná."

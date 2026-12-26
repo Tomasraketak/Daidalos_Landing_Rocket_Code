@@ -28,8 +28,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 ## Na co si dát pozor
 
-- [`klapka_A_v5_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v5_poloha_tisku.stl): před objednáním přečti `klapky_v5_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
-- [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubičku 3 × 0,25 mm.
+- [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
+- [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
 - [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
@@ -43,11 +43,13 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 místo v1 |
 |  | [odjisteni_paka](01_spicka/k_vyrobe/odjisteni_paka.stl) | 1 |
 |  | [odjisteni_servo_packa](01_spicka/k_vyrobe/odjisteni_servo_packa.stl) | 1 |
-| **Klapky** | [klapka_A_v5_poloha_tisku](02_klapky/k_vyrobe/klapka_A_v5_poloha_tisku.stl) | 1 |
-|  | [klapka_B_v5_poloha_tisku](02_klapky/k_vyrobe/klapka_B_v5_poloha_tisku.stl) | 1 |
+| **Klapky** | [klapka_A_v6_poloha_tisku](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl) | 1 |
+|  | [klapka_B_v6_poloha_tisku](02_klapky/k_vyrobe/klapka_B_v6_poloha_tisku.stl) | 1 |
+|  | [klapka_A_v6_zkouska_z_plastu](02_klapky/k_vyrobe/klapka_A_v6_zkouska_z_plastu.stl) | 1 |
+|  | [klapka_B_v6_zkouska_z_plastu](02_klapky/k_vyrobe/klapka_B_v6_zkouska_z_plastu.stl) | 1 |
 |  | [tahlo_mezi_klapkami_15_1mm](02_klapky/k_vyrobe/tahlo_mezi_klapkami_15_1mm.stl) | 1 |
 |  | [tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm](02_klapky/k_vyrobe/tahlo_mezi_klapkami_zkusebni_sada_14_8_az_15_4mm.stl) | 1 |
-|  | [servo_paka_v2_12mm](02_klapky/k_vyrobe/servo_paka_v2_12mm.stl) | 1 |
+|  | [servo_paka_v3_12mm](02_klapky/k_vyrobe/servo_paka_v3_12mm.stl) | 1 |
 |  | [servo_tahlo_v3_11_8mm](02_klapky/k_vyrobe/servo_tahlo_v3_11_8mm.stl) | 1 |
 |  | [pripojeni_k_motoru_1](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl) | 1 |
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
@@ -106,7 +108,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 - `X` a `Y` jsou osy naklápění motoru.
 - Názvy jsou bez diakritiky a mezer.
 
-Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen křidélko v2 s rozpěrkami, klapky `_poloha_tisku`, táhla a spojené klapky.
+Díly jsou v souřadnicích sestavy (mm), otevřené najednou se složí zpátky. Mimo ně leží jen křidélko v2 s rozpěrkami, klapky `_poloha_tisku` a `_zkouska_z_plastu`, táhla a spojené klapky.
 
 ## Nová verze dílu
 

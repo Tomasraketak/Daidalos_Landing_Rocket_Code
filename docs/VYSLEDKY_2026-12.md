@@ -163,13 +163,13 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 ▶️ [Animace mechanismu a tahu](img/vysledky/animace-klapky.mp4) (ještě s táhlem od serva 11,5 mm, úhly serva se proto o něco liší)
 
-- **Objednat verzi v5** podle [návodu na objednání a montáž](../CAD/Daidalos_V2/02_klapky/klapky_v5_navod.md). Je odlehčená a má nová ramena bez zbytků ozubení. Pár váží 77 g, plné klapky v2 91 g a původní 102 g. Strana ke spalinám je stejná, proto by pro ni měl platit tah i moment výš, nové CFD se nepočítalo.
-- **Čepy na titanovém připojení** mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Připojení už je vytištěné, proto na čepy nasadit mosaznou trubičku 3 × 0,25 mm.
+- **Objednat verzi v6** podle [návodu na objednání a montáž](../CAD/Daidalos_V2/02_klapky/klapky_v6_navod.md). Je odlehčená a má hladká ramena bez zbytků ozubení. Pár váží 77 g, plné klapky v2 91 g a původní 102 g. Strana ke spalinám je stejná, proto by pro ni měl platit tah i moment výš, nové CFD se nepočítalo.
+- **Čepy na titanovém připojení** mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Připojení už je vytištěné, proto na čepy nasadit mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, aby klapky nedřely o titan.
 - **Obě táhla z hliníku**, třeba 6061. Táhlo mezi klapkami má na konci hoření až 107 °C a čep táhla od serva až 141 °C, plast je jen na zkoušky bez motoru.
 - **Servo potřebuje 8,4 V.** Chod pak trvá asi 70 až 75 ms, při 6 V přes 110 ms (počítáno s táhlem 11,5 mm, s 11,8 mm je dráha serva o 1° kratší).
-- **Nezavírat pod 3,5°.** Síla tam rychle roste a páka se blíží k připojení, ve 3,5° je mezi nimi 0,6 mm. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
+- **Nezavírat pod 3,5°.** S motorem tam síla rychle roste. Bez motoru jdou klapky kvůli kalibraci zavřít až na dotyk, ale jen s pákou `servo_paka_v3_12mm`, starší naráží do připojení. Páka s táhlem by se srovnaly až 16° serva za touto polohou.
 - **Po složení** nastavit krajní polohy podle změřeného úhlu klapek. Rozdíl 0,3 mm na táhle posune servo o několik stupňů.
-- **Teplota hrany** odlehčené klapky ve 3,5° vychází (počítáno na v3) 810 °C, nepříznivě 985 °C (plná 800 a 970 °C). Ocel 316 se taví od 1 390 °C. Klapka v5 využije nejvýš 44 % pevnosti horké oceli. Po zážehu ji očistit a změřit.
+- **Teplota hrany** odlehčené klapky ve 3,5° vychází (počítáno na v3) 810 °C, nepříznivě 985 °C (plná 800 a 970 °C). Ocel 316 se taví od 1 390 °C. Klapka v6 využije nejvýš 50 % pevnosti horké oceli. Po zážehu ji očistit a změřit.
 - **Kabely nevést vedle klapek**, část spalin jde otevřenými boky do stran.
 - Jedno spojovací táhlo stačí. Druhé by při rozdílu délek 0,1 mm vnutilo klapce až 0,9° navíc.
 
