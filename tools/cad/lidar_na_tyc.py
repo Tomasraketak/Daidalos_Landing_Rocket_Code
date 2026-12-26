@@ -21,7 +21,7 @@ R_TYC, R_OBJ = 3.1, 5.6                    # vybrání pro tyč Ø6 a vnější 
 R_MAX, R_TRUP = 87.0, 52.2                 # obálka krytu
 ZAOBLENI = 4.0
 STENA = 1.6                                # boční stěna krytu
-Y_SPICKA, Y_KONEC = 58.0, 172.0            # začátek a konec krytu podél rakety
+Y_SPICKA, Y_KONEC = 76.0, 146.0            # začátek a konec krytu podél rakety
 
 
 def pt(u, b): return (C[0] + U[0] * u + B[0] * b, C[1] + U[1] * u + B[1] * b)
@@ -61,26 +61,34 @@ def luna():
 
 
 def telo():
-    """Kapka: průnik bočního obrysu (r, y) a půdorysu (z, y), hrany do proudu zaoblené."""
-    y0, y1 = Y_SPICKA, Y_KONEC; q0, q1 = tyc(y0), tyc(y1); d = LX / 2 + .4
-    p1, p2, p3, p4 = pt(-d - 2, 11.6), pt(d + 1.5, 11.6), pt(d, -T), pt(-d, -T)
+    """Průnik bočního obrysu (r, y) a půdorysu (z, y): krátká zaoblená špička, tenké boky, zaoblený zadní roh."""
+    y0 = Y_SPICKA; q0 = tyc(y0); d = LX / 2 + .4
+    p1, p2, p3, p4 = pt(-d - 1.2, 11.6), pt(d + 1.4, 11.6), pt(d + 1.4, -T), pt(-d, -T)
+    zv, zt, ya, yb = Z0 - STENA, tyc(C[1]).z + 1, p1[1], p2[1]
     bok = (cq.Workplane('XY', origin=(0, 0, -70)).moveTo(q0.x + 3, y0)
-           .spline([p1, p2, (q1.x + 1, y1)], tangents=[(1, 1.0), U, U, (.1, 1)], includeCurrent=True).lineTo(q1.x - 4, y1).lineTo(*p3).lineTo(*p4).lineTo(q0.x - 4, y0).close().extrude(60))
-    zv, ya, yb = Z0 - STENA, p1[1], p2[1]
-    pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, q0.z + 1).lineTo(y0, q0.z - 4)
-           .spline([(ya, zv), (yb, zv), (y1, q1.z - 4)], tangents=[(1, -1.0), (1, 0), (1, 0), (1, 1.2)], includeCurrent=True).lineTo(y1, q1.z + 1).close().extrude(70))
+           .spline([p1], tangents=[(1, .9), U], includeCurrent=True).lineTo(*p2)
+           .lineTo(*p3).lineTo(*p4).lineTo(q0.x - 4, y0).close().extrude(60))
+    pud = (cq.Workplane('YZ', origin=(30, 0, 0)).moveTo(y0, zt).lineTo(y0, q0.z - 4)
+           .spline([(ya, zv)], tangents=[(1, -.9), (1, 0)], includeCurrent=True).lineTo(yb - 9, zv)
+           .spline([(yb + .5, zv + 12)], tangents=[(1, 0), (0, 1)], includeCurrent=True).lineTo(yb + .5, zt).close().extrude(70))
     t = bok.intersect(pud)
-    # vnější hrana horní plochy, celá v jednom hladkém řetězci
-    def nahore(h):
-        q = h.positionAt(.5); return h.Length() > 20 and q.z < -34 and math.hypot(q.x, q.z) > 72
-    hrany = [h for h in t.edges().vals() if nahore(h)]
-    return t.newObject(hrany).fillet(ZAOBLENI).val()
+
+    def nahore(h):                         # vnější hrana horní plochy
+        q = h.positionAt(.5)
+        return h.Length() > 15 and q.z < -34 and math.hypot(q.x, q.z) > 72
+    return t.newObject([h for h in t.edges().vals() if nahore(h)])
 
 
 def drzak():
     y0, y1 = Y_SPICKA, Y_KONEC
     d = LX / 2 + .4
     t = telo()
+    for f in (ZAOBLENI, 3.0, 2.0):
+        try:
+            z = t.fillet(f).val()
+            if z.isValid(): break
+        except Exception: z = None
+    t = z or t.end().val()
     t = t.fuse(podel(R_OBJ, y0, y1))
     # vůle k trupu a největší poloměr
     t = t.intersect(cq.Solid.makeCylinder(R_MAX, 300, V(0, 0, 0), V(0, 1, 0)))
@@ -95,7 +103,7 @@ def drzak():
     t = t.cut(cq.Workplane(rect(-14.3, 14.3, 0, 40, -.2, LY + .4)).edges(osa).fillet(3.5).val())
     t = t.cut(rect(-d - .5, d + .5, 0, 40, OUSKO - 2.2, OUSKO + 2.2), rect(-8, 8, -.01, 7.5, -8, 2))
     # drážky na dva zip tie 2,5 mm
-    for y in (y0 + 9, y1 - 9):
+    for y in (y0 + 7, y1 - 5):
         t = t.cut(podel(R_OBJ + 1.2, y - 1.7, y + 1.7).cut(podel(R_OBJ - .7, y - 3, y + 3)))
     for s in (-1, 1):                      # protáhlé díry na M2, rozteč 30,5 až 33,5
         u = s * ROZTEC / 2; q = rect(u - .75, u + .75, -9, 1, OUSKO - 1.2, OUSKO + 1.2)
