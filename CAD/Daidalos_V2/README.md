@@ -69,12 +69,12 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
 | **Trup P1** | [trup_P1_v3](04_trup_P1/k_vyrobe/trup_P1_v3.stl) | 1 |
-| **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 3 |
-|  | [pouzdro_pruziny_v3_lidar](05_nohy/k_vyrobe/pouzdro_pruziny_v3_lidar.stl) | 1 |
-|  | [pouzdro_pruziny_v3_lidar_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v3_lidar_poloha_tisku.stl) | ? |
+| **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
 |  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
 |  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
-|  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
+|  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 3 |
+|  | [drzak_vzpery_A_lidar](05_nohy/k_vyrobe/drzak_vzpery_A_lidar.stl) | 1 |
+|  | [drzak_vzpery_A_lidar_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_lidar_poloha_tisku.stl) | ? |
 |  | [drzak_vzpery_B](05_nohy/k_vyrobe/drzak_vzpery_B.stl) | 4 |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |
