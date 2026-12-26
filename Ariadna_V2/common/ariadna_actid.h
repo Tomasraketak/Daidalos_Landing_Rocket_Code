@@ -17,8 +17,8 @@
 //
 //  THE PROGRAM, in "u" units: u = -1 .. +1 is the axis' full travel.
 //    TVC  : u * amax nozzle degrees (default amax = DG_TVC_Y_MAX_DEG =
-//           4.75 deg nozzle, free on both axes)
-//    clamp: k = 0.55 + 0.45 u  (k = 0.10 closed .. 1.00 open, DG_CLAMP_*)
+//           4.5 deg nozzle, free on both axes)
+//    clamp: k = 0.61 + 0.39 u  (k = 0.22 closed .. 1.00 open, DG_CLAMP_*)
 //
 //    sync     LED off 1 s, 5 white flashes 100/100 ms           (start + end)
 //    header   n magenta flashes 150/150 ms before group n, then blue 0.7 s

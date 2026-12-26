@@ -261,6 +261,9 @@ static void test_params()
         { ARIADNA_P_G_FIN_ADAPT, d.fin_adapt, "fin_adapt" }, { ARIADNA_P_G_FIN_GAIN0, d.fin_gain0, "fin_gain0" },
         { ARIADNA_P_G_WIND_OBS, d.wind_obs, "wind_obs" },
         { ARIADNA_P_FIN_APO_TILT, d.apo_tilt_deg, "apo_tilt_deg" }, { ARIADNA_P_FIN_APO_VZ, d.apo_vz, "apo_vz" },
+        { ARIADNA_P_FIN_BOOST_MAX, d.boost_fin_max_deg, "boost_fin_max" }, { ARIADNA_P_FIN_BOOST_WN, d.boost_wn, "boost_wn" },
+        { ARIADNA_P_FIN_BOOST_SPIN, d.boost_spin, "boost_spin" },
+        { ARIADNA_P_FIN_ASC_ROLL_MAX, d.asc_roll_max_deg, "asc_roll_max" }, { ARIADNA_P_FIN_ASC_ROLL_GAIN, d.asc_roll_gain, "asc_roll_gain" },
         { ARIADNA_P_HOME_EN, d.home_en, "home_en" }, { ARIADNA_P_HOME_TILT, d.home_tilt_deg, "home_tilt_deg" },
         { ARIADNA_P_HOME_VMAX, d.home_vmax, "home_vmax" }, { ARIADNA_P_G_CD_BODY, d.cd_body, "cd_body" }, { ARIADNA_P_G_THRUST_SCALE, d.thrust_scale, "thrust_scale" },
         { ARIADNA_P_G_IGN_DELAY_PAD, d.ign_delay_pad, "ign_delay_pad" },
@@ -322,6 +325,15 @@ static void test_params()
           "a layout-10 image holds zeros for the turnover and homing: they must not be trusted");
     CHECK(ARIADNA_PARAM_ID_MAX_V11 == ARIADNA_P_SRV_TVC_OUTER && ARIADNA_PARAM_LAYOUT >= 12,
           "a layout-11 image does not know which servo turns the outer ring");
+    CHECK(ARIADNA_PARAM_ID_MAX_V12 == ARIADNA_P_FIN_BOOST_MAX && ARIADNA_PARAM_LAYOUT >= 13,
+          "a layout-12 image does not know the control under boost");
+    CHECK(ariadna_param_is_vehicle_v13(ARIADNA_P_G_MASS_GROSS) && ariadna_param_is_vehicle_v13(ARIADNA_P_SRV_CLAMP_CLOSED) &&
+          ariadna_param_is_vehicle_v13(ARIADNA_P_G_FIN_MAX) && !ariadna_param_is_vehicle_v13(ARIADNA_P_SRV_TVC_TRIM_X) &&
+          !ariadna_param_is_vehicle_v13(ARIADNA_P_IMU_ACC_OFF_X),
+          "an older table gets the new vehicle and clamp, and keeps its trims and calibration");
+    CHECK(std::fabs(p.v[ARIADNA_P_SRV_CLAMP_OPEN] - p.v[ARIADNA_P_SRV_CLAMP_CLOSED]) <= 250.0f,
+          "the clamp without gears travels 18 deg of servo: its end pulses are ~200 us apart");
+    CHECK(DG_TVC_Y_MAX_DEG < 4.6f, "TVC Y+ stops before the contact at 4.6 deg");
     CHECK(p.v[ARIADNA_P_SRV_TVC_OUTER] == 1.0f, "as built: servo Y turns the outer ring, servo X the motor");
     test_linkage();
     CHECK(ariadna_params_motor_ok(&p, DG_I_TOTAL), "g.motor_ns default is the compiled motor's impulse");
@@ -340,7 +352,7 @@ static void test_params()
           "set clamps to the minimum");
     CHECK(!ariadna_param_set(&p, ARIADNA_P_G_WN_TVC, NAN), "NaN refused");
     CHECK(!ariadna_param_set(&p, 92, 1.0f), "unknown id refused");
-    CHECK(!ariadna_param_set(&p, 250, 1.0f), "id past the table refused");
+    CHECK(!ariadna_param_set(&p, ARIADNA_PARAM_ID_MAX, 1.0f), "id past the table refused");
 
     // the CRC sees a single changed value
     ariadna_params_t a, b;

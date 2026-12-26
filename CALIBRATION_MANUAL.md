@@ -357,7 +357,7 @@ hýbe servo **Y**, motorem servo **X** (`srv.tvc_outer = 1`, výchozí). Strmost
    (vnější rám). Totéž −100 µs a druhá osa; vezměte průměr. Liší-li se osy o víc než 5 %, je nejspíš
    prohozené `srv.tvc_outer`.
 
-Kontrola: tryska musí bez dotyku projít Y od −5,25° do +4,75° a X ±7,75° (při Y = 0).
+Kontrola: tryska musí bez dotyku projít Y od −5,25° do +4,5° a X ±7,75° (při Y = 0).
 Celá mapa mezí je v [`docs/KINEMATIKA_SERV.md`](docs/KINEMATIKA_SERV.md#meze-náklonu-trysky).
 
 ### 6.4 Znaménka TVC — NEJDŮLEŽITĚJŠÍ TEST
@@ -368,13 +368,22 @@ výtok k +Z. **Obě osy, vždy.** Špatné znaménko = raketa se do 1 s převrá
 
 ### 6.5 Klapka (clamp) `srv.clamp_closed_us`, `srv.clamp_open_us`
 
-Klapka odklání část proudu: `k = 1` plný tah, `k = 0,10` minimum (pevně v kódu
-`DG_CLAMP_MIN`, z LandSim). Firmware mapuje `k` na pulz **lineárně** mezi `closed` a `open`.
+Platí pro **nové klapky bez ozubení, páka 12 mm, táhlo 11,8 mm** (fw 3.42). `k = 1` je plný tah,
+`k = 0,22` minimum (`DG_CLAMP_MIN`, z CFD, se zážehem neověřeno). Firmware mapuje `k` na pulz
+**lineárně** mezi `closed` a `open`; podle CFD to v tomhle rozsahu sedí na ±0,03.
 
-1. `srv.clamp_open_us`: poloha, kdy klapka vůbec nezasahuje do proudu.
-2. `srv.clamp_closed_us`: poloha největšího odklonu (mechanický doraz − 20 µs).
-3. Že `closed` opravdu dává ~10 % tahu a že je závislost lineární, ověřuje statický zážeh
-   (kap. 9.4).
+⚠️ Výchozí pulzy (1900 otevřeno, 1700 zavřeno) jsou jen odhad. **Po sestavení je nastavte podle
+změřeného úhlu**, bez motoru, v TEST režimu a po krocích 10 µs:
+
+1. `srv.clamp_open_us`: pulz, při kterém má každá klapka **17°**.
+2. `srv.clamp_closed_us`: pulz, při kterém má každá klapka **3,5°**. Od otevřené polohy je to asi
+   18° serva, tedy asi 200 µs. Smysl (víc, nebo míň µs) záleží na montáži serva.
+3. ⚠️ **Dál než na 3,5° nezavírat.** Pod 2,75° páka narazí do připojení a servo se zasekne.
+   Po naladění proto nastavte `srv.clamp_min_us` a `srv.clamp_max_us` asi 10 µs za oba konce.
+4. Chod z otevřené do zavřené musí trvat nejvýš asi 80 ms. To servo stihne na 8,4 V, na 6 V ne.
+5. Kolik tahu `closed` opravdu pustí, ověří statický zážeh (kap. 9.4).
+
+Se **starými** klapkami (s ozubením) tyhle hodnoty neplatí a raketa s nimi přistát nemá.
 
 ### 6.5a Dynamika TVC a klapky kamerou (ACTID)
 
@@ -540,7 +549,8 @@ výpočet `python twd_analysis.py measure …` v LandSim_Light.
   `(c_r + c_t) / 2 · rozpětí`.
 * `fin_stall_deg`: úhel náběhu, při kterém se proudění odtrhne. CFD v LandSim končí na
   10°; výchozí 22° je odhad pro křidélka s malou štíhlostí. Pokud máte jiný tvar
-  křidélek, nechte výchozí, ale **nezvyšujte `fin.max_deg` nad 15°**.
+  křidélek, nechte výchozí, ale **nezvyšujte `fin.max_deg` nad 19°** (mechanická
+  mez křidélka 110 mm).
 * Pokud zadáte vlastní plochu nebo `fin_cl_alpha`, LandSim přejde z CFD tabulky na
   analytický model — odpor křidélek (kap. 8.7) se pak spočítá z něj.
 
@@ -560,7 +570,7 @@ výška zážehu před tím, než měření doběhne:
 
 ### 8.7 Odpor křidélek a aerobrzdy `g.fin_dcd_zero`, `g.fin_dcd_brake`
 
-Při volném pádu jsou křidélka roztažená jako **aerobrzda** (+,−,+,−, 15°): asi zdvojnásobí
+Při volném pádu jsou křidélka roztažená jako **aerobrzda** (+,−,+,−, 19°): asi zdvojnásobí
 odpor a zpomalí pád, což zmenší potřebný impulz motoru. Při zážehu se zasunou (neutrál).
 Raketa proto potřebuje dvě čísla, obě jako **přírůstek k Cd trupu** (na ploše trupu):
 
@@ -613,9 +623,30 @@ Jak s nimi raketa zachází:
    (přegeneruje motor, geometrii i pásmo; pak `make check` — test parametrů upozorní, které
    výchozí hodnoty v `ariadna_params.h` srovnat) a nahrajte firmware Navigation MCU.
    Pro stejný typ motoru jen s jiným výkonem stačí `g.thrust_scale` (kap. 9.2).
+   Od fw 3.42 je raketa i motor v `tools/vehicle_daidalos.json` a stačí `tools/update_motor.py`.
 
 Změřte **aspoň 2 motory** stejné šarže — rozptyl mezi kusy je pro navedení důležitější než
 střední hodnota.
+
+### 9.1a ⚠️ Co přepsat po Fire 4 (Mithos V2)
+
+V letovém kódu je od fw 3.42 jen **odhad** křivky V2: tvar z Fire 1 přepočtený na šarži V2, 295 N·s,
+špička 247 N, 0,32 kg paliva. Po Fire 4:
+
+```bash
+python3 tools/update_motor.py --curve fire4.csv --propellant <kg> --name "Mithos V2 Fire 4"
+cd test && make check && ../tools/arduino_build.sh
+```
+
+| co | kde | jak |
+|---|---|---|
+| křivka tahu, impulz, špička, palivo, pásmo zážehu | `tools/vehicle_daidalos.json`, `guidance_tables.h`, `tbl.*`, `g.motor_ns` | přepíše příkaz výše |
+| posun výšky zážehu `g.h_ign_bias_m` (+5 m) a `g.ign_delay_pad_s` (0,2 s) | `ariadna_params.h` a `dg_params_default()` | **naladit znovu** simulací celého letu, sedí jen na odhadnutou křivku |
+| nejmenší tah `DG_CLAMP_MIN` (0,22) | `guidance.h` | jen když se střílí s klapkami: změřený podíl tahu |
+| hmotnost přistávacího motoru a paliva | `STAGES` v `test/flight_sim.cpp`, `--gross` | podle váhy |
+
+Zpoždění roznětu musí být **do 0,3 s**. Simulace s ním tak počítá, s rozptylem 0 až 0,5 s klesne
+úspěšnost asi z 80 na 50 %. Fire 1 a 3 měly od povelu k tahu 1,7 a 1,2 s.
 
 ### 9.2 Škála tahu `g.thrust_scale`
 
@@ -644,9 +675,9 @@ tahu**, proto se příkaz posílá dřív o rezervu `g.ign_delay_pad_s`.
 Při statickém zážehu s klapkou: v TEST režimu nastavte klapku na pevnou polohu (zážeh je
 krátký — jedna poloha na motor), změřte poměr tahu proti zážehu s klapkou otevřenou.
 
-* `srv.clamp_closed_us` má dát ~10 % tahu (`DG_CLAMP_MIN = 0,10`). Pokud dává výrazně víc,
-  nastavte LandSim `k_min` (vehicle.json, např. `"k_min": 0.2`) a přegenerujte tabulky
-  (`make tables VEHICLE=…`, `DG_CLAMP_MIN` v `guidance.h` srovnat).
+* `srv.clamp_closed_us` má dát ~22 % tahu (`DG_CLAMP_MIN = 0,22`). Pokud dává jinak, přepište
+  `DG_CLAMP_MIN` v `guidance.h` a spusťte `tools/update_motor.py` bez `--curve`: generátor si
+  hodnotu z `guidance.h` vezme sám a přepočítá pásmo zážehu.
 * Linearita: změřte aspoň `k` při pulzu uprostřed. Odchylka do ±10 % nevadí (plánovač
   přeplánuje každých 100 ms a tah měří); víc → upravte mechaniku, firmware mapuje lineárně.
 
@@ -655,7 +686,7 @@ krátký — jedna poloha na motor), změřte poměr tahu proti zážehu s klapk
 Navedení pozná zážeh podle skoku osového zrychlení o `g.onset_bump` (4 m/s²) dva vzorky po
 sobě. Ze záznamu akcelerometru při statickém zážehu (TriSense na stojanu, nebo spočítat
 `F/m` z tenzometru): `g.onset_bump` ≈ 1/3 zrychlení 30 ms po začátku tahu, ale aspoň 3×
-šum akcelerometru ve volném pádu (~0,5 m/s²). Výchozí 4 m/s² pro ~100 N / 2,85 kg.
+šum akcelerometru ve volném pádu (~0,5 m/s²). Výchozí 4 m/s² pro ~100 N / 2,85 kg (V2 ve 3,8 kg dá víc).
 
 ### 9.6 Detekce startu `mst.launch_g`
 

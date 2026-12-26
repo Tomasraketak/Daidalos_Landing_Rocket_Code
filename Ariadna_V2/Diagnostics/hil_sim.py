@@ -87,12 +87,14 @@ from sim_tables import (  # noqa: E402
 
 DG_FIN_STALL_MARGIN = 1.5
 DG_TVC_Y_MIN_DEG = -5.25
-DG_TVC_Y_MAX_DEG = 4.75
+DG_TVC_Y_MAX_DEG = 4.5
 DG_TVC_RATIO = 2.0
-DG_CLAMP_MIN = 0.1
+DG_CLAMP_MIN = 0.22
 DG_CLAMP_MAX = 1.0
 DG_CLAMP_RATE = 12.84
 DG_THRUST_GATE = 0.3
+DG_A_TERM = 2.0
+DG_KP_VZ = 12.0
 
 # Default UWB anchors in Position_MCU.ino (40 m square centred on the pad)
 UWB_ANCHORS = (
@@ -703,8 +705,8 @@ class ReferenceGuidance:
             tn = self.motor.thrust(tb) * self.cfg.thrust_scale * 0.94
             mass = self.cfg.mass_gross_kg - self.motor.burned(tb, self.cfg.mass_prop_kg)
             if h < 3.0 and vz > -3.0 and tn > 1.6 * mass * G_ACCEL:
-                vz_ref = -_clamp(math.sqrt(2.0 * 8.0 * max(h, 0.05)), 0.8, 2.5)
-                a_cmd = min(70.0, G_ACCEL + 3.0 * (vz_ref - vz))
+                vz_ref = -_clamp(math.sqrt(2.0 * DG_A_TERM * max(h, 0.05)), 0.8, 2.5)
+                a_cmd = min(70.0, G_ACCEL + DG_KP_VZ * (vz_ref - vz))
                 k = _clamp(mass * a_cmd / max(tn, 1.0), DG_CLAMP_MIN, DG_CLAMP_MAX)
             else:
                 k = DG_CLAMP_MAX if n >= n_hold else k_level
@@ -889,8 +891,8 @@ class ReferenceGuidance:
             if self.gate:
                 k_tgt = DG_CLAMP_MAX
             elif h < 3.0 and vz > -3.0 and raw_t > 1.6 * mass * G_ACCEL:
-                vz_ref = -_clamp(math.sqrt(2.0 * 8.0 * max(h, 0.05)), 0.8, 2.5)
-                a_cmd = min(70.0, G_ACCEL + 3.0 * (vz_ref - vz))
+                vz_ref = -_clamp(math.sqrt(2.0 * DG_A_TERM * max(h, 0.05)), 0.8, 2.5)
+                a_cmd = min(70.0, G_ACCEL + DG_KP_VZ * (vz_ref - vz))
                 k_tgt = _clamp(mass * a_cmd / max(raw_t, 1.0), DG_CLAMP_MIN, DG_CLAMP_MAX)
             else:
                 k_tgt = self.k_plan

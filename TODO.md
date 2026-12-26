@@ -1,6 +1,6 @@
 # Daidalos / Ariadna V2 — co ještě zbývá
 
-Stav k firmwaru 3.41. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
+Stav k firmwaru 3.42. ✅ = hotovo v kódu, ale **neověřeno na hardwaru**; ☐ = neudělané.
 Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATION_MANUAL.md).
 
 ## A. Software, který ještě chybí
@@ -9,11 +9,13 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 |---|---|---|---|
 | ✅ | **Pozorovatel větru z LandSim_Light** (fw 3.39, `fin.wind_obs`) | vítr ve volném pádu odhadnutý z gyra; v SIL s větrem 2–4 m/s 72 % → 86 % úspěšných přistání, v bezvětří beze změny | `common/guidance.cpp`, `guid_test`; ověřit za letu ze záznamu |
 | ✅ | **Obrat po apogeu** – řízený (fw 3.40, `fin.apo_tilt_deg`) a v simulaci celého letu (`test/flight_sim.cpp`, `make flight`) | dřív nikde nebyl; aerodynamika nad 15° je odhad | zbývá CFD podle `docs/CFD_DOPORUCENI.md` a let bez zážehu |
-| ☐ | **Hmotnost, CG a CP pěti letových fází** do `STAGES` v `test/flight_sim.cpp` | dnes odhad; raketa i LandSim letí s jednou sadou čísel (křidélka 0,50 m, gimbal 0,70 m od CG) | zvážit, `CALIBRATION_MANUAL.md` 8.3 |
+| ☐ | **Tahová křivka Mithos V2** (fw 3.42 má jen odhad) | po Fire 4 přepsat křivku a naladit výšku zážehu | `CALIBRATION_MANUAL.md` 9.1a |
+| ✅ | **Řízení za tahu startovacího motoru** (fw 3.42, `fin.boost_*`, `fin.ascent_roll_*`): pomalá rotace, ±19°, rychlejší smyčka | vyosený tah raketu za rampou naklání | `USER_MANUAL.md` 6.0; ověřit za letu ze záznamu |
+| ☐ | **Zvážit raketu**: hmotnost, CG a CP pěti letových fází do `STAGES` v `test/flight_sim.cpp` | od fw 3.42 jsou tam hodnoty z tabulky hmotností (4,19 kg na rampě), raketa celá zvážená není | `CALIBRATION_MANUAL.md` 8.3 |
 | ✅ | **Zpoždění antény UWB** v kódu — konstanty `ANCHOR_ANTENNA_DELAY[]` / `TAG_ANTENNA_DELAY` (0 = výchozí); zbývá **změřit** (C) | firmware používá výchozí hodnotu knihovny arduino-dw1000; konstantní chyba vzdálenosti > 15 cm se dnes jen „schová“ do nejistoty | `Uwb_Anchor.ino` / `Uwb_Tag.ino`: konstanta `ANTENNA_DELAY` + `DW1000.setAntennaDelay()`; postup měření v `CALIBRATION_MANUAL.md` kap. 5.3 |
 | ☐ | Roztažení aerobrzdy do telemetrie / záznamu | firmware ho počítá (`brake_frac`), ale neposílá — po letu by šlo ověřit, jestli brzda opravdu byla venku | `ariadna_nav_status_t` + `LogRecord` |
 | ☐ | Tabulka motoru a geometrie křidélek jako parametry | dnes zakompilované v `guidance_tables.h`; změna motoru = přegenerovat a nahrát firmware | motor už jedním příkazem: `tools/update_motor.py`; geometrie křidélek zatím ručně |
-| ☐ | `DG_CLAMP_MIN` (min. tah klapky) z LandSim | pevně 0,10 v `guidance.h`, generátor ho nepřepisuje | `tools/gen_guidance_tables.py` |
+| ☐ | `DG_CLAMP_MIN` (min. tah klapky) změřit | 0,22 v `guidance.h` je z CFD nových klapek; generátor si ho odtud bere | `tools/gen_guidance_tables.py` |
 | ☐ | Import CSV z pozemní vizualizace do záložky Letový záznam | dnes umí jen formát záznamu z flash | `Diagnostics/diag_log.py` |
 | ✅ | `tools/daidalos_log.py --flights-only` | GUI už stahuje jen lety, příkazová řádka zatím celé | `LOG FLIGHTS` + `LOG DUMP od počet` |
 | ☐ | Celý odhadovač polohy do hlavičky a do `make check` | dnes testovaný po částech (filtr, UWB, trim), třída `Estimator` je v `.ino` | `Position_MCU.ino` → `common/` |
@@ -58,7 +60,7 @@ Odkazy: [`USER_MANUAL.md`](USER_MANUAL.md), [`CALIBRATION_MANUAL.md`](CALIBRATIO
 | ☐ | Akcelerometr (6 poloh) a magnetometr (MotionCal) → konstanty v `Position_MCU.ino` |
 | ☐ | Deklinace místa startu |
 | ☐ | Dělič baterie, ACS712, práh kontinuity roznětů; **model baterie** (`batt.health`, `batt.r25_mohm`) vybitím známým proudem |
-| ☐ | Serva: střed, µs/°, **znaménka**, klapka, aerokryt, kontrola aerobrzdy 4 × 15° |
+| ☐ | Serva: střed, µs/°, **znaménka**, klapka, aerokryt, kontrola aerobrzdy 4 × 19° |
 | ☐ | Lidar: offset, odchylka, zpoždění nohy, dosah na povrchu místa přistání |
 | ☐ | UWB: zaměření kotev (před každým letem), zpoždění antén |
 | ☐ | Hmotnost, těžiště, momenty setrvačnosti, geometrie křidélek |

@@ -42,10 +42,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   12    // stored with the flash image (12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   13    // stored with the flash image (13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
 /** Layout 10 (fw 3.39) knew ids 0 .. 241. */
+#define ARIADNA_PARAM_ID_MAX_V12 249   // layout 12 (fw 3.41) ended here
 #define ARIADNA_PARAM_ID_MAX_V11 248   // layout 11 ended here
 #define ARIADNA_PARAM_ID_MAX_V10 242
 #define ARIADNA_PARAM_ID_MAX_V9 241
@@ -82,8 +83,8 @@
     X( 8, SEQ_LEGS_H_MAX,   "seq.legs_h_max_m",  60.0f,  5.0f, 200.0f, "m",   'N') \
     X( 9, SEQ_APOGEE_MIN,   "seq.apogee_min_m",  40.0f, 10.0f, 500.0f, "m",   'N') \
     /* ---- guidance: vehicle ---- */ \
-    X(10, G_MASS_GROSS,     "g.mass_gross_kg",    2.85f, 1.0f, 10.0f, "kg",   'N') \
-    X(11, G_MASS_PROP,      "g.mass_prop_kg",     0.277f, 0.05f, 2.0f, "kg",  'N') \
+    X(10, G_MASS_GROSS,     "g.mass_gross_kg",    3.808f, 1.0f, 10.0f, "kg",   'N') \
+    X(11, G_MASS_PROP,      "g.mass_prop_kg",     0.32f, 0.05f, 2.0f, "kg",  'N') \
     /* ---- guidance: nozzle attitude loop ---- */ \
     X(12, G_WN_TVC,         "g.wn_tvc",           8.230423f, 1.0f, 20.0f, "rad/s", 'N') \
     X(13, G_ZETA_TVC,       "g.zeta_tvc",         1.039857f, 0.3f, 3.0f, "-",  'N') \
@@ -92,16 +93,16 @@
     X(16, G_ATT_I_LIM,      "g.att_i_lim",        0.05f, 0.0f,  0.2f, "rad*s", 'N') \
     /* ---- guidance: fin attitude loop ---- */ \
     X(17, G_WN_FIN,         "g.wn_fin",           2.0f, 1.0f, 20.0f, "rad/s", 'N') \
-    X(18, G_ZETA_FIN,       "g.zeta_fin",         0.994114f, 0.3f, 3.0f, "-",  'N') \
+    X(18, G_ZETA_FIN,       "g.zeta_fin",         0.9941139f, 0.3f, 3.0f, "-",  'N') \
     X(19, G_SCHED_FIN,      "g.sched_fin",        -0.6f, -1.0f, 1.0f, "-", 'N') \
-    X(20, G_ROLL_GAIN,      "g.roll_gain",        0.748533f, 0.0f, 10.0f, "rad/s", 'N') \
+    X(20, G_ROLL_GAIN,      "g.roll_gain",        0.7485332f, 0.0f, 10.0f, "rad/s", 'N') \
     X(21, G_ROLL_MAX,       "g.roll_max_deg",     2.0f,  0.0f,  6.0f, "deg",  'N') \
     /* ---- guidance: where to point, when to light ---- */ \
     X(22, G_TILT_MIN,       "g.tilt_min_deg",     1.5f,  0.0f, 10.0f, "deg",  'N') \
     X(23, G_TILT_SLOPE,     "g.tilt_slope",       1.5f,  0.0f,  5.0f, "deg/m", 'N') \
     X(24, G_TILT_CAP,       "g.tilt_cap_deg",    20.0f,  2.0f, 45.0f, "deg",  'N') \
     X(25, G_ALT_PAD,        "g.alt_pad_m",        1.0f,  0.0f,  5.0f, "m",    'N') \
-    X(26, G_H_IGN_BIAS,     "g.h_ign_bias_m",     0.0f, -20.0f, 30.0f, "m",   'N') \
+    X(26, G_H_IGN_BIAS,     "g.h_ign_bias_m",     5.0f, -20.0f, 30.0f, "m",   'N') \
     X(27, G_H_IGN_OVERRIDE, "g.h_ign_override_m", 0.0f,  0.0f, 300.0f, "m",   'N') \
     /* ---- guidance: clamp planner ---- */ \
     X(28, G_PLAN_TARGET,    "g.plan_target_mps", -0.5f, -3.0f,  0.0f, "m/s",  'N') \
@@ -113,7 +114,7 @@
     X(33, G_ONSET_ASSUMED,  "g.onset_assumed_s",  0.15f, 0.0f,  2.0f, "s",    'N') \
     /* ---- guidance: fins ---- */ \
     X(34, G_FIN_ENABLE,     "fin.enable",         1.0f,  0.0f,  1.0f, "0/1",  'N') \
-    X(35, G_FIN_MAX,        "fin.max_deg",       15.0f,  2.0f, 30.0f, "deg",  'N') \
+    X(35, G_FIN_MAX,        "fin.max_deg",       19.0f,  2.0f, 30.0f, "deg",  'N') \
     X(36, G_FIN_BRAKE,      "fin.brake",          1.0f,  0.0f,  1.0f, "0/1",  'N') \
     X(37, G_FIN_MIN_V,      "fin.min_airspeed",   8.0f,  3.0f, 30.0f, "m/s",  'N') \
     X(38, G_FIN_DRIFT_GAIN, "fin.drift_gain",     1.5f,  0.0f,  4.0f, "deg/(m/s)", 'N') \
@@ -123,9 +124,9 @@
     X(42, G_FIN_ADAPT,      "fin.adapt",          1.0f,  0.0f,  1.0f, "0/1",  'N') \
     X(43, G_FIN_GAIN0,      "fin.gain0",          1.0f,  0.4f,  2.0f, "-",    'N') \
     /* ---- guidance: the vehicle as the ignition search sees it ---- */ \
-    X(44, G_CD_BODY,        "g.cd_body",          0.35f, 0.1f,  1.5f, "-",    'N') \
+    X(44, G_CD_BODY,        "g.cd_body",          0.7f, 0.1f,  1.5f, "-",    'N') \
     X(45, G_THRUST_SCALE,   "g.thrust_scale",     1.0f,  0.5f,  2.0f, "-",    'N') \
-    X(46, G_IGN_DELAY_PAD,  "g.ign_delay_pad_s",  0.40f, 0.0f,  1.5f, "s",    'N') \
+    X(46, G_IGN_DELAY_PAD,  "g.ign_delay_pad_s",  0.2f, 0.0f,  1.5f, "s",    'N') \
     X(47, G_DRAG_ADAPT,     "g.drag_adapt",       1.0f,  0.0f,  1.0f, "0/1",  'N') \
     X(48, G_DIAMETER,       "g.diameter_m",       0.105f, 0.03f, 0.3f, "m",   'N') \
     X(49, G_PLAN_TS_TAU,    "g.plan_ts_tau_s",    0.70f, 0.0f,  5.0f, "s",    'N') \
@@ -135,7 +136,7 @@
     X(52, SRV_TVC_US_DEG,   "srv.tvc_us_per_deg", 10.0f,  2.0f,  30.0f, "us/deg", 'M') \
     X(53, SRV_TVC_SIGN_X,   "srv.tvc_x_sign",     1.0f, -1.0f,   1.0f, "+1/-1", 'M') \
     X(54, SRV_TVC_SIGN_Y,   "srv.tvc_y_sign",     1.0f, -1.0f,   1.0f, "+1/-1", 'M') \
-    X(55, SRV_CLAMP_CLOSED, "srv.clamp_closed_us", 1150.0f, 500.0f, 2500.0f, "us", 'M') \
+    X(55, SRV_CLAMP_CLOSED, "srv.clamp_closed_us", 1700.0f, 500.0f, 2500.0f, "us", 'M') \
     X(56, SRV_CLAMP_OPEN,   "srv.clamp_open_us",  1900.0f, 500.0f, 2500.0f, "us", 'M') \
     X(57, SRV_FIN_US_DEG,   "srv.fin_us_per_deg", 10.0f,  2.0f,  30.0f, "us/deg", 'M') \
     X(58, SRV_FIN1_TRIM,    "srv.fin1_trim_us",  1500.0f, 900.0f, 2100.0f, "us", 'M') \
@@ -162,8 +163,8 @@
     X(87, POS_LIDAR_TILT_X, "pos.lidar_tilt_x_deg", 0.0f, -20.0f, 20.0f, "deg", 'P') \
     X(88, POS_LIDAR_TILT_Y, "pos.lidar_tilt_y_deg", 0.0f, -20.0f, 20.0f, "deg", 'P') \
     /* ---- guidance: fin drag (LandSim band.json fin_cd_* minus g.cd_body) ---- */ \
-    X(89, G_FIN_DCD_ZERO,   "g.fin_dcd_zero",     0.14306195f, 0.0f, 1.5f, "-",   'N') \
-    X(90, G_FIN_DCD_BRAKE,  "g.fin_dcd_brake",    0.44720534f, 0.0f, 3.0f, "-",   'N') \
+    X(89, G_FIN_DCD_ZERO,   "g.fin_dcd_zero",     0.1842718f, 0.0f, 1.5f, "-",   'N') \
+    X(90, G_FIN_DCD_BRAKE,  "g.fin_dcd_brake",    0.8144855f, 0.0f, 3.0f, "-",   'N') \
     ARIADNA_PARAM_LIST_TBL(X) \
     /* ---- TriSense calibration (Position MCU), from the GUI's calibration tab ---- */ \
     /* accelerometer: a = (raw - off) * scale, in g, board axes                     */ \
@@ -280,18 +281,27 @@
     /*      Which motor this table (tbl.*, propellant, thrust scale, gains) was made  */ \
     /*      for: the total impulse of the firmware's own curve. Written by            */ \
     /*      tools/update_motor.py; do not edit by hand. See ariadna_params_motor_ok(). */ \
-    X(247, G_MOTOR_NS,      "g.motor_ns",       221.8172f, 0.0f, 5000.0f,   "N*s",   'N') \
+    X(247, G_MOTOR_NS,      "g.motor_ns",       294.4387f, 0.0f, 5000.0f,   "N*s",   'N') \
     /* ---- the gimbal linkages (Master, fw 3.41, layout 12). The two TVC axes have   */ \
     /*      different linkages (common/ariadna_linkage.h): which servo turns the      */ \
     /*      OUTER ring, 0 = TVC X, 1 = TVC Y (as built). The other sits on the ring.  */ \
-    X(248, SRV_TVC_OUTER,   "srv.tvc_outer",      1.0f,    0.0f,    1.0f,   "0/1",   'M')
+    X(248, SRV_TVC_OUTER,   "srv.tvc_outer",      1.0f,    0.0f,    1.0f,   "0/1",   'M') \
+    /* ---- the climb (Navigation MCU, fw 3.42, layout 13). While the ascent motor    */ \
+    /*      burns, its thrust line misses the CG a little and tips the slow vehicle   */ \
+    /*      over: a slow spin averages that out, with more fin and a faster loop.     */ \
+    /*      After burnout the spin is stopped. 0 = that part off (as before 3.42).    */ \
+    X(249, FIN_BOOST_MAX,   "fin.boost_max_deg", 19.0f,    0.0f,   21.0f,   "deg",   'N') \
+    X(250, FIN_BOOST_WN,    "fin.boost_wn",       5.0f,    0.0f,   10.0f,   "rad/s", 'N') \
+    X(251, FIN_BOOST_SPIN,  "fin.boost_spin",     6.0f,  -10.0f,   10.0f,   "rad/s", 'N') \
+    X(252, FIN_ASC_ROLL_MAX, "fin.ascent_roll_max_deg", 10.0f, 0.0f, 15.0f, "deg",   'N') \
+    X(253, FIN_ASC_ROLL_GAIN, "fin.ascent_roll_gain", 6.0f, 0.0f,  15.0f,   "rad/s", 'N')
 
 // ---- ids --------------------------------------------------------------
 enum {
 #define X(id, NAME, key, def, lo, hi, unit, owner) ARIADNA_P_##NAME = id,
     ARIADNA_PARAM_LIST(X)
 #undef X
-    ARIADNA_PARAM_ID_MAX = 249         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
+    ARIADNA_PARAM_ID_MAX = 254         // ids are 0 .. ARIADNA_PARAM_ID_MAX-1 (uint8_t on the link)
 };
 
 typedef struct {
@@ -343,6 +353,21 @@ static inline bool ariadna_param_is_motor(uint8_t id)
            id == ARIADNA_P_G_THRUST_SCALE ||
            (id >= ARIADNA_P_G_WN_TVC && id <= ARIADNA_P_G_SCHED_TVC) ||
            (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
+}
+
+/**
+ * The numbers that came with fw 3.42: the weighed 4.19 kg vehicle, +-19 deg of fin and
+ * the clamp without gears. A table saved by an older firmware holds the old vehicle's,
+ * and the old clamp_closed_us (1150) would drive the new clamp into its bracket: they
+ * go back to the defaults once, when that table is read. Trims, signs, sensor
+ * calibration and everything else stay.
+ */
+static inline bool ariadna_param_is_vehicle_v13(uint8_t id)
+{
+    return id == ARIADNA_P_G_MASS_GROSS || id == ARIADNA_P_G_CD_BODY ||
+           id == ARIADNA_P_G_FIN_DCD_ZERO || id == ARIADNA_P_G_FIN_DCD_BRAKE ||
+           id == ARIADNA_P_G_FIN_MAX || id == ARIADNA_P_G_H_IGN_BIAS || id == ARIADNA_P_G_IGN_DELAY_PAD ||
+           id == ARIADNA_P_SRV_CLAMP_CLOSED || id == ARIADNA_P_SRV_CLAMP_OPEN;
 }
 
 /**

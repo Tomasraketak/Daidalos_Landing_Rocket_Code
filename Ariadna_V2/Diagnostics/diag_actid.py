@@ -185,7 +185,7 @@ class ActidSim:
         self.seq = 0
         self.active = bool(self.plan)
         if axis == "C":
-            self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.55, 0.45, 1525.0, 375.0, "k"
+            self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.61, 0.39, 1800.0, 100.0, "k"
         else:
             self.phys0, self.phys_u, self.us0, self.us_u, self.unit = 0.0, amax, 1500.0, amax * 20.0, "deg_nozzle"
         self.mask, self.hold_ms = mask, hold_ms
@@ -196,7 +196,7 @@ class ActidSim:
              "phys_per_u": self.phys_u, "us0": self.us0, "us_per_u": self.us_u, "us_lo": 900,
              "us_hi": 2100, "tvc_ratio": 1.8687, "us_per_deg": 10.0, "pwm_hz": 339.0, "tick_us": 5000,
              "mask": self.mask, "hold_ms": self.hold_ms, "nseg": len(self.plan),
-             "total_ms": plan_duration_ms(self.plan), "fw": 341, "t0_us": self.t0_us}
+             "total_ms": plan_duration_ms(self.plan), "fw": 342, "t0_us": self.t0_us}
         return "KH " + json.dumps(d, separators=(",", ":"))
 
     def _us(self, t: float) -> int:
@@ -339,11 +339,11 @@ if QtWidgets is not None:
             self.amax_spin.setRange(0.5, 7.75)
             self.amax_spin.setSingleStep(0.5)
             self.amax_spin.setDecimals(2)
-            self.amax_spin.setValue(4.75)
+            self.amax_spin.setValue(4.5)
             self.amax_spin.setSuffix(" ° trysky")
             self.amax_spin.setToolTip(
-                "Plný rozsah TVC (u = ±1) ve stupních TRYSKY. Bez kolize: osa X do 7,75°, osa Y do 4,75° "
-                "(druhá osa stojí v nule); Master víc odmítne. U klapky se nepoužije (k = 0,10 … 1,00).")
+                "Plný rozsah TVC (u = ±1) ve stupních TRYSKY. Bez kolize: osa X do 7,75°, osa Y do 4,5° "
+                "(druhá osa stojí v nule); Master víc odmítne. U klapky se nepoužije (k = 0,22 … 1,00).")
             form.addRow("Rozsah TVC", self.amax_spin)
             c.lay.addLayout(form)
             row = QtWidgets.QHBoxLayout()
