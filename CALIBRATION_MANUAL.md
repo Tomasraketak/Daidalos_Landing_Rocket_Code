@@ -384,7 +384,10 @@ změřeného úhlu**, bez motoru, v TEST režimu a po krocích 10 µs:
 4. Chod z otevřené do zavřené musí trvat nejvýš asi 80 ms. To servo stihne na 8,4 V, na 6 V ne.
 5. Kolik tahu `closed` opravdu pustí, ověří statický zážeh (kap. 9.4).
 
-Se **starými** klapkami (s ozubením) tyhle hodnoty neplatí a raketa s nimi přistát nemá.
+Se **starými** klapkami (s ozubením) tyhle hodnoty neplatí a raketa s nimi přistát nemá. Jejich pohyb
+jde vyzkoušet **bez motoru**: diagnostika → *Aktuátory* → karta *Clamp* v TEST režimu, výběr
+*Původní (ozubené)*. Přepnutí samo ničím nehne a parametry rakety nezmění; koncové polohy (odhad
+1755 zavřeno, 1900 otevřeno) si nastavte posuvníkem a tlačítky *Uložit polohu jako…*.
 
 ### 6.5a Dynamika TVC a klapky kamerou (ACTID)
 

@@ -579,7 +579,7 @@ class FlightSimBoard(ag.SimBoard):
         c = p[0].upper()
         if c == "HELLO":
             super()._cmd(line)
-            self.q.put("I DAIDALOS 342 FLIGHT guidance 250 params %d" % len(self.params))
+            self.q.put("I DAIDALOS 343 FLIGHT guidance 250 params %d" % len(self.params))
             return
         if c == "BUZZ" and len(p) > 1:
             self.buzz = p[1] != "0"
@@ -1039,7 +1039,7 @@ class FlightSimBoard(ag.SimBoard):
             fl = 0x12 | (8 if self.test else 0)
             if hil_on:
                 fl |= (1 if 2 <= st <= 6 else 0) | (0 if hil_pyro else hs.MST_PYRO_INHIBIT)
-            d = {"t": int(t * 1000), "fw": 342, "gv": 250, "st": st, "fl": fl,
+            d = {"t": int(t * 1000), "fw": 343, "gv": 250, "st": st, "fl": fl,
                  "tl": 0, "vbat": round(7.9 - 0.002 * (t % 100), 2), "i": 0.42, "rbf": 1, "bw": 0, "post": 1,
                  "servo": 1, "flash": 1, "lora": 1, "log": 18432, "logdrop": 0, "tlm": [int(t * 10), 0],
                  "pos": [int(t * 260), 0, 1], "nav": [int(t * 220), 0, 1], "pcrc": crc, "psync": 1,
@@ -1065,7 +1065,7 @@ class FlightSimBoard(ag.SimBoard):
                      "g": 1.0, "fl": 0x3CF7, "ql": 230, "ok": 1}
             return "N " + json.dumps(d, separators=(",", ":"))
         if which == 3:
-            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params),
+            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params),
                  "rpy": [0.0, round(90 - math.degrees(tilt), 1), round(math.degrees(az) % 360, 1)],
                  "lat": h_lat if pos_hil else 497985411,
                  "lon": h_lon if pos_hil else 166912772,
@@ -1080,7 +1080,7 @@ class FlightSimBoard(ag.SimBoard):
         if hil_on:
             tvc = out["tvc_deg"]
             fin = out["fin_deg"]
-            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
+            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
                  "k": round(out["k_plan"], 2), "thr": round(out["thr_est"], 1),
                  "hign": round(out["h_ign"], 1), "tc": round(out["tilt_cmd"], 3),
                  "te": round(out["tilt_err"], 3), "roll": 0.0,
@@ -1102,7 +1102,7 @@ class FlightSimBoard(ag.SimBoard):
             self._pol_uz = pol["uz"]
             tvc = pol["tvc_deg"]
             fin = pol["fin_deg"]
-            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
+            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
                  "thr": round(pol["ref_thrust_n"], 1),
                  "hign": 0.0, "tc": 0.0, "te": round(pol["tilt_err"], 3), "roll": round(pol["roll_rate"], 2),
                  "tign": -1.0, "ttd": -1.0, "ts": 1.0, "fg": 1.0, "apo": 0.0, "res": 0.0,
@@ -1112,7 +1112,7 @@ class FlightSimBoard(ag.SimBoard):
                  "fin": [round(fin[0], 1), round(fin[1], 1), round(fin[2], 1), round(fin[3], 1)],
                  "afl": 3, "drag": 1.0, "blo": 0.0, "bhi": 0.0}
         else:
-            d = {"ok": 1, "fw": 342, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
+            d = {"ok": 1, "fw": 343, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
                  "hign": 0.0, "tc": 0.0, "te": 0.0, "roll": 0.0, "tign": -1.0, "ttd": -1.0, "ts": 1.0,
                  "fg": 1.0, "apo": 0.0, "res": 0.0, "rx": [int(t * 240), 0], "plan": int(t * 200),
                  "loop": 64, "ovr": 0, "cont": 0x07, "fired": 0, "act": 0, "nfl": 0x2F, "ev": 0,
@@ -1890,6 +1890,27 @@ class DiagWindow(ag.MainWindow):
         r = next((p for p in self.params if p["key"] == key), None)
         return None if r is None else self.param_edits.get(r["id"], r["val"])
 
+    # The new flaps' end points are flight parameters: the card shows and stores those.
+    # The original flaps live only in the PC's servo configuration.
+    def _flap_ends(self) -> tuple[int, int]:
+        c, o = self._pval("srv.clamp_closed_us"), self._pval("srv.clamp_open_us")
+        if self.cfg.flaps != "new" or c is None or o is None:
+            return super()._flap_ends()
+        return int(round(c)), int(round(o))
+
+    def _flap_store(self, i: int) -> None:
+        if self.cfg.flaps != "new":
+            super()._flap_store(i)
+            return
+        key = ("srv.clamp_closed_us", "srv.clamp_open_us")[i]
+        p = next((q for q in self.params if q["key"] == key), None)
+        if p is None:
+            return
+        self.param_edits[p["id"]] = float(self.axes["clamp"].value())
+        self._param_fill()
+        self._flap_selected()
+        self.log(f"# {key} = {self.axes['clamp'].value()} µs: odešlete a uložte v záložce Parametry")
+
     def _servo_wanted(self) -> dict[str, float]:
         """Parameter values the servo table describes."""
         out: dict[str, float] = {}
@@ -1937,6 +1958,7 @@ class DiagWindow(ag.MainWindow):
             if ax:
                 ax.apply_cfg()
                 ax.set_us(ax.value())
+        self._flap_selected()
         self._sync_tvc_pad()
         self._update_cover_state()
         self._check_conflicts()
@@ -2330,6 +2352,8 @@ class DiagWindow(ag.MainWindow):
                 self.param_edits.pop(pid, None)
                 self._param_show(pid, float(val))
                 self._servo_sync_note()
+                if _key.startswith("srv.clamp_"):
+                    self._flap_selected()
         elif line.startswith("OK TEST 1"):
             self.test_on = True
             # The console's PWM / IDLE / LIM are accepted only in TEST: send them now.
