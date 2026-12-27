@@ -210,7 +210,7 @@ Dnešní ozubení má v CADu vůli ±1,75°, takže by jedna klapka zůstala ote
 
 🟣 Křidélka mají rozpětí 110 mm místo 70 mm, kořen a sklony hran zůstávají, osa otáčení se posouvá z y = 842,5 na 807 mm.
 
-🟡 Verze k tisku je `kridelko_v2` s trupem `trup_kridelek_v5`: jeden kus tištěný čepem na podložce, uvnitř závitová tyč M4 × 51. [Návod na tisk a montáž](../CAD/Daidalos_V2/09_kridelka_a_aerokryt/kridelko_v2_navod.md). Všechna čtyři křidélka i s tyčemi budou asi o 50 g těžší, než počítá tabulka hmotností, a těžiště se posune zhruba o 6 mm dozadu.
+🟡 Verze k tisku je `kridelko_v2` s trupem `trup_kridelek_v11`: jeden kus tištěný čepem na podložce, uvnitř závitová tyč M4 × 51. [Návod na tisk a montáž](../CAD/Daidalos_V2/09_kridelka_a_aerokryt/kridelko_v2_navod.md). Všechna čtyři křidélka i s tyčemi budou asi o 50 g těžší, než počítá tabulka hmotností, a těžiště se posune zhruba o 6 mm dozadu.
 
 ![Křidélko 110](img/vysledky/kridelko-110.png)
 
@@ -232,7 +232,7 @@ Kolikrát z 30 dosednutí něco praskne (3,70 kg, náklon do 5°, do strany až 
 
 Pevnost PETG i tvrdost louky jsou odhady, přesnost asi ±30 %. Mapy a animace níž jsou pro **původní díly a 3,40 kg**.
 
-🟡 K tisku jsou `pouzdro_pruziny_v2` a `pist_v2`. Mají západku, která nespoléhá na tření. Tabulka počítá ještě s jejich původním tvarem. [Návod na tisk a zkoušku](../CAD/Daidalos_V2/05_nohy/nohy_navod.md)
+🟡 K tisku jsou `pouzdro_pruziny_v3` a `pist_v5`. Mají západku, která nespoléhá na tření. Tabulka počítá ještě s jejich původním tvarem. [Návod na tisk a zkoušku](../CAD/Daidalos_V2/05_nohy/nohy_navod.md)
 
 ▶️ [Animace dosednutí na louku](img/vysledky/animace-dosednuti.mp4)
 

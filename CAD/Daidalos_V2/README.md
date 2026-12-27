@@ -30,8 +30,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
-- [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
-- [`pouzdro_pruziny_v2`](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl): tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`.
+- [`servo_X_paka_v3`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10.
+- [`pouzdro_pruziny_v3`](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl): tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
 ## Všechno k výrobě
@@ -54,53 +54,62 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_1](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl) | 1 |
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
-| **TVC a přistávací motor** | [tvc_drzak_motoru](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru.stl) | 1 |
-|  | [tvc_ram_osy_Y](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y.stl) | 1 |
-|  | [servo_X_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl) | 1 |
+| **TVC a přistávací motor** | [tvc_drzak_motoru_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2.stl) | 1 |
+|  | [tvc_ram_osy_Y_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3.stl) | 1 |
+|  | [servo_X_paka_v3](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl) | 1 |
 |  | [servo_X_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo.stl) | 1 |
-|  | [servo_Y_paka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka.stl) | 1 |
-|  | [servo_Y_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo.stl) | 1 |
-|  | [servo_Y_tahlo_pojistka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka.stl) | 1 |
-|  | [cep_X](03_tvc_a_motor_pristani/k_vyrobe/cep_X.stl) | 1 |
+|  | [servo_Y_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2.stl) | 1 |
+|  | [servo_Y_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2.stl) | 1 |
+|  | [krytka_tahla_M3](03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3.stl) | 4 |
+|  | [cep_X](03_tvc_a_motor_pristani/k_vyrobe/cep_X.stl) | 2 |
 |  | [cep_Y](03_tvc_a_motor_pristani/k_vyrobe/cep_Y.stl) | 2 |
 |  | [drzak_loziska_X](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X.stl) | 2 |
 |  | [drzak_loziska_Y](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y.stl) | 2 |
 |  | [motor_pristani_trubka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka.stl) | 1 |
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
-| **Trup P1** | [trup_P1_v4](04_trup_P1/k_vyrobe/trup_P1_v4.stl) | 1 |
-| **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
-|  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
-|  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
-|  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
+| **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
+| **Nohy** | [nohy_podlozka_1](05_nohy/k_vyrobe/nohy_podlozka_1.3mf) | 1 |
+|  | [nohy_podlozka_2_patky](05_nohy/k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 |
+|  | [nohy_podlozka_3_lidar](05_nohy/k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 |
+|  | [pouzdro_pruziny_v3](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl) | 4 |
+|  | [pouzdro_pruziny_v3_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v3_poloha_tisku.stl) | ? |
+|  | [pist_v5](05_nohy/k_vyrobe/pist_v5.stl) | 4 |
+|  | [pist_v5_poloha_tisku](05_nohy/k_vyrobe/pist_v5_poloha_tisku.stl) | ? |
+|  | [patka_v2](05_nohy/k_vyrobe/patka_v2.stl) | 4 |
+|  | [patka_v2_poloha_tisku](05_nohy/k_vyrobe/patka_v2_poloha_tisku.stl) | ? |
+|  | [drzak_vzpery_A_v5](05_nohy/k_vyrobe/drzak_vzpery_A_v5.stl) | 4 |
+|  | [drzak_vzpery_A_v5_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_v5_poloha_tisku.stl) | ? |
 |  | [drzak_lidaru_na_tyc](05_nohy/k_vyrobe/drzak_lidaru_na_tyc.stl) | 1 |
 |  | [drzak_lidaru_na_tyc_poloha_tisku](05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? |
-|  | [drzak_vzpery_B](05_nohy/k_vyrobe/drzak_vzpery_B.stl) | 4 |
+|  | [drzak_vzpery_B_v5](05_nohy/k_vyrobe/drzak_vzpery_B_v5.stl) | 4 |
+|  | [drzak_vzpery_B_v5_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_v5_poloha_tisku.stl) | ? |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
+|  | [podlozka_bocnice_poloha_tisku](05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |
+|  | [odjisteni_tocitko_poloha_tisku](05_nohy/k_vyrobe/odjisteni_tocitko_poloha_tisku.stl) | ? |
 |  | [odjisteni_pin](05_nohy/k_vyrobe/odjisteni_pin.stl) | 1 |
-| **Trup P2 s Ariadnou** | [trup_P2_v4](06_trup_P2_ariadna/k_vyrobe/trup_P2_v4.stl) | 1 |
+|  | [odjisteni_pin_poloha_tisku](05_nohy/k_vyrobe/odjisteni_pin_poloha_tisku.stl) | ? |
+| **Trup P2 s Ariadnou** | [trup_P2_v5](06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl) | 1 |
 |  | [dvirka_ariadna_v3](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3.stl) | 1 |
 |  | [dvirka_usb_c_1](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1.stl) | 1 |
 |  | [dvirka_usb_c_2](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2.stl) | 1 |
 |  | [dvirka_micro_usb](06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb.stl) | 1 |
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
-| **Trup P3 s UWB** | [trup_P3_v3](07_trup_P3_uwb/k_vyrobe/trup_P3_v3.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v3](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v3.stl) | 1 |
+| **Trup P3 s UWB** | [trup_P3_v4](07_trup_P3_uwb/k_vyrobe/trup_P3_v4.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v5](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
-| **Křidélka a aerokryt** | [trup_kridelek_v5](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v5.stl) | 1 |
+| **Křidélka a aerokryt** | [trup_kridelek_v11](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v11.stl) | 1 |
 |  | [kridelko_v2](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl) | 4 |
 |  | [kridelko_v2_rozperka_vnitrni_2_6mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_2_6mm.stl) | 4 |
 |  | [kridelko_v2_rozperka_vnejsi_3_15mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm.stl) | 4 |
-|  | [stredici_krouzek_predni_v2](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_predni_v2.stl) | 1 |
-|  | [stredici_krouzek_zadni](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni.stl) | 1 |
 |  | [aerokryt_v2](09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2.stl) | 1 |
 |  | [paka_na_kridelku](09_kridelka_a_aerokryt/k_vyrobe/paka_na_kridelku.stl) | 4 |
 |  | [tahlo_kridelka](09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka.stl) | 4 |
-|  | [servo_paka](09_kridelka_a_aerokryt/k_vyrobe/servo_paka.stl) | 4 |
+|  | [servo_paka_v2](09_kridelka_a_aerokryt/k_vyrobe/servo_paka_v2.stl) | 4 |
 
 ## Jak číst názvy
 

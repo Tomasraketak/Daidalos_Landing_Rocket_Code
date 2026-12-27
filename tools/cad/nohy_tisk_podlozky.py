@@ -1,0 +1,38 @@
+"""Projekty pro PrusaSlicer: díly noh rozmístěné na podložce MK4, s nastavením a blokátory podpěr uvnitř děr."""
+import trimesh,numpy as np,re,zipfile,sys
+P=sys.argv[1]+'/'
+def threemf(objs, path):
+    md = lambda t, k, v: f'<metadata type="{t}" key="{k}" value="{v}"/>'
+    res = build = cfg = ''
+    for i, (n, m, mod, (x, y), opt) in enumerate(objs, 1):
+        ms = [m] + ([mod] if mod is not None else []); nv = 0; v = []; f = []
+        for k in ms: v.append(k.vertices); f.append(k.faces + nv); nv += len(k.vertices)
+        res += (f'<object id="{i}" type="model"><mesh><vertices>' + ''.join('<vertex x="%.5f" y="%.5f" z="%.5f"/>' % tuple(q) for q in np.vstack(v))
+                + '</vertices><triangles>' + ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % tuple(q) for q in np.vstack(f)) + '</triangles></mesh></object>')
+        build += f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {x} {y} 0" printable="1"/>'
+        k = len(m.faces)
+        cfg += f'<object id="{i}" instances_count="1">' + md('object', 'name', n) + ''.join(md('object', a, b) for a, b in opt.items())
+        cfg += f'<volume firstid="0" lastid="{k-1}">' + md('volume', 'name', n) + md('volume', 'volume_type', 'ModelPart') + '</volume>'
+        if mod is not None:
+            cfg += (f'<volume firstid="{k}" lastid="{k+len(mod.faces)-1}">' + md('volume', 'name', 'blokator podper') + md('volume', 'modifier', 1)
+                    + md('volume', 'volume_type', 'SupportBlocker') + '</volume>')
+        cfg += '</object>'
+    H = '<?xml version="1.0" encoding="UTF-8"?>\n'; o = 'http://schemas.openxmlformats.org/package/2006/'
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', H + f'<Types xmlns="{o}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+        z.writestr('_rels/.rels', H + f'<Relationships xmlns="{o}relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+        z.writestr('3D/3dmodel.model', H + '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06"><metadata name="slic3rpe:Version3mf">1</metadata><metadata name="Application">PrusaSlicer-2.7.2</metadata><resources>' + res + f'</resources><build>{build}</build></model>')
+        z.writestr('Metadata/Slic3r_PE_model.config', H + '<config>' + cfg + '</config>')
+b=lambda a,c:trimesh.creation.box(bounds=[a,c]);L=lambda n:trimesh.load(P+n+'_poloha_tisku.stl')
+o=np.array([92.,51.29,-10.]);bp=trimesh.util.concatenate([b(np.array([109,53.3,-8.])-o,np.array([198,69.0,9.2])-o),b(np.array([198.01,53.3,-8.])-o,np.array([214,66.,9.2])-o)])
+o=np.array([130.5,53.95,-7.34]);bi=trimesh.util.concatenate([b(np.array([148.7,56.1,-5.2])-o,np.array([224,66.5,6.3])-o),b([19,12.6,1.],[78,15.7,13.7])])   # díra na tyč a kapsy zubů
+pev=dict(fill_density='100%',fill_pattern='rectilinear');sup=dict(support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
+br=dict(brim_type='outer_only',brim_width=5)
+pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v5','drzak_vzpery_A_v5','drzak_vzpery_B_v5')]
+O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,bp,(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
+O+=[('pist_v5 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
+O+=[('drzak_vzpery_%s_v5 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
+O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin',142),('odjisteni_tocitko',178),('podlozka_bocnice',205))]
+threemf(O,P+'nohy_podlozka_1.3mf')
+pa=L('patka_v2');threemf([('patka_v2 %d'%(k+1),pa,None,(60+65*(k%2),45+65*(k//2)),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**br)) for k in range(4)],P+'nohy_podlozka_2_patky.3mf')
+li=L('drzak_lidaru_na_tyc');threemf([('drzak_lidaru',li,None,(105,85),dict(perimeters=2,fill_density='5%',fill_pattern='gyroid',**br))],P+'nohy_podlozka_3_lidar.3mf')
