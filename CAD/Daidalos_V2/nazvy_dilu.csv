@@ -78,13 +78,14 @@ Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
 ,05_nohy/k_vyrobe/nohy_podlozka_2_patky,1,"Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr."
 ,05_nohy/k_vyrobe/nohy_podlozka_3_lidar,1,"Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr."
 ,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v3."
-,05_nohy/k_vyrobe/pouzdro_pruziny_v3,4,"Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v3, postup je v `nohy_navod.md`."
+,05_nohy/k_vyrobe/pouzdro_pruziny_v3,4,"Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v4, postup je v `nohy_navod.md`."
 ,05_nohy/k_vyrobe/pouzdro_pruziny_v3_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v3.
-,05_nohy/nepouzivat/pist_v2,,"Kulatá díra na tyč, nahrazuje ho v3."
-,05_nohy/k_vyrobe/pist_v3,4,"Píst pod pružinou, drží hlavní tyč. Zuby jako v2, díra na tyč bez podpěr."
-,05_nohy/k_vyrobe/pist_v3_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v3."
+,05_nohy/nepouzivat/pist_v2,,"Kulatá díra na tyč, nahrazuje ho v4."
+,05_nohy/nepouzivat/pist_v3,,"Zuby v kapsách s lemy chtěly podpěry, nahrazuje ho v4."
+,05_nohy/k_vyrobe/pist_v4,4,"Píst pod pružinou, drží hlavní tyč. Zuby západky jako v3, ale rovně přes celou šířku, takže v nich nejsou podpěry."
+,05_nohy/k_vyrobe/pist_v4_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v4."
 Noha_konec,05_nohy/nepouzivat/patka_v1,,Nahrazuje ji hladší v2.
 ,05_nohy/k_vyrobe/patka_v2,4,"Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %."
 ,05_nohy/k_vyrobe/patka_v2_poloha_tisku,,"Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL)."
@@ -118,9 +119,9 @@ landig_legs_servo,05_nohy/nakoupene/odjisteni_servo,1,"Malé servo, které pouš
 pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus2,,
 pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus3,,
 pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus4,,
-pist_1,05_nohy/dalsi_kusy/pist_v3_kus2,,
-pist_2,05_nohy/dalsi_kusy/pist_v3_kus3,,
-pist_3,05_nohy/dalsi_kusy/pist_v3_kus4,,
+pist_1,05_nohy/dalsi_kusy/pist_v4_kus2,,
+pist_2,05_nohy/dalsi_kusy/pist_v4_kus3,,
+pist_3,05_nohy/dalsi_kusy/pist_v4_kus4,,
 ,05_nohy/dalsi_kusy/patka_v2_kus2,,
 ,05_nohy/dalsi_kusy/patka_v2_kus3,,
 ,05_nohy/dalsi_kusy/patka_v2_kus4,,
