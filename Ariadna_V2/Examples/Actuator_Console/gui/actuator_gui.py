@@ -324,6 +324,10 @@ AUX_KEYS = tuple(f"aux_ch{ch}" for ch in AUX_CHANNELS)
 # GLIDE_STAGGER_S apart so that they do not all pull current at once.
 GLIDE_S = 1.2
 GLIDE_STAGGER_S = 0.08
+# The sweep ("Přehlídka serv"): every flight servo end to end, TVC in a circle.
+SWEEP_TVC_DEG = 4.0              # radius of the nozzle circle
+SWEEP_S = (3.0, 10.0, 6.0)       # period: min, max, default
+SWEEP_EASE_S = 1.0               # it gets up to speed over this long
 
 
 def default_servos() -> list[ServoCfg]:
@@ -362,6 +366,7 @@ class AppConfig:
     port: str = ""
     idle_ms: int = 500          # servo pulse stops after this long without a change, 0 = never
     tvc_outer: int = 1          # srv.tvc_outer: the servo on the outer ring, 0 = TVC X, 1 = TVC Y
+    fin_max_deg: float = 19.0   # fin.max_deg: the fin travel the flight code uses
     flaps: str = "new"          # which flaps are on the rocket, FLAP_SETS
     flap_us: dict = field(default_factory=lambda: {k: [v[1], v[2]] for k, v in FLAP_SETS.items()})   # [closed, open]
 
@@ -1049,6 +1054,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui_timer.start()
         self.fin_timer = QtCore.QTimer(self, interval=700, timeout=self._fin_test_tick)
         self.flap_timer = QtCore.QTimer(self, interval=40, timeout=self._flap_test_tick)
+        self._sweep: dict | None = None
+        self.sweep_timer = QtCore.QTimer(self, interval=20, timeout=self._sweep_tick)
         self._glides: dict[str, tuple[int, int, float]] = {}   # key -> (from us, to us, start time)
         self.glide_timer = QtCore.QTimer(self, interval=20, timeout=self._glide_tick)
 
@@ -1195,6 +1202,23 @@ class MainWindow(QtWidgets.QMainWindow):
         self.all_center_btn = button("Vše na střed", "primary", "Všechna serva na nastavený střed (zapne výstupy)")
         self.all_center_btn.clicked.connect(self.all_center)
         lay.addWidget(self.all_center_btn)
+        self.sweep_btn = button("Přehlídka serv", tip="Jen v TEST režimu: všechna letová serva plynule z kraje "
+                                "do kraje, TVC krouží po 4°. Druhým klikem se zastaví a serva dojedou na střed.")
+        self.sweep_btn.setCheckable(True)
+        self.sweep_btn.clicked.connect(self._sweep_clicked)
+        lay.addWidget(self.sweep_btn)
+        self.sweep_spin = QtWidgets.QDoubleSpinBox()
+        self.sweep_spin.setRange(SWEEP_S[0], SWEEP_S[1])
+        self.sweep_spin.setValue(SWEEP_S[2])
+        self.sweep_spin.setSingleStep(0.5)
+        self.sweep_spin.setDecimals(1)
+        self.sweep_spin.setSuffix(" s")
+        self.sweep_spin.setToolTip("Perioda přehlídky: tam a zpět / jeden kruh trysky")
+        lay.addWidget(self.sweep_spin)
+        self.sweep_latches = QtWidgets.QCheckBox("i kryt a nohy")
+        self.sweep_latches.setChecked(True)
+        self.sweep_latches.setToolTip("Přehlídka otevírá i aerokryt a vysouvá nohy")
+        lay.addWidget(self.sweep_latches)
         self.all_off_btn = button("Vypnout serva", tip="Zastaví pulzy na všech kanálech (serva povolí)")
         self.all_off_btn.clicked.connect(self.all_off)
         lay.addWidget(self.all_off_btn)
@@ -1929,6 +1953,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def on_axis(self, key: str, us: int) -> None:
         s = self.cfg.servo(key)
+        self.sweep_stop()                # the user's hand wins
         self._glides.pop(key, None)
         if self.gang.isChecked() and key.startswith("fin"):
             n = s.us_to_norm(us)
@@ -1958,8 +1983,90 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.link.is_open:
             self.link.send("HB")
 
+    # ---------------------------------------------------------------- sweep
+    def sweep_allowed(self) -> bool:
+        return self.link.is_open
+
+    def _sweep_ranges(self) -> dict[str, tuple[int, int]]:
+        """key -> (start us, far us) of every servo that swings end to end."""
+        out = {}
+        for key in ("fin1", "fin2", "fin3", "fin4"):
+            s = self.cfg.servo(key)
+            q = self.cfg.fin_max_deg
+            d = tvc.servo_deg(tvc.LINK_FIN, q) * (s.us_per_deg or 10.0)
+            out[key] = (s.clamp(s.center_us - d), s.clamp(s.center_us + d))
+        closed, opened = self._flap_ends()
+        out["clamp"] = (self.cfg.servo("clamp").clamp(opened), self.cfg.servo("clamp").clamp(closed))
+        if self.sweep_latches.isChecked():
+            for key in ("cover", "legs"):
+                s = self.cfg.servo(key)
+                out[key] = (s.lock_us, s.unlock_us)
+        return out
+
+    def _sweep_tvc(self, phase: float) -> dict[str, int]:
+        """Pulses for the nozzle at this point of the circle, Y first."""
+        out = {}
+        for key, q in (("tvc_y", math.sin(phase)), ("tvc_x", math.cos(phase))):
+            s = self.cfg.servo(key)
+            out[key] = int(round(s._nozzle_us(q * SWEEP_TVC_DEG)))
+        return out
+
+    def _sweep_clicked(self, on: bool) -> None:
+        if on:
+            self.sweep_start()
+        else:
+            self.sweep_stop(center=True)
+
+    def sweep_start(self) -> None:
+        if not self.sweep_allowed():
+            self.sweep_btn.setChecked(False)
+            self.log("# přehlídka serv: jen připojená deska v TEST režimu")
+            return
+        ranges = self._sweep_ranges()
+        # Glide to where the sweep begins, then set off from there.
+        self.glide({**self._sweep_tvc(0.0), **{k: a for k, (a, _) in ranges.items()}})
+        self._sweep = {"ranges": ranges, "t": 0.0, "phase": 0.0, "last": None}
+        self.sweep_btn.setChecked(True)
+        self.sweep_btn.setText("Zastavit přehlídku")
+        self.sweep_timer.start()
+
+    def sweep_stop(self, center: bool = False) -> None:
+        running, self._sweep = self._sweep is not None, None
+        self.sweep_timer.stop()
+        self.sweep_btn.setChecked(False)
+        self.sweep_btn.setText("Přehlídka serv")
+        if running and center and self.link.is_open:
+            self.all_center()
+
+    def _sweep_tick(self) -> None:
+        sw = self._sweep
+        if sw is None:
+            return
+        if not self.sweep_allowed():
+            self.sweep_stop()
+            return
+        if self._glides:
+            return
+        now = time.monotonic()
+        dt = 0.0 if sw["last"] is None else min(0.1, now - sw["last"])
+        sw["last"] = now
+        sw["t"] += dt
+        # The phase is integrated, so a new period takes over without a jump.
+        sw["phase"] += 2.0 * math.pi * dt / self.sweep_spin.value() * min(1.0, sw["t"] / SWEEP_EASE_S)
+        u = 0.5 - 0.5 * math.cos(sw["phase"])
+        pos = self._sweep_tvc(sw["phase"])
+        pos.update({k: int(round(a + (b - a) * u)) for k, (a, b) in sw["ranges"].items()})
+        for key, us in pos.items():
+            self.axes[key].set_us(us)
+            if key == "tvc_y":
+                self._tvc_limits()
+            self.pending[self.cfg.servo(key).ch] = self.axes[key].value()
+        self._sync_tvc_pad()
+        self._update_cover_state()
+
     def glide(self, targets: dict[str, int]) -> None:
         """Move servos to their targets smoothly instead of in one step."""
+        self.sweep_stop()
         self.tvc_timer.stop()
         self.fin_timer.stop()
         self.flap_timer.stop()
@@ -2005,6 +2112,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.glide(dict(sorted(targets.items(), key=lambda kv: kv[0] != "tvc_y")))
 
     def all_off(self) -> None:
+        self.sweep_stop()
         self.flap_timer.stop()
         self.tvc_timer.stop()
         self.fin_timer.stop()
@@ -2052,6 +2160,7 @@ class MainWindow(QtWidgets.QMainWindow):
             row["fired"].setVisible(bool(fired & (1 << i)))
 
     def _refresh_status(self) -> None:
+        self.sweep_btn.setEnabled(self.sweep_allowed())
         up = self.link.is_open
         fresh = self._fresh()
         t = self.tlm if fresh else {}
@@ -2113,6 +2222,7 @@ class MainWindow(QtWidgets.QMainWindow):
         up = self.link.is_open
         for w in (self.all_center_btn, self.all_off_btn):
             w.setEnabled(up)
+        self.sweep_btn.setEnabled(self.sweep_allowed())
 
     def closeEvent(self, e):
         self.disarm()

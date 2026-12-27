@@ -1955,6 +1955,9 @@ class DiagWindow(ag.MainWindow):
             if s.min_us >= s.max_us:                     # limit switched off on the board
                 s.min_us, s.max_us = ag.ABS_US_MIN, ag.ABS_US_MAX
             ag.validate_servo(s)
+        fin_max = self._pval("fin.max_deg")
+        if fin_max is not None:
+            self.cfg.fin_max_deg = float(fin_max)
         outer = self._pval("srv.tvc_outer")
         if outer is not None:
             self.cfg.tvc_outer = 0 if outer < 0.5 else 1
@@ -2474,6 +2477,9 @@ class DiagWindow(ag.MainWindow):
                     "napájení.\nAby se to neopakovalo: zastrčte RBF, bez něj se raketa sama odjistí a náraz "
                     "nebo vytažení zapojeného breakwire bere jako start.")
 
+    def sweep_allowed(self) -> bool:
+        return self.link.is_open and (not self.flight_fw or self.test_on)
+
     def _flush(self) -> None:
         """Servo commands work only in TEST: say so once instead of an ERR per movement."""
         if self.pending and self.link.is_open and self.flight_fw and not self.test_on:
@@ -2618,6 +2624,7 @@ class DiagWindow(ag.MainWindow):
 
     def _refresh_status(self) -> None:
         super()._refresh_status()
+        self.sweep_btn.setEnabled(self.sweep_allowed())
         if getattr(self, "flight_fw", False) and not getattr(self, "test_on", False):
             # Flight firmware outside TEST: the actuator page is read-only.
             self.pyro_note.setText("Letový firmware: ruční ovládání serv a pyro jen v TEST režimu "

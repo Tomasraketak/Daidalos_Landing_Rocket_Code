@@ -43,6 +43,7 @@ setup) is copied there automatically on the first start. On macOS / Linux the co
 
 | card | controls |
 |---|---|
+| **Přehlídka serv** | TEST only: every flight servo eases from end to end (fins ±`fin.max_deg`, flaps open–closed, cover and legs optional), the nozzle circles at 4°; period 3–10 s |
 | **TVC X / Y** | 2-D pad (drag, double-click = centre, arrow keys), a slider and direct µs entry per axis, centre, cross and circle test patterns |
 | **Křidélka** | four sliders with direct entry and centre; *Společně* moves all four by the same share of their travel; a motion test (centre → +50 % → −50 % → centre) |
 | **Clamp** | slider, direct entry, *closed / centre / open*, a slow motion test; a switch between the new flaps and the original geared ones (bench only), with end points you can store from the slider |
