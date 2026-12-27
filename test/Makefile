@@ -335,6 +335,7 @@ syntax: $(INO) stub/Arduino.h
 # Calibration fits of the diagnostic console (numpy; skipped without it).
 tvcgui:
 	python3 tvc_gui_test.py
+	python3 sockets_test.py
 
 calib:
 	python3 -I check_calib.py
