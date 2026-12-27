@@ -1,7 +1,7 @@
-"""Voxelový MKP držáku A (v1, v3, v4) s vlepenou tyčí: tlak v tyči 500 N, páčení do strany a ohyb ve směru vyklápění 1 N·m."""
+"""Voxelový MKP držáku A (v1, v3, v4, v5) s vlepenou tyčí: tlak v tyči 500 N, páčení do strany a ohyb ve směru vyklápění 1 N·m."""
 import sys,numpy as np,time,trimesh;from zaklad import *
 import scipy.sparse as sp,pypardiso
-h=.33;n=sys.argv[1];f={'v1':C+N+'nepouzivat/drzak_vzpery_A_v1.stl','v3':C+N+'nepouzivat/drzak_vzpery_A_v3.stl','v4':C+N+'k_vyrobe/drzak_vzpery_A_v4.stl'}[n]
+h=.33;n=sys.argv[1];f={'v1':C+N+'nepouzivat/drzak_vzpery_A_v1.stl','v3':C+N+'nepouzivat/drzak_vzpery_A_v3.stl','v4':C+N+'nepouzivat/drzak_vzpery_A_v4.stl','v5':C+N+'k_vyrobe/drzak_vzpery_A_v5.stl'}[n]
 t=trimesh.load(f);t.apply_transform(M);D=man(t).translate(DA);R=(man(tm(LEG['boční tyč B'])).translate(DA)^mf.Manifold.cube([40,36,40]).translate([30,-50,-50]))
 lo=np.array([42.,-53.1,-38.7]);nx=np.ceil((np.array([57,-14.,-26])-lo)/h).astype(int)
 def vox(m):

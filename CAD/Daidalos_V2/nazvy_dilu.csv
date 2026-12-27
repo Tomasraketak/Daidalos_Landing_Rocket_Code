@@ -88,18 +88,20 @@ pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v3."
 Noha_konec,05_nohy/nepouzivat/patka_v1,,Nahrazuje ji hladší v2.
 ,05_nohy/k_vyrobe/patka_v2,4,"Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %."
 ,05_nohy/k_vyrobe/patka_v2_poloha_tisku,,"Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL)."
-drzic_secondary_rod,05_nohy/nepouzivat/drzak_vzpery_A_v1,,"Na podložce držel jen asi 50 mm² a narazil do P1, nahrazuje ho v4."
-,05_nohy/nepouzivat/drzak_vzpery_A_v2,,"Těsně před zaklapnutím nohy narazí do trupu P1, nahrazuje ho v4."
-,05_nohy/nepouzivat/drzak_vzpery_A_v3,,"Krček asi dvakrát víc namáhaný než u původního držáku, nahrazuje ho v4."
-,05_nohy/k_vyrobe/drzak_vzpery_A_v4,4,"Zrcadlově proti B, na každou nohu jeden od každého. Vybrání pod krčkem a menší oko nechají nohu dojít až k zaklapnutí. Pod trubkou má plochou patku na podložku."
-,05_nohy/k_vyrobe/drzak_vzpery_A_v4_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+drzic_secondary_rod,05_nohy/nepouzivat/drzak_vzpery_A_v1,,"Na podložce držel jen asi 50 mm² a narazil do P1, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_A_v2,,"Těsně před zaklapnutím nohy narazí do trupu P1, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_A_v3,,"Krček asi dvakrát víc namáhaný než u původního držáku, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_A_v4,,"Pevný dost, ale vybrání bylo zubaté a tvar složitý, nahrazuje ho v5."
+,05_nohy/k_vyrobe/drzak_vzpery_A_v5,4,"Zrcadlově proti B, na každou nohu jeden od každého. Hladký tvar jako v1, trubka posunutá o 0,5 mm od hrany P1, takže noha dojde až k zaklapnutí. Pod trubkou má plochou patku na podložku."
+,05_nohy/k_vyrobe/drzak_vzpery_A_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 ,05_nohy/k_vyrobe/drzak_lidaru_na_tyc,1,"Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`."
 ,05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku,,Totéž natočené do polohy pro tisk.
-drzic_secondary_rod_2,05_nohy/nepouzivat/drzak_vzpery_B_v1,,"Na podložce držel jen asi 50 mm² a narazil do P1, nahrazuje ho v4."
-,05_nohy/nepouzivat/drzak_vzpery_B_v2,,"Těsně před zaklapnutím nohy narazí do trupu P1, nahrazuje ho v4."
-,05_nohy/nepouzivat/drzak_vzpery_B_v3,,"Krček asi dvakrát víc namáhaný než u původního držáku, nahrazuje ho v4."
-,05_nohy/k_vyrobe/drzak_vzpery_B_v4,4,"Zrcadlově proti A, na každou nohu jeden od každého. Vybrání pod krčkem a menší oko nechají nohu dojít až k zaklapnutí. Pod trubkou má plochou patku na podložku."
-,05_nohy/k_vyrobe/drzak_vzpery_B_v4_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+drzic_secondary_rod_2,05_nohy/nepouzivat/drzak_vzpery_B_v1,,"Na podložce držel jen asi 50 mm² a narazil do P1, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_B_v2,,"Těsně před zaklapnutím nohy narazí do trupu P1, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_B_v3,,"Krček asi dvakrát víc namáhaný než u původního držáku, nahrazuje ho v5."
+,05_nohy/nepouzivat/drzak_vzpery_B_v4,,"Pevný dost, ale vybrání bylo zubaté a tvar složitý, nahrazuje ho v5."
+,05_nohy/k_vyrobe/drzak_vzpery_B_v5,4,"Zrcadlově proti A, na každou nohu jeden od každého. Hladký tvar jako v1, trubka posunutá o 0,5 mm od hrany P1, takže noha dojde až k zaklapnutí. Pod trubkou má plochou patku na podložku."
+,05_nohy/k_vyrobe/drzak_vzpery_B_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
 ,05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
@@ -122,12 +124,12 @@ pist_3,05_nohy/dalsi_kusy/pist_v3_kus4,,
 ,05_nohy/dalsi_kusy/patka_v2_kus2,,
 ,05_nohy/dalsi_kusy/patka_v2_kus3,,
 ,05_nohy/dalsi_kusy/patka_v2_kus4,,
-drzic_secondary_rod_1,05_nohy/dalsi_kusy/drzak_vzpery_A_v4_kus2,,
-drzic_secondary_rod_2_2,05_nohy/dalsi_kusy/drzak_vzpery_A_v4_kus3,,
-drzic_secondary_rod_3,05_nohy/dalsi_kusy/drzak_vzpery_A_v4_kus4,,
-drzic_secondary_rod_2_1,05_nohy/dalsi_kusy/drzak_vzpery_B_v4_kus2,,
-drzic_secondary_rod_2_2_2,05_nohy/dalsi_kusy/drzak_vzpery_B_v4_kus3,,
-drzic_secondary_rod_2_3,05_nohy/dalsi_kusy/drzak_vzpery_B_v4_kus4,,
+drzic_secondary_rod_1,05_nohy/dalsi_kusy/drzak_vzpery_A_v5_kus2,,
+drzic_secondary_rod_2_2,05_nohy/dalsi_kusy/drzak_vzpery_A_v5_kus3,,
+drzic_secondary_rod_3,05_nohy/dalsi_kusy/drzak_vzpery_A_v5_kus4,,
+drzic_secondary_rod_2_1,05_nohy/dalsi_kusy/drzak_vzpery_B_v5_kus2,,
+drzic_secondary_rod_2_2_2,05_nohy/dalsi_kusy/drzak_vzpery_B_v5_kus3,,
+drzic_secondary_rod_2_3,05_nohy/dalsi_kusy/drzak_vzpery_B_v5_kus4,,
 carbon_rod1_1,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus2,,
 carbon_rod1_2,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus3,,
 carbon_rod1_3,05_nohy/dalsi_kusy/tyc_hlavni_karbon_kus4,,
