@@ -78,12 +78,12 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pist_v3_poloha_tisku](05_nohy/k_vyrobe/pist_v3_poloha_tisku.stl) | ? |
 |  | [patka_v2](05_nohy/k_vyrobe/patka_v2.stl) | 4 |
 |  | [patka_v2_poloha_tisku](05_nohy/k_vyrobe/patka_v2_poloha_tisku.stl) | ? |
-|  | [drzak_vzpery_A_v2](05_nohy/k_vyrobe/drzak_vzpery_A_v2.stl) | 4 |
-|  | [drzak_vzpery_A_v2_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_v2_poloha_tisku.stl) | ? |
+|  | [drzak_vzpery_A_v3](05_nohy/k_vyrobe/drzak_vzpery_A_v3.stl) | 4 |
+|  | [drzak_vzpery_A_v3_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_v3_poloha_tisku.stl) | ? |
 |  | [drzak_lidaru_na_tyc](05_nohy/k_vyrobe/drzak_lidaru_na_tyc.stl) | 1 |
 |  | [drzak_lidaru_na_tyc_poloha_tisku](05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? |
-|  | [drzak_vzpery_B_v2](05_nohy/k_vyrobe/drzak_vzpery_B_v2.stl) | 4 |
-|  | [drzak_vzpery_B_v2_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_v2_poloha_tisku.stl) | ? |
+|  | [drzak_vzpery_B_v3](05_nohy/k_vyrobe/drzak_vzpery_B_v3.stl) | 4 |
+|  | [drzak_vzpery_B_v3_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_v3_poloha_tisku.stl) | ? |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [podlozka_bocnice_poloha_tisku](05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |

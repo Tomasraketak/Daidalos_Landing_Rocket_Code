@@ -28,10 +28,10 @@ o=np.array([92.,51.29,-10.]);bp=trimesh.util.concatenate([b(np.array([109,53.3,-
 o=np.array([130.5,53.95,-7.34]);bi=b(np.array([148.7,56.1,-5.2])-o,np.array([224,66.5,6.3])-o)
 pev=dict(fill_density='100%',fill_pattern='rectilinear');sup=dict(support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
 br=dict(brim_type='outer_only',brim_width=5)
-pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v3','drzak_vzpery_A_v2','drzak_vzpery_B_v2')]
+pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v3','drzak_vzpery_A_v3','drzak_vzpery_B_v3')]
 O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,bp,(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('pist_v3 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
-O+=[('drzak_vzpery_%s_v2 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
+O+=[('drzak_vzpery_%s_v3 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
 O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin',142),('odjisteni_tocitko',178),('podlozka_bocnice',205))]
 threemf(O,P+'nohy_podlozka_1.3mf')
 pa=L('patka_v2');threemf([('patka_v2 %d'%(k+1),pa,None,(60+65*(k%2),45+65*(k//2)),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**br)) for k in range(4)],P+'nohy_podlozka_2_patky.3mf')
