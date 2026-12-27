@@ -38,6 +38,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt, pyqtSignal
 
 import tvc_geom as tvc
+from sockets import socket_label
 
 try:
     import serial
@@ -850,6 +851,7 @@ class AxisControl(QtWidgets.QWidget):
     def __init__(self, cfg: ServoCfg, vertical: bool = False, show_name: bool = True):
         super().__init__()
         self.cfg = cfg
+        self.vertical = vertical
         self._quiet = False
         orient = Qt.Orientation.Vertical if vertical else Qt.Orientation.Horizontal
         self.slider = QtWidgets.QSlider(orient)
@@ -906,8 +908,9 @@ class AxisControl(QtWidgets.QWidget):
         self.slider.setPageStep(max(1, (hi - lo) // 20))
         self.slider.setInvertedAppearance(c.reverse)
         self.slider.setInvertedControls(c.reverse)
-        self.name.setText(c.name)
-        self.setToolTip(f"{c.name} · kanál {c.ch} · {lo}–{hi} µs, střed {c.center_us} µs")
+        sock = f"zásuvka {socket_label(c.ch)}"
+        self.name.setText(f"{c.name}\n{sock}" if self.vertical else f"{c.name}  ·  {sock}")
+        self.setToolTip(f"{c.name} · kanál {c.ch} = zásuvka {socket_label(c.ch)} na desce · {lo}–{hi} µs, střed {c.center_us} µs")
         self._quiet = False
         self._readout(self.spin.value())
 
@@ -1689,6 +1692,9 @@ class MainWindow(QtWidgets.QMainWindow):
             name.setFlags(Qt.ItemFlag.ItemIsEnabled)
             t.setItem(r, 0, name)
             ch = self._spin(0, N_CH - 1, s.ch, 1)
+            ch.setSuffix(f" = {socket_label(s.ch)}")
+            ch.setToolTip("Kanál PCA9685 = popisek zásuvky na desce (S9–S15 jdou pozpátku)")
+            ch.valueChanged.connect(lambda v, w=ch: w.setSuffix(f" = {socket_label(int(v))}"))
             mn = self._spin(ABS_US_MIN, ABS_US_MAX, s.min_us)
             ce = self._spin(ABS_US_MIN, ABS_US_MAX, s.center_us)
             mx = self._spin(ABS_US_MIN, ABS_US_MAX, s.max_us)
