@@ -25,12 +25,12 @@ def threemf(objs, path):
         z.writestr('Metadata/Slic3r_PE_model.config', H + '<config>' + cfg + '</config>')
 b=lambda a,c:trimesh.creation.box(bounds=[a,c]);L=lambda n:trimesh.load(P+n+'_poloha_tisku.stl')
 o=np.array([92.,51.29,-10.]);bp=trimesh.util.concatenate([b(np.array([109,53.3,-8.])-o,np.array([198,69.0,9.2])-o),b(np.array([198.01,53.3,-8.])-o,np.array([214,66.,9.2])-o)])
-o=np.array([130.5,53.95,-7.34]);bi=b(np.array([148.7,56.1,-5.2])-o,np.array([224,66.5,6.3])-o)
+o=np.array([130.5,53.95,-7.34]);bi=trimesh.util.concatenate([b(np.array([148.7,56.1,-5.2])-o,np.array([224,66.5,6.3])-o),b([19,12.6,1.],[78,15.7,13.7])])   # díra na tyč a kapsy zubů
 pev=dict(fill_density='100%',fill_pattern='rectilinear');sup=dict(support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
 br=dict(brim_type='outer_only',brim_width=5)
-pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v4','drzak_vzpery_A_v5','drzak_vzpery_B_v5')]
+pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v5','drzak_vzpery_A_v5','drzak_vzpery_B_v5')]
 O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,bp,(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
-O+=[('pist_v4 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
+O+=[('pist_v5 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('drzak_vzpery_%s_v5 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
 O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin',142),('odjisteni_tocitko',178),('podlozka_bocnice',205))]
 threemf(O,P+'nohy_podlozka_1.3mf')

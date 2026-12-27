@@ -5,11 +5,11 @@
 ## Co se změnilo proti v1
 Pružina stlačená na 33 mm tlačí silou 254 N. U původního pouzdra by se západka pod touto silou bez tření odklonila asi o 4,5 mm, zub má ale jen 2 mm. Pouzdro v2 má proto silnější západku a zuby s podkosem 10°, které se silou vtahují do sebe. Nejslabší zůstává kořen zubu, vychází asi 33 MPa, tedy zhruba 1,5násobná rezerva.
 
-Verze v3 má stejnou západku i zuby, jen díra na pružinu a na tyč má nahoře šikmý strop místo kulatého, takže uvnitř nejsou podpěry. Pevnost v3 jsem znovu nepočítal, nad dírou zbývá 1,6 až 1,7 mm stěny. Pouzdro v3 a píst v4 patří k sobě, s díly v1 je nemíchej.
+Verze v3 má stejnou západku i zuby, jen díra na pružinu a na tyč má nahoře šikmý strop místo kulatého, takže uvnitř nejsou podpěry. Pevnost v3 jsem znovu nepočítal, nad dírou zbývá 1,6 až 1,7 mm stěny. Pouzdro v3 a píst v5 patří k sobě, s díly v1 je nemíchej.
 
-Píst v4 má osm stejných zubů jako v3, jen jdou rovně přes celou šířku. Dřív byly v kapsách s lemy po stranách a v každé byly podpěry. Zub, o který se západka opírá, se nezměnil. Podle MKP má píst při 800 N v pružině 18,1 MPa (v3 17,6) a při 254 N v západce 14,4 MPa (v3 14,1).
+Píst v5 má osm stejných zubů jako v3 a po stranách plné lemy. U v3 lemy přerušovaly zářezy na horní a dolní hraně, ty jsou zaplněné. Podle MKP má píst při 800 N v pružině 14,7 MPa (v3 17,6, v4 bez lemů 18,1) a při 254 N v západce 14,0 MPa. Lemy nad zuby jsou mosty do 6 mm, blokátor podpěr v projektu 3MF je pokrývá taky.
 
-![Píst v3 a v4](pist_v3_v4.png)
+![Píst v3 a v5](pist_v3_v5.png)
 
 ![Původní a upravené pouzdro](pouzdro_a_pist_v2.png)
 
@@ -18,18 +18,18 @@ Nejjednodušší je otevřít v PrusaSliceru hotové projekty ze složky `k_vyro
 
 | Projekt | Co na něm je | Čas | PETG |
 |---|---|---|---|
-| `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 42 min | 201 g |
+| `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 41 min | 202 g |
 | `nohy_podlozka_2_patky.3mf` | 4 patky | 2 h 49 min | 84 g |
 | `nohy_podlozka_3_lidar.3mf` | držák lidaru | 53 min | 14 g |
 
-Dohromady asi 9 h 30 min a 299 g, z toho podpěry 9 g (dřív asi 11 h, 346 g a 55 g podpěr). Projekty dělá `tools/cad/nohy_tisk_podlozky.py`.
+Dohromady asi 9 h 30 min a 300 g, z toho podpěry 9 g (dřív asi 11 h, 346 g a 55 g podpěr). Projekty dělá `tools/cad/nohy_tisk_podlozky.py`.
 
 Kdo chce díly skládat sám, má je otočené v `*_poloha_tisku.stl`:
 
 | Díl | Kusů | Poloha | Perimetry / výplň | Podpěry | Plocha na podložce |
 |---|---|---|---|---|---|
 | Pouzdro pružiny v3 | 4 | na boku, zub je vidět z profilu | 5 / 100 % | jen vně: pod okem, háčkem a západkou, uvnitř je zablokuj | 2018 mm² |
-| Píst v4 | 4 | na boku | 5 / 100 % | jen pod kulatým čepem (0,2 g), v díře je zablokuj | 1081 mm² |
+| Píst v5 | 4 | na boku | 5 / 100 % | jen pod kulatým čepem (0,2 g), v díře a v zubech je zablokuj | 1147 mm² |
 | Držák boční tyče A a B v5 | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ne, límec 2 mm | asi 265 mm² (dřív 50) |
 | Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid | ne, límec 5 mm | 152 mm² + límec |
 | Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru, límec 2 mm | |
