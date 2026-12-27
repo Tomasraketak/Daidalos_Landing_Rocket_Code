@@ -30,7 +30,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
-- [`servo_X_paka_v2`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná.
+- [`servo_X_paka_v3`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10.
 - [`pouzdro_pruziny_v2`](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl): tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
@@ -54,14 +54,14 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_1](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl) | 1 |
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
-| **TVC a přistávací motor** | [tvc_drzak_motoru](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru.stl) | 1 |
-|  | [tvc_ram_osy_Y_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v2.stl) | 1 |
-|  | [servo_X_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl) | 1 |
+| **TVC a přistávací motor** | [tvc_drzak_motoru_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2.stl) | 1 |
+|  | [tvc_ram_osy_Y_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3.stl) | 1 |
+|  | [servo_X_paka_v3](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl) | 1 |
 |  | [servo_X_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo.stl) | 1 |
-|  | [servo_Y_paka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka.stl) | 1 |
-|  | [servo_Y_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo.stl) | 1 |
-|  | [servo_Y_tahlo_pojistka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka.stl) | 1 |
-|  | [cep_X_v2](03_tvc_a_motor_pristani/k_vyrobe/cep_X_v2.stl) | 2 |
+|  | [servo_Y_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2.stl) | 1 |
+|  | [servo_Y_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2.stl) | 1 |
+|  | [krytka_tahla_M3](03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3.stl) | 4 |
+|  | [cep_X](03_tvc_a_motor_pristani/k_vyrobe/cep_X.stl) | 2 |
 |  | [cep_Y](03_tvc_a_motor_pristani/k_vyrobe/cep_Y.stl) | 2 |
 |  | [drzak_loziska_X](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X.stl) | 2 |
 |  | [drzak_loziska_Y](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y.stl) | 2 |
@@ -71,7 +71,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 | **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
 | **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
 |  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
-|  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
+|  | [patka_v2](05_nohy/k_vyrobe/patka_v2.stl) | 4 |
+|  | [patka_v2_poloha_tisku](05_nohy/k_vyrobe/patka_v2_poloha_tisku.stl) | ? |
 |  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
 |  | [drzak_lidaru_na_tyc](05_nohy/k_vyrobe/drzak_lidaru_na_tyc.stl) | 1 |
 |  | [drzak_lidaru_na_tyc_poloha_tisku](05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? |

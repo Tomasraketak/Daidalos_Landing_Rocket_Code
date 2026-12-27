@@ -1,8 +1,10 @@
 # Pevnost uchycení startovacího a přistávacího motoru
 
-Platí pro `trup_P4_v5`, `tvc_ram_osy_Y_v2`, `cep_X_v2`, `cep_Y`, `tvc_drzak_motoru` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
+Platí pro `trup_P4_v5`, `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
 
 ![Staré a nové díly](pevnost_uchyceni_motoru.png)
+
+Na obrázku je ještě rám v2 s delším čepem. Čepy už jsou ale vyrobené v původní délce, proto platí rám v3.
 
 ## Zadání
 
@@ -31,14 +33,29 @@ Skutečně nanesená plocha v nejslabší vrstvě podle G-kódu je u v5 asi 800 
 | Místo | Výsledek při 300 N | Rezerva |
 |---|---|---|
 | Čepy Ø5 z hliníku | ohyb asi 60 MPa | asi 4× u 6082-T6 (mez kluzu asi 250 MPa) |
-| Držák motoru `tvc_drzak_motoru`, u ložisek X | 51 % mezi vrstvami, při křivém dosednutí 104 % | 2×, při křivém dosednutí žádná |
+| Držák motoru `tvc_drzak_motoru_v2`, u ložisek X | 51 % mezi vrstvami, při křivém dosednutí 104 % | 2×, při křivém dosednutí žádná |
 | Rám v1, díra čepu X 5,5 mm | místně přes pevnost, čep se vyviklá | asi 1,8× do úplného vymáčknutí díry |
-| **Rám v2, díra 9,6 mm** | u okraje díry 95 %, jinde 50 % | 2×, vymáčknutí díry asi 4× |
+| **Rám v3, hotový čep, hlava v těsné kapse** | u okraje díry místně 180 % (v1 234 %), jinde 75 % | asi 3,3× do vymáčknutí díry |
+| Rám v2, díra 9,6 mm (potřeboval by delší čep) | u okraje díry 95 %, jinde 50 % | asi 4× do vymáčknutí díry |
 | Bloky čepu Y v P1 | místně u ústí díry 140 % (plast se tam otlačí) | asi 5× do vymáčknutí díry |
 
 Vymáčknutí díry je ruční odhad s tlakem 50 MPa. Držák jsem počítal s pevností PETG, HT-PLA mívá mezi vrstvami spíš víc.
 
-Rám v2 při TVC Y od −6 do +4,6° do ničeho nového nenarazí, počítáno i s hlavou čepu.
+Rám v3 drží čep v díře Ø5,1 a jeho hlavu Ø10 v kapse Ø10,1 na obou stranách. Čep při montáži zalep do rámu epoxidem, ale jen v rámu, do ložiska se lepidlo dostat nesmí. Lepení ve výpočtu není.
+
+Rám při TVC Y od −6 do +4,6° do ničeho nového nenarazí, počítáno na větším rámu v2 i s hlavou čepu.
+
+## Co znamená křivé dosednutí zátky
+
+Zátka se má o lůžko opřít celým obvodem. Když je plast nerovný nebo motor stojí nakřivo, dotkne se jen kouskem obvodu a celých 300 N jde do jednoho místa. Počítal jsem s čtvrtinou obvodu. Napětí je tam asi dvojnásobné a u držáku přistávacího motoru vyjde právě na mezi pevnosti (104 %). Neznamená to, že určitě praskne, ale že už nezbývá rezerva. Pomůže rovné lůžko bez zbytků podpěr a kroužek z korku 1 mm pod zátkou.
+
+## Pojištění táhel os X a Y
+
+Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
+
+![Krytky na táhlech](03_tvc_a_motor_pristani/tahla_pojistka.png)
+
+Šroub si závit vyřízne sám, dotahuj ho jen lehce rukou. Krytka se opře o konec čepu a táhlo pod ní má 0,3 až 0,5 mm vůli, takže se otáčí volně. Táhlo Y nasaď na rám a na páku ještě před nasazením páky na servo. V celém rozsahu TVC krytky do ničeho nenarazí, nejblíž je krytka u páky X, 1,9 mm od trupu při TVC Y +4,6°.
 
 ## Teplo
 

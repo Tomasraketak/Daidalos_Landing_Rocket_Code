@@ -10,7 +10,8 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 |---|---|---:|---|---|---|
 | **pouzdro_pruziny_v2** | [STL](k_vyrobe/pouzdro_pruziny_v2.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v2.step) | 4 | 33.9 × 118.0 × 33.9 | Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`. | nový díl |
 | **pist_v2** | [STL](k_vyrobe/pist_v2.stl) · [STEP](k_vyrobe/pist_v2.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2. | nový díl |
-| **patka** | [STL](k_vyrobe/patka.stl) · [STEP](k_vyrobe/patka.step) | 4 | 38.0 × 59.3 × 37.9 | Spodní konec nohy. | `Noha_konec` |
+| **patka_v2** | [STL](k_vyrobe/patka_v2.stl) · [STEP](k_vyrobe/patka_v2.step) | 4 | 35.7 × 61.7 × 35.7 | Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %. | nový díl |
+| **patka_v2_poloha_tisku** | [STL](k_vyrobe/patka_v2_poloha_tisku.stl) | ? | 25.9 × 32.6 × 62.4 | Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL). | nový díl |
 | **drzak_vzpery_A** | [STL](k_vyrobe/drzak_vzpery_A.stl) · [STEP](k_vyrobe/drzak_vzpery_A.step) | 4 | 14.1 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. | `drzic_secondary_rod` |
 | **drzak_lidaru_na_tyc** | [STL](k_vyrobe/drzak_lidaru_na_tyc.stl) · [STEP](k_vyrobe/drzak_lidaru_na_tyc.step) | 1 | 39.4 × 84.0 × 40.9 | Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`. | nový díl |
 | **drzak_lidaru_na_tyc_poloha_tisku** | [STL](k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? | 39.4 × 40.9 × 84.0 | Totéž natočené do polohy pro tisk. | nový díl |
@@ -41,6 +42,7 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 |---|---|---|---|---|
 | **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v2. | `pouzdro_pruziny` |
 | **pist_v1** | [STL](nepouzivat/pist_v1.stl) · [STEP](nepouzivat/pist_v1.step) | 20.8 × 92.0 × 20.8 | Rovné zuby, nahrazuje ho v2. | `pist` |
+| **patka_v1** | [STL](nepouzivat/patka_v1.stl) · [STEP](nepouzivat/patka_v1.step) | 38.0 × 59.3 × 37.9 | Nahrazuje ji hladší v2. | `Noha_konec` |
 
 ## Další kusy
 
@@ -56,9 +58,9 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 | **pist_kus2** | [STL](dalsi_kusy/pist_kus2.stl) · [STEP](dalsi_kusy/pist_kus2.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_1` |
 | **pist_kus3** | [STL](dalsi_kusy/pist_kus3.stl) · [STEP](dalsi_kusy/pist_kus3.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_2` |
 | **pist_kus4** | [STL](dalsi_kusy/pist_kus4.stl) · [STEP](dalsi_kusy/pist_kus4.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_3` |
-| **patka_kus2** | [STL](dalsi_kusy/patka_kus2.stl) · [STEP](dalsi_kusy/patka_kus2.step) | 37.9 × 59.3 × 38.0 |  | `Noha_konec_1` |
-| **patka_kus3** | [STL](dalsi_kusy/patka_kus3.stl) · [STEP](dalsi_kusy/patka_kus3.step) | 38.0 × 59.3 × 37.9 |  | `Noha_konec_2` |
-| **patka_kus4** | [STL](dalsi_kusy/patka_kus4.stl) · [STEP](dalsi_kusy/patka_kus4.step) | 37.9 × 59.3 × 38.0 |  | `Noha_konec_3` |
+| **patka_v2_kus2** | [STL](dalsi_kusy/patka_v2_kus2.stl) · [STEP](dalsi_kusy/patka_v2_kus2.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
+| **patka_v2_kus3** | [STL](dalsi_kusy/patka_v2_kus3.stl) · [STEP](dalsi_kusy/patka_v2_kus3.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
+| **patka_v2_kus4** | [STL](dalsi_kusy/patka_v2_kus4.stl) · [STEP](dalsi_kusy/patka_v2_kus4.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
 | **drzak_vzpery_A_kus2** | [STL](dalsi_kusy/drzak_vzpery_A_kus2.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus2.step) | 14.8 × 35.3 × 14.1 |  | `drzic_secondary_rod_1` |
 | **drzak_vzpery_A_kus3** | [STL](dalsi_kusy/drzak_vzpery_A_kus3.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus3.step) | 14.1 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_2` |
 | **drzak_vzpery_A_kus4** | [STL](dalsi_kusy/drzak_vzpery_A_kus4.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus4.step) | 14.8 × 35.3 × 14.1 |  | `drzic_secondary_rod_3` |
