@@ -27,8 +27,8 @@ for name, idx in (("lo", 0), ("hi", 1)):
         y = i / 100.0
         want = next((v for edge, v in steps if y <= edge), last)
         assert tvc.x_limits(y)[idx] == want, (name, y)
-for name, link in (("OUTER", tvc.LINK_OUTER), ("INNER", tvc.LINK_INNER)):
-    nums = re.search(rf"ARIADNA_LINK_TVC_{name}\s*=\s*{{([^}}]*)}}", l).group(1)
+for name, link in (("OUTER", tvc.LINK_OUTER), ("INNER", tvc.LINK_INNER), ("FIN", tvc.LINK_FIN)):
+    nums = re.search(rf"ARIADNA_LINK_{'' if name == 'FIN' else 'TVC_'}{name}\s*=\s*{{([^}}]*)}}", l).group(1)
     assert tuple(float(x.strip().rstrip("f")) for x in nums.split(",")[:3]) == link, name
     for q in (-8.25, -2.0, 0.0, 4.5, 7.75):
         assert abs(tvc.nozzle_deg(link, tvc.servo_deg(link, q)) - q) < 1e-6
