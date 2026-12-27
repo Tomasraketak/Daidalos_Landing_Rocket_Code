@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v5`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v6`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -30,9 +30,14 @@ Závitová tyč M4 8.8 (nebo nerez A2-70) délky 51 mm, matice M4, velká podlo�
 - Výpočet bere list jako plný a lepení jako dokonalé. Rázy a dopad na zem v něm nejsou.
 
 ## Ložisko v kulaté stěně
-Čelo ložiska je 48,3 mm od osy rakety. Stěna je kulatá, takže výš se ložisko Ø22 nevejde: lůžko ve verzích v3 a v4 ji po stranách prořízlo. Rozpěrky 4,3 a 1,45 mm patřily k nim, k v5 nesedí.
+Čelo ložiska je 48,3 mm od osy rakety. Stěna je kulatá, takže výš se ložisko Ø22 nevejde: lůžko ve verzích v3 a v4 ji po stranách prořízlo. Rozpěrky 4,3 a 1,45 mm patřily k nim, k v5 a v6 nesedí.
 
-![Řez napříč raketou](trup_kridelek_v5_lozisko.png)
+![Řez napříč raketou](trup_kridelek_lozisko.png)
 
 ## Když už je vytištěný starší trup v2
 Díru ve stěně zvětši z 10 na 13,2 mm. Lůžko ložiska má Ø 23,5 mm a ložisko 22 mm, takže ho vystřeď a zalij epoxidem.
+
+## Středicí kroužky motoru
+Trup v6 má oba kroužky v jednom kusu se žebry, díra je Ø45,4 mm na trubku motoru Ø45. Zadní kroužek zasahuje do aerokrytu s vůlí 0,25 mm na stranu. Trup tiskni zadním koncem (k aerokrytu) dolů: zadní žebra a kroužek pak leží na podložce a podpory potřebují jen přední.
+
+![Kroužky v trupu](trup_kridelek_krouzky.png)
