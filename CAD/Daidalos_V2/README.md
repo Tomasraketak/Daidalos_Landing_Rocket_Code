@@ -68,7 +68,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_trubka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka.stl) | 1 |
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
-| **Trup P1** | [trup_P1_v4](04_trup_P1/k_vyrobe/trup_P1_v4.stl) | 1 |
+| **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
 | **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
 |  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
 |  | [patka](05_nohy/k_vyrobe/patka.stl) | 4 |
@@ -79,15 +79,15 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |
 |  | [odjisteni_pin](05_nohy/k_vyrobe/odjisteni_pin.stl) | 1 |
-| **Trup P2 s Ariadnou** | [trup_P2_v4](06_trup_P2_ariadna/k_vyrobe/trup_P2_v4.stl) | 1 |
+| **Trup P2 s Ariadnou** | [trup_P2_v5](06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl) | 1 |
 |  | [dvirka_ariadna_v3](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3.stl) | 1 |
 |  | [dvirka_usb_c_1](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1.stl) | 1 |
 |  | [dvirka_usb_c_2](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2.stl) | 1 |
 |  | [dvirka_micro_usb](06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb.stl) | 1 |
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
-| **Trup P3 s UWB** | [trup_P3_v3](07_trup_P3_uwb/k_vyrobe/trup_P3_v3.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v3](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v3.stl) | 1 |
+| **Trup P3 s UWB** | [trup_P3_v4](07_trup_P3_uwb/k_vyrobe/trup_P3_v4.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v4](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v4.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
