@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v9`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v10`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -61,19 +61,37 @@ Trup (od v8) má nad náběžnou hranou každého křidélka rysku (drážka 1,2
 ![Rysky nad křidélky](trup_kridelek_rysky.png)
 
 ## Isogrid bez podpěr
-Trup v9 má pod každým ze šesti spodních uzlů isogridu klín, který vyrůstá ze stěny do špičky. Při tisku zadním koncem dolů tak uzly nepotřebují podpěry. Pod předním kroužkem motoru a držáky serv podpěry zůstávají.
+Trup (od v9) má pod každým ze šesti spodních uzlů isogridu klín, který vyrůstá ze stěny do špičky. Při tisku zadním koncem dolů tak uzly nepotřebují podpěry.
 
 ![Začátek isogridu](trup_kridelek_isogrid.png)
 
 ## Vůle v celém rozsahu křidélek
-Spočítáno na modelu trupu v9 po 1° pro ±19°, bez výrobních tolerancí a kabelů:
+Spočítáno na modelu trupu v10 po 1° pro ±19°, bez výrobních tolerancí a kabelů:
 
 | Díl | Nejmenší mezera |
 |---|---|
-| Táhlo od trupu | 2,25 mm (stěna), 3,5 mm (přední kroužek), 3,8 mm (obvodové žebro) |
+| Táhlo od trupu | 2,25 mm (stěna), 3,8 mm (obvodové žebro) |
 | Páka křidélka od obvodového žebra | 1,8 mm |
 | Páka křidélka od lůžka ložiska a stěny | 0,5 mm (stálá, drží ji rozpěrka) |
 | Páka serva v2 od trupu | 0,57 mm (v1 jen 0,16 mm) |
 | Křidélko od trupu | 0,65 mm (stálá) |
 
-Kolize není ani při přejetí na −25° a +21°. Nad +24° už táhlo a páka serva nevycházejí geometricky a mechanismus se zasekne, proto křidélko nepouštět přes ±21°.
+Kolize není ani při přejetí na −20° a +20° (v9 i na −25° a +21°). Nad +24° už táhlo a páka serva nevycházejí geometricky a mechanismus se zasekne, proto křidélko nepouštět přes ±21°.
+
+## Tisk trupu s málo podpěrami
+Trup v10 se tiskne zadním koncem dolů a podpěry potřebuje jen pod horními držáky serv, ve stropu lůžek ložisek a drobně jinde.
+
+![Podpěry v9 a v10](trup_kridelek_podpery.png)
+
+- Přední kroužek motoru drží 8 šikmých vzpěr a je o 25 až 39 mm blíž ke špičce (y 722 až 736 místo 751 až 761). Díra Ø45,4 mm zůstala.
+- Pod spodními držáky serv a pod lůžky ložisek jsou klíny. Matky serv se do spodních držáků zasouvají zezadu kanálkem v klínu.
+- Díry šroubů spoje a otvory na čepy křidélek mají strop do špičky.
+
+| PrusaSlicer 2.7.2, tryska 0,6, vrstva 0,32, 3 perimetry, 20 % gyroid | v9 | v10 |
+|---|---|---|
+| Trup bez podpěr | 161,5 g | 165,9 g |
+| Podpěry „přiléhavé“ (snug) | 120 g | 14 g |
+| Podpěry organické | 96 g | 43 g |
+| Čas s přiléhavými podpěrami | 10 h 41 min | 8 h 56 min |
+
+Pevnost (FEM na zjednodušeném modelu, PETG 1700 MPa): náklon ložiska při 35 N na křidélko 1,35° (v9 1,42°), posun kroužku při 50 N do strany 0,46 mm (v9 0,48 mm), podél osy 0,10 mm (v9 0,24 mm). Místní špička tahu v ostrém rohu kroužku je 23 MPa, jinde do 13 MPa (v9 do 10 MPa). Síla 50 N je zvolená pro porovnání, ne změřená.
