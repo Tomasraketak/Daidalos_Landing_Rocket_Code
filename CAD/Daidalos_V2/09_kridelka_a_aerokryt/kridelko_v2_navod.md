@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v10`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v11`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -66,7 +66,7 @@ Trup (od v9) má pod každým ze šesti spodních uzlů isogridu klín, který v
 ![Začátek isogridu](trup_kridelek_isogrid.png)
 
 ## Vůle v celém rozsahu křidélek
-Spočítáno na modelu trupu v10 po 1° pro ±19°, bez výrobních tolerancí a kabelů:
+Spočítáno na modelu trupu v11 po 1° pro ±19°, bez výrobních tolerancí a kabelů:
 
 | Díl | Nejmenší mezera |
 |---|---|
@@ -76,22 +76,30 @@ Spočítáno na modelu trupu v10 po 1° pro ±19°, bez výrobních tolerancí a
 | Páka serva v2 od trupu | 0,57 mm (v1 jen 0,16 mm) |
 | Křidélko od trupu | 0,65 mm (stálá) |
 
-Kolize není ani při přejetí na −20° a +20° (v9 i na −25° a +21°). Nad +24° už táhlo a páka serva nevycházejí geometricky a mechanismus se zasekne, proto křidélko nepouštět přes ±21°.
+Kolize není ani při přejetí na −20° a +20° (v10) a na −25° a +21° (v9). Nad +24° už táhlo a páka serva nevycházejí geometricky a mechanismus se zasekne, proto křidélko nepouštět přes ±21°.
 
 ## Tisk trupu s málo podpěrami
-Trup v10 se tiskne zadním koncem dolů a podpěry potřebuje jen pod horními držáky serv, ve stropu lůžek ložisek a drobně jinde.
+Trup v11 se tiskne zadním koncem dolů a podpěry potřebuje jen pod horními držáky serv, ve stropu lůžek ložisek a drobně jinde.
 
 ![Podpěry v9 a v10](trup_kridelek_podpery.png)
 
-- Přední kroužek motoru drží 8 šikmých vzpěr a je o 25 až 39 mm blíž ke špičce (y 722 až 736 místo 751 až 761). Díra Ø45,4 mm zůstala.
+- Přední kroužek motoru drží 8 šikmých vzpěr a je asi o 35 mm blíž ke špičce (y 713 až 730 místo 751 až 761). Vzpěry se do něj plynule rozšiřují. Verze v10 tam měla po stranách vzpěr schod 0,9 mm bez opory. Díra Ø45,4 mm zůstala.
 - Pod spodními držáky serv a pod lůžky ložisek jsou klíny. Matky serv se do spodních držáků zasouvají zezadu kanálkem v klínu.
 - Díry šroubů spoje a otvory na čepy křidélek mají strop do špičky.
 
-| PrusaSlicer 2.7.2, tryska 0,6, vrstva 0,32, 3 perimetry, 20 % gyroid | v9 | v10 |
+| PrusaSlicer 2.7.2, tryska 0,6, vrstva 0,32, 3 perimetry, 20 % gyroid | v9 | v11 |
 |---|---|---|
-| Trup bez podpěr | 161,5 g | 165,9 g |
+| Trup bez podpěr | 161,5 g | 166,5 g |
 | Podpěry „přiléhavé“ (snug) | 120 g | 14 g |
-| Podpěry organické | 96 g | 43 g |
-| Čas s přiléhavými podpěrami | 10 h 41 min | 8 h 56 min |
+| Podpěry organické | 96 g | 43 g (v10) |
+| Čas s přiléhavými podpěrami | 10 h 41 min | 9 h 2 min |
 
-Pevnost (FEM na zjednodušeném modelu, PETG 1700 MPa): náklon ložiska při 35 N na křidélko 1,35° (v9 1,42°), posun kroužku při 50 N do strany 0,46 mm (v9 0,48 mm), podél osy 0,10 mm (v9 0,24 mm). Místní špička tahu v ostrém rohu kroužku je 23 MPa, jinde do 13 MPa (v9 do 10 MPa). Síla 50 N je zvolená pro porovnání, ne změřená.
+Práh převisu pro podpěry nech na 40°. Při 47° slicer začne podpírat celý isogrid a podpěry vyjdou na 138 g.
+
+![Vzpěry předního kroužku](trup_kridelek_vzpery.png)
+
+Pevnost (FEM na zjednodušeném modelu, PETG 1700 MPa):
+- Náklon ložiska při 35 N na křidélko 1,35° (počítáno na v10, v9 1,42°).
+- Přední kroužek při 50 N do strany, když mu trubka motoru nedovolí se naklonit: posun 0,24 mm (v9 0,48 mm), podél osy 0,08 mm (v9 0,24 mm). Místní špička tahu 15 MPa, v9 10 MPa.
+- Kdyby se kroužek mohl volně naklánět, vyjde posun 0,63 mm (v9 0,48 mm). V raketě trubka prochází oběma kroužky, takže to nenastane.
+- Síla 50 N je zvolená pro porovnání, ne změřená.
