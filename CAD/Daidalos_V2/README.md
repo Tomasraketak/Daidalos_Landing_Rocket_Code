@@ -91,10 +91,10 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
-| **Křidélka a aerokryt** | [trup_kridelek_v4](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v4.stl) | 1 |
+| **Křidélka a aerokryt** | [trup_kridelek_v5](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v5.stl) | 1 |
 |  | [kridelko_v2](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl) | 4 |
-|  | [kridelko_v2_rozperka_vnitrni_4_3mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm.stl) | 4 |
-|  | [kridelko_v2_rozperka_vnejsi_1_45mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm.stl) | 4 |
+|  | [kridelko_v2_rozperka_vnitrni_2_6mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_2_6mm.stl) | 4 |
+|  | [kridelko_v2_rozperka_vnejsi_3_15mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm.stl) | 4 |
 |  | [stredici_krouzek_predni_v2](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_predni_v2.stl) | 1 |
 |  | [stredici_krouzek_zadni](09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni.stl) | 1 |
 |  | [aerokryt_v2](09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2.stl) | 1 |
