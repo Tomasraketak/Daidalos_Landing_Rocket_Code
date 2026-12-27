@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import queue
 import sys
@@ -35,6 +36,8 @@ from dataclasses import asdict, dataclass, field
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt, pyqtSignal
+
+import tvc_geom as tvc
 
 try:
     import serial
@@ -259,23 +262,51 @@ class ServoCfg:
     lock_us: int | None = None     # two-position servos only: aerocover locked / legs stowed
     unlock_us: int | None = None   # ... aerocover unlocked / legs deployed
 
+    # TVC only (not fields, never saved): the linkage and the nozzle range that
+    # is free of collisions right now. The window below is what the GUI allows;
+    # min_us / max_us stay as set (they are the board's parameters).
+    link = None
+    travel = None                  # (lo, hi) nozzle deg at the current other axis
+    envelope = None                # (lo, hi) over every position of the other axis
+
+    def _nozzle_us(self, q: float) -> float:
+        d = tvc.servo_deg(self.link, q) * (self.us_per_deg or 10.0)
+        return self.center_us + (-d if self.reverse else d)
+
+    def window(self, travel: tuple[float, float] | None = None) -> tuple[int, int]:
+        travel = travel or self.travel
+        if self.link is None or travel is None:
+            return self.min_us, self.max_us
+        a, b = sorted(self._nozzle_us(q) for q in travel)
+        lo, hi = max(self.min_us, math.ceil(a)), min(self.max_us, math.floor(b))
+        return int(lo), int(max(lo, hi))
+
+    def limit_window(self) -> tuple[int, int]:
+        """For the board's LIM: must not depend on the other axis."""
+        return self.window(self.envelope)
+
     def clamp(self, us: float) -> int:
-        return int(round(min(max(us, self.min_us), self.max_us)))
+        lo, hi = self.window()
+        return int(round(min(max(us, lo), hi)))
 
     def norm_to_us(self, n: float) -> int:
         """-1..+1 around the centre (asymmetric travel allowed)."""
         n = max(-1.0, min(1.0, -n if self.reverse else n))
-        us = self.center_us + n * (self.max_us - self.center_us if n >= 0 else self.center_us - self.min_us)
+        lo, hi = self.window()
+        us = self.center_us + n * (hi - self.center_us if n >= 0 else self.center_us - lo)
         return self.clamp(us)
 
     def us_to_norm(self, us: float) -> float:
-        span = (self.max_us - self.center_us) if us >= self.center_us else (self.center_us - self.min_us)
+        lo, hi = self.window()
+        span = (hi - self.center_us) if us >= self.center_us else (self.center_us - lo)
         n = 0.0 if span <= 0 else (us - self.center_us) / span
         return -n if self.reverse else n
 
     def deg(self, us: float) -> float:
+        """Servo degrees; for TVC the NOZZLE degrees behind them."""
         d = (us - self.center_us) / (self.us_per_deg or 10.0)
-        return -d if self.reverse else d
+        d = -d if self.reverse else d
+        return d if self.link is None else tvc.nozzle_deg(self.link, d)
 
 
 # PCA9685 channels as wired on Daidalos (Master_MCU.ino, fw 3.37): the
@@ -288,10 +319,11 @@ AUX_KEYS = tuple(f"aux_ch{ch}" for ch in AUX_CHANNELS)
 
 def default_servos() -> list[ServoCfg]:
     # Channels and the clamp's end points follow Master_MCU.ino. TVC: the
-    # flight code moves the servo +-10 deg at 10 us/deg, so +-100 us here.
+    # pulse limits are the firmware's wide ones, the real travel comes from
+    # tvc_geom (ServoCfg.window).
     return [
-        ServoCfg("tvc_x", "TVC X", 5, 1400, 1500, 1600),
-        ServoCfg("tvc_y", "TVC Y", 6, 1400, 1500, 1600),
+        ServoCfg("tvc_x", "TVC X", 5, 900, 1500, 2100),
+        ServoCfg("tvc_y", "TVC Y", 6, 900, 1500, 2100),
         ServoCfg("clamp", "Clamp", 7, 900, 1782, 2100),
         ServoCfg("cover", "Aerokryt", 8, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
         ServoCfg("fin1", "Křidélko 1", 9, 1200, 1500, 1800),
@@ -320,6 +352,7 @@ class AppConfig:
     pulse_ms: list[int] = field(default_factory=lambda: [250, 250, 250])
     port: str = ""
     idle_ms: int = 500          # servo pulse stops after this long without a change, 0 = never
+    tvc_outer: int = 1          # srv.tvc_outer: the servo on the outer ring, 0 = TVC X, 1 = TVC Y
     flaps: str = "new"          # which flaps are on the rocket, FLAP_SETS
     flap_us: dict = field(default_factory=lambda: {k: [v[1], v[2]] for k, v in FLAP_SETS.items()})   # [closed, open]
 
@@ -328,7 +361,7 @@ class AppConfig:
 
     def to_json(self) -> dict:
         return {"version": 1, "pwm_hz": self.pwm_hz, "pulse_ms": self.pulse_ms, "idle_ms": self.idle_ms,
-                "port": self.port, "flaps": self.flaps, "flap_us": self.flap_us, "servos": [asdict(s) for s in self.servos]}
+                "port": self.port, "tvc_outer": self.tvc_outer, "flaps": self.flaps, "flap_us": self.flap_us, "servos": [asdict(s) for s in self.servos]}
 
     @classmethod
     def from_json(cls, d: dict) -> "AppConfig":
@@ -338,6 +371,7 @@ class AppConfig:
         pm = list(d.get("pulse_ms", []))
         cfg.pulse_ms = [max(20, min(1000, int(x))) for x in (pm + [250, 250, 250])[:3]]
         cfg.port = d.get("port", "")
+        cfg.tvc_outer = 0 if d.get("tvc_outer") == 0 else 1
         cfg.flaps = d.get("flaps") if d.get("flaps") in FLAP_SETS else "new"
         for k, v in (d.get("flap_us") or {}).items():
             if k in FLAP_SETS and isinstance(v, list) and len(v) == 2:
@@ -866,13 +900,14 @@ class AxisControl(QtWidgets.QWidget):
         c = self.cfg
         self._quiet = True
         for w in (self.slider, self.spin):
-            w.setRange(c.min_us, c.max_us)
+            w.setRange(*c.window())
         self.slider.setSingleStep(1)
-        self.slider.setPageStep(max(1, (c.max_us - c.min_us) // 20))
+        lo, hi = c.window()
+        self.slider.setPageStep(max(1, (hi - lo) // 20))
         self.slider.setInvertedAppearance(c.reverse)
         self.slider.setInvertedControls(c.reverse)
         self.name.setText(c.name)
-        self.setToolTip(f"{c.name} · kanál {c.ch} · {c.min_us}–{c.max_us} µs, střed {c.center_us} µs")
+        self.setToolTip(f"{c.name} · kanál {c.ch} · {lo}–{hi} µs, střed {c.center_us} µs")
         self._quiet = False
         self._readout(self.spin.value())
 
@@ -1063,6 +1098,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 setattr(s_old, k, v)
         self.cfg.pwm_hz, self.cfg.pulse_ms = new.pwm_hz, new.pulse_ms
         self.cfg.flap_us = new.flap_us
+        self.cfg.tvc_outer = new.tvc_outer
         self.flap_box.setCurrentIndex(self.flap_box.findData(new.flaps))
         self._flap_selected()
         self.idle_spin.setValue(new.idle_ms)
@@ -1179,6 +1215,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ax.changed.connect(self.on_axis)
             self.axes[key] = ax
             card.lay.addWidget(ax)
+        self._tvc_limits()
         row = QtWidgets.QHBoxLayout()
         row.addWidget(label("Krok testu", "subtle"))
         for txt, pts in (("Kříž", [(1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)]),
@@ -1197,9 +1234,28 @@ class MainWindow(QtWidgets.QMainWindow):
             self.pad.set_pos(x, y)
         sx, sy = self.cfg.servo("tvc_x"), self.cfg.servo("tvc_y")
         # The pad is in "nozzle" sense: reverse is already in norm_to_us.
-        self.axes["tvc_x"].set_us(sx.norm_to_us(x), emit=True)
+        # Y first: it decides how far X may go.
         self.axes["tvc_y"].set_us(sy.norm_to_us(y), emit=True)
+        self.axes["tvc_x"].set_us(sx.norm_to_us(x), emit=True)
         self._pad_text()
+
+    def _tvc_limits(self) -> None:
+        """Real TVC travel: the linkage of each axis and X's range at this Y."""
+        if "tvc_x" not in self.axes or "tvc_y" not in self.axes:
+            return
+        sx, sy = self.cfg.servo("tvc_x"), self.cfg.servo("tvc_y")
+        for s in (sx, sy):
+            s.link = tvc.link_of(s.key, self.cfg.tvc_outer)
+        sy.travel = sy.envelope = (tvc.Y_MIN_DEG, tvc.Y_MAX_DEG)
+        sx.envelope = tvc.X_ENVELOPE
+        sx.travel = tvc.x_limits(sy.deg(self.axes["tvc_y"].value()))
+        for s in (sy, sx):
+            ax = self.axes[s.key]
+            old = ax.value()
+            ax.apply_cfg()
+            ax.set_us(old)
+            if ax.value() != old and self._channel_live(s.ch):
+                self.pending[s.ch] = ax.value()
 
     def _sync_tvc_pad(self) -> None:
         sx, sy = self.cfg.servo("tvc_x"), self.cfg.servo("tvc_y")
@@ -1209,7 +1265,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def _pad_text(self) -> None:
         sx, sy = self.cfg.servo("tvc_x"), self.cfg.servo("tvc_y")
         self.pad_label.setText(f"X {cz(sx.deg(self.axes['tvc_x'].value()))}°   ·   "
-                               f"Y {cz(sy.deg(self.axes['tvc_y'].value()))}°   (servo)")
+                               f"Y {cz(sy.deg(self.axes['tvc_y'].value()))}°   (tryska)")
 
     def _tvc_test(self, pts) -> None:
         import math
@@ -1689,6 +1745,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ax.apply_cfg()
             ax.set_us(ax.value())  # re-clamp into the new window
         if s.key.startswith("tvc"):
+            self._tvc_limits()
             self._sync_tvc_pad()
         if s.key in self.LATCHES:
             self._update_latch_state(s.key)
@@ -1729,8 +1786,8 @@ class MainWindow(QtWidgets.QMainWindow):
         # INTERSECTION of their windows, so a mis-assigned servo can never
         # widen the travel of the one that is really plugged in.
         on_ch = [o for o in self.cfg.servos if o.ch == s.ch]
-        lo = max(o.min_us for o in on_ch)
-        hi = min(o.max_us for o in on_ch)
+        lo = max(o.limit_window()[0] for o in on_ch)
+        hi = min(o.limit_window()[1] for o in on_ch)
         if lo >= hi:
             self.log(f"# kanál {s.ch}: rozsahy serv se nepřekrývají, limit neposlán")
             return
@@ -1844,6 +1901,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     o = self.cfg.servo(k)
                     self.axes[k].set_us(o.norm_to_us(n))
                     self.pending[o.ch] = self.axes[k].value()
+        if key == "tvc_y":
+            self._tvc_limits()
         if key.startswith("tvc") and not self.tvc_timer.isActive():
             self._sync_tvc_pad()
         if key in self.LATCHES:
@@ -1872,6 +1931,7 @@ class MainWindow(QtWidgets.QMainWindow):
             us = s.lock_us if s.lock_us is not None else s.center_us
             self.axes[s.key].set_us(us)
             self.pending[s.ch] = us
+        self._tvc_limits()
         self._sync_tvc_pad()
         self._update_cover_state()
 

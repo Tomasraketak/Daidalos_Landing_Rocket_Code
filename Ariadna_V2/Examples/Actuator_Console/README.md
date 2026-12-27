@@ -67,7 +67,10 @@ at power-up or when the GUI connects; a servo starts when you move it or press
 **board** clamps every pulse to that window, itself inside 500–2500 µs, so a GUI bug
 cannot drive a linkage into its end stop. Two servos mapped to one channel are
 flagged in red, and the board gets the intersection of their windows. The defaults
-are conservative: TVC ±100 µs (the flight code's ±10° at 10 µs/°), clamp 1150–1900 µs
+are: TVC 900–2100 µs, but the pad, sliders and `LIM` are further limited to the
+**real nozzle travel** (`gui/tvc_geom.py`, mirror of `dg_tvc_limit()` and the
+linkages: Y −5.25…+4.5°, X about ±7.75° and narrower at high Y, around the centre
+pulse at the set µs/°); clamp 1150–1900 µs
 (`CLAMP_US_CLOSED` / `CLAMP_US_OPEN`), fins 1200–1800 µs, aerocover 1000–2000 µs with
 1200 / 1800 µs as locked / unlocked. **Measure your linkages and set the real limits
 before the first move.** If the GUI goes away, servos hold their last pulse (until
