@@ -55,13 +55,13 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
 | **TVC a přistávací motor** | [tvc_drzak_motoru](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru.stl) | 1 |
-|  | [tvc_ram_osy_Y](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y.stl) | 1 |
+|  | [tvc_ram_osy_Y_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v2.stl) | 1 |
 |  | [servo_X_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2.stl) | 1 |
 |  | [servo_X_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo.stl) | 1 |
 |  | [servo_Y_paka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka.stl) | 1 |
 |  | [servo_Y_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo.stl) | 1 |
 |  | [servo_Y_tahlo_pojistka](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka.stl) | 1 |
-|  | [cep_X](03_tvc_a_motor_pristani/k_vyrobe/cep_X.stl) | 1 |
+|  | [cep_X_v2](03_tvc_a_motor_pristani/k_vyrobe/cep_X_v2.stl) | 2 |
 |  | [cep_Y](03_tvc_a_motor_pristani/k_vyrobe/cep_Y.stl) | 2 |
 |  | [drzak_loziska_X](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X.stl) | 2 |
 |  | [drzak_loziska_Y](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y.stl) | 2 |
@@ -87,7 +87,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
 | **Trup P3 s UWB** | [trup_P3_v4](07_trup_P3_uwb/k_vyrobe/trup_P3_v4.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v4](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v4.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v5](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |

@@ -38,14 +38,16 @@ paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
 ,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 ,02_klapky/dalsi_kusy/klapka_B_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 inner_tube,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru,1,"Vnitřní trubka, ve které drží přistávací motor (osa X)."
-osa_Y,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y,1,Rám kardanu.
+osa_Y,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v1,,"Nahrazuje ho v2, díra čepu X byla jen 5,5 mm dlouhá."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v2,1,"Rám kardanu. Díra čepu X je 9,6 mm dlouhá (dřív 5,5), aby se čep pod tahem motoru nevyviklal. Patří k němu delší čep cep_X_v2."
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v2,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná."
 AX_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo,1,Táhlo od serva X.
 Servo_paka_Y,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka,1,
 AY_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo,1,Táhlo od serva Y.
 pojistka_na_Ay,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_pojistka,1,Pojistka na táhlo serva Y.
-pin_X1,03_tvc_a_motor_pristani/k_vyrobe/cep_X,1,V CADu je jen jeden kus.
-pin_Y1,03_tvc_a_motor_pristani/k_vyrobe/cep_Y,2,
+pin_X1,03_tvc_a_motor_pristani/nepouzivat/cep_X_v1,,"Nahrazuje ho v2, k rámu v2 je krátký."
+,03_tvc_a_motor_pristani/k_vyrobe/cep_X_v2,2,"Hliník, nejlépe 6082-T6. Dřík Ø5 × 16,1 mm, hlava Ø10 × 1,9 mm. K rámu v2, v CADu je jen jeden kus."
+pin_Y1,03_tvc_a_motor_pristani/k_vyrobe/cep_Y,2,"Hliník, nejlépe 6082-T6."
 drzic_loziska_X1,03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X,2,
 drzic_loziska_Y1,03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_Y,2,
 trubka_45mm_landing,03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka,1,Trubka Ø 45 mm. V CADu stejný tvar jako u startovacího motoru.
@@ -141,7 +143,8 @@ upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/nepouzivat/trup_P3_v2,,"
 3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
 Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v3.
 Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
-,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v4,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty místo rovné desky s žebry. Tisk zadním koncem dolů skoro bez podpěr."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v5 se žebry na kuželu."
+,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr."
 ,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
 upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
 trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.
