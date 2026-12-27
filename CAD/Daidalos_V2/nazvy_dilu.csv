@@ -144,11 +144,12 @@ trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 
 zatka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka,1,
 tryska_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska,1,
 Trup_P4_upevneni_motoru,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v1,,Nahrazuje ho v3.
-,09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v4,1,"Ø 101,6 mm, osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí. Sedí jen k větším křidélkům v2. Díry spoje na P4 Ø4,6 mm (M4×8), na aerokryt Ø3,6 mm (M3), vložka do P4 o 0,15 mm na stranu menší."
-,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
+,09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v5,1,"Ø 101,6 mm, osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí, čelo ložiska 48,3 mm od osy rakety, aby za ním zůstala celá kulatá stěna. Sedí jen k větším křidélkům v2. Díry spoje na P4 Ø4,6 mm (M4×8), na aerokryt Ø3,6 mm (M3), vložka do P4 o 0,15 mm na stranu menší."
+,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v4,,"Nahrazuje ho v5: rovné lůžko ložiska prořízlo po stranách kulatou stěnu trupu."
+,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v3,,"Nahrazuje ho v5, má stejnou chybu lůžka jako v4 a díry na šrouby byly těsné."
 ,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2,4,"Rozpětí 110 mm, jeden kus tištěný čepem na podložce. V 3MF je nastavení tisku i obě rozpěrky. Pozor: do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`."
-,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm,4,Mezi ložisko a páku křidélka. Je už i v 3MF křidélka.
-,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm,4,Mezi list a ložisko. Je už i v 3MF křidélka.
+,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_2_6mm,4,Mezi ložisko a páku křidélka. Je už i v 3MF křidélka.
+,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm,4,Mezi list a ložisko. Je už i v 3MF křidélka.
 upravy/kridelka/kridelka_trup_2_posunuty,09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_predni_v2,1,"Tvar jako v1, v sestavě o 36,5 mm výš."
 kridelka_trup_3,09_kridelka_a_aerokryt/k_vyrobe/stredici_krouzek_zadni,1,
 upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2,1,"Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka."
@@ -157,10 +158,10 @@ kridelka_1_spojovnik,09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka,4,Táhlo mez
 kridelko_1_servo_paka,09_kridelka_a_aerokryt/k_vyrobe/servo_paka,4,
 kridelko_1_servo,09_kridelka_a_aerokryt/nakoupene/servo_kridelka,4,"V CADu jsou jen tři kusy, čtvrtý chybí."
 kulickove_lozisko_Kridelko1,09_kridelka_a_aerokryt/nakoupene/lozisko_kridelka,4,"V CADu jsou jen tři kusy, čtvrtý chybí."
-upravy/kridelka/kridelka_trup_1p2mm_osa807,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v2,,"Nahrazuje ho v4: v2 má lůžko Ø 23,5 mm na ložisko Ø 22 a díru bez vůle na čep."
+upravy/kridelka/kridelka_trup_1p2mm_osa807,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v2,,"Nahrazuje ho v5: v2 má lůžko Ø 23,5 mm na ložisko Ø 22 a díru bez vůle na čep."
 upravy/kridelka/kridelko_110,09_kridelka_a_aerokryt/nepouzivat/kridelko_v2_110mm_jen_tvar,,"Zjednodušený tvar pro CFD a rendery, k tisku není. List je stejný jako u křidélka v2."
 kridelko,09_kridelka_a_aerokryt/nepouzivat/kridelko_v1,,Rozpětí 70 mm. Nahrazuje ho v2.
-kridelka_trup,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v1,,Nahrazuje ho v4.
+kridelka_trup,09_kridelka_a_aerokryt/nepouzivat/trup_kridelek_v1,,Nahrazuje ho v5.
 kridelka_trup_2,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_predni_v1,,Nahrazuje ho v2.
 motor_areocover,09_kridelka_a_aerokryt/nepouzivat/aerokryt_v1,,Nahrazuje ho v2.
 Body175,09_kridelka_a_aerokryt/nepouzivat/servo_T25_bez_nazvu,,"V CADu bez názvu (Body175), k čemu patří není jisté."
