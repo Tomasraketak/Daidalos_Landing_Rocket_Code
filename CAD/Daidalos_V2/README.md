@@ -31,7 +31,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
 - [`servo_X_paka_v3`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10.
-- [`pouzdro_pruziny_v2`](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl): tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`.
+- [`pouzdro_pruziny_v3`](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl): tiskni na boku a jen společně s pístem v3, postup je v `nohy_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
 ## Všechno k výrobě
@@ -69,18 +69,21 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
 | **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
-| **Nohy** | [pouzdro_pruziny_v2](05_nohy/k_vyrobe/pouzdro_pruziny_v2.stl) | 4 |
-|  | [pouzdro_pruziny_v2_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v2_poloha_tisku.stl) | ? |
-|  | [pist_v2](05_nohy/k_vyrobe/pist_v2.stl) | 4 |
-|  | [pist_v2_poloha_tisku](05_nohy/k_vyrobe/pist_v2_poloha_tisku.stl) | ? |
+| **Nohy** | [nohy_podlozka_1](05_nohy/k_vyrobe/nohy_podlozka_1.3mf) | 1 |
+|  | [nohy_podlozka_2_patky](05_nohy/k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 |
+|  | [nohy_podlozka_3_lidar](05_nohy/k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 |
+|  | [pouzdro_pruziny_v3](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl) | 4 |
+|  | [pouzdro_pruziny_v3_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v3_poloha_tisku.stl) | ? |
+|  | [pist_v3](05_nohy/k_vyrobe/pist_v3.stl) | 4 |
+|  | [pist_v3_poloha_tisku](05_nohy/k_vyrobe/pist_v3_poloha_tisku.stl) | ? |
 |  | [patka_v2](05_nohy/k_vyrobe/patka_v2.stl) | 4 |
 |  | [patka_v2_poloha_tisku](05_nohy/k_vyrobe/patka_v2_poloha_tisku.stl) | ? |
-|  | [drzak_vzpery_A](05_nohy/k_vyrobe/drzak_vzpery_A.stl) | 4 |
-|  | [drzak_vzpery_A_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_poloha_tisku.stl) | ? |
+|  | [drzak_vzpery_A_v2](05_nohy/k_vyrobe/drzak_vzpery_A_v2.stl) | 4 |
+|  | [drzak_vzpery_A_v2_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_A_v2_poloha_tisku.stl) | ? |
 |  | [drzak_lidaru_na_tyc](05_nohy/k_vyrobe/drzak_lidaru_na_tyc.stl) | 1 |
 |  | [drzak_lidaru_na_tyc_poloha_tisku](05_nohy/k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? |
-|  | [drzak_vzpery_B](05_nohy/k_vyrobe/drzak_vzpery_B.stl) | 4 |
-|  | [drzak_vzpery_B_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_poloha_tisku.stl) | ? |
+|  | [drzak_vzpery_B_v2](05_nohy/k_vyrobe/drzak_vzpery_B_v2.stl) | 4 |
+|  | [drzak_vzpery_B_v2_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_v2_poloha_tisku.stl) | ? |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [podlozka_bocnice_poloha_tisku](05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? |
 |  | [odjisteni_tocitko](05_nohy/k_vyrobe/odjisteni_tocitko.stl) | 1 |

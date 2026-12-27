@@ -2,26 +2,36 @@
 
 [Zpět na díly](README.md). Všechno je to jen výpočet, vytištěné ani vyzkoušené to zatím není.
 
-## Co je na v2 jinak
+## Co se změnilo proti v1
 Pružina stlačená na 33 mm tlačí silou 254 N. U původního pouzdra by se západka pod touto silou bez tření odklonila asi o 4,5 mm, zub má ale jen 2 mm. Pouzdro v2 má proto silnější západku a zuby s podkosem 10°, které se silou vtahují do sebe. Nejslabší zůstává kořen zubu, vychází asi 33 MPa, tedy zhruba 1,5násobná rezerva.
 
-Pouzdro v2 a píst v2 patří k sobě, s díly v1 je nemíchej.
+Verze v3 má stejnou západku i zuby, jen díra na pružinu a na tyč má nahoře šikmý strop místo kulatého, takže uvnitř nejsou podpěry. Pevnost v3 jsem znovu nepočítal, nad dírou zbývá 1,6 až 1,7 mm stěny. Pouzdro v3 a píst v3 patří k sobě, s díly v1 je nemíchej.
 
 ![Původní a upravené pouzdro](pouzdro_a_pist_v2.png)
 
 ## Tisk
-Soubory `*_poloha_tisku.stl` ve složce `k_vyrobe` už jsou otočené správně, stačí je položit na podložku.
+Nejjednodušší je otevřít v PrusaSliceru hotové projekty ze složky `k_vyrobe`. Díly jsou rozmístěné a perimetry, výplň, podpěry i límce mají nastavené. Vyber k nim profil tiskárny MK4 s tryskou 0,6 mm, PETG a vrstvu 0,32 mm.
 
-| Díl | Kusů | Poloha | Perimetry / výplň | Podpěry |
-|---|---|---|---|---|
-| Pouzdro pružiny v2 | 4 | na boku, zub je vidět z profilu | 5 / 100 % | ano, i uvnitř otvoru a pod západkou |
-| Píst v2 | 4 | na boku | 5 / 100 % | ano |
-| Držák boční tyče A a B | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ano |
-| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid | jen od podložky, límec 5 mm |
-| Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru |
-| Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | ne, límec 5 mm |
+| Projekt | Co na něm je | Čas | PETG |
+|---|---|---|---|
+| `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 57 min | 204 g |
+| `nohy_podlozka_2_patky.3mf` | 4 patky | 2 h 49 min | 84 g |
+| `nohy_podlozka_3_lidar.3mf` | držák lidaru | 53 min | 14 g |
 
-Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami. Odhad pro MK4 s tryskou 0,6 mm a vrstvou 0,32 mm: pouzdra, písty a držáky 7 h 5 min a 241 g, čtyři patky 3 h 5 min a 91 g, držák lidaru 53 min a 14 g, dohromady asi 11 hodin a 346 g PETG i s podpěrami.
+Dohromady asi 9 h 40 min a 302 g, z toho podpěry 10 g (dřív asi 11 h, 346 g a 55 g podpěr). Projekty dělá `tools/cad/nohy_tisk_podlozky.py`.
+
+Kdo chce díly skládat sám, má je otočené v `*_poloha_tisku.stl`:
+
+| Díl | Kusů | Poloha | Perimetry / výplň | Podpěry | Plocha na podložce |
+|---|---|---|---|---|---|
+| Pouzdro pružiny v3 | 4 | na boku, zub je vidět z profilu | 5 / 100 % | jen vně: pod okem, háčkem a západkou, uvnitř je zablokuj | 2018 mm² |
+| Píst v3 | 4 | na boku | 5 / 100 % | jen pod koncem s okem, v díře je zablokuj | 1140 mm² |
+| Držák boční tyče A a B v2 | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ne, límec 2 mm | asi 220 mm² (dřív 50) |
+| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid | ne, límec 5 mm | 152 mm² + límec |
+| Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru, límec 2 mm | |
+| Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | ne, límec 5 mm | |
+
+PrusaSlicer u patek a držáku lidaru nabídne zapnutí podpěr. U patky jde o krátké můstky 2 až 10 mm v otvorech na tyče, podpěry tam nejsou třeba. Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami.
 
 Patka při 500 N v hlavní tyči využije 42 % pevnosti mezi vrstvami. Když pružina dosedne na závity, síla skočí asi na 800 N a využití vychází na 67 %.
 

@@ -8,18 +8,21 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **pouzdro_pruziny_v2** | [STL](k_vyrobe/pouzdro_pruziny_v2.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v2.step) | 4 | 33.9 × 118.0 × 33.9 | Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`. | nový díl |
-| **pouzdro_pruziny_v2_poloha_tisku** | [STL](k_vyrobe/pouzdro_pruziny_v2_poloha_tisku.stl) | ? | 119.1 × 38.3 × 20.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
-| **pist_v2** | [STL](k_vyrobe/pist_v2.stl) · [STEP](k_vyrobe/pist_v2.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2. | nový díl |
-| **pist_v2_poloha_tisku** | [STL](k_vyrobe/pist_v2_poloha_tisku.stl) | ? | 92.0 × 15.0 × 14.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **nohy_podlozka_1** | [3MF](k_vyrobe/nohy_podlozka_1.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba. | nový díl |
+| **nohy_podlozka_2_patky** | [3MF](k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr. | nový díl |
+| **nohy_podlozka_3_lidar** | [3MF](k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr. | nový díl |
+| **pouzdro_pruziny_v3** | [STL](k_vyrobe/pouzdro_pruziny_v3.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v3.step) | 4 | 33.9 × 118.0 × 33.9 | Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v3, postup je v `nohy_navod.md`. | nový díl |
+| **pouzdro_pruziny_v3_poloha_tisku** | [STL](k_vyrobe/pouzdro_pruziny_v3_poloha_tisku.stl) | ? | 118.0 × 33.0 × 20.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **pist_v3** | [STL](k_vyrobe/pist_v3.stl) · [STEP](k_vyrobe/pist_v3.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby jako v2, díra na tyč bez podpěr. | nový díl |
+| **pist_v3_poloha_tisku** | [STL](k_vyrobe/pist_v3_poloha_tisku.stl) | ? | 92.0 × 14.7 × 14.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **patka_v2** | [STL](k_vyrobe/patka_v2.stl) · [STEP](k_vyrobe/patka_v2.step) | 4 | 35.7 × 61.7 × 35.7 | Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %. | nový díl |
 | **patka_v2_poloha_tisku** | [STL](k_vyrobe/patka_v2_poloha_tisku.stl) | ? | 25.9 × 32.6 × 62.4 | Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL). | nový díl |
-| **drzak_vzpery_A** | [STL](k_vyrobe/drzak_vzpery_A.stl) · [STEP](k_vyrobe/drzak_vzpery_A.step) | 4 | 14.1 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. | `drzic_secondary_rod` |
-| **drzak_vzpery_A_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_A_poloha_tisku.stl) | ? | 35.2 × 10.1 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **drzak_vzpery_A_v2** | [STL](k_vyrobe/drzak_vzpery_A_v2.stl) · [STEP](k_vyrobe/drzak_vzpery_A_v2.step) | 4 | 14.2 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. Pod trubkou má plochou patku na podložku. | nový díl |
+| **drzak_vzpery_A_v2_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_A_v2_poloha_tisku.stl) | ? | 35.3 × 12.3 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **drzak_lidaru_na_tyc** | [STL](k_vyrobe/drzak_lidaru_na_tyc.stl) · [STEP](k_vyrobe/drzak_lidaru_na_tyc.step) | 1 | 39.4 × 84.0 × 40.9 | Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`. | nový díl |
 | **drzak_lidaru_na_tyc_poloha_tisku** | [STL](k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? | 39.4 × 40.9 × 84.0 | Totéž natočené do polohy pro tisk. | nový díl |
-| **drzak_vzpery_B** | [STL](k_vyrobe/drzak_vzpery_B.stl) · [STEP](k_vyrobe/drzak_vzpery_B.step) | 4 | 14.8 × 35.3 × 14.1 | Zrcadlově proti A. | `drzic_secondary_rod_2` |
-| **drzak_vzpery_B_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_B_poloha_tisku.stl) | ? | 35.2 × 10.1 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **drzak_vzpery_B_v2** | [STL](k_vyrobe/drzak_vzpery_B_v2.stl) · [STEP](k_vyrobe/drzak_vzpery_B_v2.step) | 4 | 14.8 × 35.3 × 14.2 | Zrcadlově proti A, na každou nohu jeden od každého. Pod trubkou má plochou patku na podložku. | nový díl |
+| **drzak_vzpery_B_v2_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_B_v2_poloha_tisku.stl) | ? | 35.3 × 12.3 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **podlozka_bocnice** | [STL](k_vyrobe/podlozka_bocnice.stl) · [STEP](k_vyrobe/podlozka_bocnice.step) | 1 | 5.4 × 3.0 × 5.4 | V CADu je jen jeden kus, skutečný počet ověř. | `spacer_bocnice` |
 | **podlozka_bocnice_poloha_tisku** | [STL](k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? | 5.4 × 5.4 × 3.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **odjisteni_tocitko** | [STL](k_vyrobe/odjisteni_tocitko.stl) · [STEP](k_vyrobe/odjisteni_tocitko.step) | 1 | 12.0 × 8.7 × 14.0 | Kolečko na serva odjištění nohou. | `tocidlo_landing_legs_deploy` |
@@ -47,9 +50,13 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v2. | `pouzdro_pruziny` |
-| **pist_v1** | [STL](nepouzivat/pist_v1.stl) · [STEP](nepouzivat/pist_v1.step) | 20.8 × 92.0 × 20.8 | Rovné zuby, nahrazuje ho v2. | `pist` |
+| **pouzdro_pruziny_v2** | [STL](nepouzivat/pouzdro_pruziny_v2.stl) · [STEP](nepouzivat/pouzdro_pruziny_v2.step) | 33.9 × 118.0 × 33.9 | Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v3. | nový díl |
+| **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v3. | `pouzdro_pruziny` |
+| **pist_v2** | [STL](nepouzivat/pist_v2.stl) · [STEP](nepouzivat/pist_v2.step) | 20.8 × 92.0 × 20.8 | Kulatá díra na tyč, nahrazuje ho v3. | nový díl |
+| **pist_v1** | [STL](nepouzivat/pist_v1.stl) · [STEP](nepouzivat/pist_v1.step) | 20.8 × 92.0 × 20.8 | Rovné zuby, nahrazuje ho v3. | `pist` |
 | **patka_v1** | [STL](nepouzivat/patka_v1.stl) · [STEP](nepouzivat/patka_v1.step) | 38.0 × 59.3 × 37.9 | Nahrazuje ji hladší v2. | `Noha_konec` |
+| **drzak_vzpery_A_v1** | [STL](nepouzivat/drzak_vzpery_A_v1.stl) · [STEP](nepouzivat/drzak_vzpery_A_v1.step) | 14.1 × 35.3 × 14.8 | Na podložce držel jen asi 50 mm², nahrazuje ho v2. | `drzic_secondary_rod` |
+| **drzak_vzpery_B_v1** | [STL](nepouzivat/drzak_vzpery_B_v1.stl) · [STEP](nepouzivat/drzak_vzpery_B_v1.step) | 14.8 × 35.3 × 14.1 | Na podložce držel jen asi 50 mm², nahrazuje ho v2. | `drzic_secondary_rod_2` |
 
 ## Další kusy
 
@@ -59,21 +66,21 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **pouzdro_pruziny_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus2.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_1` |
-| **pouzdro_pruziny_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus3.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_2` |
-| **pouzdro_pruziny_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_kus4.step) | 33.9 × 118.0 × 33.9 | Ještě tvar v1. | `pouzdro_pruziny_3` |
-| **pist_kus2** | [STL](dalsi_kusy/pist_kus2.stl) · [STEP](dalsi_kusy/pist_kus2.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_1` |
-| **pist_kus3** | [STL](dalsi_kusy/pist_kus3.stl) · [STEP](dalsi_kusy/pist_kus3.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_2` |
-| **pist_kus4** | [STL](dalsi_kusy/pist_kus4.stl) · [STEP](dalsi_kusy/pist_kus4.step) | 20.8 × 92.0 × 20.8 | Ještě tvar v1. | `pist_3` |
+| **pouzdro_pruziny_v3_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_v3_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v3_kus2.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_1` |
+| **pouzdro_pruziny_v3_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_v3_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v3_kus3.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_2` |
+| **pouzdro_pruziny_v3_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_v3_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v3_kus4.step) | 33.9 × 118.0 × 33.9 |  | `pouzdro_pruziny_3` |
+| **pist_v3_kus2** | [STL](dalsi_kusy/pist_v3_kus2.stl) · [STEP](dalsi_kusy/pist_v3_kus2.step) | 20.8 × 92.0 × 20.8 |  | `pist_1` |
+| **pist_v3_kus3** | [STL](dalsi_kusy/pist_v3_kus3.stl) · [STEP](dalsi_kusy/pist_v3_kus3.step) | 20.8 × 92.0 × 20.8 |  | `pist_2` |
+| **pist_v3_kus4** | [STL](dalsi_kusy/pist_v3_kus4.stl) · [STEP](dalsi_kusy/pist_v3_kus4.step) | 20.8 × 92.0 × 20.8 |  | `pist_3` |
 | **patka_v2_kus2** | [STL](dalsi_kusy/patka_v2_kus2.stl) · [STEP](dalsi_kusy/patka_v2_kus2.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
 | **patka_v2_kus3** | [STL](dalsi_kusy/patka_v2_kus3.stl) · [STEP](dalsi_kusy/patka_v2_kus3.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
 | **patka_v2_kus4** | [STL](dalsi_kusy/patka_v2_kus4.stl) · [STEP](dalsi_kusy/patka_v2_kus4.step) | 35.7 × 61.7 × 35.7 |  | nový díl |
-| **drzak_vzpery_A_kus2** | [STL](dalsi_kusy/drzak_vzpery_A_kus2.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus2.step) | 14.8 × 35.3 × 14.1 |  | `drzic_secondary_rod_1` |
-| **drzak_vzpery_A_kus3** | [STL](dalsi_kusy/drzak_vzpery_A_kus3.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus3.step) | 14.1 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_2` |
-| **drzak_vzpery_A_kus4** | [STL](dalsi_kusy/drzak_vzpery_A_kus4.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_kus4.step) | 14.8 × 35.3 × 14.1 |  | `drzic_secondary_rod_3` |
-| **drzak_vzpery_B_kus2** | [STL](dalsi_kusy/drzak_vzpery_B_kus2.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_kus2.step) | 14.1 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_1` |
-| **drzak_vzpery_B_kus3** | [STL](dalsi_kusy/drzak_vzpery_B_kus3.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_kus3.step) | 14.8 × 35.3 × 14.1 |  | `drzic_secondary_rod_2_2_2` |
-| **drzak_vzpery_B_kus4** | [STL](dalsi_kusy/drzak_vzpery_B_kus4.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_kus4.step) | 14.1 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_3` |
+| **drzak_vzpery_A_v2_kus2** | [STL](dalsi_kusy/drzak_vzpery_A_v2_kus2.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_v2_kus2.step) | 14.8 × 35.3 × 14.2 |  | `drzic_secondary_rod_1` |
+| **drzak_vzpery_A_v2_kus3** | [STL](dalsi_kusy/drzak_vzpery_A_v2_kus3.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_v2_kus3.step) | 14.2 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_2` |
+| **drzak_vzpery_A_v2_kus4** | [STL](dalsi_kusy/drzak_vzpery_A_v2_kus4.stl) · [STEP](dalsi_kusy/drzak_vzpery_A_v2_kus4.step) | 14.8 × 35.3 × 14.2 |  | `drzic_secondary_rod_3` |
+| **drzak_vzpery_B_v2_kus2** | [STL](dalsi_kusy/drzak_vzpery_B_v2_kus2.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_v2_kus2.step) | 14.2 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_1` |
+| **drzak_vzpery_B_v2_kus3** | [STL](dalsi_kusy/drzak_vzpery_B_v2_kus3.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_v2_kus3.step) | 14.8 × 35.3 × 14.2 |  | `drzic_secondary_rod_2_2_2` |
+| **drzak_vzpery_B_v2_kus4** | [STL](dalsi_kusy/drzak_vzpery_B_v2_kus4.stl) · [STEP](dalsi_kusy/drzak_vzpery_B_v2_kus4.step) | 14.2 × 35.3 × 14.8 |  | `drzic_secondary_rod_2_3` |
 | **tyc_hlavni_karbon_kus2** | [STL](dalsi_kusy/tyc_hlavni_karbon_kus2.stl) · [STEP](dalsi_kusy/tyc_hlavni_karbon_kus2.step) | 10.1 × 375.0 × 10.1 |  | `carbon_rod1_1` |
 | **tyc_hlavni_karbon_kus3** | [STL](dalsi_kusy/tyc_hlavni_karbon_kus3.stl) · [STEP](dalsi_kusy/tyc_hlavni_karbon_kus3.step) | 10.1 × 375.0 × 10.1 |  | `carbon_rod1_2` |
 | **tyc_hlavni_karbon_kus4** | [STL](dalsi_kusy/tyc_hlavni_karbon_kus4.stl) · [STEP](dalsi_kusy/tyc_hlavni_karbon_kus4.step) | 10.1 × 375.0 × 10.1 |  | `carbon_rod1_3` |
