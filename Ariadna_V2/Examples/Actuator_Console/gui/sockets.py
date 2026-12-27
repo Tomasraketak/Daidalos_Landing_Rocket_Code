@@ -12,3 +12,13 @@ def socket_label(ch: int) -> str:
     if 9 <= ch <= 15:
         return f"S{24 - ch}"
     return "—"                      # channel 0 is not brought out
+
+
+def socket_number(ch: int) -> int:
+    """The number printed on the board: S<n>. 0 for a channel without a socket."""
+    return ch if 0 <= ch <= 8 else 24 - ch
+
+
+def channel_of(socket: int) -> int:
+    """Inverse of socket_number()."""
+    return socket if socket <= 8 else 24 - socket

@@ -81,17 +81,18 @@ přehled:
 | 6 | TVC osa 2 (Y) | znaménko `srv.tvc_y_sign` |
 | 7 | klapka (clamp) | `srv.clamp_closed_us` … `srv.clamp_open_us` |
 | 8 | **aerokryt** | `srv.cover_lock_us` / `srv.cover_unlock_us` |
-| 9–12 | křidélka 1–4 | křidélko 1 leží na tělesové ose 1 (strana serva TVC X), další po 90° |
-| 13 | **přistávací nohy** | `srv.legs_stow_us` (složeno, nohy drží) / `srv.legs_deploy_us` (vysunuto); od fw 3.37, dřív PYRO3 |
-| 0–4, 14–15 | volné | letový software je nepoužívá; v GUI karta *Volné výstupy* (TEST režim) |
+| 15–12 (zásuvky S9–S12) | křidélka 1–4 | křidélko 1 leží na tělesové ose 1 (strana serva TVC X), další po 90° |
+| 11 (zásuvka S13) | **přistávací nohy** | `srv.legs_stow_us` (složeno, nohy drží) / `srv.legs_deploy_us` (vysunuto); od fw 3.37, dřív PYRO3 |
+| 0–4, 9–10 | volné | letový software je nepoužívá; v GUI karta *Volné výstupy* (TEST režim) |
 
 Výchozí od fw 3.28 (dřív 0–7), nohy od fw 3.37. **Kanál každého serva je parametr** (`srv.ch_*`,
 pro nohy `srv.ch_legs`) a mění se z diagnostického GUI: záložka *Aktuátory* → tabulka
 *Přiřazení kanálů a limity serv* → **Zapsat do rakety** (uloží trvale do flash Masteru; stejně
 i Min/Max, střed = trim, reverz = znaménko, µs/°, polohy aerokrytu a nohou). Devět letových
 serv musí mít různé kanály, jinak Master použije výchozí zapojení a hlásí chybu serv (nelze
-zastrčit). **Servo nohou se drží v kanálech 9–16 vedle křidélek**: na 13 je volno a sběrnice
-(rozsah 5–13) zůstane souvislá; přesunout ho jde na 14 nebo 15 (16 = GP22, ne PCA9685).
+zastrčit). Od layoutu parametrů 16 jsou křidélka 1–4 v zásuvkách S9–S12 a nohy v S13; Master si starou
+výchozí mapu (9–12 a 13) z flash převede sám. V GUI se zadávají čísla zásuvek podle potisku desky,
+parametry `srv.ch_*` drží kanály PCA9685.
 Servo nohou nemá vlastní Min/Max — Master ho nikdy nepustí mimo rozsah
 *složeno–vysunuto* (± 60 µs pro kontrolu serv). Kanály 9–13 napájí stejná větev jako
 křidélka (**2S**), takže i servo nohou musí být **digitální HV** (339 Hz, až 8,4 V). Master zapisuje jedním I²C přenosem rozsah od
@@ -102,7 +103,7 @@ nejnižšího po nejvyšší použitý kanál — serva vedle sebe = nejkratší
 | konektor na desce | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 | S13 | S14 | S15 | S16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | kanál (`srv.ch_*`) | 5 | 6 | 7 | 8 | **15** | **14** | **13** | **12** | **11** | **10** | **9** | GP22 |
-| výchozí použití | TVC X | TVC Y | klapka | aerokryt | volné | volné | nohy | křidélko 4 | křidélko 3 | křidélko 2 | křidélko 1 | volné |
+| výchozí použití | TVC X | TVC Y | klapka | aerokryt | křidélko 1 | křidélko 2 | křidélko 3 | křidélko 4 | nohy | volné | volné | volné |
 
 S1–S4 = kanály 1–4, kanál 0 není vyvedený. Napájení S1–S4 volí pájecí propojky `J2S` (2S) / `J5V` (5 V):
 spojit **právě jednu**, obě najednou zkratují 2S na 5 V.

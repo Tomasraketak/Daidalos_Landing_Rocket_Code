@@ -220,9 +220,9 @@ enum {
     SV_N,
     PCA_N_CH = 16
 };
-// Daidalos as wired: TVC X 5, TVC Y 6, clamp 7, cover 8, fins 9..12, legs
-// 13. Used when the parameters do not describe nine different channels 0..15.
-static const uint8_t SV_CH_DEFAULT[SV_N] = { 5, 6, 7, 8, 9, 10, 11, 12, 13 };
+// Daidalos as wired: TVC X 5, TVC Y 6, clamp 7, cover 8, fins 15..12 (sockets
+// S9..S12), legs 11 (S13). Used when the parameters do not describe nine different channels 0..15.
+static const uint8_t SV_CH_DEFAULT[SV_N] = { 5, 6, 7, 8, 15, 14, 13, 12, 11 };
 
 // Parameter id holding servo `sv`'s channel. A macro, not a function: a
 // function this high up in a .ino becomes the IDE's "first function" and
@@ -547,12 +547,12 @@ static bool pca_write_run(uint8_t first_ch, const uint16_t *counts, uint8_t n)
 // default. Channels without a flight servo hold PCA_FULL_OFF (no pulse).
 static const uint16_t PCA_FULL_OFF = 0x1000;          // OFF_H bit 4
 static uint16_t s_pca[PCA_N_CH];
-static uint8_t  s_ch[SV_N]   = { 5, 6, 7, 8, 9, 10, 11, 12, 13 };   // servo -> channel in force
+static uint8_t  s_ch[SV_N]   = { 5, 6, 7, 8, 15, 14, 13, 12, 11 };   // servo -> channel in force
 static bool     s_map_ok     = true;                  // the srv.ch_* parameters were usable
 // The span of channels that holds every flight servo, written in ONE
 // auto-increment I2C transaction (~0.9 ms for 8 channels at 400 kHz, ~1.7 ms
 // for all 16). Keep the servos on neighbouring channels and it stays short.
-static uint8_t  s_run_lo = 5, s_run_n = 9;
+static uint8_t  s_run_lo = 5, s_run_n = 11;
 
 static bool ch_is_flight(uint8_t ch)
 {
@@ -2296,6 +2296,7 @@ static void params_apply_image(const ParamImage *im)
         (void)ariadna_param_set(&s_params, ARIADNA_P_SRV_TVC_US_DEG, ariadna_link_migrate_tvc(t));
         s_params_link_migrated = PRM(SRV_FIN_US_DEG) != f || PRM(SRV_TVC_US_DEG) != t;
     }
+    if (im->layout < 16) ariadna_params_migrate_sockets_v16(&s_params);
     // The weighed vehicle and the clamp without gears (fw 3.42), see ariadna_params.h.
     s_params_vehicle_reset = im->layout < 13;
     if (s_params_vehicle_reset)

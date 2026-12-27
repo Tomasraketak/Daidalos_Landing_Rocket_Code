@@ -166,18 +166,18 @@ Pin numbers are raw `GPnn` GPIO numbers (`Master_MCU/Master_MCU.ino`).
 ### PCA9685 Servo Channels (`U33`, addr `0x40`, 339 Hz digital servos only)
 
 Default channel map (editable via `srv.ch_*` parameters in flash):
-- `0–4`, `14–15`: unused in flight (TEST mode only)
+- `0–4`, `9–10`: unused in flight (TEST mode only)
 - `5`: TVC axis 1 (`CH_TVC_X`), `6`: TVC axis 2 (`CH_TVC_Y`)
 - `7`: thrust clamp (`CH_CLAMP`), `8`: aerocover latch (`CH_COVER`)
-- `9–12`: fins 1–4 (`CH_FIN_0..3`)
-- `13`: landing-leg release servo (`SV_LEGS`, `srv.ch_legs`; stow/deploy `srv.legs_stow_us` / `srv.legs_deploy_us`; fw 3.37 — was PYRO 3)
+- `15–12` (sockets `S9–S12`): fins 1–4 (`CH_FIN_0..3`)
+- `11` (socket `S13`): landing-leg release servo (`SV_LEGS`, `srv.ch_legs`; stow/deploy `srv.legs_stow_us` / `srv.legs_deploy_us`; fw 3.37 — was PYRO 3)
 
 **The socket labels on the board are not all channel numbers.** `S9`–`S15` run backwards:
 
 | Socket on the board | S1–S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 | S13 | S14 | S15 | S16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PCA9685 channel (`srv.ch_*`) | 1–4 | 5 | 6 | 7 | 8 | **15** | **14** | **13** | **12** | **11** | **10** | **9** | — (GP22) |
-| Default use | free | TVC X | TVC Y | clamp | cover | free | free | legs | fin 4 | fin 3 | fin 2 | fin 1 | spare GPIO |
+| Default use | free | TVC X | TVC Y | clamp | cover | fin 1 | fin 2 | fin 3 | fin 4 | legs | free | free | spare GPIO |
 
 Channel 0 is not brought out. In every socket the row nearest the `S` mark is signal, then +, then −.
 
