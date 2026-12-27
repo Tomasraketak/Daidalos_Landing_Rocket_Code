@@ -320,6 +320,12 @@ AUX_CHANNELS = tuple(sorted((ch for ch in range(1, 16) if ch not in FLIGHT_CHANN
 AUX_KEYS = tuple(f"aux_ch{ch}" for ch in AUX_CHANNELS)
 
 
+# "Střed" buttons move smoothly: each servo glides for GLIDE_S, and they start
+# GLIDE_STAGGER_S apart so that they do not all pull current at once.
+GLIDE_S = 1.2
+GLIDE_STAGGER_S = 0.08
+
+
 def default_servos() -> list[ServoCfg]:
     # Channels and the clamp's end points follow Master_MCU.ino. TVC: the
     # pulse limits are the firmware's wide ones, the real travel comes from
@@ -862,7 +868,8 @@ class HoldButton(QtWidgets.QPushButton):
 
 class AxisControl(QtWidgets.QWidget):
     """One servo: slider + direct entry + readouts. Horizontal or vertical."""
-    changed = pyqtSignal(str, int)  # key, us
+    changed = pyqtSignal(str, int)
+    center_requested = pyqtSignal(str)  # key
 
     def __init__(self, cfg: ServoCfg, vertical: bool = False, show_name: bool = True):
         super().__init__()
@@ -880,7 +887,7 @@ class AxisControl(QtWidgets.QWidget):
         self.board = label("deska: —", "subtle")
         self.name = label(cfg.name, "big")
         self.center_btn = button("Střed", tip="Na nastavený střed")
-        self.center_btn.clicked.connect(lambda: self.set_us(self.cfg.center_us, emit=True))
+        self.center_btn.clicked.connect(lambda: self.center_requested.emit(self.cfg.key))
 
         if vertical:
             self.slider.setFixedHeight(150)
@@ -1042,6 +1049,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui_timer.start()
         self.fin_timer = QtCore.QTimer(self, interval=700, timeout=self._fin_test_tick)
         self.flap_timer = QtCore.QTimer(self, interval=40, timeout=self._flap_test_tick)
+        self._glides: dict[str, tuple[int, int, float]] = {}   # key -> (from us, to us, start time)
+        self.glide_timer = QtCore.QTimer(self, interval=20, timeout=self._glide_tick)
 
         QtGui.QShortcut(QtGui.QKeySequence(Qt.Key.Key_Escape), self, activated=self.disarm)
         QtGui.QShortcut(QtGui.QKeySequence("Ctrl+S"), self, activated=self.save)
@@ -1221,7 +1230,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def _build_tvc(self) -> QtWidgets.QWidget:
         card = Card("Vektorování tahu", "TVC X / Y")
         b = button("Střed", "primary", "Obě osy na střed (Home)")
-        b.clicked.connect(lambda: self._tvc_from_pad(0.0, 0.0, move_pad=True))
+        b.clicked.connect(lambda: self.glide({k: self.cfg.servo(k).center_us for k in ("tvc_y", "tvc_x")}))
         card.head.addWidget(b)
         self.pad = XYPad()
         self.pad.moved.connect(lambda x, y: self._tvc_from_pad(x, y))
@@ -1231,6 +1240,7 @@ class MainWindow(QtWidgets.QMainWindow):
         card.lay.addWidget(self.pad_label)
         for key in ("tvc_x", "tvc_y"):
             ax = AxisControl(self.cfg.servo(key))
+            ax.center_requested.connect(lambda k: self.glide({k: self.cfg.servo(k).center_us}))
             ax.changed.connect(self.on_axis)
             self.axes[key] = ax
             card.lay.addWidget(ax)
@@ -1311,8 +1321,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.gang.setToolTip("Pohyb jednoho křidélka posune všechna o stejný podíl rozsahu")
         card.head.addWidget(self.gang)
         b = button("Vše střed", "primary")
-        b.clicked.connect(lambda: [self.axes[k].set_us(self.cfg.servo(k).center_us, emit=True)
-                                   for k in ("fin1", "fin2", "fin3", "fin4")])
+        b.clicked.connect(lambda: self.glide({k: self.cfg.servo(k).center_us for k in ("fin1", "fin2", "fin3", "fin4")}))
         card.head.addWidget(b)
         self.fin_test_btn = button("Test pohybu", tip="Všechna křidélka: střed → +50 % → −50 % → střed")
         self.fin_test_btn.clicked.connect(self._fin_test_start)
@@ -1321,6 +1330,7 @@ class MainWindow(QtWidgets.QMainWindow):
         row.setSpacing(14)
         for key in ("fin1", "fin2", "fin3", "fin4"):
             ax = AxisControl(self.cfg.servo(key), vertical=True)
+            ax.center_requested.connect(lambda k: self.glide({k: self.cfg.servo(k).center_us}))
             ax.changed.connect(self.on_axis)
             ax.spin.setMinimumWidth(84)
             self.axes[key] = ax
@@ -1348,6 +1358,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def _build_clamp(self) -> QtWidgets.QWidget:
         card = Card("Řízení tahu", "Clamp")
         ax = AxisControl(self.cfg.servo("clamp"), show_name=False)
+        ax.center_requested.connect(lambda k: self.glide({k: self.cfg.servo(k).center_us}))
         ax.changed.connect(self.on_axis)
         self.axes["clamp"] = ax
         self.flap_box = QtWidgets.QComboBox()
@@ -1428,7 +1439,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def _build_aux(self) -> QtWidgets.QWidget:
         card = Card("Volné výstupy", "Zásuvky " + ", ".join(socket_label(c) for c in AUX_CHANNELS))
         b = button("Vše střed", "primary")
-        b.clicked.connect(lambda: [self.axes[k].set_us(self.cfg.servo(k).center_us, emit=True) for k in AUX_KEYS])
+        b.clicked.connect(lambda: self.glide({k: self.cfg.servo(k).center_us for k in AUX_KEYS}))
         card.head.addWidget(b)
         b = button("Vypnout", tip="Zastaví pulz na volných kanálech")
         b.clicked.connect(self._aux_off)
@@ -1443,6 +1454,7 @@ class MainWindow(QtWidgets.QMainWindow):
         g.setVerticalSpacing(12)
         for i, key in enumerate(AUX_KEYS):
             ax = AxisControl(self.cfg.servo(key))
+            ax.center_requested.connect(lambda k: self.glide({k: self.cfg.servo(k).center_us}))
             ax.changed.connect(self.on_axis)
             self.axes[key] = ax
             g.addWidget(ax, i // 4, i % 4)
@@ -1488,6 +1500,7 @@ class MainWindow(QtWidgets.QMainWindow):
         row.addWidget(ul)
         card.lay.addLayout(row)
         ax = AxisControl(self.cfg.servo(key), show_name=False)
+        ax.center_requested.connect(lambda k: self.glide({k: self.cfg.servo(k).center_us}))
         ax.center_btn.setText("Střed")
         ax.changed.connect(self.on_axis)
         ax.changed.connect(lambda *_, k=key: self._update_latch_state(k))
@@ -1916,11 +1929,13 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def on_axis(self, key: str, us: int) -> None:
         s = self.cfg.servo(key)
+        self._glides.pop(key, None)
         if self.gang.isChecked() and key.startswith("fin"):
             n = s.us_to_norm(us)
             for k in ("fin1", "fin2", "fin3", "fin4"):
                 if k != key:
                     o = self.cfg.servo(k)
+                    self._glides.pop(k, None)
                     self.axes[k].set_us(o.norm_to_us(n))
                     self.pending[o.ch] = self.axes[k].value()
         if key == "tvc_y":
@@ -1943,22 +1958,58 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.link.is_open:
             self.link.send("HB")
 
-    def all_center(self) -> None:
+    def glide(self, targets: dict[str, int]) -> None:
+        """Move servos to their targets smoothly instead of in one step."""
+        self.tvc_timer.stop()
+        self.fin_timer.stop()
         self.flap_timer.stop()
+        us = self.tlm.get("us") or []
+        now = time.monotonic()
+        for i, (key, target) in enumerate(targets.items()):
+            s, ax = self.cfg.servo(key), self.axes[key]
+            # From where the board last pulsed the channel; with no pulse yet,
+            # from the slider (the last position the GUI asked for).
+            start = us[s.ch] if s.ch < len(us) and us[s.ch] > 0 else ax.value()
+            ax.set_us(start)
+            self._glides[key] = (ax.value(), s.clamp(target), now + i * GLIDE_STAGGER_S)
+        self.glide_timer.start()
+
+    def _glide_tick(self) -> None:
+        now = time.monotonic()
+        for key, (start, target, t0) in list(self._glides.items()):
+            if now < t0:
+                continue
+            u = min(1.0, (now - t0) / GLIDE_S)
+            k = u * u * (3.0 - 2.0 * u)          # no jump in speed at either end
+            ax = self.axes[key]
+            ax.set_us(round(start + (target - start) * k))
+            self.pending[self.cfg.servo(key).ch] = ax.value()
+            if key == "tvc_y":
+                self._tvc_limits()
+            if u >= 1.0:
+                del self._glides[key]
+        self._sync_tvc_pad()
+        self._update_cover_state()
+        if not self._glides:
+            self.glide_timer.stop()
+
+    def all_center(self) -> None:
+        targets = {}
         for s in self.cfg.servos:
             if s.key in AUX_KEYS:          # spare outputs move only from their own card
                 continue
             # Two-position servos go to LOCKED / STOWED, never to a midpoint
             # that may half-release the cover or the legs.
-            us = s.lock_us if s.lock_us is not None else s.center_us
-            self.axes[s.key].set_us(us)
-            self.pending[s.ch] = us
-        self._tvc_limits()
-        self._sync_tvc_pad()
-        self._update_cover_state()
+            targets[s.key] = s.lock_us if s.lock_us is not None else s.center_us
+        # TVC Y ahead of X: it decides how far X may go.
+        self.glide(dict(sorted(targets.items(), key=lambda kv: kv[0] != "tvc_y")))
 
     def all_off(self) -> None:
         self.flap_timer.stop()
+        self.tvc_timer.stop()
+        self.fin_timer.stop()
+        self.glide_timer.stop()
+        self._glides.clear()
         if self.link.is_open:
             self.link.send("OFF ALL")
             self.log("> OFF ALL")
