@@ -59,9 +59,13 @@ from diag_landsim import LandSimTab                   # noqa: E402
 from diag_calib import CalibTab, parse_srvchk          # noqa: E402
 from diag_hil import HilTab                            # noqa: E402
 from diag_actid import ActidTab, ActidSim                # noqa: E402
+import diag_firmware as fw_tools                         # noqa: E402
 import hil_sim as hs                                   # noqa: E402
 
 APP_NAME = "Daidalos · Diagnostika"
+EXPECTED_FW = fw_tools.expected_fw_versions()
+EXPECTED_GV = fw_tools.expected_guidance_version()
+ARDUINO_IDE_SETTINGS = ag.user_path("arduino_ide.json")
 
 STATE_NAMES = {0: "BOOT", 1: "IDLE", 2: "ARMED", 3: "ASCENT", 4: "APOGEE", 5: "DESCENT",
                6: "GUIDANCE", 7: "LANDED", 8: "RECOVERY", 9: "ABORT", 10: "TEST", 11: "ERROR"}
@@ -582,7 +586,9 @@ class FlightSimBoard(ag.SimBoard):
         c = p[0].upper()
         if c == "HELLO":
             super()._cmd(line)
-            self.q.put("I DAIDALOS 344 FLIGHT guidance 250 params %d" % len(self.params))
+            sim_fw = EXPECTED_FW.get("M") or 344
+            sim_gv = EXPECTED_GV or 250
+            self.q.put("I DAIDALOS %d FLIGHT guidance %d params %d" % (sim_fw, sim_gv, len(self.params)))
             return
         if c == "BUZZ" and len(p) > 1:
             self.buzz = p[1] != "0"
@@ -1042,7 +1048,7 @@ class FlightSimBoard(ag.SimBoard):
             fl = 0x12 | (8 if self.test else 0)
             if hil_on:
                 fl |= (1 if 2 <= st <= 6 else 0) | (0 if hil_pyro else hs.MST_PYRO_INHIBIT)
-            d = {"t": int(t * 1000), "fw": 344, "gv": 250, "st": st, "fl": fl,
+            d = {"t": int(t * 1000), "fw": EXPECTED_FW.get("M") or 344, "gv": EXPECTED_GV or 250, "st": st, "fl": fl,
                  "tl": 0, "vbat": round(7.9 - 0.002 * (t % 100), 2), "i": 0.42, "rbf": 1, "bw": 0, "post": 1,
                  "servo": 1, "flash": 1, "lora": 1, "log": 18432, "logdrop": 0, "tlm": [int(t * 10), 0],
                  "pos": [int(t * 260), 0, 1], "nav": [int(t * 220), 0, 1], "pcrc": crc, "psync": 1,
@@ -1068,7 +1074,7 @@ class FlightSimBoard(ag.SimBoard):
                      "g": 1.0, "fl": 0x3CF7, "ql": 230, "ok": 1}
             return "N " + json.dumps(d, separators=(",", ":"))
         if which == 3:
-            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params),
+            d = {"ok": 1, "fw": EXPECTED_FW.get("P") or 344, "pcrc": crc, "pseen": len(self.params),
                  "rpy": [0.0, round(90 - math.degrees(tilt), 1), round(math.degrees(az) % 360, 1)],
                  "lat": h_lat if pos_hil else 497985411,
                  "lon": h_lon if pos_hil else 166912772,
@@ -1080,10 +1086,11 @@ class FlightSimBoard(ag.SimBoard):
                  "hz": 100 if pos_hil else 238, "sens": 0x17F, "ovf": 0, "cal": 1,
                  "rx": [int(t * 10), 0], "pp": round(h_p0) if pos_hil else 97230}
             return "P " + json.dumps(d, separators=(",", ":"))
+        sim_nav_fw = EXPECTED_FW.get("G") or 344
         if hil_on:
             tvc = out["tvc_deg"]
             fin = out["fin_deg"]
-            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
+            d = {"ok": 1, "fw": sim_nav_fw, "pcrc": crc, "pseen": len(self.params), "ph": out["nav_phase"],
                  "k": round(out["k_plan"], 2), "thr": round(out["thr_est"], 1),
                  "hign": round(out["h_ign"], 1), "tc": round(out["tilt_cmd"], 3),
                  "te": round(out["tilt_err"], 3), "roll": 0.0,
@@ -1105,7 +1112,7 @@ class FlightSimBoard(ag.SimBoard):
             self._pol_uz = pol["uz"]
             tvc = pol["tvc_deg"]
             fin = pol["fin_deg"]
-            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
+            d = {"ok": 1, "fw": sim_nav_fw, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0,
                  "thr": round(pol["ref_thrust_n"], 1),
                  "hign": 0.0, "tc": 0.0, "te": round(pol["tilt_err"], 3), "roll": round(pol["roll_rate"], 2),
                  "tign": -1.0, "ttd": -1.0, "ts": 1.0, "fg": 1.0, "apo": 0.0, "res": 0.0,
@@ -1115,7 +1122,7 @@ class FlightSimBoard(ag.SimBoard):
                  "fin": [round(fin[0], 1), round(fin[1], 1), round(fin[2], 1), round(fin[3], 1)],
                  "afl": 3, "drag": 1.0, "blo": 0.0, "bhi": 0.0}
         else:
-            d = {"ok": 1, "fw": 344, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
+            d = {"ok": 1, "fw": sim_nav_fw, "pcrc": crc, "pseen": len(self.params), "ph": 0, "k": 1.0, "thr": 0.0,
                  "hign": 0.0, "tc": 0.0, "te": 0.0, "roll": 0.0, "tign": -1.0, "ttd": -1.0, "ts": 1.0,
                  "fg": 1.0, "apo": 0.0, "res": 0.0, "rx": [int(t * 240), 0], "plan": int(t * 200),
                  "loop": 64, "ovr": 0, "cont": 0x07, "fired": 0, "act": 0, "nfl": 0x2F, "ev": 0,
@@ -1227,6 +1234,7 @@ class DiagWindow(ag.MainWindow):
         self.d_time: dict[str, float] = {"M": 0.0, "N": 0.0, "P": 0.0, "G": 0.0, "R": 0.0, "U": 0.0}
         self.flight_fw = False
         self.fw_info = ""
+        self.hello_fw: int | None = None
         self.buzz_sent = 0.0                      # last BUZZ re-send
         self.test_on = False
         self.params = load_param_table()
@@ -1671,6 +1679,9 @@ class DiagWindow(ag.MainWindow):
 
         # three boards
         self.board_kv = {}
+        self.board_fw_box: dict[str, QtWidgets.QFrame] = {}
+        self.board_fw_msg: dict[str, QtWidgets.QLabel] = {}
+        self.board_fw_btn: dict[str, QtWidgets.QPushButton] = {}
         names = {
             "M": ("Master MCU", "Pico 2 W · stav mise, serva, log, LoRa",
                   ["Online", "Firmware", "POST", "Stav", "Baterie", "Nabití baterie", "Výdrž do limitu",
@@ -1686,10 +1697,37 @@ class DiagWindow(ag.MainWindow):
         for col, key in enumerate(("M", "P", "G")):
             title, kick, rows = names[key]
             card = Card(kick, title)
+            ino_name = fw_tools.MCU_SKETCHES[key][2]
+            ino_full = fw_tools.sketch_path(key)
+            fw_box = QtWidgets.QFrame()
+            fw_box.setObjectName("fwWarnBox")
+            fw_box.setStyleSheet(
+                f"QFrame#fwWarnBox {{ background: {ag.C['accent_tint']}; "
+                f"border: 1px solid rgba(245, 165, 28, 0.45); border-radius: 8px; }}"
+            )
+            fw_lay = QtWidgets.QHBoxLayout(fw_box)
+            fw_lay.setContentsMargins(10, 6, 8, 6)
+            fw_lay.setSpacing(8)
+            fw_msg = QtWidgets.QLabel("Zastaralý firmware")
+            fw_msg.setWordWrap(True)
+            fw_msg.setStyleSheet(f"color: {ag.C['accent_soft']}; font-size: 12px; font-weight: 500;")
+            fw_btn = button(
+                "Otevřít .ino", "primary",
+                f"Otevřít {ino_name} přímo v Arduino IDE 2 pro nahrání na {title}.\n{ino_full}",
+            )
+            fw_btn.setSizePolicy(QtWidgets.QSizePolicy.Policy.Fixed, QtWidgets.QSizePolicy.Policy.Fixed)
+            fw_btn.clicked.connect(lambda _checked=False, k=key: self._open_board_ino(k))
+            fw_lay.addWidget(fw_msg, 1)
+            fw_lay.addWidget(fw_btn)
+            fw_box.setVisible(False)
+            card.lay.addWidget(fw_box)
             kv = KV(rows)
             card.lay.addWidget(kv)
             card.lay.addStretch(1)
             self.board_kv[key] = kv
+            self.board_fw_box[key] = fw_box
+            self.board_fw_msg[key] = fw_msg
+            self.board_fw_btn[key] = fw_btn
             g.addWidget(card, 0, col)
 
         # attitude
@@ -1732,6 +1770,55 @@ class DiagWindow(ag.MainWindow):
         for i in range(3):
             g.setColumnStretch(i, 1)
         return w
+
+    def _open_board_ino(self, board_key: str) -> None:
+        """Open the board's .ino sketch directly in the installed Arduino IDE 2."""
+        title, _, ino_name = fw_tools.MCU_SKETCHES[board_key]
+        ino_path = fw_tools.sketch_path(board_key)
+        saved = fw_tools.load_saved_arduino_ide(ARDUINO_IDE_SETTINGS)
+        ok, info = fw_tools.open_sketch_in_arduino_ide2(ino_path, saved_path=saved)
+        if ok:
+            self.log(f"# Otevírám {ino_name} ({title}) v Arduino IDE 2: {ino_path}")
+            return
+        if info != "NOT_FOUND":
+            self.log(f"# Chyba otevření {ino_name}: {info}")
+            QtWidgets.QMessageBox.warning(self, APP_NAME, info)
+            return
+
+        box = QtWidgets.QMessageBox(self)
+        box.setIcon(QtWidgets.QMessageBox.Icon.Question)
+        box.setWindowTitle(APP_NAME)
+        box.setText("Arduino IDE 2 nebylo automaticky nalezeno.")
+        box.setInformativeText(
+            f"Soubor k nahrání na {title}:\n{ino_path}\n\n"
+            "Chcete vybrat program Arduino IDE 2 ručně (cesta se uloží pro příště), "
+            "nebo otevřít .ino výchozím programem systému?"
+        )
+        btn_pick = box.addButton("Vybrat Arduino IDE 2…", QtWidgets.QMessageBox.ButtonRole.AcceptRole)
+        btn_sys = box.addButton("Výchozí program", QtWidgets.QMessageBox.ButtonRole.ActionRole)
+        box.addButton("Zrušit", QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked is btn_pick:
+            flt = ("Arduino IDE 2 (Arduino IDE.exe);;Programy (*.exe);;Všechny soubory (*)"
+                   if sys.platform == "win32" else "Všechny soubory (*)")
+            chosen, _ = QtWidgets.QFileDialog.getOpenFileName(
+                self, "Vyberte Arduino IDE 2", os.path.expanduser("~"), flt)
+            if not chosen:
+                return
+            fw_tools.save_arduino_ide(ARDUINO_IDE_SETTINGS, chosen)
+            ok2, info2 = fw_tools.open_sketch_in_arduino_ide2(ino_path, saved_path=chosen)
+            if ok2:
+                self.log(f"# Otevírám {ino_name} ({title}) v Arduino IDE 2: {ino_path}")
+            else:
+                self.log(f"# Chyba otevření {ino_name}: {info2}")
+                QtWidgets.QMessageBox.warning(self, APP_NAME, info2)
+        elif clicked is btn_sys:
+            if QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(ino_path)):
+                self.log(f"# Otevírám {ino_name} výchozím programem: {ino_path}")
+            else:
+                QtWidgets.QMessageBox.warning(
+                    self, APP_NAME, f"Nepodařilo se otevřít soubor:\n{ino_path}")
 
     # ------------------------------------------------------------ nav tab
     def _build_nav_tab(self) -> QtWidgets.QWidget:
@@ -2360,6 +2447,7 @@ class DiagWindow(ag.MainWindow):
     def on_link_state(self, up: bool, msg: str) -> None:
         super().on_link_state(up, msg)
         self.flight_fw = False
+        self.hello_fw = None
         self.test_on = False
         self.test_btn.setChecked(False)
         if hasattr(self, "raw_btn"):
@@ -2424,6 +2512,9 @@ class DiagWindow(ag.MainWindow):
         if line.startswith("I DAIDALOS"):
             self.flight_fw = True
             self.fw_info = line[2:]
+            parts = line.split()
+            if len(parts) >= 3 and parts[2].isdigit():
+                self.hello_fw = int(parts[2])
         elif line.startswith("OK PARAM LIST"):
             parts = line.split()
             self.board_crc = int(parts[-1]) if parts[-1].isdigit() else None
@@ -2649,11 +2740,56 @@ class DiagWindow(ag.MainWindow):
             st = M.get("st", 0)
             set_chip(self.chip_state, f"Stav: {STATE_NAMES.get(st, st)} · {STATE_CZ.get(st, '')}",
                      "hot" if st == 2 else ("bad" if st in (9, 11) else ("warn" if st == 10 else "ok")))
-        fws = {k: d.get("fw") for k, d in (("M", M), ("P", P), ("G", G)) if d}
-        if fws:
-            vals = set(fws.values())
-            txt = " / ".join(f"{k}:{v / 100:.2f}" for k, v in fws.items())
-            set_chip(self.chip_fw, f"Firmware {txt}", "ok" if len(vals) == 1 and len(fws) == 3 else "warn")
+        online_fws: dict[str, int] = {}
+        m_fw = int(M["fw"]) if (M and M.get("fw")) else (self.hello_fw if self.link.is_open and self.flight_fw else None)
+        if m_fw:
+            online_fws["M"] = m_fw
+        if P and P.get("ok") and P.get("fw"):
+            online_fws["P"] = int(P["fw"])
+        if G and G.get("ok") and G.get("fw"):
+            online_fws["G"] = int(G["fw"])
+        peer_max_fw = max(online_fws.values()) if online_fws else None
+
+        fw_outdated: dict[str, tuple[bool, str | None]] = {}
+        for key in ("M", "P", "G"):
+            rep_gv = int(M.get("gv", 0)) if (key == "M" and M) else None
+            outdated, reason = fw_tools.check_board_firmware(
+                key,
+                online_fws.get(key),
+                EXPECTED_FW.get(key),
+                reported_gv=rep_gv,
+                expected_gv=EXPECTED_GV if key == "M" else None,
+                peer_max_fw=peer_max_fw,
+            )
+            fw_outdated[key] = (outdated, reason)
+            box = self.board_fw_box[key]
+            if outdated:
+                msg = f"Zastaralý firmware ({reason})"
+                if self.board_fw_msg[key].text() != msg:
+                    self.board_fw_msg[key].setText(msg)
+                if not box.isVisible():
+                    box.setVisible(True)
+                bname, _, ino_name = fw_tools.MCU_SKETCHES[key]
+                problems.append(
+                    (WARN, f"{bname} má zastaralý firmware ({reason}) – otevřete {ino_name} a nahrajte.")
+                )
+            elif box.isVisible():
+                box.setVisible(False)
+
+        exp_ref = EXPECTED_FW.get("M") or peer_max_fw
+        if exp_ref:
+            self.chip_fw.setToolTip(f"Očekávaný firmware podle diagnostiky: {fw_tools.fmt_fw(exp_ref)}")
+        if online_fws:
+            vals = set(online_fws.values())
+            any_old = any(o for o, _ in fw_outdated.values())
+            txt = " / ".join(f"{k}:{v / 100:.2f}" for k, v in online_fws.items())
+            if any_old and exp_ref:
+                txt += f" · aktuální {fw_tools.fmt_fw(exp_ref)}"
+            set_chip(
+                self.chip_fw,
+                f"Firmware {txt}",
+                "ok" if len(vals) == 1 and len(online_fws) == 3 and not any_old else "warn",
+            )
             if len(vals) > 1:
                 problems.append((BAD, "Desky mají různé verze firmwaru – nahrajte stejnou verzi do všech tří."))
         else:
@@ -2690,7 +2826,11 @@ class DiagWindow(ag.MainWindow):
         kv = self.board_kv["M"]
         if M:
             kv.set("Online", "ano", GOOD)
-            kv.set("Firmware", f"{M.get('fw', 0) / 100:.2f}  (navedení {M.get('gv', 0) / 100:.2f})")
+            m_old, m_why = fw_outdated["M"]
+            m_fw_txt = f"{M.get('fw', 0) / 100:.2f}  (navedení {M.get('gv', 0) / 100:.2f})"
+            if m_old:
+                m_fw_txt += f" · zastaralý ({m_why})"
+            kv.set("Firmware", m_fw_txt, WARN if m_old else None)
             kv.set("POST", "OK" if M.get("post") else "SELHAL", GOOD if M.get("post") else BAD)
             st = M.get("st", 0)
             kv.set("Stav", f"{STATE_NAMES.get(st, st)}  {STATE_CZ.get(st, '')}")
@@ -2742,7 +2882,11 @@ class DiagWindow(ag.MainWindow):
         kv = self.board_kv["P"]
         if P and P.get("ok"):
             kv.set("Online", "ano", GOOD)
-            kv.set("Firmware", f"{P.get('fw', 0) / 100:.2f}")
+            p_old, p_why = fw_outdated["P"]
+            p_fw_txt = f"{P.get('fw', 0) / 100:.2f}"
+            if p_old:
+                p_fw_txt += f" · zastaralý ({p_why})"
+            kv.set("Firmware", p_fw_txt, WARN if p_old else None)
             pc_ok = M and P.get("pcrc") == M.get("pcrc")
             kv.set("Parametry", f"{P.get('pseen', 0)} přijato, CRC {P.get('pcrc', 0):04X}", GOOD if pc_ok else WARN)
             kv.set("Senzory", " ".join(n for b, n in SENS_BITS if P.get("sens", 0) & (1 << b)) or "—")
@@ -2797,7 +2941,11 @@ class DiagWindow(ag.MainWindow):
         kv = self.board_kv["G"]
         if G and G.get("ok"):
             kv.set("Online", "ano", GOOD)
-            kv.set("Firmware", f"{G.get('fw', 0) / 100:.2f}")
+            g_old, g_why = fw_outdated["G"]
+            g_fw_txt = f"{G.get('fw', 0) / 100:.2f}"
+            if g_old:
+                g_fw_txt += f" · zastaralý ({g_why})"
+            kv.set("Firmware", g_fw_txt, WARN if g_old else None)
             pc_ok = M and G.get("pcrc") == M.get("pcrc")
             kv.set("Parametry", f"{G.get('pseen', 0)} přijato, CRC {G.get('pcrc', 0):04X}", GOOD if pc_ok else WARN)
             kv.set("Fáze", PHASE_NAMES.get(G.get("ph", 0), "?"))

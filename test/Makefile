@@ -336,6 +336,7 @@ syntax: $(INO) stub/Arduino.h
 tvcgui:
 	python3 tvc_gui_test.py
 	python3 sockets_test.py
+	python3 firmware_diag_test.py
 
 calib:
 	python3 -I check_calib.py
