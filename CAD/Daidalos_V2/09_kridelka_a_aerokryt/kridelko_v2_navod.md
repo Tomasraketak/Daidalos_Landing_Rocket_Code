@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v7`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v8`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -54,3 +54,8 @@ Křidélko tlačí na stěnu trupu přes jedno ložisko a snaží se ho vyklopit
 Metoda konečných prvků, PETG 1700 MPa, trup vetknutý u spoje na P4, bez aerokrytu, serv a jejich držáků. Na rázy při dopadu to neplatí.
 
 ![Žebra u ložisek](trup_kridelek_zebra.png)
+
+## Kalibrace nuly křidélek
+Trup v8 má nad náběžnou hranou každého křidélka rysku (drážka 1,2 × 0,5 mm, dlouhá 20 mm). Křidélko je v nule, když je střed jeho zakulacené hrany přesně proti rysce. Výchylka 1° posune hranu o 0,7 mm. Rysku jde zvýraznit fixem.
+
+![Rysky nad křidélky](trup_kridelek_rysky.png)
