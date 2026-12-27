@@ -9,16 +9,23 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
 | **pouzdro_pruziny_v2** | [STL](k_vyrobe/pouzdro_pruziny_v2.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v2.step) | 4 | 33.9 × 118.0 × 33.9 | Západka 7,1 mm místo 5,4 a zuby s podkosem 10°, takže drží i bez tření. Pozor: tiskni na boku a jen společně s pístem v2, postup je v `nohy_navod.md`. | nový díl |
+| **pouzdro_pruziny_v2_poloha_tisku** | [STL](k_vyrobe/pouzdro_pruziny_v2_poloha_tisku.stl) | ? | 119.1 × 38.3 × 20.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **pist_v2** | [STL](k_vyrobe/pist_v2.stl) · [STEP](k_vyrobe/pist_v2.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Zuby s podkosem k pouzdru v2. | nový díl |
+| **pist_v2_poloha_tisku** | [STL](k_vyrobe/pist_v2_poloha_tisku.stl) | ? | 92.0 × 15.0 × 14.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **patka_v2** | [STL](k_vyrobe/patka_v2.stl) · [STEP](k_vyrobe/patka_v2.step) | 4 | 35.7 × 61.7 × 35.7 | Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %. | nový díl |
 | **patka_v2_poloha_tisku** | [STL](k_vyrobe/patka_v2_poloha_tisku.stl) | ? | 25.9 × 32.6 × 62.4 | Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL). | nový díl |
 | **drzak_vzpery_A** | [STL](k_vyrobe/drzak_vzpery_A.stl) · [STEP](k_vyrobe/drzak_vzpery_A.step) | 4 | 14.1 × 35.3 × 14.8 | Zrcadlově proti B, na každou nohu jeden od každého. | `drzic_secondary_rod` |
+| **drzak_vzpery_A_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_A_poloha_tisku.stl) | ? | 35.2 × 10.1 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **drzak_lidaru_na_tyc** | [STL](k_vyrobe/drzak_lidaru_na_tyc.stl) · [STEP](k_vyrobe/drzak_lidaru_na_tyc.step) | 1 | 39.4 × 84.0 × 40.9 | Držák s aerodynamickým krytem lidaru TF-Luna na boční tyč jedné nohy, 20 cm od osy motoru. Montáž a načasování nohou jsou v `lidar_navod.md`. | nový díl |
 | **drzak_lidaru_na_tyc_poloha_tisku** | [STL](k_vyrobe/drzak_lidaru_na_tyc_poloha_tisku.stl) | ? | 39.4 × 40.9 × 84.0 | Totéž natočené do polohy pro tisk. | nový díl |
 | **drzak_vzpery_B** | [STL](k_vyrobe/drzak_vzpery_B.stl) · [STEP](k_vyrobe/drzak_vzpery_B.step) | 4 | 14.8 × 35.3 × 14.1 | Zrcadlově proti A. | `drzic_secondary_rod_2` |
+| **drzak_vzpery_B_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_B_poloha_tisku.stl) | ? | 35.2 × 10.1 × 11.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **podlozka_bocnice** | [STL](k_vyrobe/podlozka_bocnice.stl) · [STEP](k_vyrobe/podlozka_bocnice.step) | 1 | 5.4 × 3.0 × 5.4 | V CADu je jen jeden kus, skutečný počet ověř. | `spacer_bocnice` |
+| **podlozka_bocnice_poloha_tisku** | [STL](k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? | 5.4 × 5.4 × 3.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **odjisteni_tocitko** | [STL](k_vyrobe/odjisteni_tocitko.stl) · [STEP](k_vyrobe/odjisteni_tocitko.step) | 1 | 12.0 × 8.7 × 14.0 | Kolečko na serva odjištění nohou. | `tocidlo_landing_legs_deploy` |
+| **odjisteni_tocitko_poloha_tisku** | [STL](k_vyrobe/odjisteni_tocitko_poloha_tisku.stl) | ? | 14.0 × 12.0 × 8.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **odjisteni_pin** | [STL](k_vyrobe/odjisteni_pin.stl) · [STEP](k_vyrobe/odjisteni_pin.step) | 1 | 30.4 × 5.0 × 14.4 | Pin, který drží složené nohy. | `pin_labdung_legs_deploy` |
+| **odjisteni_pin_poloha_tisku** | [STL](k_vyrobe/odjisteni_pin_poloha_tisku.stl) | ? | 22.7 × 28.9 × 5.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
 
 ## Nakoupené
 

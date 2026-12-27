@@ -10,15 +10,22 @@ Pouzdro v2 a píst v2 patří k sobě, s díly v1 je nemíchej.
 ![Původní a upravené pouzdro](pouzdro_a_pist_v2.png)
 
 ## Tisk
-- PETG, 100% výplň nebo aspoň 5 stěn.
-- Pouzdro i píst polož na bok, aby byl zub vidět z profilu. Nastojato by se západka mohla utrhnout mezi vrstvami.
-- Podpory dej do otvoru a pod západku pouzdra.
-- Držáky vzpěr tiskni také na boku.
-- Patku v2 tiskni nastojato ze souboru `patka_v2_poloha_tisku.stl`, 4 perimetry a výplň 40 %. Vyjde na 20 g a asi 2 g podpěr, přidej límec (brim). Při 500 N v hlavní tyči využije 42 % pevnosti mezi vrstvami. Na boku by byla ještě pevnější, ale podpěry mají 6 až 8 g a jsou na vnější ploše.
+Soubory `*_poloha_tisku.stl` ve složce `k_vyrobe` už jsou otočené správně, stačí je položit na podložku.
 
-![Jak díly položit na podložku](../../../docs/img/vysledky/tisk-orientace.png)
+| Díl | Kusů | Poloha | Perimetry / výplň | Podpěry |
+|---|---|---|---|---|
+| Pouzdro pružiny v2 | 4 | na boku, zub je vidět z profilu | 5 / 100 % | ano, i uvnitř otvoru a pod západkou |
+| Píst v2 | 4 | na boku | 5 / 100 % | ano |
+| Držák boční tyče A a B | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ano |
+| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid | jen od podložky, límec 5 mm |
+| Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru |
+| Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | ne, límec 5 mm |
 
-Na obrázku je ještě tvar v1, poloha je stejná.
+Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami. Odhad pro MK4 s tryskou 0,6 mm a vrstvou 0,32 mm: pouzdra, písty a držáky 7 h 5 min a 241 g, čtyři patky 3 h 5 min a 91 g, držák lidaru 53 min a 14 g, dohromady asi 11 hodin a 346 g PETG i s podpěrami.
+
+Patka při 500 N v hlavní tyči využije 42 % pevnosti mezi vrstvami. Když pružina dosedne na závity, síla skočí asi na 800 N a využití vychází na 67 %.
+
+![Jak díly položit na podložku](tisk_poloha.png)
 
 ## Patka v2
 Dutiny na tyče a otvory na pásku jsou na stejných místech jako u v1. Vnější tvar je hladký, objímky bočních tyčí jsou schované v těle a zadní konec je zaoblený. Čelní plocha ve směru letu je 728 místo 819 mm², tupých plošek proti proudu je o 22 % míň. Odpor vzduchu jsem nepočítal. Pevnost vyšla skoro stejná jako u v1.
