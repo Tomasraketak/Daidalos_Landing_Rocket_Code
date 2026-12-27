@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v3`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v4`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
