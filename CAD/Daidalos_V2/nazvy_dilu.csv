@@ -89,8 +89,8 @@ spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, sku
 tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
 pin_labdung_legs_deploy,05_nohy/k_vyrobe/odjisteni_pin,1,"Pin, který drží složené nohy."
 carbon_rod1,05_nohy/nakoupene/tyc_hlavni_karbon,4,Karbonová tyč Ø 10 × 375 mm.
-uhlikova_tycka_secondary_1,05_nohy/nakoupene/tyc_vzpera_A_karbon,4,"Karbonová vzpěra, delší."
-uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Karbonová vzpěra, kratší."
+uhlikova_tycka_secondary_1,05_nohy/nakoupene/tyc_vzpera_A_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako B."
+uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako A. Původní CAD ji měl omylem 369 mm, do patky by šla jen 5 mm."
 pruzina_stlacena,05_nohy/nakoupene/pruzina_stlacena,4,"Pružina nohy ve stlačeném stavu, v CADu jen jednou."
 spring_damper,05_nohy/nakoupene/tlumic_pruziny,4,"Tlumič uvnitř pružiny, v CADu jen jednou."
 lidar_tf_luna,05_nohy/nakoupene/lidar_tf_luna,1,"Lidar TF-Luna, 35 × 21,25 × 13,5 mm přes ouška, konektor a čočky. Detaily jsou odečtené z fotek."

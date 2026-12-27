@@ -29,10 +29,9 @@ Dutiny na tyče a otvory na pásku jsou na stejných místech jako u v1. Vnějš
 | Tyč | Průměr | Délka | Kusů |
 |---|---|---|---|
 | Hlavní, uhlíková trubka | 10/8 mm | 375 mm | 4 |
-| Boční A | 6 mm | 405 mm | 4 |
-| Boční B | 6 mm | 369 mm | 4 |
+| Boční (A i B jsou stejné) | 6 mm | 405 mm | 8 |
 
-Boční tyče jdou 42 mm do patky a asi 26 mm do držáku u trupu.
+Boční tyče jdou asi 42 mm do patky a 24 mm do držáku u trupu. Tyč B měla v CADu do 27. 12. 2026 omylem 369 mm a v patce by držela jen 5 mm, teď je opravená.
 
 ## Montáž a zkouška
 1. Pod pružinu dej ocelovou podložku.

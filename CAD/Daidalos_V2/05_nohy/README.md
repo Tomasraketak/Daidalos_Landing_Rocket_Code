@@ -27,8 +27,8 @@ Složka `nakoupene/`: kupuje se, model je jen pro sestavu.
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
 | **tyc_hlavni_karbon** | [STL](nakoupene/tyc_hlavni_karbon.stl) · [STEP](nakoupene/tyc_hlavni_karbon.step) | 4 | 10.1 × 375.0 × 10.1 | Karbonová tyč Ø 10 × 375 mm. | `carbon_rod1` |
-| **tyc_vzpera_A_karbon** | [STL](nakoupene/tyc_vzpera_A_karbon.stl) · [STEP](nakoupene/tyc_vzpera_A_karbon.step) | 4 | 45.0 × 403.7 × 11.0 | Karbonová vzpěra, delší. | `uhlikova_tycka_secondary_1` |
-| **tyc_vzpera_B_karbon** | [STL](nakoupene/tyc_vzpera_B_karbon.stl) · [STEP](nakoupene/tyc_vzpera_B_karbon.step) | 4 | 10.8 × 367.9 × 40.8 | Karbonová vzpěra, kratší. | `uhlikova_tycka_secondary_2` |
+| **tyc_vzpera_A_karbon** | [STL](nakoupene/tyc_vzpera_A_karbon.stl) · [STEP](nakoupene/tyc_vzpera_A_karbon.step) | 4 | 45.0 × 403.7 × 11.0 | Boční tyč Ø6 × 405 mm, stejná jako B. | `uhlikova_tycka_secondary_1` |
+| **tyc_vzpera_B_karbon** | [STL](nakoupene/tyc_vzpera_B_karbon.stl) · [STEP](nakoupene/tyc_vzpera_B_karbon.step) | 4 | 11.3 × 403.7 × 44.3 | Boční tyč Ø6 × 405 mm, stejná jako A. Původní CAD ji měl omylem 369 mm, do patky by šla jen 5 mm. | `uhlikova_tycka_secondary_2` |
 | **pruzina_stlacena** | [STL](nakoupene/pruzina_stlacena.stl) · [STEP](nakoupene/pruzina_stlacena.step) | 4 | 14.5 × 35.0 × 14.5 | Pružina nohy ve stlačeném stavu, v CADu jen jednou. | `pruzina_stlacena` |
 | **tlumic_pruziny** | [STL](nakoupene/tlumic_pruziny.stl) · [STEP](nakoupene/tlumic_pruziny.step) | 4 | 9.9 × 15.5 × 9.9 | Tlumič uvnitř pružiny, v CADu jen jednou. | `spring_damper` |
 | **lidar_tf_luna** | [STL](nakoupene/lidar_tf_luna.stl) · [STEP](nakoupene/lidar_tf_luna.step) | 1 | 28.0 × 33.6 × 29.1 | Lidar TF-Luna, 35 × 21,25 × 13,5 mm přes ouška, konektor a čočky. Detaily jsou odečtené z fotek. | `lidar_tf_luna` |
@@ -73,8 +73,8 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 | **tyc_vzpera_A_karbon_kus2** | [STL](dalsi_kusy/tyc_vzpera_A_karbon_kus2.stl) · [STEP](dalsi_kusy/tyc_vzpera_A_karbon_kus2.step) | 11.0 × 403.7 × 45.0 |  | `uhlikova_tycka_secondary_1_1` |
 | **tyc_vzpera_A_karbon_kus3** | [STL](dalsi_kusy/tyc_vzpera_A_karbon_kus3.stl) · [STEP](dalsi_kusy/tyc_vzpera_A_karbon_kus3.step) | 45.0 × 403.7 × 11.0 |  | `uhlikova_tycka_secondary_1_2` |
 | **tyc_vzpera_A_karbon_kus4** | [STL](dalsi_kusy/tyc_vzpera_A_karbon_kus4.stl) · [STEP](dalsi_kusy/tyc_vzpera_A_karbon_kus4.step) | 11.0 × 403.7 × 45.0 |  | `uhlikova_tycka_secondary_1_3` |
-| **tyc_vzpera_B_karbon_kus2** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus2.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus2.step) | 40.8 × 367.9 × 10.8 |  | `uhlikova_tycka_secondary_2_1` |
-| **tyc_vzpera_B_karbon_kus3** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus3.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus3.step) | 10.8 × 367.9 × 40.8 |  | `uhlikova_tycka_secondary_2_2` |
-| **tyc_vzpera_B_karbon_kus4** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus4.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus4.step) | 40.8 × 367.9 × 10.8 |  | `uhlikova_tycka_secondary_2_3` |
+| **tyc_vzpera_B_karbon_kus2** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus2.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus2.step) | 44.3 × 403.7 × 11.3 |  | `uhlikova_tycka_secondary_2_1` |
+| **tyc_vzpera_B_karbon_kus3** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus3.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus3.step) | 11.3 × 403.7 × 44.3 |  | `uhlikova_tycka_secondary_2_2` |
+| **tyc_vzpera_B_karbon_kus4** | [STL](dalsi_kusy/tyc_vzpera_B_karbon_kus4.stl) · [STEP](dalsi_kusy/tyc_vzpera_B_karbon_kus4.step) | 44.3 × 403.7 × 11.3 |  | `uhlikova_tycka_secondary_2_3` |
 
 </details>
