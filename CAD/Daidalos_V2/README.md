@@ -87,11 +87,11 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
 | **Trup P3 s UWB** | [trup_P3_v3](07_trup_P3_uwb/k_vyrobe/trup_P3_v3.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v2](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v2.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v3](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v3.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
-| **Křidélka a aerokryt** | [trup_kridelek_v3](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v3.stl) | 1 |
+| **Křidélka a aerokryt** | [trup_kridelek_v4](09_kridelka_a_aerokryt/k_vyrobe/trup_kridelek_v4.stl) | 1 |
 |  | [kridelko_v2](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl) | 4 |
 |  | [kridelko_v2_rozperka_vnitrni_4_3mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnitrni_4_3mm.stl) | 4 |
 |  | [kridelko_v2_rozperka_vnejsi_1_45mm](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_1_45mm.stl) | 4 |

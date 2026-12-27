@@ -1,7 +1,7 @@
-"""Zvětší díry na šrouby a kapsy na matky v trupech P1, P2 a P3 pro PETG a trysku 0,6 mm. Jiný tvar se nemění.
+"""Zvětší díry na šrouby a kapsy na matky v trupech P1 až P4 a v trupu křidélek (K) pro PETG a trysku 0,6 mm. Jiný tvar se nemění.
 Spoje trupů: M4 z Ø4,2 na Ø4,6, kapsa na matku z 7,25 na 7,4 mm. Dvířka: M3 z Ø3,3 na Ø3,6, kapsa z 5,72 x 2,8 na 5,9 x 3,0 mm.
-Sloupky Ariadny: M3 z Ø3,16 na Ø3,5. Vložky P2 a P3 zmenší o 0,15 mm na stranu a na P2 uvolní i dosednutí P3. Víc kapsy zvětšit nejde, matka by se v nich protáčela.
-Použití: python3 trupy_diry_sroubu.py P1|P2|P3 vstup.step výstup_bez_přípony"""
+Sloupky Ariadny: M3 z Ø3,16 na Ø3,5. Šrouby aerokrytu: M3 z Ø3,3 na Ø3,6. Vložky P2, P3, P4 a K zmenší o 0,15 mm na stranu a na P2 uvolní i dosednutí P3. Víc kapsy zvětšit nejde, matka by se v nich protáčela.
+Použití: python3 trupy_diry_sroubu.py P1|P2|P3|P4|K vstup.step výstup_bez_přípony"""
 import cadquery as cq, math, sys
 kdo, src, out = sys.argv[1:4]; V = cq.Vector
 def valec(r, p, d, a, b): d = V(*d).normalized(); return cq.Solid.makeCylinder(r, b-a, V(*p)+d*a, d)
@@ -21,6 +21,10 @@ def spoj(y, matky):
 if kdo == 'P1': spoj(144.5, True)
 if kdo == 'P2': spoj(144.5, False); spoj(327, True)
 if kdo == 'P3': spoj(327, False); spoj(509.5, True)
+if kdo == 'P4': spoj(509.5, False); spoj(692, True)
+if kdo == 'K':
+    spoj(692, False)
+    for d in ((1, 0, 1), (-1, 0, -1), (1, 0, -1), (-1, 0, 1)): nuz.append(valec(1.8, (0, 884.5, 0), d, 48, 52))
 if kdo == 'P2':
     for z in (-18.5, 18.5):
         for y, kam in ((176.35, 1), (307.45, -1)):
@@ -30,8 +34,8 @@ if kdo == 'P2':
 if kdo == 'P2':   # bloky šroubů dvířek přečnívaly 2,7 mm do drážky pro vložku P3, ta pak nedosedla o 1,7 mm
     o, y = V(0, 316.5, 0), V(0, 1, 0)
     for z in (12, -25): nuz.append(cq.Solid.makeCylinder(49.6, 2.8, o, y).cut(cq.Solid.makeCylinder(46.7, 2.8, o, y)).intersect(cq.Solid.makeBox(20, 2.8, 13, V(-55, 316.5, z))))
-if kdo in ('P2', 'P3'):   # vložka i objímka měly přesně Ø99,2 mm, vložka je teď o 0,15 mm na stranu menší
-    y0 = {'P2': 134.0, 'P3': 316.5}[kdo]
+if kdo in ('P2', 'P3', 'P4', 'K'):   # vložka i objímka měly přesně Ø99,2 mm, vložka je teď o 0,15 mm na stranu menší
+    y0 = {'P2': 134.0, 'P3': 316.5, 'P4': 499.0, 'K': 681.5}[kdo]
     for a, b in ((49.45, 51.5),): nuz.append(cq.Solid.makeCylinder(b, 14.9, V(0, y0, 0), V(0, 1, 0)).cut(cq.Solid.makeCylinder(a, 14.9, V(0, y0, 0), V(0, 1, 0))))
 if __name__ == '__main__':
     t = cq.importers.importStep(src).val().Solids()[0]; v0 = t.Volume(); r = t
