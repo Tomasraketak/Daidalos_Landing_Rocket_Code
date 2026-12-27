@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v6`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v7`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -30,7 +30,7 @@ Závitová tyč M4 8.8 (nebo nerez A2-70) délky 51 mm, matice M4, velká podlo�
 - Výpočet bere list jako plný a lepení jako dokonalé. Rázy a dopad na zem v něm nejsou.
 
 ## Ložisko v kulaté stěně
-Čelo ložiska je 48,3 mm od osy rakety. Stěna je kulatá, takže výš se ložisko Ø22 nevejde: lůžko ve verzích v3 a v4 ji po stranách prořízlo. Rozpěrky 4,3 a 1,45 mm patřily k nim, k v5 a v6 nesedí.
+Čelo ložiska je 48,3 mm od osy rakety. Stěna je kulatá, takže výš se ložisko Ø22 nevejde: lůžko ve verzích v3 a v4 ji po stranách prořízlo. Rozpěrky 4,3 a 1,45 mm patřily k nim, k v5 a novějším nesedí.
 
 ![Řez napříč raketou](trup_kridelek_lozisko.png)
 
@@ -38,6 +38,19 @@ Závitová tyč M4 8.8 (nebo nerez A2-70) délky 51 mm, matice M4, velká podlo�
 Díru ve stěně zvětši z 10 na 13,2 mm. Lůžko ložiska má Ø 23,5 mm a ložisko 22 mm, takže ho vystřeď a zalij epoxidem.
 
 ## Středicí kroužky motoru
-Trup v6 má oba kroužky v jednom kusu se žebry, díra je Ø45,4 mm na trubku motoru Ø45. Zadní kroužek zasahuje do aerokrytu s vůlí 0,25 mm na stranu. Trup tiskni zadním koncem (k aerokrytu) dolů: zadní žebra a kroužek pak leží na podložce a podpory potřebují jen přední.
+Trup má od v6 oba kroužky v jednom kusu se žebry, díra je Ø45,4 mm na trubku motoru Ø45. Zadní kroužek zasahuje do aerokrytu s vůlí 0,25 mm na stranu. Trup tiskni zadním koncem (k aerokrytu) dolů: zadní žebra a kroužek pak leží na podložce a podpory potřebují jen přední.
 
 ![Kroužky v trupu](trup_kridelek_krouzky.png)
+
+## Žebra u ložisek
+Křidélko tlačí na stěnu trupu přes jedno ložisko a snaží se ho vyklopit do strany. Síť žeber u spoje s P4 je na to moc daleko, výpočet s ní i bez ní vyšel skoro stejně. Od v7 je proto pod ložisky celé obvodové žebro a vedle každého ložiska oblouk, dohromady 8,8 g. Spodní strany jsou pod 45°, při tisku zadním koncem dolů nepotřebují podpory.
+
+| Síla na jedno křidélko | Náklon ložiska v6 | Náklon ložiska v7 | Tah mezi vrstvami stěny v6 | v7 |
+|---|---|---|---|---|
+| 11 N (nejvíc v simulaci letu do 200 m) | 2,3° | 0,5° | 7 MPa | 2,5 MPa |
+| 20 N (přetažené křidélko, 57 m/s) | 4,2° | 0,8° | 13 MPa | 4,5 MPa |
+| 35 N (rezerva) | 7,3° | 1,5° | 22 MPa | 8 MPa |
+
+Metoda konečných prvků, PETG 1700 MPa, trup vetknutý u spoje na P4, bez aerokrytu, serv a jejich držáků. Na rázy při dopadu to neplatí.
+
+![Žebra u ložisek](trup_kridelek_zebra.png)
