@@ -13,7 +13,7 @@ def tr(m,ang,o,sh=0):
 def ry(m,k):  # otočení o k*90° kolem osy rakety
     a=np.radians(90*k);return m.transform(np.array([[np.cos(a),0,np.sin(a),0],[0,1,0,0],[-np.sin(a),0,np.cos(a),0]]))
 N='05_nohy/'
-LEG={'držák A':N+'k_vyrobe/drzak_vzpery_A_v3.stl','držák B':N+'k_vyrobe/drzak_vzpery_B_v3.stl','boční tyč A':N+'nakoupene/tyc_vzpera_A_karbon.stl','boční tyč B':N+'nakoupene/tyc_vzpera_B_karbon.stl','patka':N+'k_vyrobe/patka_v2.stl','držák lidaru':N+'k_vyrobe/drzak_lidaru_na_tyc.stl','lidar':N+'nakoupene/lidar_tf_luna.stl'}
+LEG={'držák A':N+'k_vyrobe/drzak_vzpery_A_v4.stl','držák B':N+'k_vyrobe/drzak_vzpery_B_v4.stl','boční tyč A':N+'nakoupene/tyc_vzpera_A_karbon.stl','boční tyč B':N+'nakoupene/tyc_vzpera_B_karbon.stl','patka':N+'k_vyrobe/patka_v2.stl','držák lidaru':N+'k_vyrobe/drzak_lidaru_na_tyc.stl','lidar':N+'nakoupene/lidar_tf_luna.stl'}
 STR={'pouzdro':N+'k_vyrobe/pouzdro_pruziny_v3.stl','píst':N+'k_vyrobe/pist_v3.stl','hlavní tyč':N+'nakoupene/tyc_hlavni_karbon.stl'}
 # v CADu sedí oka držáků vedle děr v P1 (A o 0,83/0,92 mm, B o 1,28/1,00), na čepu musí být souosé
 DA=np.array([47.2-46.37,-48+47.08,0]);DB=np.array([47.2-45.92,-48+47.0,0]);DP=(DA+DB)/2
