@@ -1955,6 +1955,10 @@ class DiagWindow(ag.MainWindow):
             if s.min_us >= s.max_us:                     # limit switched off on the board
                 s.min_us, s.max_us = ag.ABS_US_MIN, ag.ABS_US_MAX
             ag.validate_servo(s)
+        outer = self._pval("srv.tvc_outer")
+        if outer is not None:
+            self.cfg.tvc_outer = 0 if outer < 0.5 else 1
+        self._tvc_limits()
         self._fill_config_table()
         for s in self.cfg.servos:
             ax = self.axes.get(s.key)

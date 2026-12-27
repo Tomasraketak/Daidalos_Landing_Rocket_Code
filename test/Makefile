@@ -333,6 +333,9 @@ syntax: $(INO) stub/Arduino.h
 # and pulse rules are tested here like flight code.
 # ---------------------------------------------------------------------
 # Calibration fits of the diagnostic console (numpy; skipped without it).
+tvcgui:
+	python3 tvc_gui_test.py
+
 calib:
 	python3 -I check_calib.py
 
@@ -417,7 +420,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid flight seq est uwb uwblink rampa link hil batt breakwire actid vib sync pyfmt hilfmt calib syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
+check: all guid flight seq est uwb uwblink rampa link hil batt breakwire actid vib sync pyfmt hilfmt calib tvcgui syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -426,4 +429,4 @@ golden:
 
 clean:
 	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test breakwire_test actid_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all guid flight seq tables est uwb uwblink rampa link hil batt breakwire actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+.PHONY: all tvcgui guid flight seq tables est uwb uwblink rampa link hil batt breakwire actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
