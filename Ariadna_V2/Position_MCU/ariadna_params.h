@@ -42,7 +42,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define ARIADNA_PARAM_LAYOUT   15    // stored with the flash image (15: the ids of 13, mass, band and gim.* with the steel flaps; 14: the ids of 13, the clamp closes to 2 deg; 13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
+#define ARIADNA_PARAM_LAYOUT   16    // stored with the flash image (16: the ids of 13, fins in sockets S9..S12 and legs in S13; 15: the ids of 13, mass, band and gim.* with the steel flaps; 14: the ids of 13, the clamp closes to 2 deg; 13: control under boost, ids 249..253, and the weighed vehicle; 12: us/deg are per SERVO degree, id 248; 11: turnover, homing and motor id, ids 242..247; 10: wind observer, id 241; 9: 248 ids - swinging motor; 8: landing-leg servo; 7: 232 ids - battery learning; 6: battery model; 5: servo map and limits; 4: 200 ids)
 // Layout 9 (fw 3.38) holds all 248 ids but knew only 0..240 and stored 0 above them: the wind
 // observer (241) starts at its default, which is ON.
 /** Layout 10 (fw 3.39) knew ids 0 .. 241. */
@@ -209,9 +209,9 @@
     X(201, SRV_CH_TVC_Y,    "srv.ch_tvc_y",        6.0f, 0.0f, 15.0f, "ch", 'M') \
     X(202, SRV_CH_CLAMP,    "srv.ch_clamp",        7.0f, 0.0f, 15.0f, "ch", 'M') \
     X(203, SRV_CH_COVER,    "srv.ch_cover",        8.0f, 0.0f, 15.0f, "ch", 'M') \
-    X(204, SRV_CH_FIN1,     "srv.ch_fin1",         9.0f, 0.0f, 15.0f, "ch", 'M') \
-    X(205, SRV_CH_FIN2,     "srv.ch_fin2",        10.0f, 0.0f, 15.0f, "ch", 'M') \
-    X(206, SRV_CH_FIN3,     "srv.ch_fin3",        11.0f, 0.0f, 15.0f, "ch", 'M') \
+    X(204, SRV_CH_FIN1,     "srv.ch_fin1",         15.0f, 0.0f, 15.0f, "ch", 'M') \
+    X(205, SRV_CH_FIN2,     "srv.ch_fin2",        14.0f, 0.0f, 15.0f, "ch", 'M') \
+    X(206, SRV_CH_FIN3,     "srv.ch_fin3",        13.0f, 0.0f, 15.0f, "ch", 'M') \
     X(207, SRV_CH_FIN4,     "srv.ch_fin4",        12.0f, 0.0f, 15.0f, "ch", 'M') \
     /*      Hard pulse limits per servo: no command, trim or end point ever  */ \
     /*      leaves [min, max]. min >= max = limit ignored (absolute guard).  */ \
@@ -245,7 +245,7 @@
     /*      turns to deploy when the Navigation MCU asks (seq.legs_lead_s      */ \
     /*      before touchdown). Must be a channel no other flight servo uses.   */ \
     /*      Its travel is limited to [stow, deploy] (+-60 us for the check).   */ \
-    X(229, SRV_CH_LEGS,     "srv.ch_legs",         13.0f, 0.0f, 15.0f, "ch", 'M') \
+    X(229, SRV_CH_LEGS,     "srv.ch_legs",         11.0f, 0.0f, 15.0f, "ch", 'M') \
     X(230, SRV_LEGS_STOW,   "srv.legs_stow_us",  1200.0f, 500.0f, 2500.0f, "us", 'M') \
     X(231, SRV_LEGS_DEPLOY, "srv.legs_deploy_us", 1800.0f, 500.0f, 2500.0f, "us", 'M') \
     /* ---- the swinging motor, "tail wags dog" (Navigation MCU, fw 3.38, layout 9). */ \
@@ -392,6 +392,24 @@ static inline bool ariadna_param_is_steel_v15(uint8_t id)
     return id == ARIADNA_P_G_MASS_GROSS || id == ARIADNA_P_G_H_IGN_BIAS ||
            (id >= ARIADNA_P_GIM_S_FULL && id <= ARIADNA_P_GIM_J_EMPTY) ||
            (id >= ARIADNA_P_TBL_VZ0 && id <= ARIADNA_P_TBL_HMAX_31);
+}
+
+/**
+ * Layout 16: the fins are plugged into sockets S9..S12 and the legs into S13, which are
+ * channels 15..12 and 11 (S9..S15 run backwards). A table saved by an older firmware with
+ * the old default map (fins 9..12, legs 13) is moved; any other map is somebody's choice.
+ */
+static inline void ariadna_params_migrate_sockets_v16(ariadna_params_t *p)
+{
+    float *v = p->v;
+    if (v[ARIADNA_P_SRV_CH_FIN1] != 9.0f || v[ARIADNA_P_SRV_CH_FIN2] != 10.0f ||
+        v[ARIADNA_P_SRV_CH_FIN3] != 11.0f || v[ARIADNA_P_SRV_CH_FIN4] != 12.0f ||
+        v[ARIADNA_P_SRV_CH_LEGS] != 13.0f) return;
+    v[ARIADNA_P_SRV_CH_FIN1] = 15.0f;
+    v[ARIADNA_P_SRV_CH_FIN2] = 14.0f;
+    v[ARIADNA_P_SRV_CH_FIN3] = 13.0f;
+    v[ARIADNA_P_SRV_CH_FIN4] = 12.0f;
+    v[ARIADNA_P_SRV_CH_LEGS] = 11.0f;
 }
 
 /**

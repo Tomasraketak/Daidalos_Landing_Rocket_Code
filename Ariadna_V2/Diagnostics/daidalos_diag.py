@@ -271,7 +271,7 @@ PARAM_HELP["imu.gyr_off_z"] = "Nulový offset gyra (osa Z desky), °/s."
 _SRV_NAMES = {"tvc_x": "TVC X", "tvc_y": "TVC Y", "clamp": "klapky", "cover": "aerokrytu",
               **{f"fin{i}": f"křidélka {i}" for i in range(1, 5)}, "legs": "nohou"}
 for _k, _n in _SRV_NAMES.items():
-    PARAM_HELP[f"srv.ch_{_k}"] = (f"Kanál PCA9685 (0–15) serva {_n}. Všech 9 letových serv musí mít různé kanály, "
+    PARAM_HELP[f"srv.ch_{_k}"] = (f"Kanál PCA9685 (0–15) serva {_n}; kanály 9–15 jsou zásuvky S15–S9 (pozpátku). Všech 9 letových serv musí mít různé kanály, "
                                   "jinak Master použije výchozí zapojení a nahlásí chybu serv (nelze zastrčit). "
                                   "Nastavuje se i z tabulky serv v záložce Aktuátory.")
     PARAM_HELP[f"srv.{_k}_min_us"] = f"Tvrdé minimum pulzu serva {_n}, µs: žádný příkaz ani trim ho nepřekročí."

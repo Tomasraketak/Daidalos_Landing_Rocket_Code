@@ -93,13 +93,16 @@ static const float ACS712_DIVIDER = 0.50f;   // 2:1 divider into GP26
 static const uint8_t PCA_ADDR   = 0x40;
 static const float   PCA_OSC_HZ = 25000000.0f;
 static const float   PCA_PWM_HZ = 339.0f;      // flight rate: DIGITAL servos only
-// Servo INDEX into s_counts, in channel order; channel = PCA_FIRST + index.
+// Servo INDEX into s_counts; its channel is CH_OF[index].
 // As wired on Daidalos (same as Master_MCU.ino): TVC X 5, TVC Y 6, clamp 7,
-// aerocover 8, fins 9..12, landing legs 13 (fw 3.37). The cover and leg
+// aerocover 8, fins 1..4 in sockets S9..S12 (channels 15..12), landing legs
+// in S13 (channel 11). The cover and leg
 // servos are stepped +-50 us around 1500 us like a fin: check that neither
 // releases anything at that travel before running this test assembled.
 enum { PCA_FIRST = 5, CH_TVC_X = 0, CH_TVC_Y = 1, CH_CLAMP = 2, CH_COVER = 3, CH_FIN_0 = 4,
        CH_LEGS = 8, PCA_N_USED = 9 };
+static const uint8_t CH_OF[PCA_N_USED] = { 5, 6, 7, 8, 15, 14, 13, 12, 11 };
+static const uint8_t PCA_SPAN = 11;            // channels PCA_FIRST..15, written in one go
 
 static const float TVC_TRIM_X_US   = 1500.0f;
 static const float TVC_TRIM_Y_US   = 1500.0f;
@@ -270,10 +273,13 @@ static bool pca_write_all(void)
 {
     Wire.beginTransmission(PCA_ADDR);
     Wire.write((uint8_t)(0x06 + 4 * PCA_FIRST));    // LEDn_ON_L of the first flight channel, auto-increment
-    for (uint8_t i = 0; i < PCA_N_USED; i++) {
+    for (uint8_t ch = PCA_FIRST; ch < PCA_FIRST + PCA_SPAN; ch++) {
+        uint16_t n = 0x1000;                        // full off: no servo on this channel
+        for (uint8_t i = 0; i < PCA_N_USED; i++)
+            if (CH_OF[i] == ch) n = s_counts[i];
         Wire.write(0); Wire.write(0);
-        Wire.write((uint8_t)(s_counts[i] & 0xFF));
-        Wire.write((uint8_t)(s_counts[i] >> 8));
+        Wire.write((uint8_t)(n & 0xFF));
+        Wire.write((uint8_t)(n >> 8));
     }
     bool ok = Wire.endTransmission() == 0;
     s_servo_writes++;
@@ -316,16 +322,16 @@ static void servo_service(void)
         if (ch < 2) {
             const float trim = ch == 0 ? TVC_TRIM_X_US : TVC_TRIM_Y_US;
             us = trim + TVC_STEP[step] * SERVO_TEST_DEG * TVC_US_PER_DEG;
-            bench_printf("# servo ch%u %-5s %+5.1f deg  %4.0f us\n", (unsigned)(PCA_FIRST + ch), NAME[ch],
+            bench_printf("# servo ch%u %-5s %+5.1f deg  %4.0f us\n", (unsigned)CH_OF[ch], NAME[ch],
                          (double)(TVC_STEP[step] * SERVO_TEST_DEG), (double)us);
         } else if (ch >= CH_COVER) {
             us = FIN_TRIM_US + TVC_STEP[step] * SERVO_TEST_DEG * FIN_US_PER_DEG;
-            bench_printf("# servo ch%u %-5s %+5.1f deg  %4.0f us\n", (unsigned)(PCA_FIRST + ch), NAME[ch],
+            bench_printf("# servo ch%u %-5s %+5.1f deg  %4.0f us\n", (unsigned)CH_OF[ch], NAME[ch],
                          (double)(TVC_STEP[step] * SERVO_TEST_DEG), (double)us);
         } else {
             static const float CL[5] = { 0.5f, 0.0f, 0.5f, 1.0f, 0.5f };
             us = CLAMP_US_CLOSED + CL[step] * (CLAMP_US_OPEN - CLAMP_US_CLOSED);
-            bench_printf("# servo ch%u %-5s %3.0f %% open %4.0f us\n", (unsigned)(PCA_FIRST + ch), NAME[ch],
+            bench_printf("# servo ch%u %-5s %3.0f %% open %4.0f us\n", (unsigned)CH_OF[ch], NAME[ch],
                          (double)(CL[step] * 100.0f), (double)us);
         }
         servos_neutral();

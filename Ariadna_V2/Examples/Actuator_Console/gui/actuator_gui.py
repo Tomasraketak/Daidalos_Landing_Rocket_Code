@@ -38,7 +38,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt, pyqtSignal
 
 import tvc_geom as tvc
-from sockets import socket_label
+from sockets import socket_label, socket_number, channel_of
 
 try:
     import serial
@@ -311,10 +311,12 @@ class ServoCfg:
 
 
 # PCA9685 channels as wired on Daidalos (Master_MCU.ino, fw 3.37): the
-# nine flight servos are on 5..13 (13 = landing legs). The rest have no job
+# nine flight servos are in sockets S5..S13 (fins S9..S12 = channels 15..12,
+# landing legs S13 = channel 11). The rest have no job
 # in flight and are driven only from the GUI's "Volné kanály" card.
-FLIGHT_CHANNELS = range(5, 14)
-AUX_CHANNELS = tuple(ch for ch in range(16) if ch not in FLIGHT_CHANNELS)
+FLIGHT_CHANNELS = (5, 6, 7, 8, 15, 14, 13, 12, 11)
+# by socket number; channel 0 has no socket
+AUX_CHANNELS = tuple(sorted((ch for ch in range(1, 16) if ch not in FLIGHT_CHANNELS), key=socket_number))
 AUX_KEYS = tuple(f"aux_ch{ch}" for ch in AUX_CHANNELS)
 
 
@@ -327,12 +329,12 @@ def default_servos() -> list[ServoCfg]:
         ServoCfg("tvc_y", "TVC Y", 6, 900, 1500, 2100),
         ServoCfg("clamp", "Clamp", 7, 900, 1782, 2100),
         ServoCfg("cover", "Aerokryt", 8, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
-        ServoCfg("fin1", "Křidélko 1", 9, 1200, 1500, 1800),
-        ServoCfg("fin2", "Křidélko 2", 10, 1200, 1500, 1800),
-        ServoCfg("fin3", "Křidélko 3", 11, 1200, 1500, 1800),
+        ServoCfg("fin1", "Křidélko 1", 15, 1200, 1500, 1800),
+        ServoCfg("fin2", "Křidélko 2", 14, 1200, 1500, 1800),
+        ServoCfg("fin3", "Křidélko 3", 13, 1200, 1500, 1800),
         ServoCfg("fin4", "Křidélko 4", 12, 1200, 1500, 1800),
-        ServoCfg("legs", "Nohy", 13, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
-    ] + [ServoCfg(f"aux_ch{ch}", f"Volný {ch}", ch, 1000, 1500, 2000) for ch in AUX_CHANNELS]
+        ServoCfg("legs", "Nohy", 11, 1000, 1500, 2000, lock_us=1200, unlock_us=1800),
+    ] + [ServoCfg(f"aux_ch{ch}", f"Volná {socket_label(ch)}", ch, 1000, 1500, 2000) for ch in AUX_CHANNELS]
 
 
 # The two sets of thrust flaps: key -> (name, closed us, open us, what "closed" is).
@@ -361,7 +363,7 @@ class AppConfig:
         return next(s for s in self.servos if s.key == key)
 
     def to_json(self) -> dict:
-        return {"version": 1, "pwm_hz": self.pwm_hz, "pulse_ms": self.pulse_ms, "idle_ms": self.idle_ms,
+        return {"version": 2, "pwm_hz": self.pwm_hz, "pulse_ms": self.pulse_ms, "idle_ms": self.idle_ms,
                 "port": self.port, "tvc_outer": self.tvc_outer, "flaps": self.flaps, "flap_us": self.flap_us, "servos": [asdict(s) for s in self.servos]}
 
     @classmethod
@@ -389,7 +391,21 @@ class AppConfig:
                 if f in src and src[f] is not None:
                     setattr(s, f, type(getattr(s, f))(src[f]) if getattr(s, f) is not None else src[f])
             validate_servo(s)
+        if int(d.get("version", 1)) < 2:
+            migrate_sockets(cfg)
         return cfg
+
+
+def migrate_sockets(cfg: "AppConfig") -> None:
+    """A file from before the fins moved to S9..S12: the old default map is replaced."""
+    moved = ("fin1", "fin2", "fin3", "fin4", "legs")
+    if tuple(cfg.servo(k).ch for k in moved) == (9, 10, 11, 12, 13):
+        for s in default_servos():
+            if s.key in moved:
+                cfg.servo(s.key).ch = s.ch
+    for s in default_servos():                  # spare outputs were named by channel
+        if s.key in AUX_KEYS:
+            cfg.servo(s.key).name = s.name
 
 
 def validate_servo(s: ServoCfg) -> None:
@@ -908,9 +924,9 @@ class AxisControl(QtWidgets.QWidget):
         self.slider.setPageStep(max(1, (hi - lo) // 20))
         self.slider.setInvertedAppearance(c.reverse)
         self.slider.setInvertedControls(c.reverse)
-        sock = f"zásuvka {socket_label(c.ch)}"
+        sock = f"zásuvka {socket_label(c.ch)}"      # the number on the board, not the channel
         self.name.setText(f"{c.name}\n{sock}" if self.vertical else f"{c.name}  ·  {sock}")
-        self.setToolTip(f"{c.name} · kanál {c.ch} = zásuvka {socket_label(c.ch)} na desce · {lo}–{hi} µs, střed {c.center_us} µs")
+        self.setToolTip(f"{c.name} · zásuvka {socket_label(c.ch)} na desce (kanál PCA9685 {c.ch}) · {lo}–{hi} µs, střed {c.center_us} µs")
         self._quiet = False
         self._readout(self.spin.value())
 
@@ -952,7 +968,7 @@ class AxisControl(QtWidgets.QWidget):
 REJECT = {0: "", 1: "není aktivováno", 2: "špatný kanál", 3: "jiný kanál právě pálí",
           4: "ztráta spojení s Masterem", 5: "neznámý příkaz"}
 PYRO_NAMES = ["Kanál 1 · přistávací motor", "Kanál 2 · záložní zapalovač", "Kanál 3 · rezerva"]
-CFG_COLS = ["Servo", "Kanál", "Min µs", "Střed µs", "Max µs", "Reverz", "µs / °",
+CFG_COLS = ["Servo", "Zásuvka", "Min µs", "Střed µs", "Max µs", "Reverz", "µs / °",
             "Drží µs", "Uvolní µs", "Deska"]
 
 
@@ -1410,14 +1426,14 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # ------------------------------------------------------- spare outputs
     def _build_aux(self) -> QtWidgets.QWidget:
-        card = Card("Volné výstupy", "Kanály " + ", ".join(str(c) for c in AUX_CHANNELS))
+        card = Card("Volné výstupy", "Zásuvky " + ", ".join(socket_label(c) for c in AUX_CHANNELS))
         b = button("Vše střed", "primary")
         b.clicked.connect(lambda: [self.axes[k].set_us(self.cfg.servo(k).center_us, emit=True) for k in AUX_KEYS])
         card.head.addWidget(b)
         b = button("Vypnout", tip="Zastaví pulz na volných kanálech")
         b.clicked.connect(self._aux_off)
         card.head.addWidget(b)
-        note = label("Letový software tyto kanály PCA9685 nepoužívá (letová serva jsou na 5–13, 13 = nohy); ovládají se jen "
+        note = label("Letový software tyto zásuvky nepoužívá (letová serva jsou v S5–S13, S13 = nohy); ovládají se jen "
                      "odsud (u letového firmwaru v TEST režimu). Limity a přejmenování v tabulce Nastavení. "
                      "„Vše na střed“ nahoře je nechává být, aby se nic nečekaně nepohnulo.", "subtle")
         note.setWordWrap(True)
@@ -1691,10 +1707,9 @@ class MainWindow(QtWidgets.QMainWindow):
             name = QtWidgets.QTableWidgetItem(s.name)
             name.setFlags(Qt.ItemFlag.ItemIsEnabled)
             t.setItem(r, 0, name)
-            ch = self._spin(0, N_CH - 1, s.ch, 1)
-            ch.setSuffix(f" = {socket_label(s.ch)}")
-            ch.setToolTip("Kanál PCA9685 = popisek zásuvky na desce (S9–S15 jdou pozpátku)")
-            ch.valueChanged.connect(lambda v, w=ch: w.setSuffix(f" = {socket_label(int(v))}"))
+            ch = self._spin(1, N_CH - 1, socket_number(s.ch), 1)
+            ch.setPrefix("S")
+            ch.setToolTip("Číslo zásuvky podle potisku desky (S9–S15 jsou kanály 15–9)")
             mn = self._spin(ABS_US_MIN, ABS_US_MAX, s.min_us)
             ce = self._spin(ABS_US_MIN, ABS_US_MAX, s.center_us)
             mx = self._spin(ABS_US_MIN, ABS_US_MAX, s.max_us)
@@ -1729,7 +1744,8 @@ class MainWindow(QtWidgets.QMainWindow):
             out.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             t.setItem(r, 9, out)
             for f, w in widgets.items():
-                w.valueChanged.connect(lambda v, s_=s, f_=f: self._cfg_edit(s_, f_, v))
+                w.valueChanged.connect(lambda v, s_=s, f_=f: self._cfg_edit(
+                    s_, f_, channel_of(int(v)) if f_ == "ch" else v))
             rv.toggled.connect(lambda v, s_=s: self._cfg_edit(s_, "reverse", v))
 
     def _cfg_edit(self, s: ServoCfg, f: str, v) -> None:
@@ -1775,8 +1791,8 @@ class MainWindow(QtWidgets.QMainWindow):
             if w is not None:
                 w.setStyleSheet(f"border: 1px solid {C['danger']}; color: {C['danger']};" if s.ch in dup else "")
         if dup:
-            txt = "; ".join(f"kanál {ch}: {', '.join(n)}" for ch, n in dup.items())
-            self.cfg_warn.setText(f"Pozor, jeden kanál pro víc serv — {txt}. Na desku jde vždy poslední příkaz.")
+            txt = "; ".join(f"zásuvka {socket_label(ch)}: {', '.join(n)}" for ch, n in dup.items())
+            self.cfg_warn.setText(f"Pozor, jedna zásuvka pro víc serv — {txt}. Na desku jde vždy poslední příkaz.")
             self.cfg_warn.setStyleSheet(f"color: {C['danger']};")
         else:
             self.cfg_warn.setText("")

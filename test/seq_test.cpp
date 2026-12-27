@@ -299,7 +299,7 @@ static void test_params()
     CHECK(p.v[ARIADNA_P_SEQ_BACKUP_WIN] == 0.15f, "backup window default 150 ms");
     CHECK(p.v[ARIADNA_P_SEQ_LEGS_LEAD] == 1.70f, "legs lead default 1.7 s");
     CHECK(!ariadna_param_find(3), "id 3 (seq.legs_pulse_s) retired: the legs are a servo");
-    CHECK(p.v[ARIADNA_P_SRV_CH_LEGS] == 13.0f, "leg servo on PCA9685 channel 13 by default");
+    CHECK(p.v[ARIADNA_P_SRV_CH_LEGS] == 11.0f, "leg servo on PCA9685 channel 11 (socket S13) by default");
     {
         // the default servo map: nine different channels
         uint16_t used = 0; bool distinct = true;
@@ -335,6 +335,21 @@ static void test_params()
           ariadna_param_is_clamp_v14(ARIADNA_P_TBL_HMAX_00) && !ariadna_param_is_clamp_v14(ARIADNA_P_SRV_CLAMP_OPEN) &&
           !ariadna_param_is_clamp_v14(ARIADNA_P_G_THRUST_SCALE),
           "a layout-13 table keeps everything but the closed clamp pulse and the ignition band");
+    {
+        ariadna_params_t t;
+        ariadna_params_default(&t);
+        CHECK(t.v[ARIADNA_P_SRV_CH_FIN1] == 15.0f && t.v[ARIADNA_P_SRV_CH_LEGS] == 11.0f,
+              "fins in sockets S9..S12, legs in S13");
+        const float old[5] = { 9.0f, 10.0f, 11.0f, 12.0f, 13.0f };
+        const uint8_t id[5] = { ARIADNA_P_SRV_CH_FIN1, ARIADNA_P_SRV_CH_FIN2, ARIADNA_P_SRV_CH_FIN3,
+                                ARIADNA_P_SRV_CH_FIN4, ARIADNA_P_SRV_CH_LEGS };
+        for (int i = 0; i < 5; i++) t.v[id[i]] = old[i];
+        ariadna_params_migrate_sockets_v16(&t);
+        CHECK(t.v[id[0]] == 15.0f && t.v[id[3]] == 12.0f && t.v[id[4]] == 11.0f, "old default map is moved");
+        t.v[id[0]] = 1.0f;
+        ariadna_params_migrate_sockets_v16(&t);
+        CHECK(t.v[id[0]] == 1.0f && t.v[id[4]] == 11.0f, "a custom map is kept");
+    }
     CHECK(ARIADNA_PARAM_LAYOUT >= 15 && ariadna_param_is_steel_v15(ARIADNA_P_G_MASS_GROSS) &&
           ariadna_param_is_steel_v15(ARIADNA_P_TBL_HMIN_00) && ariadna_param_is_steel_v15(ARIADNA_P_G_H_IGN_BIAS) && ariadna_param_is_steel_v15(ARIADNA_P_GIM_S_FULL) &&
           ariadna_param_is_steel_v15(ARIADNA_P_GIM_J_EMPTY) && !ariadna_param_is_steel_v15(ARIADNA_P_GIM_WF_RATIO) &&
