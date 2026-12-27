@@ -1,6 +1,6 @@
 # Křidélko v2 (rozpětí 110 mm): tisk a montáž
 
-Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v8`. [Zpět na díly](README.md)
+Jeden kus, soubory jsou v `k_vyrobe/`. Patří k němu trup `trup_kridelek_v9`. [Zpět na díly](README.md)
 
 ![Poloha při tisku a montáž](kridelko_v2_montaz.png)
 
@@ -56,6 +56,24 @@ Metoda konečných prvků, PETG 1700 MPa, trup vetknutý u spoje na P4, bez aero
 ![Žebra u ložisek](trup_kridelek_zebra.png)
 
 ## Kalibrace nuly křidélek
-Trup v8 má nad náběžnou hranou každého křidélka rysku (drážka 1,2 × 0,5 mm, dlouhá 20 mm). Křidélko je v nule, když je střed jeho zakulacené hrany přesně proti rysce. Výchylka 1° posune hranu o 0,7 mm. Rysku jde zvýraznit fixem.
+Trup (od v8) má nad náběžnou hranou každého křidélka rysku (drážka 1,2 × 0,5 mm, dlouhá 20 mm). Křidélko je v nule, když je střed jeho zakulacené hrany přesně proti rysce. Výchylka 1° posune hranu o 0,7 mm. Rysku jde zvýraznit fixem.
 
 ![Rysky nad křidélky](trup_kridelek_rysky.png)
+
+## Isogrid bez podpěr
+Trup v9 má pod každým ze šesti spodních uzlů isogridu klín, který vyrůstá ze stěny do špičky. Při tisku zadním koncem dolů tak uzly nepotřebují podpěry. Pod předním kroužkem motoru a držáky serv podpěry zůstávají.
+
+![Začátek isogridu](trup_kridelek_isogrid.png)
+
+## Vůle v celém rozsahu křidélek
+Spočítáno na modelu trupu v9 po 1° pro ±19°, bez výrobních tolerancí a kabelů:
+
+| Díl | Nejmenší mezera |
+|---|---|
+| Táhlo od trupu | 2,25 mm (stěna), 3,5 mm (přední kroužek), 3,8 mm (obvodové žebro) |
+| Páka křidélka od obvodového žebra | 1,8 mm |
+| Páka křidélka od lůžka ložiska a stěny | 0,5 mm (stálá, drží ji rozpěrka) |
+| Páka serva v2 od trupu | 0,57 mm (v1 jen 0,16 mm) |
+| Křidélko od trupu | 0,65 mm (stálá) |
+
+Kolize není ani při přejetí na −25° a +21°. Nad +24° už táhlo a páka serva nevycházejí geometricky a mechanismus se zasekne, proto křidélko nepouštět přes ±21°.

@@ -8,14 +8,14 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_kridelek_v8** | [STL](k_vyrobe/trup_kridelek_v8.stl) · [STEP](k_vyrobe/trup_kridelek_v8.step) | 1 | 101.6 × 205.0 × 101.6 | Ø 101,6 mm, s ryskami nulové polohy křidélek, u ložisek vyztužený obvodovými žebry, oba středicí kroužky motoru jsou jeho součástí (Ø 45,4 mm na trubku Ø 45), osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí, čelo ložiska 48,3 mm od osy rakety, aby za ním zůstala celá kulatá stěna. Sedí jen k větším křidélkům v2. Díry spoje na P4 Ø4,6 mm (M4×8), na aerokryt Ø3,6 mm (M3), vložka do P4 o 0,15 mm na stranu menší. | nový díl |
+| **trup_kridelek_v9** | [STL](k_vyrobe/trup_kridelek_v9.stl) · [STEP](k_vyrobe/trup_kridelek_v9.step) | 1 | 101.6 × 205.0 × 101.6 | Ø 101,6 mm, s ryskami nulové polohy křidélek, u ložisek vyztužený obvodovými žebry, oba středicí kroužky motoru jsou jeho součástí (Ø 45,4 mm na trubku Ø 45), osa křidélek na y = 807. Lůžka pro ložisko 10 × 22 × 6 a díry na čep s vůlí, čelo ložiska 48,3 mm od osy rakety, aby za ním zůstala celá kulatá stěna. Sedí jen k větším křidélkům v2. Díry spoje na P4 Ø4,6 mm (M4×8), na aerokryt Ø3,6 mm (M3), vložka do P4 o 0,15 mm na stranu menší. | nový díl |
 | **kridelko_v2** | [STL](k_vyrobe/kridelko_v2.stl) · [STEP](k_vyrobe/kridelko_v2.step) · [3MF](k_vyrobe/kridelko_v2.3mf) | 4 | 10.0 × 119.8 × 125.8 | Rozpětí 110 mm, jeden kus tištěný čepem na podložce. V 3MF je nastavení tisku i obě rozpěrky. Pozor: do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`. | nový díl |
 | **kridelko_v2_rozperka_vnitrni_2_6mm** | [STL](k_vyrobe/kridelko_v2_rozperka_vnitrni_2_6mm.stl) · [STEP](k_vyrobe/kridelko_v2_rozperka_vnitrni_2_6mm.step) | 4 | 13.0 × 13.0 × 2.6 | Mezi ložisko a páku křidélka. Je už i v 3MF křidélka. | nový díl |
 | **kridelko_v2_rozperka_vnejsi_3_15mm** | [STL](k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm.stl) · [STEP](k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm.step) | 4 | 12.5 × 12.5 × 3.2 | Mezi list a ložisko. Je už i v 3MF křidélka. | nový díl |
 | **aerokryt_v2** | [STL](k_vyrobe/aerokryt_v2.stl) · [STEP](k_vyrobe/aerokryt_v2.step) | 1 | 101.6 × 30.6 × 101.6 | Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka. | `motor_aerocover_101p6` |
 | **paka_na_kridelku** | [STL](k_vyrobe/paka_na_kridelku.stl) · [STEP](k_vyrobe/paka_na_kridelku.step) | 4 | 4.5 × 12.0 × 33.0 |  | `paka_u_kridelka_1` |
 | **tahlo_kridelka** | [STL](k_vyrobe/tahlo_kridelka.stl) · [STEP](k_vyrobe/tahlo_kridelka.step) | 4 | 10.0 × 39.8 × 8.0 | Táhlo mezi pákou serva a pákou na křidélku. | `kridelka_1_spojovnik` |
-| **servo_paka** | [STL](k_vyrobe/servo_paka.stl) · [STEP](k_vyrobe/servo_paka.step) | 4 | 9.5 × 9.0 × 20.6 |  | `kridelko_1_servo_paka` |
+| **servo_paka_v2** | [STL](k_vyrobe/servo_paka_v2.stl) · [STEP](k_vyrobe/servo_paka_v2.step) | 4 | 9.5 × 9.0 × 20.6 | Páka na servo křidélka, sražená hrana náboje u stěny a rameno zezadu o 0,4 mm tenčí. | nový díl |
 
 ## Nakoupené
 
@@ -32,18 +32,20 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **trup_kridelek_v7** | [STL](nepouzivat/trup_kridelek_v7.stl) · [STEP](nepouzivat/trup_kridelek_v7.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8, liší se jen ryskami nad křidélky. | nový díl |
-| **trup_kridelek_v6** | [STL](nepouzivat/trup_kridelek_v6.stl) · [STEP](nepouzivat/trup_kridelek_v6.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8: stěna kolem ložisek byla pod silou křidélek moc měkká. | nový díl |
-| **trup_kridelek_v5** | [STL](nepouzivat/trup_kridelek_v5.stl) · [STEP](nepouzivat/trup_kridelek_v5.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8: žebra na motor tu končí volně, středicí kroužky byly zvlášť. | nový díl |
-| **trup_kridelek_v4** | [STL](nepouzivat/trup_kridelek_v4.stl) · [STEP](nepouzivat/trup_kridelek_v4.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8: rovné lůžko ložiska prořízlo po stranách kulatou stěnu trupu. | nový díl |
-| **trup_kridelek_v3** | [STL](nepouzivat/trup_kridelek_v3.stl) · [STEP](nepouzivat/trup_kridelek_v3.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8, má stejnou chybu lůžka jako v4 a díry na šrouby byly těsné. | nový díl |
-| **stredici_krouzek_predni_v2** | [STL](nepouzivat/stredici_krouzek_predni_v2.stl) · [STEP](nepouzivat/stredici_krouzek_predni_v2.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v8. | `kridelka_trup_2_posunuty` |
-| **stredici_krouzek_zadni** | [STL](nepouzivat/stredici_krouzek_zadni.stl) · [STEP](nepouzivat/stredici_krouzek_zadni.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v8. | `kridelka_trup_3` |
-| **trup_kridelek_v2** | [STL](nepouzivat/trup_kridelek_v2.stl) · [STEP](nepouzivat/trup_kridelek_v2.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v8: v2 má lůžko Ø 23,5 mm na ložisko Ø 22 a díru bez vůle na čep. | `kridelka_trup_1p2mm_osa807` |
+| **trup_kridelek_v8** | [STL](nepouzivat/trup_kridelek_v8.stl) · [STEP](nepouzivat/trup_kridelek_v8.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9: uzly isogridu tady začínají rovnou ploškou, která chce podpěry. | nový díl |
+| **trup_kridelek_v7** | [STL](nepouzivat/trup_kridelek_v7.stl) · [STEP](nepouzivat/trup_kridelek_v7.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9, liší se jen ryskami nad křidélky. | nový díl |
+| **trup_kridelek_v6** | [STL](nepouzivat/trup_kridelek_v6.stl) · [STEP](nepouzivat/trup_kridelek_v6.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9: stěna kolem ložisek byla pod silou křidélek moc měkká. | nový díl |
+| **trup_kridelek_v5** | [STL](nepouzivat/trup_kridelek_v5.stl) · [STEP](nepouzivat/trup_kridelek_v5.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9: žebra na motor tu končí volně, středicí kroužky byly zvlášť. | nový díl |
+| **trup_kridelek_v4** | [STL](nepouzivat/trup_kridelek_v4.stl) · [STEP](nepouzivat/trup_kridelek_v4.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9: rovné lůžko ložiska prořízlo po stranách kulatou stěnu trupu. | nový díl |
+| **trup_kridelek_v3** | [STL](nepouzivat/trup_kridelek_v3.stl) · [STEP](nepouzivat/trup_kridelek_v3.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9, má stejnou chybu lůžka jako v4 a díry na šrouby byly těsné. | nový díl |
+| **stredici_krouzek_predni_v2** | [STL](nepouzivat/stredici_krouzek_predni_v2.stl) · [STEP](nepouzivat/stredici_krouzek_predni_v2.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v9. | `kridelka_trup_2_posunuty` |
+| **stredici_krouzek_zadni** | [STL](nepouzivat/stredici_krouzek_zadni.stl) · [STEP](nepouzivat/stredici_krouzek_zadni.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v9. | `kridelka_trup_3` |
+| **servo_paka_v1** | [STL](nepouzivat/servo_paka_v1.stl) · [STEP](nepouzivat/servo_paka_v1.step) | 9.5 × 9.0 × 20.6 | Nahrazuje ji páka v2: tahle má od stěny trupu jen 0 | `kridelko_1_servo_paka` |
+| **trup_kridelek_v2** | [STL](nepouzivat/trup_kridelek_v2.stl) · [STEP](nepouzivat/trup_kridelek_v2.step) | 101.6 × 205.0 × 101.6 | Nahrazuje ho v9: v2 má lůžko Ø 23,5 mm na ložisko Ø 22 a díru bez vůle na čep. | `kridelka_trup_1p2mm_osa807` |
 | **kridelko_v2_110mm_jen_tvar** | [STL](nepouzivat/kridelko_v2_110mm_jen_tvar.stl) · [STEP](nepouzivat/kridelko_v2_110mm_jen_tvar.step) | 126.0 × 119.8 × 10.0 | Zjednodušený tvar pro CFD a rendery, k tisku není. List je stejný jako u křidélka v2. | `kridelko_110` |
 | **kridelko_v1** | [STL](nepouzivat/kridelko_v1.stl) · [STEP](nepouzivat/kridelko_v1.step) | 86.0 × 119.8 × 10.0 | Rozpětí 70 mm. Nahrazuje ho v2. | `kridelko` |
-| **trup_kridelek_v1** | [STL](nepouzivat/trup_kridelek_v1.stl) · [STEP](nepouzivat/trup_kridelek_v1.step) | 102.4 × 205.0 × 102.4 | Nahrazuje ho v8. | `kridelka_trup` |
-| **stredici_krouzek_predni_v1** | [STL](nepouzivat/stredici_krouzek_predni_v1.stl) · [STEP](nepouzivat/stredici_krouzek_predni_v1.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v8. | `kridelka_trup_2` |
+| **trup_kridelek_v1** | [STL](nepouzivat/trup_kridelek_v1.stl) · [STEP](nepouzivat/trup_kridelek_v1.step) | 102.4 × 205.0 × 102.4 | Nahrazuje ho v9. | `kridelka_trup` |
+| **stredici_krouzek_predni_v1** | [STL](nepouzivat/stredici_krouzek_predni_v1.stl) · [STEP](nepouzivat/stredici_krouzek_predni_v1.step) | 49.4 × 10.0 × 49.4 | Je součástí trupu křidélek v9. | `kridelka_trup_2` |
 | **aerokryt_v1** | [STL](nepouzivat/aerokryt_v1.stl) · [STEP](nepouzivat/aerokryt_v1.step) | 102.4 × 30.6 × 102.4 | Nahrazuje ho v2. | `motor_areocover` |
 | **servo_T25_bez_nazvu** | [STL](nepouzivat/servo_T25_bez_nazvu.stl) · [STEP](nepouzivat/servo_T25_bez_nazvu.step) | 21.1 × 35.6 × 18.6 | V CADu bez názvu (Body175), k čemu patří není jisté. | `Body175` |
 | **servo_T25_unasec** | [STL](nepouzivat/servo_T25_unasec.stl) · [STEP](nepouzivat/servo_T25_unasec.step) | 4.5 × 9.0 × 9.0 | Unášeč k servu bez názvu. | `T25_Horn` |
