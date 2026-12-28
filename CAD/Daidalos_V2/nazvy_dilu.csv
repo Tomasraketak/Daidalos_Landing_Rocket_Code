@@ -38,18 +38,20 @@ paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
 ,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 ,02_klapky/dalsi_kusy/klapka_B_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 inner_tube,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v1,,"Nahrazuje ho v2 s dírou na šroub v čepu táhla."
-,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Do čepu táhla patří krytka_tahla_M3 a šroub M3×10."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Do čepu táhla patří krytka_tahla_M3_v2 a šroub M3×10."
 osa_Y,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v1,,"Nahrazuje ho v3, čep X v něm držel jen v 5 mm plastu."
 ,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v2,,"Nahrazuje ho v3, k v2 by byl potřeba delší čep, než jaký je vyrobený."
 ,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3,1,"Rám kardanu na hotové čepy cep_X. Hlava čepu je zapuštěná v těsné kapse Ø10,1 na obou stranách. V čepu táhla je díra na šroub M3×10."
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v2,,Nahrazuje ji páka v3 s dírou na šroub v čepu.
-,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10."
+,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v3,,"Nahrazuje ji v4. Nad drážkováním serva zbývalo jen 0,1 mm a s hlavou šroubu došla TVC Y jen na 3,8°."
+,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v4,1,"Páka serva X k trupu P1 v6. Na servo ji drží zápustný šroub M3 (DIN 7991), hlava musí sedět v rovině páky. Do čepu patří krytka_tahla_M3_v2 a šroub M3×10. Viz tvc_rozsah_5st.md."
 AX_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo,1,Táhlo od serva X.
 Servo_paka_Y,03_tvc_a_motor_pristani/nepouzivat/servo_Y_paka_v1,,Nahrazuje ji v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2,1,"Místo zářezu na pojistku má v čepu díru na šroub M3×10."
 AY_konektor,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_v1,,Nahrazuje ho v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2,1,"Táhlo od serva Y, u páky má ubraný kousek ohybu, aby se vešla krytka."
-,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3,4,"Krytka Ø10,6 × 1,8 mm na konec každého čepu táhel X a Y, drží ji zápustný šroub M3×10 (DIN 7991). Tisk plochou stranou dolů."
+,03_tvc_a_motor_pristani/nepouzivat/krytka_tahla_M3_v1,,"Nahrazuje ji v2 se sraženou hranou, při TVC Y −5° měla od trupu P1 jen 0,4 mm."
+,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3_v2,4,"Krytka Ø10,6 × 1,8 mm se sraženou hranou na konec každého čepu táhel X a Y, drží ji zápustný šroub M3×10 (DIN 7991). Tisk plochou stranou dolů."
 pojistka_na_Ay,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_pojistka,,Nahrazuje ji krytka_tahla_M3 se šroubem.
 pin_X1,03_tvc_a_motor_pristani/k_vyrobe/cep_X,2,"Hliník, hotové kusy. Dřík Ø5 × 12 mm, hlava Ø10 × 1,9 mm. V CADu je jen jeden kus."
 ,03_tvc_a_motor_pristani/nepouzivat/cep_X_v2,,"Delší čep k rámu v2, nevyrábět."
@@ -70,7 +72,8 @@ pin_Y2,03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2,,
 drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
 drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
 ,04_trup_P1/nepouzivat/trup_P1_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
-,04_trup_P1/k_vyrobe/trup_P1_v5,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
+,04_trup_P1/nepouzivat/trup_P1_v5,,"Nahrazuje ho v6, TVC Y v něm narazí před +5°."
+,04_trup_P1/k_vyrobe/trup_P1_v6,1,"Zevnitř ubrané místo pro TVC ±5°, patří k němu servo_X_paka_v4 a krytka_tahla_M3_v2, viz tvc_rozsah_5st.md. Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
 ,04_trup_P1/nepouzivat/trup_P1_v4,,"Nahrazuje ho v5, potřebuje víc podpěr."
 upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v4.
 Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.

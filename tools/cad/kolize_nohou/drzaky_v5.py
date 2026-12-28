@@ -34,7 +34,7 @@ def drzak(n):
     t=t.intersect(cq.Workplane(cq.Plane(origin=V(q+u*kon),xDir=V(w),normal=V(-u))).rect(60,60).extrude(60).val())
     return big(t).translate(V(D)*-1),q,u,w,dno,kon,z
 if __name__=='__main__':
-    P1=man(tm('04_trup_P1/k_vyrobe/trup_P1_v5.stl')).trim_by_plane([1,0,0],35).trim_by_plane([0,-1,0],20)
+    P1=man(tm('04_trup_P1/k_vyrobe/trup_P1_v6.stl')).trim_by_plane([1,0,0],35).trim_by_plane([0,-1,0],20)
     for n in 'AB':
         s,q,u,w,dno,kon,z=drzak(n);print(n,s.isValid(),len(s.Solids()),'ploch',len(s.Faces()),'objem %.0f'%s.Volume(),'dno %.2f konec %.2f'%(dno,kon),'z',min(z),max(z))
         a=cq.Assembly();a.add(s,name='drzak_vzpery_%s_v5'%n);a.export('drzak_vzpery_%s_v5.step'%n);s.exportStl('drzak_vzpery_%s_v5.stl'%n,.01,.08)

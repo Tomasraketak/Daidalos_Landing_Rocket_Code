@@ -51,7 +51,7 @@ Zátka se má o lůžko opřít celým obvodem. Když je plast nerovný nebo mot
 
 ## Pojištění táhel os X a Y
 
-Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
+Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3_v2` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
 
 ![Krytky na táhlech](03_tvc_a_motor_pristani/tahla_pojistka.png)
 

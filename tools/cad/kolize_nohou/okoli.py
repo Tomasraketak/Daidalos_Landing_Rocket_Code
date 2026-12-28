@@ -15,7 +15,7 @@ def test(a,b,key,ph):
     if k is None or g<k[0]:G[key]=(round(g,2),float(ph))
 angs=np.r_[0:120:6,118:127:2]
 if co=='drzak':     # řezy a P1 podrobně, i za zaklapnutím
-    P1=man(tm('04_trup_P1/k_vyrobe/trup_P1_v5.stl'));P1=[ry(P1,k).trim_by_plane([1,0,0],35) for k in range(4)]
+    P1=man(tm('04_trup_P1/k_vyrobe/trup_P1_v6.stl'));P1=[ry(P1,k).trim_by_plane([1,0,0],35) for k in range(4)]
     for n in 'AB':
         o=man(tm(N+'nepouzivat/drzak_vzpery_%s_v2.stl'%n)).translate(POS('držák '+n));print(n,[(y,round(o.rotate([90,0,0]).slice(y).area(),1),round(L['držák '+n].rotate([90,0,0]).slice(y).area(),1)) for y in(-48,-45,-44,-43,-42,-41,-40,-39,-37)],round(L['držák '+n].volume()/o.volume(),3))
     for k in range(4):
@@ -28,7 +28,7 @@ elif co=='soused':  # sousední nohy v libovolných úhlech
             for n,m in x.items():
                 for o,w in y.items():test(m,w,(n,'soused '+o),a*1000+b)
 elif co=='lidar':
-    B={n:ry(man(tm(p)),3).trim_by_plane([1,0,0],5) for n,p in (('P1','04_trup_P1/k_vyrobe/trup_P1_v5.stl'),('P2','06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl'),('spicka','01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl'))}
+    B={n:ry(man(tm(p)),3).trim_by_plane([1,0,0],5) for n,p in (('P1','04_trup_P1/k_vyrobe/trup_P1_v6.stl'),('P2','06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl'),('spicka','01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl'))}
     for ph in angs:
         x=noha(ph)
         for n in('lidar','držák lidaru'):
