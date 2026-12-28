@@ -11,7 +11,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | **dolni_spicka_v2_drazky25** | [STL](k_vyrobe/dolni_spicka_v2_drazky25.stl) · [STEP](k_vyrobe/dolni_spicka_v2_drazky25.step) | 1 | 102.0 × 35.0 × 102.0 | Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi. | `dolni_spicka_drazky25` |
 | **horni_spicka_v3** | [STL](k_vyrobe/horni_spicka_v3.stl) · [STEP](k_vyrobe/horni_spicka_v3.step) | 1 | 101.8 × 189.3 × 94.1 | Ostrý hrot, stěna 1,2 mm, výřez dvířek nahoře širší a o 3 mm vyšší kvůli klapkám v6. Tisk hrotem nahoru. | nový díl |
 | **horni_spicka_dvirka_v3** | [STL](k_vyrobe/horni_spicka_dvirka_v3.stl) · [STEP](k_vyrobe/horni_spicka_dvirka_v3.step) | 1 | 65.4 × 76.5 × 20.8 | Dvířka k horní špičce v3, po obvodu vůle 0,3 mm, magnety Ø4 × 2 mm. | nový díl |
-| **odjisteni_paka_v2** | [STL](k_vyrobe/odjisteni_paka_v2.stl) · [STEP](k_vyrobe/odjisteni_paka_v2.step) | 1 | 41.4 × 16.3 × 73.5 | Páka, která pustí horní špičku. Rameno dál od klapek, na konci háček na gumičku. | nový díl |
+| **odjisteni_paka_v2** | [STL](k_vyrobe/odjisteni_paka_v2.stl) · [STEP](k_vyrobe/odjisteni_paka_v2.step) | 1 | 40.8 × 16.3 × 73.5 | Páka, která pustí horní špičku. Rameno dál od klapek, na konci háček na gumičku. | nový díl |
 | **odjisteni_servo_packa_v2** | [STL](k_vyrobe/odjisteni_servo_packa_v2.stl) · [STEP](k_vyrobe/odjisteni_servo_packa_v2.step) | 1 | 7.9 × 16.7 × 8.9 | Rovná páčka na servo odjištění špičky, gumička z ní otočením sklouzne. Viz odhoz_spicky.md. | nový díl |
 
 ## Nakoupené

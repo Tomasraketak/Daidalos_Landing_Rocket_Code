@@ -27,16 +27,18 @@ def jedno(s):
     return t[0]
 
 # ---------------------------------------------------------------- páka
-XI,XO=33.4,37.4                  # vnitřní a vnější bok ramene (klapky sahají do 31, límec špičky má r 45,2)
+XI,XO=33.4,36.8                  # vnitřní a vnější bok ramene (klapky sahají do 31, límec špičky má r 45,2)
 def paka():
     p=nacti('odjisteni_paka_v1')
     hlava=p.intersect(kvadr(-4,4,-90,-60,30,50))              # čep a zub beze změny
     # obrys v rovině xz: šikmá část, rameno, na konci háček otevřený ke středu rakety
     o=[(-4,31),(-4,29),(XI,14),(XI,-19.5),(35.4,-19.5),(35.4,-22.4),(33.6,-22.4),(33.6,-21.8),(32.6,-21.8),(32.6,-26),
-       (33.6,-26),(33.6,-25.4),(35.9,-25.4),(XO,-23.9),(XO,18.5),(4,32.5),(4,31)]
+       (33.6,-26),(33.6,-25.4),(35.9,-25.4),(XO,-23.9),(XO,15.5),(4,32.5),(4,31)]
     r=cq.Workplane('XZ',origin=(0,-67.7,0)).polyline(o).close().extrude(16.3).val()   # y -84 až -67,7
     dole=cq.Workplane('YZ',origin=(-10,0,0)).polyline([(-75,-30),(-75,18),(-67.7,29),(-67.7,40),(-60,40),(-60,-30)]).close().extrude(60).val()
-    r=r.cut(dole).cut(kvadr(33.6,35.4,-85,-82.6,-25.4,-22.4)) # sedlo gumičky
+    # sražená hrana u ohybu: bez ní páka narazí do stěny špičky už ve 48° a zub se může vrátit na nosník
+    hrana=cq.Workplane('XY',origin=(0,0,-14)).polyline([(XO+1,-85),(XO+1,-79),(XO-5,-85)]).close().extrude(42).val()
+    r=r.cut(hrana).cut(dole).cut(kvadr(33.6,35.4,-85,-82.6,-25.4,-22.4)) # sedlo gumičky
     return jedno(hlava.fuse(r,tol=1e-3))
 
 # ---------------------------------------------------------------- výřez
