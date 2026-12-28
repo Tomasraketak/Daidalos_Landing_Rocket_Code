@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P1_v6** | [STL](k_vyrobe/trup_P1_v6.stl) · [STEP](k_vyrobe/trup_P1_v6.step) | 1 | 137.0 × 205.8 × 137.0 | Zevnitř ubrané místo pro TVC ±5°, patří k němu servo_X_paka_v4 a krytka_tahla_M3_v2, viz tvc_rozsah_5st.md. Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv. | nový díl |
+| **trup_P1_v6** | [STL](k_vyrobe/trup_P1_v6.stl) · [STEP](k_vyrobe/trup_P1_v6.step) | 1 | 137.0 × 205.8 × 137.0 | Zevnitř ubrané místo pro TVC ±5°, patří k němu servo_X_paka_v5 a krytka_tahla_M3_v2, viz tvc_rozsah_5st.md. Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv. | nový díl |
 
 ## Nepoužívat
 

@@ -37,7 +37,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 | Část rakety | Díl | Kusů |
 |---|---|---:|
-| **Špička** | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 |
+| **Špička** | [dolni_spicka_v3](01_spicka/k_vyrobe/dolni_spicka_v3.stl) | 1 |
 |  | [horni_spicka_v3](01_spicka/k_vyrobe/horni_spicka_v3.stl) | 1 |
 |  | [horni_spicka_dvirka_v3](01_spicka/k_vyrobe/horni_spicka_dvirka_v3.stl) | 1 |
 |  | [odjisteni_paka_v2](01_spicka/k_vyrobe/odjisteni_paka_v2.stl) | 1 |
@@ -53,10 +53,10 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_1](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl) | 1 |
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
-| **TVC a přistávací motor** | [tvc_drzak_motoru_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2.stl) | 1 |
+| **TVC a přistávací motor** | [tvc_drzak_motoru_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3.stl) | 1 |
 |  | [tvc_ram_osy_Y_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3.stl) | 1 |
-|  | [servo_X_paka_v4](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v4.stl) | 1 |
-|  | [servo_X_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo.stl) | 1 |
+|  | [servo_X_paka_v5](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v5.stl) | 1 |
+|  | [servo_X_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo_v2.stl) | 1 |
 |  | [servo_Y_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2.stl) | 1 |
 |  | [servo_Y_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2.stl) | 1 |
 |  | [krytka_tahla_M3_v2](03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3_v2.stl) | 4 |
