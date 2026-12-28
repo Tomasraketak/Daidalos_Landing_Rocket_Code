@@ -32,7 +32,7 @@ pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v5','drzak_vzpery_A_v5','dr
 O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,bp,(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('pist_v5 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('drzak_vzpery_%s_v5 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
-O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin',142),('odjisteni_tocitko',178),('podlozka_bocnice',205))]
+O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin_v2',142),('odjisteni_tocitko_v2',182),('podlozka_bocnice',205))]
 threemf(O,P+'nohy_podlozka_1.3mf')
 pa=L('patka_v2');threemf([('patka_v2 %d'%(k+1),pa,None,(60+65*(k%2),45+65*(k//2)),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**br)) for k in range(4)],P+'nohy_podlozka_2_patky.3mf')
 li=L('drzak_lidaru_na_tyc');threemf([('drzak_lidaru',li,None,(105,85),dict(perimeters=2,fill_density='5%',fill_pattern='gyroid',**br))],P+'nohy_podlozka_3_lidar.3mf')

@@ -106,10 +106,12 @@ drzic_secondary_rod_2,05_nohy/nepouzivat/drzak_vzpery_B_v1,,"Na podložce držel
 ,05_nohy/k_vyrobe/drzak_vzpery_B_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
 ,05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
-,05_nohy/k_vyrobe/odjisteni_tocitko_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pin_labdung_legs_deploy,05_nohy/k_vyrobe/odjisteni_pin,1,"Pin, který drží složené nohy."
-,05_nohy/k_vyrobe/odjisteni_pin_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+tocidlo_landing_legs_deploy,05_nohy/nepouzivat/odjisteni_tocitko_v1,,"Hlava šroubu serva se vedle pinu nevešla, nahrazuje ho v2."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v2,1,"Klika na servo odjištění nohou, na čepu má ložisko 3×6×2,5 mm se šroubem M3×8. Jen společně s pinem v2, montáž je v `nohy_navod.md`."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v2_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+pin_labdung_legs_deploy,05_nohy/nepouzivat/odjisteni_pin_v1,,"Mohl se ve vedení v P3 vzpříčit, nahrazuje ho v2."
+,05_nohy/k_vyrobe/odjisteni_pin_v2,1,"Pin, na kterém jsou zaháknuté oba konce gumičky kolem nohou. Drážka je na ložisko točítka v2."
+,05_nohy/k_vyrobe/odjisteni_pin_v2_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 carbon_rod1,05_nohy/nakoupene/tyc_hlavni_karbon,4,Karbonová tyč Ø 10 × 375 mm.
 uhlikova_tycka_secondary_1,05_nohy/nakoupene/tyc_vzpera_A_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako B."
 uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako A. Původní CAD ji měl omylem 369 mm, do patky by šla jen 5 mm."

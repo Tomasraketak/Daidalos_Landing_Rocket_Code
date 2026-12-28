@@ -60,6 +60,33 @@ Boční tyče jdou asi 42 mm do patky a 24 mm do držáku u trupu. Tyč B měla 
 3. Před letem stlač pružinu v pouzdru ve svěráku a nech ji zajištěnou aspoň hodinu. Stůj mimo osu pístu.
 4. Nohy skládej s volnou pružinou. Se stlačenou je tyč asi o 41 mm krátká a nedosedne do patky.
 
+## Odjištění gumičky v P3
+Gumička má oba konce zaháknuté na pinu a obtáčí všechny čtyři patky. Servo pin zatáhne pod povrch trupu a stěna z něj konce stáhne.
+
+![Pin a točítko v1 a v2](odjisteni_v2.png)
+
+U v1 se pin mohl ve vedení vzpříčit, i když se tahy obou konců vyrovnaly: servo ho tlačí mimo osu a čep navíc drhnul v drážce. V2 má na čepu ložisko a trup P3 zůstává stejný. Je to výpočet, ne zkouška:
+
+| Největší tření pinu ve vedení, při kterém se zasune | v1 | v2 |
+|---|---|---|
+| gumička 5 N | 0,28 | přes 1 |
+| gumička 10 N | 0,24 | 0,92 |
+| gumička 16 N | 0,18 | 0,61 |
+
+Tištěný PETG po PETG odhadujeme na 0,2 až 0,4. Počítá se s polovinou momentu serva při 7,4 V.
+
+Potřebuješ ložisko 3×6×2,5 mm, šroub M3×8 s půlkulatou nebo válcovou hlavou a původní šroub serva. Jeho hlava smí mít nejvýš Ø5,2 × 1,8 mm.
+
+1. Servo přišroubuj do P3 a pulz nastav na 1500 µs.
+2. Točítko nasaď tak, aby rameno mířilo kolmo na pin, na tu stranu od osy serva, kde leží vedení pinu (jako na obrázku u v1), a přitáhni ho šroubem serva.
+3. Pin vlož od spoje s P2 a prostrč ho zevnitř vedením ven. Musí v něm klouzat vlastní vahou, jinak ho obrus.
+4. Drážkou v pinu nasaď na točítko ložisko a zajisti ho šroubem M3×8. Šroub drží jen vnitřní kroužek, ložisko se musí volně točit.
+5. Nastav `srv.legs_stow_us` 1100 a `srv.legs_deploy_us` 1900. Pin pak vyčnívá 5,5 mm a uvolněný je 3 mm pod povrchem. S 1200 a 1800 µs je to 4,5 a 2,1 mm.
+6. Konce gumičky dej na pin jako utažené očko a svazek nech užší než 4 mm. Pin nemá na konci okraj a gumičky ho táhnou asi 14° ven, drží je jen tření.
+7. Před letem zkus uvolnění 20×, z toho několikrát s vybitou baterkou a s mokrou gumičkou.
+
+Díly dělá `tools/cad/odjisteni_nohou_v2.py`.
+
 ## Kolize při vyklápění
 Prošel jsem pohyb všech čtyř nohou od složení po zaklapnutí proti trupům P1 až P4, dvířkům, dolní špičce, motoru s klapkami (vychýlenému o ±5°), gumičce, lidaru a sousední noze v jiném úhlu. Je to výpočet z CADu, ne zkouška.
 
