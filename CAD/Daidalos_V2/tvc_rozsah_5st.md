@@ -4,6 +4,8 @@ Platí pro `trup_P1_v6`, `servo_X_paka_v5`, `servo_X_tahlo_v2`, `tvc_drzak_motor
 
 ![Nejhorší roh před úpravou a po ní](tvc_ctverec_5st.png)
 
+Pohyb v celém rozsahu a změněné díly ukazuje animace [tvc_rozsah_5st.mp4](tvc_rozsah_5st.mp4).
+
 ## Proč to dřív nešlo
 
 Táhlo X je dlouhé 14 mm a mělo jeden konec v ose motoru a druhý 14 mm vedle. V rohu X −5°, Y +5° se ten vzdálenější konec posunul o dalších 8 mm do strany a 8 mm ven a narazil do pláště P1. Na opačné straně přitom bylo místa dost.
@@ -51,6 +53,20 @@ Ve čtverci ±4,5° je všude aspoň 0,7 mm. První dotyk přijde na samotné os
 
 Napětí páky je největší místní tah, u držáku hodnota, kterou překročí jen 0,1 % bodů. Nad drážkováním serva má páka 0,8 mm.
 
+### Dolní špička v3 pod pružinami
+
+Dvě pružiny po 43,7 N tlačí na dna drážek a zub odjišťovací páky drží 87 N (PETG 1900 MPa, plný materiál, bez tepla a bez dlouhodobého tečení):
+
+| | v2 | v3 |
+|---|---|---|
+| největší průhyb, uprostřed příčky zubu | 0,243 mm | 0,244 mm |
+| průhyb v místě vybrání | 0,060 mm | 0,061 mm |
+| napětí v místě vybrání | 0,51 MPa | 0,58 MPa |
+| největší napětí celého dílu, roh příčky | 11,4 MPa | 11,4 MPa |
+| z toho mezi vrstvami | 6,3 MPa | 5,8 MPa |
+
+Vybrání tedy tuhost nezměnilo. Slicer má pro špičku nastavené 4 perimetry a výplň 40 %.
+
 ### Trup P1 v6 proti v5
 
 Lineární výpočet horní části P1 (PETG, plný materiál), napětí mezi vrstvami u vybrání v MPa:
@@ -65,8 +81,22 @@ Lineární výpočet horní části P1 (PETG, plný materiál), napětí mezi vr
 
 Poslední řádek je horší: tenký konec límce by samotnou boční sílu šroubů neunesl. Ve složené raketě ji přebírá jazyk P2 v drážce, to ale ve výpočtu není.
 
+## Tisk
+
+Projekty pro PrusaSlicer mají uvnitř celé nastavení: MK4 Input Shaper, tryska 0,6 mm, profil 0,32 mm STRUCTURAL, Generic PETG 235 °C, podložka 90 °C, přiléhavé podpěry s prahem 40°.
+
+| Projekt | Co v něm je | Čas | Hmotnost | Z toho podpěry |
+|---|---|---|---|---|
+| `trup_P1_v6.3mf` | P1 špičkovým koncem dolů, 3 perimetry, 20 % | 8 h 17 min | 260 g | 9 g |
+| `tvc_osy_podlozka.3mf` | rám (5 perimetrů, 60 %), držák motoru (4, 60 %), páky, táhla, 4 krytky a 4 držáky ložisek (vrstva 0,2 mm, plné) | 7 h 12 min | 196 g | 49 g |
+| `dolni_spicka_v3.3mf` | špička koncem k horní špičce dolů, 4 perimetry, 40 % | 1 h 35 min | 59 g | 9 g |
+
+Rám leží na boku, aby tah motoru šel podél vrstev. Stojí to asi 37 g organických podpěr, nastojato by jich nebylo o moc míň a vrstvy by tah odtrhával od sebe. Čísla jsou z PrusaSliceru 2.7.2, nic zatím není vytištěné.
+
 ## Skripty
 
+- `tools/cad/tvc_tisk_podlozky.py` udělá tiskové projekty
+- `tools/cad/animace_tvc.py` udělá animaci
 - `tools/cad/tvc_ctverec_5st.py` udělá páku, táhlo, držák motoru a dolní špičku
 - `tools/cad/trup_P1_tvc5.py` udělá P1 v6 z v5
 - `tools/cad/tvc_paka_X_v4.py` udělá krytku a páku v4, ze které má v5 hlavu

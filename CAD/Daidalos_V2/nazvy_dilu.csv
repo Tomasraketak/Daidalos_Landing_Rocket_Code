@@ -43,6 +43,7 @@ inner_tube,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v1,,"Nahrazuje ho
 ,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Čep táhla je 5 mm vedle osy, patří do něj krytka_tahla_M3_v2 a kratší šroub M3×8. Patří k servo_X_paka_v5 a servo_X_tahlo_v2."
 osa_Y,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v1,,"Nahrazuje ho v3, čep X v něm držel jen v 5 mm plastu."
 ,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v2,,"Nahrazuje ho v3, k v2 by byl potřeba delší čep, než jaký je vyrobený."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_osy_podlozka,1,"Hotová podložka pro PrusaSlicer (MK4, tryska 0,6 mm, PETG): rám kardanu, držák motoru, páky a táhla obou serv, 4 krytky a 4 držáky ložisek na jednu raketu."
 ,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3,1,"Rám kardanu na hotové čepy cep_X. Hlava čepu je zapuštěná v těsné kapse Ø10,1 na obou stranách. V čepu táhla je díra na šroub M3×10."
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v2,,Nahrazuje ji páka v3 s dírou na šroub v čepu.
 ,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v3,,"Nahrazuje ji v4. Nad drážkováním serva zbývalo jen 0,1 mm a s hlavou šroubu došla TVC Y jen na 3,8°."

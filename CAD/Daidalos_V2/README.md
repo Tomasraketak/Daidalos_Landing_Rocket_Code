@@ -54,6 +54,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
 | **TVC a přistávací motor** | [tvc_drzak_motoru_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3.stl) | 1 |
+|  | [tvc_osy_podlozka](03_tvc_a_motor_pristani/k_vyrobe/tvc_osy_podlozka.3mf) | 1 |
 |  | [tvc_ram_osy_Y_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3.stl) | 1 |
 |  | [servo_X_paka_v5](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v5.stl) | 1 |
 |  | [servo_X_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo_v2.stl) | 1 |
