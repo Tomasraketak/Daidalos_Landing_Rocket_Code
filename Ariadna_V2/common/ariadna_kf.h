@@ -97,6 +97,31 @@ static inline void ariadna_kf_reset(ariadna_kf_t *k, float p0, float v0,
 }
 
 /**
+ * Reset position and velocity while keeping a valid, non-saturated bias
+ * estimate (e.g. when re-taking a pad reference on the ground).
+ */
+static inline void ariadna_kf_reset_keep_bias(ariadna_kf_t *k, float p0, float v0,
+                                              float sig_p, float sig_v,
+                                              float sig_b_min, float sig_b_max,
+                                              float bias_limit)
+{
+    const float prev_b  = k->x[2];
+    const float prev_pb = k->P[2][2];
+    ariadna_kf_reset(k, p0, v0, sig_p, sig_v, sig_b_max);
+    if (isfinite(prev_b) && fabsf(prev_b) < bias_limit * 0.99f) {
+        k->x[2] = prev_b;
+        const float lo = sig_b_min * sig_b_min;
+        const float hi = sig_b_max * sig_b_max;
+        if (isfinite(prev_pb) && prev_pb > 0.0f) {
+            float pb = prev_pb;
+            if (pb < lo) pb = lo;
+            if (pb > hi) pb = hi;
+            k->P[2][2] = pb;
+        }
+    }
+}
+
+/**
  * Predict one step. F = [[1, dt, -dt^2/2], [0, 1, -dt], [0, 0, 1]].
  *
  * P <- F P F^T + Q is written out longhand rather than looped: the zeros
@@ -188,18 +213,40 @@ static inline int ariadna_kf_correct(ariadna_kf_t *k, uint8_t idx, float z,
     if (gate_sigma > 0.0f && (y * y) > (gate_sigma * gate_sigma * S)) return 0;
 
     const float invS = 1.0f / S;
-    const float K0 = k->P[0][idx] * invS;
-    const float K1 = k->P[1][idx] * invS;
-    const float K2 = k->P[2][idx] * invS;
+    const float K[3] = {
+        k->P[0][idx] * invS,
+        k->P[1][idx] * invS,
+        k->P[2][idx] * invS
+    };
 
-    k->x[0] += K0 * y;
-    k->x[1] += K1 * y;
-    k->x[2] += K2 * y;
+    k->x[0] += K[0] * y;
+    k->x[1] += K[1] * y;
+    k->x[2] += K[2] * y;
 
+    // Joseph form: P <- (I - K H) P (I - K H)^T + K R K^T for scalar H = e_idx^T.
+    // Using omk = 1 - K[idx] = R / S avoids subtractive cancellation when P[idx][idx] >> R
+    // (e.g. right after a pad-reference reset with 240 Hz ZUPT) and guarantees P stays PSD.
+    const float omk = R * invS;
     const float r0 = k->P[idx][0], r1 = k->P[idx][1], r2 = k->P[idx][2];
-    k->P[0][0] -= K0 * r0; k->P[0][1] -= K0 * r1; k->P[0][2] -= K0 * r2;
-    k->P[1][0] -= K1 * r0; k->P[1][1] -= K1 * r1; k->P[1][2] -= K1 * r2;
-    k->P[2][0] -= K2 * r0; k->P[2][1] -= K2 * r1; k->P[2][2] -= K2 * r2;
+    float Q[3][3];
+    for (uint8_t i = 0; i < 3; i++) {
+        if (i == idx) {
+            Q[i][0] = omk * r0;
+            Q[i][1] = omk * r1;
+            Q[i][2] = omk * r2;
+        } else {
+            Q[i][0] = k->P[i][0] - K[i] * r0;
+            Q[i][1] = k->P[i][1] - K[i] * r1;
+            Q[i][2] = k->P[i][2] - K[i] * r2;
+        }
+    }
+    for (uint8_t i = 0; i < 3; i++) {
+        const float qi = Q[i][idx];
+        for (uint8_t j = 0; j < 3; j++) {
+            const float m = (j == idx) ? (qi * omk) : (Q[i][j] - qi * K[j]);
+            k->P[i][j] = m + K[i] * K[j] * R;
+        }
+    }
 
     k->P[0][1] = k->P[1][0] = 0.5f * (k->P[0][1] + k->P[1][0]);
     k->P[0][2] = k->P[2][0] = 0.5f * (k->P[0][2] + k->P[2][0]);

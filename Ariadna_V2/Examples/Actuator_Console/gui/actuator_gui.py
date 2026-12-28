@@ -1420,6 +1420,22 @@ class MainWindow(QtWidgets.QMainWindow):
         c, o = self.cfg.flap_us[self.cfg.flaps]
         return int(c), int(o)
 
+    def _clamp_sweep_ends(self) -> tuple[int, int, bool]:
+        """(start_us, far_us, used_fallback) for clamp motion inside its hard limits.
+
+        Normally moves between opened and closed (clamped to min_us..max_us). If both
+        endpoints sit outside the configured Min–Max window on the same side (or are
+        equal), fall back to the configured Min–Max window so the sweep still moves
+        back and forth instead of gliding to one end and stopping there.
+        """
+        closed, opened = self._flap_ends()
+        s = self.cfg.servo("clamp")
+        a, b = s.clamp(opened), s.clamp(closed)
+        if a != b:
+            return a, b, False
+        lo, hi = s.window()
+        return (hi, lo, True) if opened >= closed else (lo, hi, True)
+
     def _flap_selected(self, *_) -> None:
         """New selection or new end points. Moves nothing."""
         if hasattr(self, "flap_timer"):
@@ -1430,9 +1446,18 @@ class MainWindow(QtWidgets.QMainWindow):
             self._dirty = True
         c, o = self._flap_ends()
         s = self.cfg.servo("clamp")
-        s.center_us = s.clamp((c + o) / 2)          # "Střed" and "Vše střed" stay between the end points
+        cc, oo = s.clamp(c), s.clamp(o)
+        if cc != oo:
+            s.center_us = s.clamp((cc + oo) / 2)    # "Střed" and "Vše střed" stay between the end points
+        else:
+            lo, hi = s.window()
+            s.center_us = (lo + hi) // 2
         self.axes["clamp"].apply_cfg()
         txt = f"Zavřeno {c} µs ({FLAP_SETS[key][3]}), otevřeno {o} µs. "
+        lo, hi = s.window()
+        if min(c, o) < lo or max(c, o) > hi or c == o:
+            txt += (f"⚠ Pozor: polohy zavřeno/otevřeno leží mimo limity Clamp ({lo}–{hi} µs) v Nastavení – "
+                    "přehlídka i test použijí rozsah Min–Max. ")
         txt += ("Původní klapky jen na zkoušku bez motoru, letět s nimi firmware neumí. " if key == "orig" else "")
         self.flap_lbl.setText(txt + "Pulzy jsou odhad, dokud je nenastavíte: k dorazu jeďte posuvníkem po malých krocích.")
 
@@ -1444,10 +1469,14 @@ class MainWindow(QtWidgets.QMainWindow):
     def _clamp_to(self, which: str) -> None:
         self.flap_timer.stop()
         c, o = self._flap_ends()
-        self.axes["clamp"].set_us({"min": c, "center": (c + o) // 2, "max": o}[which], emit=True)
+        s = self.cfg.servo("clamp")
+        self.axes["clamp"].set_us({"min": c, "center": s.center_us, "max": o}[which], emit=True)
 
     def _flap_test_start(self) -> None:
-        c, o = self._flap_ends()
+        o, c, fallback = self._clamp_sweep_ends()
+        if fallback:
+            lo, hi = self.cfg.servo("clamp").window()
+            self.log(f"# test klapky: zavřeno/otevřeno mimo limity Clamp – jedu v rozsahu {lo}–{hi} µs")
         n = 50                                      # 50 steps of 40 ms = 2 s each way
         go = [round(o + (c - o) * i / n) for i in range(n + 1)]
         self._flap_seq = [o] * 12 + go + [c] * 12 + go[::-1]
@@ -1806,6 +1835,8 @@ class MainWindow(QtWidgets.QMainWindow):
         if s.key.startswith("tvc"):
             self._tvc_limits()
             self._sync_tvc_pad()
+        if s.key == "clamp" and hasattr(self, "flap_box"):
+            self._flap_selected()
         if s.key in self.LATCHES:
             self._update_latch_state(s.key)
         if self.link.is_open:
@@ -1995,8 +2026,8 @@ class MainWindow(QtWidgets.QMainWindow):
             q = self.cfg.fin_max_deg
             d = tvc.servo_deg(tvc.LINK_FIN, q) * (s.us_per_deg or 10.0)
             out[key] = (s.clamp(s.center_us - d), s.clamp(s.center_us + d))
-        closed, opened = self._flap_ends()
-        out["clamp"] = (self.cfg.servo("clamp").clamp(opened), self.cfg.servo("clamp").clamp(closed))
+        a, b, _ = self._clamp_sweep_ends()
+        out["clamp"] = (a, b)
         if self.sweep_latches.isChecked():
             for key in ("cover", "legs"):
                 s = self.cfg.servo(key)
@@ -2022,6 +2053,10 @@ class MainWindow(QtWidgets.QMainWindow):
             self.sweep_btn.setChecked(False)
             self.log("# přehlídka serv: jen připojená deska v TEST režimu")
             return
+        _, _, clamp_fb = self._clamp_sweep_ends()
+        if clamp_fb:
+            lo, hi = self.cfg.servo("clamp").window()
+            self.log(f"# přehlídka serv: zavřeno/otevřeno klapky mimo limity Clamp – jedu v rozsahu {lo}–{hi} µs")
         ranges = self._sweep_ranges()
         # Glide to where the sweep begins, then set off from there.
         self.glide({**self._sweep_tvc(0.0), **{k: a for k, (a, _) in ranges.items()}})
@@ -2099,6 +2134,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self._update_cover_state()
         if not self._glides:
             self.glide_timer.stop()
+            self._on_glide_done()
+
+    def _on_glide_done(self) -> None:
+        """Hook called once a glide() sequence finishes all channels."""
+        pass
 
     def all_center(self) -> None:
         targets = {}

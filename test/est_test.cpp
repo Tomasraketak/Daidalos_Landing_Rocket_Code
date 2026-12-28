@@ -418,6 +418,59 @@ static void test_baro_trim(void)
     check(ariadna_baro_trim_update(&t, 1.0f, 5040) == 1, "the second one counts");
 }
 
+// ---------------------------------------------------------------------
+//  8. Pad-reference reset and 240 Hz ZUPT numerical stability
+//
+//  Re-taking the pad reference while standing on the pad must not wipe
+//  the learned accelerometer bias (otherwise any ZUPT gap launches the
+//  horizontal position quadratically), and 240 Hz ZUPT with P00 = 1e4
+//  must keep P strictly positive-definite in float32.
+// ---------------------------------------------------------------------
+static void test_padref_and_zupt(void)
+{
+    printf("pad reference & 240 Hz ZUPT\n");
+
+    const float dt = 1.0f / RATE_HZ;
+    const float R_ZUPT = 0.02f * 0.02f;
+    const float BIAS_TRUE = 0.45f;
+
+    ariadna_kf_t k;
+    ariadna_kf_reset(&k, 0.0f, 0.0f, 100.0f, 0.3f, 0.5f);
+
+    // 20 s of 240 Hz ZUPT with high initial position variance (P00 = 1e4).
+    bool healthy = true;
+    for (int i = 0; i < (int)RATE_HZ * 20; i++) {
+        ariadna_kf_predict(&k, BIAS_TRUE, dt, ACC_PSD, BIAS_RW);
+        ariadna_kf_clamp_bias(&k, 1.5f);
+        ariadna_kf_correct(&k, 1, 0.0f, R_ZUPT, 0.0f);
+        if (!p_is_healthy(&k)) { healthy = false; break; }
+    }
+    check(healthy, "240 Hz ZUPT with P00=1e4 keeps covariance healthy");
+    check(fabsf(k.x[2] - BIAS_TRUE) < 0.03f, "240 Hz ZUPT learns accel bias");
+
+    // Re-take pad reference keeping learned bias, then coast 5 s without ZUPT:
+    // position must stay near zero instead of flying off at 0.5 * a * t^2 (~5.6 m).
+    ariadna_kf_t wiped = k;
+    ariadna_kf_reset(&wiped, 0.0f, 0.0f, 5.0f, 0.3f, 0.5f);
+    ariadna_kf_reset_keep_bias(&k, 0.0f, 0.0f, 5.0f, 0.3f, 0.05f, 0.5f, 1.5f);
+    check(fabsf(k.x[2] - BIAS_TRUE) < 0.03f, "reset_keep_bias preserves learned bias");
+    for (int i = 0; i < (int)RATE_HZ * 5; i++) {
+        ariadna_kf_predict(&k, BIAS_TRUE, dt, ACC_PSD, BIAS_RW);
+        ariadna_kf_clamp_bias(&k, 1.5f);
+        ariadna_kf_predict(&wiped, BIAS_TRUE, dt, ACC_PSD, BIAS_RW);
+    }
+    check(fabsf(k.x[0]) < 0.3f, "no runaway after pad-ref reset even without ZUPT");
+    check(fabsf(wiped.x[0]) > 5.0f, "wiping bias would have drifted > 5 m in 5 s");
+    check(p_is_healthy(&k), "covariance healthy after pad-ref reset and coast");
+
+    // A saturated (clamped) bias must NOT be kept across a reset.
+    ariadna_kf_t sat;
+    ariadna_kf_reset(&sat, 0.0f, 0.0f, 10.0f, 1.0f, 0.5f);
+    sat.x[2] = 1.5f;
+    ariadna_kf_reset_keep_bias(&sat, 0.0f, 0.0f, 10.0f, 0.3f, 0.05f, 0.5f, 1.5f);
+    check(sat.x[2] == 0.0f, "saturated bias is cleared on reset_keep_bias");
+}
+
 int main(void)
 {
     printf("\nAriadna V2 navigation filter\n");
@@ -430,6 +483,7 @@ int main(void)
     test_endurance();
     test_axis_independence();
     test_baro_trim();
+    test_padref_and_zupt();
 
     printf("\n%d checks, %d failures\n\n", g_checks, g_fails);
     return g_fails ? 1 : 0;

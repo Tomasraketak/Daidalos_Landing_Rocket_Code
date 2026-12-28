@@ -372,6 +372,9 @@ static bool                  s_raw_on  = false;
 static volatile bool         s_raw_new = false;
 static ariadna_uwb_diag_t    s_uwb_diag;
 static volatile bool         s_uwb_diag_new = false;
+static ariadna_gps_diag_t    s_gps_diag;
+static bool                  s_have_gps_diag = false;
+static uint32_t              s_gps_diag_ms   = 0;
 // Vibration spectrum from the Position MCU (fw 3.35), two parts per frame.
 // Bit p of each mask: part p arrived and is still to be logged / printed.
 static ariadna_vib_t         s_vib_rx[2];
@@ -1500,6 +1503,11 @@ static void poll_position(void)
                 s_utc_ref_ms   = millis();
                 s_utc_valid    = true;
                 s_utc_from_gps = true;
+            }
+        } else if (type == ARIADNA_PKT_GPS_DIAG) {
+            if (ariadna_unpack(pl, len, &s_gps_diag, sizeof(s_gps_diag))) {
+                s_have_gps_diag = true;
+                s_gps_diag_ms   = millis();
             }
         }
     }
@@ -3565,13 +3573,15 @@ static void diag_emit(void)
             s_nav.accel_mag, s_nav.flags, s_nav.quality,
             (s_have_nav && link_alive(s_nav_us)) ? 1 : 0);
         break;
-    case 3:         // P: Position MCU status
+    case 3: {       // P: Position MCU status
+        const uint32_t now_ms = millis();
+        const bool gd_ok = s_have_gps_diag && (uint32_t)(now_ms - s_gps_diag_ms) < 2000u;
         n = snprintf(b, sizeof(b),
             "P {\"ok\":%d,\"fw\":%u,\"pcrc\":%u,\"pseen\":%u,\"rpy\":[%.1f,%.1f,%.1f],\"lat\":%ld,"
             "\"lon\":%ld,\"galt\":%.1f,\"sats\":%u,\"fix\":%u,\"hdop\":%u,\"temp\":%.1f,"
             "\"sig\":[%.2f,%.2f],\"uwb\":[%u,%u,%u,%u],\"uwbs\":[%.2f,%.2f],\"trim\":%.2f,"
             "\"lidar\":[%.2f,%u],\"ins\":%u,\"att\":%u,\"hz\":%.0f,\"sens\":%u,\"ovf\":%u,"
-            "\"cal\":%u,\"rx\":[%lu,%lu],\"pp\":%.0f}\n",
+            "\"cal\":%u,\"rx\":[%lu,%lu],\"pp\":%.0f",
             pos_status_fresh() ? 1 : 0, s_pos_status.fw_version, s_pos_status.param_crc,
             s_pos_status.params_seen, s_pos_status.roll, s_pos_status.pitch, s_pos_status.yaw,
             (long)s_pos_status.lat, (long)s_pos_status.lon, s_pos_status.gps_alt,
@@ -3584,7 +3594,33 @@ static void diag_emit(void)
             s_pos_status.imu_overflow, s_pos_status.cal_state,
             (unsigned long)s_pos_status.rx_ok, (unsigned long)s_pos_status.rx_bad,
             s_pos_status.pad_pressure);
+        if (n > 0 && n < (int)sizeof(b)) {
+            int m = 0;
+            if (gd_ok) {
+                const uint32_t dt = (uint32_t)(now_ms - s_gps_diag_ms);
+                long grx = -1L;
+                if (s_gps_diag.rx_age_ms != ARIADNA_GPS_AGE_NONE) {
+                    const uint32_t v = s_gps_diag.rx_age_ms > 2000000000u - dt
+                                           ? 2000000000u : (s_gps_diag.rx_age_ms + dt);
+                    grx = (long)v;
+                }
+                long gfix = -1L;
+                if (s_gps_diag.fix_age_ms != ARIADNA_GPS_AGE_NONE) {
+                    const uint32_t v = s_gps_diag.fix_age_ms > 2000000000u - dt
+                                           ? 2000000000u : (s_gps_diag.fix_age_ms + dt);
+                    gfix = (long)v;
+                }
+                m = snprintf(b + n, sizeof(b) - (size_t)n,
+                             ",\"gcon\":%u,\"grx\":%ld,\"gfix\":%ld,\"gnmea\":%u}\n",
+                             (unsigned)(s_gps_diag.connected ? 1u : 0u),
+                             grx, gfix, (unsigned)s_gps_diag.sentences);
+            } else {
+                m = snprintf(b + n, sizeof(b) - (size_t)n, "}\n");
+            }
+            if (m > 0) n += m;
+        }
         break;
+    }
     default:        // G: guidance / Navigation MCU status and what it commands
         n = snprintf(b, sizeof(b),
             "G {\"ok\":%d,\"fw\":%u,\"pcrc\":%u,\"pseen\":%u,\"ph\":%u,\"k\":%.2f,\"thr\":%.1f,"

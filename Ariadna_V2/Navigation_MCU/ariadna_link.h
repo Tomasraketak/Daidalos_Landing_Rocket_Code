@@ -141,6 +141,7 @@ typedef enum {
     ARIADNA_PKT_UWB_DIAG     = 0x13,  // Position -> Master, 2 Hz per-anchor UWB health
     ARIADNA_PKT_GPS_TIME     = 0x14,  // Position -> Master, 1 Hz GPS UTC time sync
     ARIADNA_PKT_VIB          = 0x15,  // Position -> Master, ~2 Hz vibration spectrum (2 parts)
+    ARIADNA_PKT_GPS_DIAG     = 0x16,  // Position -> Master, 5 Hz GPS link state and measurement age
     ARIADNA_PKT_ACTUATOR     = 0x20,  // Navigation -> Master
     ARIADNA_PKT_NAV_STATUS   = 0x21,  // Navigation -> Master
     ARIADNA_PKT_RAMPA_STATUS = 0x22,  // Navigation -> Master (forwarded from Rampa I2CN)
@@ -401,13 +402,14 @@ ARIADNA_STATIC_ASSERT(sizeof(ariadna_nav_status_t) == 92, "nav_status layout cha
 #define ARIADNA_SENS_IMU       (1u << 0)
 #define ARIADNA_SENS_BARO      (1u << 1)
 #define ARIADNA_SENS_MAG       (1u << 2)
-#define ARIADNA_SENS_GPS       (1u << 3)
+#define ARIADNA_SENS_GPS       (1u << 3)   // GPS module connected (valid NMEA arriving)
 #define ARIADNA_SENS_UWB       (1u << 4)
 #define ARIADNA_SENS_LIDAR     (1u << 5)   // TF Luna answering on I2C
 #define ARIADNA_SENS_INS        (1u << 6)  // INSLIB filter running
 #define ARIADNA_SENS_LIDAR_GATE (1u << 7)  // legs open long enough: the lidar may be fused
 #define ARIADNA_SENS_LIDAR_VALID (1u << 8) // TF-Luna isValid() + range plausible (quality OK)
 #define ARIADNA_SENS_LIDAR_SAT  (1u << 9)  // TF-Luna signal saturated (0xFFFF)
+#define ARIADNA_SENS_GPS_FIX    (1u << 10) // GPS has a fresh valid 2D/3D fix
 
 /**
  * Position MCU housekeeping and telemetry, 20 Hz.
@@ -549,6 +551,24 @@ typedef struct {
     uint8_t  _pad;
 } ariadna_gps_time_t;
 ARIADNA_STATIC_ASSERT(sizeof(ariadna_gps_time_t) == 12, "gps_time layout changed");
+
+#define ARIADNA_GPS_AGE_NONE 0xFFFFFFFFu
+
+/**
+ * GPS link health and measurement ages, Position -> Master at ARIADNA_GPS_DIAG_HZ
+ * (5 Hz, ARIADNA_PKT_GPS_DIAG). Separates "module disconnected / silent" from
+ * "module connected, searching for a fix" and reports how old both the last NMEA
+ * sentence and the last valid fix are, without enlarging the 96-byte pos_status.
+ */
+typedef struct {
+    uint32_t t_ms;          // Position MCU millis()
+    uint32_t rx_age_ms;     // ms since last valid NMEA sentence (ARIADNA_GPS_AGE_NONE = never)
+    uint32_t fix_age_ms;    // ms since last valid GPS fix (ARIADNA_GPS_AGE_NONE = never)
+    uint16_t sentences;     // valid NMEA sentences parsed (wrapping counter)
+    uint8_t  connected;     // 1 = valid NMEA arrived within link timeout (3 s)
+    uint8_t  fix_state;     // 0 none/stale, 2 2D, 3 3D
+} ariadna_gps_diag_t;
+ARIADNA_STATIC_ASSERT(sizeof(ariadna_gps_diag_t) == 16, "gps_diag layout changed");
 
 // ---------------------------------------------------------------------
 //  Vibration spectrum (fw 3.35, common/ariadna_vib.h)
@@ -860,6 +880,7 @@ ARIADNA_STATIC_ASSERT(sizeof(ariadna_gs_serial_t) == 52, "gs serial layout chang
 #define ARIADNA_MASTER_HZ       10   // Master state broadcast
 #define ARIADNA_RAW_IMU_HZ      25   // ariadna_raw_imu_t, only on request
 #define ARIADNA_UWB_DIAG_HZ      2   // ariadna_uwb_diag_t, per-anchor UWB health
+#define ARIADNA_GPS_DIAG_HZ      5   // ariadna_gps_diag_t, GPS link state and measurement age
 // ariadna_vib_t: one frame per 128 samples of the 250 Hz stage (0.512 s at
 // 2 kHz), two packets each - not a timer, the analyser's own clock.
 

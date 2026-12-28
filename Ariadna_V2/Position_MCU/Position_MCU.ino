@@ -1033,9 +1033,10 @@ static ariadna_uwb_fix_t s_uwb_fix;
 //  unbounded loop: this runs on core 1 next to the link and must not
 //  produce latency spikes.
 //
-//  Only GGA and RMC are decoded. GGA carries fix quality, satellite count,
-//  HDOP and MSL altitude; RMC carries position, ground speed and course.
-//  Everything else the module emits is skipped at the sentence-type check.
+//  Every valid checksummed NMEA sentence updates rx_ms/sentences so the
+//  system can tell "GPS module connected, no fix yet" from "GPS silent /
+//  disconnected". GGA carries fix quality, satellite count, HDOP and MSL
+//  altitude; RMC carries position, ground speed and course.
 // =====================================================================
 struct GpsFix {
     int32_t  lat_1e7;
@@ -1050,7 +1051,10 @@ struct GpsFix {
     uint8_t  sats;
     uint8_t  fix;          // 0 none, 2 2D, 3 3D
     uint8_t  hdop_x10;
-    uint32_t t_ms;         // local millis() at parse
+    uint32_t t_ms;         // local millis() at last valid fix parse
+    uint32_t rx_ms;        // local millis() at last valid NMEA sentence (any type, 0 = never)
+    uint32_t fix_ms;       // local millis() at last valid 2D/3D fix (0 = never)
+    uint16_t sentences;    // valid NMEA sentences parsed (wrapping)
     bool     valid;
 };
 
@@ -1062,7 +1066,7 @@ public:
         memset(&_fix, 0, sizeof(_fix));
     }
 
-    /** Feed one byte. Returns true when a sentence updated the fix. */
+    /** Feed one byte. Returns true when any valid checksummed NMEA sentence was parsed. */
     bool feed(char c)
     {
         if (c == '$') { _n = 0; _buf[_n++] = c; return false; }
@@ -1086,6 +1090,38 @@ private:
     char    _buf[100];
     uint8_t _n = 0;
     GpsFix  _fix = {};
+
+    static int hex_nibble(char c)
+    {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        return -1;
+    }
+
+    // Verify NMEA-0183 framing "$XXXXX,...*HH" and XOR checksum so PIO UART
+    // noise or truncated sentences can never corrupt coordinates or spoof a live GPS.
+    bool verify_checksum(void) const
+    {
+        if (_n < 10 || _buf[0] != '$') return false;
+        for (uint8_t i = 1; i <= 5; i++) {
+            const char c = _buf[i];
+            if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+        }
+        if (_buf[6] != ',') return false;
+
+        uint8_t cs = 0;
+        uint8_t star = 0;
+        for (uint8_t i = 1; i < _n; i++) {
+            if (_buf[i] == '*') { star = i; break; }
+            cs ^= (uint8_t)_buf[i];
+        }
+        if (star == 0 || (uint8_t)(star + 2u) >= _n) return false;
+        const int hi = hex_nibble(_buf[star + 1]);
+        const int lo = hex_nibble(_buf[star + 2]);
+        if (hi < 0 || lo < 0) return false;
+        return cs == (uint8_t)((hi << 4) | lo);
+    }
 
     // Split on commas in place. Returns the field count.
     uint8_t split(char *fields[], uint8_t max)
@@ -1145,41 +1181,54 @@ private:
     {
         // Accept any talker ID: the LK76 emits GP, GN and GA sentences
         // depending on which constellations it is tracking.
-        if (_n < 7 || _buf[0] != '$') return false;
-        const char *type = _buf + 3;
+        if (!verify_checksum()) return false;
 
+        const uint32_t now = millis();
+        _fix.rx_ms = now ? now : 1u;
+        _fix.sentences++;
+
+        const char *type = _buf + 3;
         char *f[24];
         uint8_t nf;
 
         if (!strncmp(type, "GGA", 3)) {
             nf = split(f, 24);
-            if (nf < 10) return false;
-            const uint32_t now = millis();
+            if (nf < 10) return true;
             uint32_t u_ms = 0;
             if (parse_utc_ms(f[1], &u_ms)) {
                 _fix.utc_ms    = u_ms;
                 _fix.utc_t_ms  = now;
                 _fix.utc_valid = 1;
             }
-            _fix.lat_1e7  = parse_coord(f[2], f[3][0], 2);
-            _fix.lon_1e7  = parse_coord(f[4], f[5][0], 3);
-            uint8_t q     = (uint8_t)atoi(f[6]);
-            _fix.sats     = (uint8_t)atoi(f[7]);
-            _fix.hdop_x10 = (uint8_t)(atof(f[8]) * 10.0f);
-            _fix.alt_msl  = (float)atof(f[9]);
-            // GGA quality is 0 for no fix; it does not distinguish 2D from
-            // 3D, so RMC's validity flag refines this below.
-            if (q == 0) _fix.fix = 0;
-            else if (_fix.fix < 2) _fix.fix = 2;
-            _fix.valid = (q != 0);
-            _fix.t_ms  = now;
+            const uint8_t q   = (uint8_t)atoi(f[6]);
+            _fix.sats         = (uint8_t)atoi(f[7]);
+            float hd_x10      = (float)atof(f[8]) * 10.0f;
+            if (hd_x10 < 0.0f)   hd_x10 = 0.0f;
+            if (hd_x10 > 255.0f) hd_x10 = 255.0f;
+            _fix.hdop_x10     = (uint8_t)hd_x10;
+            const bool has_ll = (f[2][0] != '\0' && f[4][0] != '\0');
+            if (q != 0 && has_ll) {
+                _fix.lat_1e7 = parse_coord(f[2], f[3][0], 2);
+                _fix.lon_1e7 = parse_coord(f[4], f[5][0], 3);
+                _fix.alt_msl = (float)atof(f[9]);
+                // GGA quality is 0 for no fix; it does not distinguish 2D from
+                // 3D, so RMC's validity flag refines this below.
+                if (_fix.fix < 2) _fix.fix = 2;
+                _fix.valid  = true;
+                _fix.t_ms   = now;
+                _fix.fix_ms = now ? now : 1u;
+            } else {
+                // Keep last lat/lon/fix_ms intact so diagnostics can show how old
+                // the previous fix was while reporting fix = 0 right now.
+                _fix.fix   = 0;
+                _fix.valid = false;
+            }
             return true;
         }
 
         if (!strncmp(type, "RMC", 3)) {
             nf = split(f, 24);
-            if (nf < 9) return false;
-            const uint32_t now = millis();
+            if (nf < 9) return true;
             uint32_t u_ms = 0;
             if (parse_utc_ms(f[1], &u_ms)) {
                 _fix.utc_ms    = u_ms;
@@ -1193,7 +1242,12 @@ private:
                 const uint16_t mo = (uint16_t)((f[9][2] - '0') * 10 + (f[9][3] - '0'));
                 _fix.utc_date = (uint16_t)(dd * 100u + mo);
             }
-            if (f[2][0] != 'A') { _fix.valid = false; return true; }
+            const bool has_ll = (f[3][0] != '\0' && f[5][0] != '\0');
+            if (f[2][0] != 'A' || !has_ll) {
+                _fix.valid = false;
+                _fix.fix   = 0;
+                return true;
+            }
 
             _fix.lat_1e7 = parse_coord(f[3], f[4][0], 2);
             _fix.lon_1e7 = parse_coord(f[5], f[6][0], 3);
@@ -1209,11 +1263,14 @@ private:
 
             _fix.valid = true;
             if (_fix.fix < 3) _fix.fix = 3;
-            _fix.t_ms  = now;
+            _fix.t_ms   = now;
+            _fix.fix_ms = now ? now : 1u;
             return true;
         }
 
-        return false;
+        // Any other valid NMEA sentence (GSA, GSV, VTG, GLL, TXT, ...) still
+        // proves the receiver is wired and alive.
+        return true;
     }
 };
 
@@ -1571,16 +1628,35 @@ public:
      * point of referencing pressure rather than position — and the
      * horizontal origin is picked up later, on the first good fix.
      */
-    void set_pad_reference(float pressure_pa, const GpsFix *fix, float temp_c = NAN)
+    void set_pad_reference(float pressure_pa, const GpsFix *fix, float temp_c = NAN,
+                           uint32_t now_ms = 0)
     {
         if (!(pressure_pa > 30000.0f && pressure_pa < 110000.0f)) return;
+        const bool retake = _have_pad_ref;
         _pad_pressure = pressure_pa;
         _baro_h_scale = baro_scale_for(temp_c);
         _have_pad_ref = true;
-        reset_states();
 
-        if (!_origin_fixed && fix && fix->valid && fix->fix >= 3 && fix->sats >= GPS_MIN_SATS)
+        // Only accept a fresh, non-zero 3D fix as the horizontal origin; an old
+        // snapshot from an unplugged or lost GPS must not move the pad origin.
+        const bool fix_fresh = fix && fix->valid && fix->fix >= 3 &&
+                               fix->sats >= GPS_MIN_SATS &&
+                               (fix->lat_1e7 != 0 || fix->lon_1e7 != 0) &&
+                               (now_ms == 0u || (int32_t)(now_ms - fix->t_ms) < 5000);
+        if (!_origin_fixed && fix_fresh)
             set_origin(fix->lat_1e7, fix->lon_1e7);
+
+        // On the pad, velocity is ~0 (not +-2 m/s) and when the origin was just
+        // captured at this spot the horizontal uncertainty is GPS-sized rather
+        // than 100 m, so noisy GPS fixes cannot whip the estimate around. When
+        // no origin exists yet (or the origin is fixed remotely) keep 100 m so
+        // the first fix is never gated out.
+        float sig_p_h = 100.0f;
+        if (!_origin_fixed && fix_fresh) {
+            sig_p_h = GPS_UERE_M * hdop_of(*fix);
+            if (sig_p_h < 3.0f) sig_p_h = 3.0f;
+        }
+        reset_states(retake, sig_p_h, 0.3f);
     }
 
     bool  have_pad_reference(void) const { return _have_pad_ref; }
@@ -1737,6 +1813,7 @@ public:
     {
         if (!fix.valid || fix.fix < 3)              return;
         if (fix.sats < GPS_MIN_SATS)                return;
+        if (fix.lat_1e7 == 0 && fix.lon_1e7 == 0)   return;
 
         const float hdop = hdop_of(fix);
         if (hdop > GPS_MAX_HDOP)                    return;
@@ -1777,13 +1854,18 @@ public:
 
         if (ok_x && ok_y) {
             _gps_rejects = 0;
+        } else if (uwb_aided(now_ms)) {
+            // UWB is the authoritative centimetre horizontal reference while active:
+            // never let a disagreeing GPS fix re-anchor the filter away from UWB
+            // (which would trigger an endless GPS <-> UWB ping-pong).
+            _gps_rejects = 0;
         } else if (++_gps_rejects >= GPS_MAX_REJECTS) {
             // Repeated rejections mean the filter drifted away from
             // reality, not that the GPS started lying. Re-anchor on it
             // and re-open the covariance so the next fixes can pull it
             // back rather than being gated out in turn.
-            ariadna_kf_reset(&_kx, zx, _kx.x[1], sig_p, 5.0f, BIAS_LIMIT);
-            ariadna_kf_reset(&_ky, zy, _ky.x[1], sig_p, 5.0f, BIAS_LIMIT);
+            ariadna_kf_reset_keep_bias(&_kx, zx, _kx.x[1], sig_p, 5.0f, 0.05f, BIAS_LIMIT, BIAS_LIMIT);
+            ariadna_kf_reset_keep_bias(&_ky, zy, _ky.x[1], sig_p, 5.0f, 0.05f, BIAS_LIMIT, BIAS_LIMIT);
             _gps_rejects = 0;
         }
 
@@ -1793,8 +1875,8 @@ public:
         // measurements even though its sigma looks small.
         const float sig_v = GPS_VEL_SIGMA * hdop * mult;
         const float R_vel = sig_v * sig_v;
-        ariadna_kf_correct(&_kx, 1, fix.vel_e + ax * age_s, R_vel, GATE_SIGMA);
-        ariadna_kf_correct(&_ky, 1, fix.vel_n + ay * age_s, R_vel, GATE_SIGMA);
+        ariadna_kf_correct(&_kx, 1, fix.vel_e + (ax - _kx.x[2]) * age_s, R_vel, GATE_SIGMA);
+        ariadna_kf_correct(&_ky, 1, fix.vel_n + (ay - _ky.x[2]) * age_s, R_vel, GATE_SIGMA);
 
         _last_gps_ms = now_ms;
     }
@@ -2223,17 +2305,23 @@ public:
     static constexpr float UWB_TRIM_SIGMA_MAX  = 1.0f;   // m
 
 private:
-    void reset_states(void)
+    void reset_states(bool keep_bias = false, float sig_p_h = 100.0f, float sig_v_h = 2.0f)
     {
-        // Horizontal starts wide open: with no GPS fix yet the position
-        // is genuinely unknown, and saying so lets the first fix snap it
-        // into place instead of being gated out as an outlier.
-        ariadna_kf_reset(&_kx, 0.0f, 0.0f, 100.0f, 2.0f, 0.5f);
-        ariadna_kf_reset(&_ky, 0.0f, 0.0f, 100.0f, 2.0f, 0.5f);
-        // Vertical starts well known: the pad reference was just taken,
-        // so the vehicle is at 0 m by definition and the barometer works
-        // from that instant.
-        ariadna_kf_reset(&_kz, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        if (keep_bias) {
+            ariadna_kf_reset_keep_bias(&_kx, 0.0f, 0.0f, sig_p_h, sig_v_h, 0.05f, 0.5f, BIAS_LIMIT);
+            ariadna_kf_reset_keep_bias(&_ky, 0.0f, 0.0f, sig_p_h, sig_v_h, 0.05f, 0.5f, BIAS_LIMIT);
+            ariadna_kf_reset_keep_bias(&_kz, 0.0f, 0.0f, 0.5f,    0.3f,    0.05f, 0.5f, BIAS_LIMIT);
+        } else {
+            // Horizontal starts wide open: with no GPS fix yet the position
+            // is genuinely unknown, and saying so lets the first fix snap it
+            // into place instead of being gated out as an outlier.
+            ariadna_kf_reset(&_kx, 0.0f, 0.0f, sig_p_h, sig_v_h, 0.5f);
+            ariadna_kf_reset(&_ky, 0.0f, 0.0f, sig_p_h, sig_v_h, 0.5f);
+            // Vertical starts well known: the pad reference was just taken,
+            // so the vehicle is at 0 m by definition and the barometer works
+            // from that instant.
+            ariadna_kf_reset(&_kz, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
+        }
         _gps_rejects  = 0;
         _baro_rejects = 0;
         _uwb_rejects  = 0;
@@ -2449,7 +2537,7 @@ static float accel_magnitude_g(void);   // defined after s_att, below
  */
 static bool motion_is_quiet(float accel_g, float gsum, uint32_t now_ms)
 {
-    static const float    ZUPT_ACC_TOL_G    = 0.04f;
+    static const float    ZUPT_ACC_TOL_G    = 0.08f;
     static const float    ZUPT_GYRO_TOL_DPS = 2.0f;
     static const uint32_t ZUPT_HOLD_MS      = 300;
 
@@ -3086,7 +3174,10 @@ static void hil_usb_poll(bool in_flight_now)
                 s_hil_gps.fix      = pkt.gps_fix;
                 s_hil_gps.hdop_x10 = pkt.gps_hdop_x10;
                 s_hil_gps.t_ms     = now_ms;
+                s_hil_gps.rx_ms    = now_ms ? now_ms : 1u;
+                s_hil_gps.sentences++;
                 s_hil_gps.valid    = (pkt.gps_fix >= 2);
+                if (s_hil_gps.valid) s_hil_gps.fix_ms = now_ms ? now_ms : 1u;
                 s_hil_have_gps     = true;
                 s_hil_gps_pending  = true;
             }
@@ -3628,11 +3719,11 @@ static bool self_test(void)
         }
     }
 
-    // --- NMEA coordinate parsing ----------------------------------------
+    // --- NMEA coordinate parsing, checksum & link heartbeat -------------
     {
         NmeaParser p;
         p.begin();
-        const char *s = "$GPGGA,123519,4947.9150,N,01641.4770,E,1,12,0.9,545.4,M,46.9,M,,*47\r\n";
+        const char *s = "$GPGGA,123519,4947.9150,N,01641.4770,E,1,12,0.9,545.4,M,46.9,M,,*4B\r\n";
         for (const char *c = s; *c; c++) p.feed(*c);
 
         // 49 deg 47.9150 min = 49.7985833 deg. Tolerance is a few 1e-7
@@ -3649,8 +3740,29 @@ static bool self_test(void)
             POS_PRINT("POST nmea lon %ld\n", (long)p.fix().lon_1e7);
             ok = false;
         }
-        if (p.fix().sats != 12) {
-            POS_PRINT("POST nmea sats %d\n", (int)p.fix().sats);
+        if (p.fix().sats != 12 || !p.fix().valid || p.fix().rx_ms == 0u || p.fix().fix_ms == 0u) {
+            POS_PRINT("POST nmea sats %d valid %d\n", (int)p.fix().sats, (int)p.fix().valid);
+            ok = false;
+        }
+
+        // Corrupted checksum must be rejected without touching the fix.
+        const char *bad = "$GPGGA,123519,0000.0000,N,00000.0000,E,1,00,9.9,0.0,M,0.0,M,,*4B\r\n";
+        bool bad_ok = false;
+        for (const char *c = bad; *c; c++) if (p.feed(*c)) bad_ok = true;
+        if (bad_ok || p.fix().sats != 12) {
+            POS_PRINT("POST nmea bad checksum accepted\n");
+            ok = false;
+        }
+
+        // Valid GGA with q=0 (no fix) updates sats and rx_ms while clearing valid/fix
+        // and keeping the previous fix_ms so the GUI sees how old the last fix is.
+        const uint32_t prev_fix_ms = p.fix().fix_ms;
+        const char *nofix = "$GPGGA,123520,,,,,0,03,99.9,,M,,M,,*75\r\n";
+        bool nf_ok = false;
+        for (const char *c = nofix; *c; c++) if (p.feed(*c)) nf_ok = true;
+        if (!nf_ok || p.fix().valid || p.fix().fix != 0 || p.fix().sats != 3 ||
+            p.fix().fix_ms != prev_fix_ms) {
+            POS_PRINT("POST nmea no-fix state wrong\n");
             ok = false;
         }
     }
@@ -3884,7 +3996,7 @@ void loop()
         if (s_hil_active) {
             s_est.set_fixed_origin(false, 0, 0);
             const float p = s_hil_pkt.pressure_pa;
-            s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c);
+            s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c, millis());
             POS_PRINT("# HIL pad reference %.1f Pa, origin %s\n",
                       p, s_est.have_origin() ? "set" : "pending GPS");
         } else {
@@ -3895,8 +4007,9 @@ void loop()
             // happened to land". Without a fix yet, the vertical reference is
             // still taken and the origin is picked up on the first good one.
             GpsFix g;
-            const bool have = gps_acquire(&g);
-            s_est.set_pad_reference(p, have ? &g : nullptr, sensor.readTemperature());
+            bool have = false;
+            for (uint8_t tries = 0; tries < 4u && !have; tries++) have = gps_acquire(&g);
+            s_est.set_pad_reference(p, have ? &g : nullptr, sensor.readTemperature(), millis());
             POS_PRINT("# pad reference %.1f Pa at %.1f C, origin %s\n",
                       p, s_est.baro_pad_temp_c(), s_est.have_origin() ? "set" : "pending GPS");
         }
@@ -3959,7 +4072,7 @@ void loop()
             last_p_pa = p;
             if (!s_est.have_pad_reference() && p > 30000.0f && p < 110000.0f) {
                 s_est.set_fixed_origin(false, 0, 0);
-                s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c);
+                s_est.set_pad_reference(p, (s_hil_have_gps && s_hil_gps.valid) ? &s_hil_gps : nullptr, s_hil_temp_c, millis());
             }
             if (p > 30000.0f && p < 110000.0f) {
                 h_baro      = s_est.baro_altitude(p);
@@ -3988,7 +4101,7 @@ void loop()
             p > 30000.0f && p < 110000.0f) {
             GpsFix g0;
             const bool have0 = gps_acquire(&g0);
-            s_est.set_pad_reference(p, have0 ? &g0 : nullptr, sensor.readTemperature());
+            s_est.set_pad_reference(p, have0 ? &g0 : nullptr, sensor.readTemperature(), millis());
             POS_PRINT("# provisional pad reference %.1f Pa at %.1f C (re-taken at arming)\n",
                       p, s_est.baro_pad_temp_c());
         }
@@ -4037,30 +4150,62 @@ void loop()
     // Position and velocity both, with the fix aged forward to now. The
     // old estimator fused velocity only, at a fixed gain; there was no
     // horizontal position state for the position to correct.
+    static GpsFix s_last_gps = {};
+    static bool   s_have_last_gps = false;
     GpsFix gps;
+    memset(&gps, 0, sizeof(gps));
     bool have_gps = false;
     if (s_hil_active) {
         have_gps = s_hil_have_gps;
         if (have_gps) gps = s_hil_gps;
     } else {
-        have_gps = gps_acquire(&gps);
+        if (gps_acquire(&gps)) {
+            s_last_gps = gps;
+            s_have_last_gps = true;
+            have_gps = true;
+        } else if (s_have_last_gps) {
+            gps = s_last_gps;
+            have_gps = true;
+        }
     }
     const float amag_g = accel_magnitude_g();
+
+    // Live link & fix ages, guarded against 1 ms cross-core clock skew so
+    // (now_ms - gps.t_ms) can never underflow to 4294967295 ms.
+    static const uint32_t GPS_LINK_TIMEOUT_MS = 3000u;
+    uint32_t gps_rx_age_ms  = ARIADNA_GPS_AGE_NONE;
+    uint32_t gps_fix_age_ms = ARIADNA_GPS_AGE_NONE;
+    if (have_gps && gps.rx_ms != 0u) {
+        const int32_t dr = (int32_t)(now_ms - gps.rx_ms);
+        gps_rx_age_ms = dr > 0 ? (uint32_t)dr : 0u;
+    }
+    if (have_gps && gps.fix_ms != 0u) {
+        const int32_t df = (int32_t)(now_ms - gps.fix_ms);
+        gps_fix_age_ms = df > 0 ? (uint32_t)df : 0u;
+    }
+    const bool gps_connected = (gps_rx_age_ms != ARIADNA_GPS_AGE_NONE &&
+                                gps_rx_age_ms < GPS_LINK_TIMEOUT_MS);
+    const bool gps_fix_fresh = gps_connected && have_gps && gps.valid && gps.fix >= 2 &&
+                               gps_fix_age_ms != ARIADNA_GPS_AGE_NONE &&
+                               gps_fix_age_ms < GPS_LINK_TIMEOUT_MS;
+    if (gps_connected) s_sensor_ok |= ARIADNA_SENS_GPS;
+    else               s_sensor_ok &= (uint16_t)~ARIADNA_SENS_GPS;
+    if (gps_fix_fresh) s_sensor_ok |= ARIADNA_SENS_GPS_FIX;
+    else               s_sensor_ok &= (uint16_t)~ARIADNA_SENS_GPS_FIX;
 
     if (s_hil_active) {
         if (s_hil_gps_pending) {
             s_hil_gps_pending = false;
             if (s_hil_gps.valid) {
                 s_est.fuse_gps(s_hil_gps, 0.0f, a_pad[0], a_pad[1], amag_g, now_ms);
-                s_sensor_ok |= ARIADNA_SENS_GPS;
             }
         }
-    } else if (have_gps && gps.valid && gps.t_ms != last_gps_ms) {
+    } else if (gps_fix_fresh && gps.t_ms != last_gps_ms) {
         last_gps_ms = gps.t_ms;
-        const float age_s = (float)(uint32_t)(now_ms - gps.t_ms) * 1e-3f
-                          + GPS_LATENCY_S;
+        const int32_t dt_gps = (int32_t)(now_ms - gps.t_ms);
+        const uint32_t age_ms = dt_gps > 0 ? (uint32_t)dt_gps : 0u;
+        const float age_s = (float)age_ms * 1e-3f + GPS_LATENCY_S;
         s_est.fuse_gps(gps, age_s, a_pad[0], a_pad[1], amag_g, now_ms);
-        s_sensor_ok |= ARIADNA_SENS_GPS;
 #if ARIADNA_USE_INSLIB
         // The same fix to the INS, with its age: INSLIB compares it against
         // the state it had that long ago. This is what keeps the ATTITUDE
@@ -4078,7 +4223,7 @@ void loop()
             // on top of the 50 ms the INS was configured with
             float extra = PRM(POS_GPS_LATENCY) - 50.0f;
             if (extra < 0.0f) extra = 0.0f;
-            f.ageMs    = (uint32_t)(now_ms - gps.t_ms) + (uint32_t)extra;
+            f.ageMs    = age_ms + (uint32_t)extra;
             (void)ins.feedGnss(f);
         }
 #endif
@@ -4103,12 +4248,15 @@ void loop()
     //
     // So the motion test only ever runs while the Master says the vehicle
     // has not left the pad. Before the Master is heard from at all, the
-    // state is unknown and the answer is no.
+    // state is unknown and the answer is no. ARIADNA_STATE_ERROR is strictly
+    // a pre-flight ground state (Master never enters it in flight) and
+    // Master_MCU::on_ground_state() allows PADREF there too.
     const bool on_pad = s_have_master &&
                         (s_master.state == ARIADNA_STATE_BOOT  ||
                          s_master.state == ARIADNA_STATE_IDLE  ||
                          s_master.state == ARIADNA_STATE_ARMED ||
-                         s_master.state == ARIADNA_STATE_TEST);
+                         s_master.state == ARIADNA_STATE_TEST  ||
+                         s_master.state == ARIADNA_STATE_ERROR);
 
     if (on_pad && motion_is_quiet(amag_g, s_att.w_abs, now_ms)) s_est.fuse_zupt();
     else                                           s_est.clear_zupt();
@@ -4362,7 +4510,7 @@ void loop()
     if (s_sensor_ok & ARIADNA_SENS_BARO) st.flags |= ARIADNA_NAV_BARO_OK;
     if (s_sensor_ok & ARIADNA_SENS_IMU)  st.flags |= ARIADNA_NAV_IMU_OK;
     if (s_sensor_ok & ARIADNA_SENS_MAG)  st.flags |= ARIADNA_NAV_MAG_OK;
-    if (have_gps && gps.valid && gps.fix >= 3) st.flags |= ARIADNA_NAV_GPS_FIX;
+    if (gps_fix_fresh && gps.fix >= 3)   st.flags |= ARIADNA_NAV_GPS_FIX;
     if (s_est.have_pad_reference())      st.flags |= ARIADNA_NAV_PAD_REF;
     if (s_est.have_origin())             st.flags |= ARIADNA_NAV_POS_ORIGIN;
     if (s_est.gps_aided(now_ms))         st.flags |= ARIADNA_NAV_GPS_AIDED;
@@ -4400,7 +4548,7 @@ void loop()
         ps.rx_bad       = s_rx.rx_crc + s_rx.rx_len;
         ps.fusion_hz    = s_att.hz;
         ps.pad_pressure = s_est.pad_pressure();
-        ps.pad_alt_msl  = (have_gps && gps.valid) ? gps.alt_msl : 0.0f;
+        ps.pad_alt_msl  = gps_fix_fresh ? gps.alt_msl : 0.0f;
         ps.roll         = roll;
         ps.pitch        = pitch;
         ps.yaw          = heading;
@@ -4442,13 +4590,19 @@ void loop()
 #endif
         }
 
-        if (have_gps && gps.valid) {
-            ps.lat      = gps.lat_1e7;
-            ps.lon      = gps.lon_1e7;
-            ps.gps_alt  = gps.alt_msl;
-            ps.sats     = gps.sats;
-            ps.fix      = gps.fix;
-            ps.hdop_x10 = gps.hdop_x10;
+        if (have_gps) {
+            if (gps.fix_ms != 0u) {
+                ps.lat     = gps.lat_1e7;
+                ps.lon     = gps.lon_1e7;
+                ps.gps_alt = gps.alt_msl;
+            }
+            if (gps_connected) {
+                ps.sats     = gps.sats;
+                ps.hdop_x10 = gps.hdop_x10;
+            }
+            if (gps_fix_fresh) {
+                ps.fix      = gps.fix;
+            }
         }
 
         link_send(ARIADNA_PKT_POS_STATUS, &ps, sizeof(ps));
@@ -4519,6 +4673,26 @@ void loop()
         }
     }
 
+    // ---- GPS link diagnostics, 5 Hz ----------------------------------------
+    // Separates "receiver disconnected / silent" from "connected, waiting for
+    // a fix" and reports how old both the last NMEA sentence and the last
+    // valid fix are.
+    {
+        static uint32_t next_gps_diag_ms = 0;
+        if ((int32_t)(now_ms - next_gps_diag_ms) >= 0) {
+            next_gps_diag_ms = now_ms + 1000u / ARIADNA_GPS_DIAG_HZ;
+            ariadna_gps_diag_t gd;
+            memset(&gd, 0, sizeof(gd));
+            gd.t_ms       = now_ms;
+            gd.rx_age_ms  = gps_rx_age_ms;
+            gd.fix_age_ms = gps_fix_age_ms;
+            gd.sentences  = have_gps ? gps.sentences : 0u;
+            gd.connected  = gps_connected ? 1u : 0u;
+            gd.fix_state  = gps_fix_fresh ? gps.fix : 0u;
+            link_send(ARIADNA_PKT_GPS_DIAG, &gd, sizeof(gd));
+        }
+    }
+
     // ---- GPS UTC time sync, 1 Hz -------------------------------------------
     // Feeds Master MCU an accurate UTC time-of-day (compensated for NMEA age
     // and receiver latency) to align the 10-second LoRa uplink RX windows.
@@ -4529,13 +4703,16 @@ void loop()
             ariadna_gps_time_t gt;
             memset(&gt, 0, sizeof(gt));
             gt.t_ms = now_ms;
-            if (!s_hil_active && have_gps && gps.utc_valid &&
-                (uint32_t)(now_ms - gps.utc_t_ms) < 5000u) {
-                const uint32_t elapsed = (uint32_t)(now_ms - gps.utc_t_ms) +
-                                         (uint32_t)(PRM(POS_GPS_LATENCY) > 0.0f ? PRM(POS_GPS_LATENCY) : 0.0f);
-                gt.utc_ms   = (gps.utc_ms + elapsed) % 86400000u;
-                gt.utc_date = gps.utc_date;
-                gt.valid    = 1;
+            if (!s_hil_active && have_gps && gps.utc_valid) {
+                const int32_t du = (int32_t)(now_ms - gps.utc_t_ms);
+                const uint32_t utc_age_ms = du > 0 ? (uint32_t)du : 0u;
+                if (utc_age_ms < 5000u) {
+                    const uint32_t elapsed = utc_age_ms +
+                                             (uint32_t)(PRM(POS_GPS_LATENCY) > 0.0f ? PRM(POS_GPS_LATENCY) : 0.0f);
+                    gt.utc_ms   = (gps.utc_ms + elapsed) % 86400000u;
+                    gt.utc_date = gps.utc_date;
+                    gt.valid    = 1;
+                }
             }
             link_send(ARIADNA_PKT_GPS_TIME, &gt, sizeof(gt));
         }

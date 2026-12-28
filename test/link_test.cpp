@@ -71,6 +71,7 @@ static void test_layout(void)
     check(sizeof(ariadna_nav_status_t)    == 92, "nav_status is 92 bytes");
     check(sizeof(ariadna_pos_status_t)    == 96, "pos_status is 96 bytes");
     check(sizeof(ariadna_raw_imu_t)       == 88, "raw_imu is 88 bytes");
+    check(sizeof(ariadna_gps_diag_t)      == 16, "gps_diag is 16 bytes");
     check(sizeof(ariadna_master_state_t)  == 16, "master_state is 16 bytes");
     check(sizeof(ariadna_cmd_t)           ==  8, "cmd is 8 bytes");
     check(sizeof(ariadna_tlm_t)           == 50, "telemetry is 50 bytes");
@@ -82,6 +83,7 @@ static void test_layout(void)
     check(sizeof(ariadna_actuator_t)     % 4 == 0, "actuator 4-byte multiple");
     check(sizeof(ariadna_nav_status_t)   % 4 == 0, "nav_status 4-byte multiple");
     check(sizeof(ariadna_pos_status_t)   % 4 == 0, "pos_status 4-byte multiple");
+    check(sizeof(ariadna_gps_diag_t)     % 4 == 0, "gps_diag 4-byte multiple");
     check(sizeof(ariadna_master_state_t) % 4 == 0, "master_state 4-byte multiple");
     check(sizeof(ariadna_cmd_t)          % 4 == 0, "cmd 4-byte multiple");
 
@@ -252,6 +254,7 @@ static void test_all_types(void)
     roundtrip_one<ariadna_raw_imu_t>(ARIADNA_PKT_RAW_IMU, "RAW_IMU round trip");
     roundtrip_one<ariadna_uwb_diag_t>(ARIADNA_PKT_UWB_DIAG, "UWB_DIAG round trip");
     roundtrip_one<ariadna_gps_time_t>(ARIADNA_PKT_GPS_TIME, "GPS_TIME round trip");
+    roundtrip_one<ariadna_gps_diag_t>(ARIADNA_PKT_GPS_DIAG, "GPS_DIAG round trip");
     roundtrip_one<ariadna_vib_t>(ARIADNA_PKT_VIB, "VIB round trip");
     roundtrip_one<ariadna_actuator_t>(ARIADNA_PKT_ACTUATOR,     "ACTUATOR round trip");
     roundtrip_one<ariadna_nav_status_t>(ARIADNA_PKT_NAV_STATUS, "NAV_STATUS round trip");

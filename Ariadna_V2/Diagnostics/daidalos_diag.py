@@ -78,8 +78,8 @@ EVENT_BITS = [(0, "Apogeum"), (1, "Aerokryt"), (2, "Zážeh 1"), (3, "Tah cítit
 NAV_FLAGS = [(0, "VALID"), (1, "BARO"), (2, "IMU"), (3, "MAG"), (4, "GPS fix"), (5, "PAD ref"),
              (6, "UWB rádio"), (7, "LIDAR"), (8, "ACC sat"), (9, "DEADRECK"), (10, "Origin"),
              (11, "GPS aided"), (12, "ZUPT"), (13, "UWB aided")]
-SENS_BITS = [(0, "IMU"), (1, "BARO"), (2, "MAG"), (3, "GPS"), (4, "UWB"), (5, "LIDAR"), (6, "INS"),
-             (7, "LIDAR povolen")]
+SENS_BITS = [(0, "IMU"), (1, "BARO"), (2, "MAG"), (3, "GPS spoj"), (10, "GPS fix"),
+             (4, "UWB"), (5, "LIDAR"), (6, "INS"), (7, "LIDAR povolen")]
 INS_MODES = {0: "žádný", 1: "jen orientace", 2: "bez GPS (coasting)", 3: "plný (GPS)",
              254: "HIL simulace", 255: "nezkompilováno"}
 UWB_MODES = {0: "—", 1: "1 kotva (LOS)", 2: "2-D", 3: "3-D"}
@@ -1083,8 +1083,10 @@ class FlightSimBoard(ag.SimBoard):
                  "uwbs": [0.14, 0.08], "trim": 0.21,
                  "lidar": [round(h_lid, 2), 40] if pos_hil else [round(1.2 + 0.01 * math.sin(t), 2), 40],
                  "ins": 254 if pos_hil else 3, "att": 2 if pos_hil else 1,
-                 "hz": 100 if pos_hil else 238, "sens": 0x17F, "ovf": 0, "cal": 1,
-                 "rx": [int(t * 10), 0], "pp": round(h_p0) if pos_hil else 97230}
+                 "hz": 100 if pos_hil else 238, "sens": 0x57F, "ovf": 0, "cal": 1,
+                 "rx": [int(t * 10), 0], "pp": round(h_p0) if pos_hil else 97230,
+                 "gcon": 1, "grx": int((t * 1000) % 200), "gfix": int((t * 1000) % 200),
+                 "gnmea": int(t * 10) & 0xFFFF}
             return "P " + json.dumps(d, separators=(",", ":"))
         sim_nav_fw = EXPECTED_FW.get("G") or 344
         if hil_on:
@@ -1223,6 +1225,173 @@ def fmt(v, nd=1, unit="", sign=False):
         return str(v)
 
 
+def format_gps_age(age_ms: int | float | None) -> str:
+    """Human-readable Czech age string for a GPS measurement in milliseconds."""
+    if age_ms is None or age_ms < 0:
+        return "nikdy"
+    ms = int(round(age_ms))
+    if ms < 1000:
+        return f"{ms} ms"
+    if ms < 60_000:
+        return f"{ms / 1000.0:.1f} s"
+    if ms < 3_600_000:
+        return f"{ms // 60_000} min {(ms % 60_000) // 1000} s"
+    return f"{ms // 3_600_000} h {(ms % 3_600_000) // 60_000} min"
+
+
+def gps_status_summary(
+    P: dict,
+    *,
+    pc_extra_ms: int = 0,
+    good: str | None = None,
+    warn: str | None = None,
+    bad: str | None = None,
+) -> dict:
+    """Classify GPS receiver link vs fix state and measurement age from a P frame.
+
+    Clearly distinguishes three states:
+      1. Disconnected / silent (no valid NMEA arriving within timeout)
+      2. Connected, waiting for fix (valid NMEA arriving, fix < 2)
+      3. Valid 2D / 3D fix (with age of last fix and last NMEA sentence)
+    Falls back gracefully on older firmware that does not emit gcon/grx/gfix.
+    """
+    c_good = GOOD if good is None else good
+    c_warn = WARN if warn is None else warn
+    c_bad = BAD if bad is None else bad
+
+    sens = int(P.get("sens", 0))
+    fix = int(P.get("fix", 0))
+    sats = int(P.get("sats", 0))
+    hdop_x10 = int(P.get("hdop", 0))
+    has_diag = ("gcon" in P) or ("grx" in P)
+    extra = max(0, int(pc_extra_ms))
+
+    if has_diag:
+        connected = bool(P.get("gcon", 0))
+        raw_rx = P.get("grx", -1)
+        raw_fix = P.get("gfix", -1)
+        rx_age = (int(raw_rx) + extra) if (raw_rx is not None and int(raw_rx) >= 0) else None
+        fix_age = (int(raw_fix) + extra) if (raw_fix is not None and int(raw_fix) >= 0) else None
+        nmea = P.get("gnmea")
+    else:
+        connected = bool(sens & (1 << 3)) or (fix >= 2)
+        rx_age = None
+        fix_age = None
+        nmea = None
+
+    if not connected:
+        if has_diag:
+            if rx_age is not None:
+                status_text = f"NEPŘIPOJENA · bez NMEA dat (poslední před {format_gps_age(rx_age)})"
+                overview_text = f"NEPŘIPOJENA (posl. NMEA před {format_gps_age(rx_age)})"
+                problem = (c_warn, f"GPS odpojena / mlčí (poslední NMEA před {format_gps_age(rx_age)}).")
+            else:
+                status_text = "NEPŘIPOJENA · žádná NMEA data"
+                overview_text = "NEPŘIPOJENA (žádná NMEA data)"
+                problem = (c_warn, "GPS není připojena (nepřicházejí žádná NMEA data).")
+            if fix_age is not None and rx_age is not None:
+                age_text = f"posl. fix před {format_gps_age(fix_age)} · posl. NMEA před {format_gps_age(rx_age)}"
+            elif rx_age is not None:
+                age_text = f"zatím bez fixu · posl. NMEA před {format_gps_age(rx_age)}"
+            else:
+                age_text = "žádná data (modul mlčí)"
+            col = c_bad
+        else:
+            status_text = "NEPŘIPOJENA nebo bez dat"
+            overview_text = "NEPŘIPOJENA / bez dat"
+            age_text = "neznámé (starší FW)"
+            problem = (c_warn, "Position MCU: GPS nefunguje / bez dat.")
+            col = c_warn
+        return {
+            "connected": False,
+            "has_fix": False,
+            "status_text": status_text,
+            "status_color": col,
+            "overview_text": overview_text,
+            "overview_color": col,
+            "age_text": age_text,
+            "age_color": col,
+            "problem": problem,
+        }
+
+    nmea_part = (
+        f"NMEA před {format_gps_age(rx_age)}" + (f" ({nmea} vět)" if nmea is not None else "")
+        if has_diag else ""
+    )
+
+    if fix < 2:
+        status_text = f"připojena, bez fixu ({sats} družic)"
+        if has_diag:
+            if fix_age is not None:
+                overview_text = (
+                    f"připojena, bez fixu ({sats} sat) · NMEA {format_gps_age(rx_age)} "
+                    f"· posl. fix {format_gps_age(fix_age)}"
+                )
+                age_text = f"posl. fix před {format_gps_age(fix_age)} · {nmea_part}"
+                problem = (
+                    c_warn,
+                    f"GPS připojena, bez fixu ({sats} družic; posl. fix před "
+                    f"{format_gps_age(fix_age)}, NMEA před {format_gps_age(rx_age)}).",
+                )
+            else:
+                overview_text = f"připojena, bez fixu ({sats} sat) · NMEA před {format_gps_age(rx_age)}"
+                age_text = f"zatím bez fixu · {nmea_part}"
+                problem = (
+                    c_warn,
+                    f"GPS připojena, zatím bez fixu ({sats} družic, NMEA před {format_gps_age(rx_age)}).",
+                )
+        else:
+            overview_text = status_text
+            age_text = "neznámé (starší FW)"
+            problem = (c_warn, f"GPS připojena, bez fixu ({sats} družic).")
+        return {
+            "connected": True,
+            "has_fix": False,
+            "status_text": status_text,
+            "status_color": c_warn,
+            "overview_text": overview_text,
+            "overview_color": c_warn,
+            "age_text": age_text,
+            "age_color": c_warn,
+            "problem": problem,
+        }
+
+    fix_lbl = "3D fix" if fix >= 3 else "2D fix"
+    hdop_s = f", HDOP {hdop_x10 / 10.0:.1f}" if hdop_x10 > 0 else ""
+    stale_fix = fix_age is not None and fix_age >= 2000
+    status_text = f"{fix_lbl}, {sats} družic{hdop_s}"
+    status_color = c_good if (fix >= 3 and not stale_fix) else c_warn
+
+    if has_diag:
+        overview_text = f"{fix_lbl}, {sats} sat{hdop_s} · stáří {format_gps_age(fix_age)}"
+        age_text = f"fix před {format_gps_age(fix_age)} · {nmea_part}"
+        age_color = c_good if (fix_age is not None and fix_age < 1500) else c_warn
+    else:
+        overview_text = status_text
+        age_text = "neznámé (starší FW)"
+        age_color = c_warn
+
+    if fix < 3:
+        age_suffix = f", stáří {format_gps_age(fix_age)}" if has_diag else ""
+        problem = (c_warn, f"GPS má jen 2D fix ({sats} družic{age_suffix}).")
+    elif stale_fix:
+        problem = (c_warn, f"GPS měření zastarává (poslední fix před {format_gps_age(fix_age)}).")
+    else:
+        problem = None
+
+    return {
+        "connected": True,
+        "has_fix": True,
+        "status_text": status_text,
+        "status_color": status_color,
+        "overview_text": overview_text,
+        "overview_color": status_color,
+        "age_text": age_text,
+        "age_color": age_color,
+        "problem": problem,
+    }
+
+
 # ---------------------------------------------------------------------------
 #  the window
 # ---------------------------------------------------------------------------
@@ -1237,6 +1406,7 @@ class DiagWindow(ag.MainWindow):
         self.hello_fw: int | None = None
         self.buzz_sent = 0.0                      # last BUZZ re-send
         self.test_on = False
+        self._test_leaving = False
         self.params = load_param_table()
         self.param_rows: dict[int, int] = {}
         self.param_edits: dict[int, float] = {}
@@ -1298,6 +1468,7 @@ class DiagWindow(ag.MainWindow):
 
         self.diag_timer = QtCore.QTimer(self, interval=200, timeout=self._refresh_diag)
         self.diag_timer.start()
+        self._test_leave_timer = QtCore.QTimer(self, singleShot=True, timeout=self._finish_test_leave)
 
         if demo:
             self.port_box.setCurrentIndex(self.port_box.findData("DEMO"))
@@ -1390,9 +1561,78 @@ class DiagWindow(ag.MainWindow):
             self.buzz_sent = now
             self.link.send(f"BUZZ {1 if self.buzz_chk.isChecked() else 0}")
 
+    def _test_leave_targets(self) -> dict[str, int]:
+        """Park/centre targets matching all_center() and Master_MCU servos_park()."""
+        targets: dict[str, int] = {}
+        _, opened = self._flap_ends()
+        for s in self.cfg.servos:
+            if s.key in ag.AUX_KEYS:
+                continue
+            if s.lock_us is not None:
+                targets[s.key] = s.lock_us
+            elif s.key == "clamp" and self.flight_fw:
+                # Master_MCU::servos_park() parks the clamp at srv.clamp_open_us on TEST 0:
+                # glide straight there so the hand-over to flight PWM has zero jump.
+                p_open = self._pval("srv.clamp_open_us")
+                targets[s.key] = s.clamp(int(round(p_open)) if p_open is not None else opened)
+            else:
+                targets[s.key] = s.center_us
+        return dict(sorted(targets.items(), key=lambda kv: kv[0] != "tvc_y"))
+
+    def _cancel_test_leave(self) -> None:
+        if hasattr(self, "_test_leave_timer"):
+            self._test_leave_timer.stop()
+        if self._test_leaving:
+            self._test_leaving = False
+            if hasattr(self, "test_btn"):
+                self.test_btn.setText("TEST režim")
+
+    def _on_glide_done(self) -> None:
+        if self._test_leaving:
+            self._flush()
+            self._test_leave_timer.start(120)
+
+    def _finish_test_leave(self) -> None:
+        if not self._test_leaving:
+            return
+        self._test_leaving = False
+        self.test_btn.setText("TEST režim")
+        if self.link.is_open:
+            self._cmd("TEST 0")
+
+    def on_axis(self, key: str, us: int) -> None:
+        self._cancel_test_leave()
+        super().on_axis(key, us)
+
+    def all_off(self) -> None:
+        self._cancel_test_leave()
+        super().all_off()
+
+    def all_center(self) -> None:
+        self._cancel_test_leave()
+        super().all_center()
+
+    def sweep_start(self) -> None:
+        self._cancel_test_leave()
+        super().sweep_start()
+
     def toggle_test(self) -> None:
         on = self.test_btn.isChecked()
-        self._cmd(f"TEST {1 if on else 0}")
+        if on:
+            self._cancel_test_leave()
+            self._cmd("TEST 1")
+            return
+        if self.link.is_open and self.flight_fw and self.test_on:
+            self.disarm()
+            self._test_leaving = True
+            self.test_btn.setChecked(False)
+            self.test_btn.setEnabled(False)
+            self.test_btn.setText("Vypínám TEST…")
+            self.log("# TEST vypínání: aktuátory jedou plynule na střed…")
+            self.glide(self._test_leave_targets())
+            return
+        self._cancel_test_leave()
+        self._cmd("TEST 0")
 
     # ------------------------------------------------------------ polarity test card
     def _build_polarity_card(self) -> QtWidgets.QWidget:
@@ -1688,7 +1928,7 @@ class DiagWindow(ag.MainWindow):
                    "Kontrola po startu", "Proud", "RBF", "Breakwire", "PCA9685", "Flash log", "LoRa", "Spoj Position", "Spoj Navigation", "Aerokryt",
                    "Nohy", "USB zahozeno"]),
             "P": ("Position MCU", "XIAO RP2350 · senzory, odhad polohy",
-                  ["Online", "Firmware", "Parametry", "Senzory", "Lidar kvalita", "Orientace", "Fúze Hz",
+                  ["Online", "Firmware", "Parametry", "Senzory", "GPS", "Lidar kvalita", "Orientace", "Fúze Hz",
                    "IMU přetečení", "Kalibrace", "Rx Master"]),
             "G": ("Navigation MCU", "XIAO RP2350 · navedení, pyro, řízení",
                   ["Online", "Firmware", "Parametry", "Fáze", "Smyčka max", "Přetečení",
@@ -1847,7 +2087,7 @@ class DiagWindow(ag.MainWindow):
         g.addWidget(st, 0, 1)
 
         se = Card("Senzory", "GPS · UWB · lidar · barometr")
-        self.sens_kv = KV(["GPS", "Poloha (lat, lon)", "GPS výška", "UWB", "UWB přesnost / reziduál",
+        self.sens_kv = KV(["GPS", "Stáří GPS měření", "Poloha (lat, lon)", "GPS výška", "UWB", "UWB přesnost / reziduál",
                            "UWB tag", "Kotva 1", "Kotva 2", "Kotva 3", "Kotva 4",
                            "Baro trim", "Pad tlak", "Lidar", "Teplota", "INS (INSLIB)"])
         se.lay.addWidget(self.sens_kv)
@@ -2445,6 +2685,7 @@ class DiagWindow(ag.MainWindow):
 
     # ------------------------------------------------------------ lines
     def on_link_state(self, up: bool, msg: str) -> None:
+        self._cancel_test_leave()
         super().on_link_state(up, msg)
         self.flight_fw = False
         self.hello_fw = None
@@ -2534,13 +2775,18 @@ class DiagWindow(ag.MainWindow):
                 if _key.startswith("srv.clamp_"):
                     self._flap_selected()
         elif line.startswith("OK TEST 1"):
+            self._cancel_test_leave()
             self.test_on = True
             # The console's PWM / IDLE / LIM are accepted only in TEST: send them now.
             self.link.send(f"PWM {self.pwm_box.currentData()}")
             self.link.send(f"IDLE {self.idle_spin.value()}")
             self.send_limits()
         elif line.startswith("OK TEST 0"):
+            self._cancel_test_leave()
             self.test_on = False
+        elif line.startswith("OK PADREF"):
+            if hasattr(self, "padmap"):
+                self.padmap.clear()
         elif line.startswith(("OK HIL", "ERR HIL")):
             if hasattr(self, "hil_tab"):
                 self.hil_tab.on_master_hil_reply(line)
@@ -2569,7 +2815,7 @@ class DiagWindow(ag.MainWindow):
                     "nebo vytažení zapojeného breakwire bere jako start.")
 
     def sweep_allowed(self) -> bool:
-        return self.link.is_open and (not self.flight_fw or self.test_on)
+        return self.link.is_open and not self._test_leaving and (not self.flight_fw or self.test_on)
 
     def _flush(self) -> None:
         """Servo commands work only in TEST: say so once instead of an ERR per movement."""
@@ -2818,8 +3064,12 @@ class DiagWindow(ag.MainWindow):
             set_chip(self.chip_pol, "TEST SMĚRU (POLARITA · pyro OFF)", "warn")
         else:
             self.chip_pol.setVisible(False)
-        self.test_btn.setChecked(bool(self.test_on and self.flight_fw))
-        self.test_btn.setEnabled(self.link.is_open and self.flight_fw and hil_mode == 0 and not pol_on)
+        if self._test_leaving:
+            self.test_btn.setChecked(False)
+            self.test_btn.setEnabled(False)
+        else:
+            self.test_btn.setChecked(bool(self.test_on and self.flight_fw))
+            self.test_btn.setEnabled(self.link.is_open and self.flight_fw and hil_mode == 0 and not pol_on)
         self._refresh_polarity(M, N, G, hil_mode)
 
         # ---- boards
@@ -2879,6 +3129,9 @@ class DiagWindow(ag.MainWindow):
             if self.link.is_open and self.flight_fw:
                 problems.append((WARN, "Master neposílá stavové řádky."))
 
+        p_extra_ms = int(max(0.0, (time.monotonic() - self.d_time["P"]) * 1000.0)) if P else 0
+        gps_info = gps_status_summary(P, pc_extra_ms=p_extra_ms) if P else None
+
         kv = self.board_kv["P"]
         if P and P.get("ok"):
             kv.set("Online", "ano", GOOD)
@@ -2890,6 +3143,7 @@ class DiagWindow(ag.MainWindow):
             pc_ok = M and P.get("pcrc") == M.get("pcrc")
             kv.set("Parametry", f"{P.get('pseen', 0)} přijato, CRC {P.get('pcrc', 0):04X}", GOOD if pc_ok else WARN)
             kv.set("Senzory", " ".join(n for b, n in SENS_BITS if P.get("sens", 0) & (1 << b)) or "—")
+            kv.set("GPS", gps_info["overview_text"], gps_info["overview_color"])
             sens = P.get("sens", 0)
             li = P.get("lidar", [0.0, 0])
             l_ans = bool(sens & (1 << 5))
@@ -2923,11 +3177,11 @@ class DiagWindow(ag.MainWindow):
             kv.set("Rx Master", f"{rx[0]} / chyb {rx[1]}")
             sens = P.get("sens", 0)
             for bit, name, sev in ((0, "IMU", BAD), (1, "barometr", BAD), (2, "magnetometr", WARN),
-                                   (3, "GPS", WARN), (4, "UWB", WARN), (5, "lidar", WARN)):
+                                   (4, "UWB", WARN), (5, "lidar", WARN)):
                 if not sens & (1 << bit):
                     problems.append((sev, f"Position MCU: {name} nefunguje."))
-            if P.get("fix", 0) < 3:
-                problems.append((WARN, f"GPS bez 3D fixu ({P.get('sats', 0)} družic)."))
+            if gps_info["problem"]:
+                problems.append(gps_info["problem"])
             if P.get("uwb", [0])[0] < 3 and sens & 16:
                 problems.append((WARN, f"UWB: jen {P.get('uwb', [0])[0]} kotvy – poloha horší."))
             if abs(P.get("trim", 0.0)) > 1.4:
@@ -3056,11 +3310,18 @@ class DiagWindow(ag.MainWindow):
         if P:
             sig = P.get("sig", [0, 0])
             self.nav_kv.set("σ poloha / rychlost vodorovně", f"{sig[0]:.2f} m / {sig[1]:.2f} m/s")
-            fix = P.get("fix", 0)
-            self.sens_kv.set("GPS", f"fix {fix}D, {P.get('sats', 0)} družic, HDOP {P.get('hdop', 0) / 10:.1f}",
-                             GOOD if fix >= 3 else WARN)
-            self.sens_kv.set("Poloha (lat, lon)", f"{P.get('lat', 0) / 1e7:.7f}, {P.get('lon', 0) / 1e7:.7f}")
-            self.sens_kv.set("GPS výška", fmt(P.get("galt"), 1, "m n. m."))
+            self.sens_kv.set("GPS", gps_info["status_text"], gps_info["status_color"])
+            self.sens_kv.set("Stáří GPS měření", gps_info["age_text"], gps_info["age_color"])
+            lat_i, lon_i = int(P.get("lat", 0)), int(P.get("lon", 0))
+            if lat_i == 0 and lon_i == 0 and not gps_info["has_fix"]:
+                self.sens_kv.set("Poloha (lat, lon)", "—", DIM)
+                self.sens_kv.set("GPS výška", "—", DIM)
+            elif gps_info["has_fix"]:
+                self.sens_kv.set("Poloha (lat, lon)", f"{lat_i / 1e7:.7f}, {lon_i / 1e7:.7f}")
+                self.sens_kv.set("GPS výška", fmt(P.get("galt"), 1, "m n. m."))
+            else:
+                self.sens_kv.set("Poloha (lat, lon)", f"{lat_i / 1e7:.7f}, {lon_i / 1e7:.7f} (poslední)", DIM)
+                self.sens_kv.set("GPS výška", fmt(P.get("galt"), 1, "m n. m.") + " (poslední)", DIM)
             u = P.get("uwb", [0, 0, 0, 0])
             self.sens_kv.set("UWB", f"{u[0]} kotvy (maska {u[1]:04b}), řešení {UWB_MODES.get(u[2], '?')}, "
                              f"odmítnuto {u[3]}", GOOD if u[0] >= 3 else WARN)
@@ -3145,6 +3406,8 @@ class DiagWindow(ag.MainWindow):
         self.farm_btn.setEnabled(bool(M) and M.get("st") == 1 and hil_mode == 0 and not pol_on)
 
     def closeEvent(self, e):
+        leaving = self._test_leaving
+        self._cancel_test_leave()
         if hasattr(self, "hil_tab"):
             self.hil_tab.shutdown()
         if self.rec_file:
@@ -3152,7 +3415,7 @@ class DiagWindow(ag.MainWindow):
         if self.link.is_open:
             if self.d.get("M", {}).get("pol"):
                 self.link.send("POLARITY 0")
-            if self.test_on:
+            if self.test_on or leaving:
                 self.link.send("TEST 0")
         super().closeEvent(e)
 
