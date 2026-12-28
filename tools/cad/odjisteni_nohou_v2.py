@@ -18,10 +18,11 @@ def tocitko():
     if not os.path.exists(f): f = C + 'k_vyrobe/odjisteni_tocitko.step'
     o = cq.importers.importStep(f).val()
     s = o.intersect(cyl(AX, AZ, 5.95, 345.10, 360))                    # drážkování serva zůstává, starý výstupek se opíral o P3
-    s = s.fuse(cyl(AX, AZ, 6, 343.19, 345.1).cut(cyl(AX, AZ, 1.5, 340, 346)).cut(cyl(AX, AZ, 3.05, 344.93, 346)))
+    s = s.fuse(cyl(AX, AZ, 6, 343.19, 345.1).cut(cyl(AX, AZ, 1.5, 340, 346)).cut(cyl(AX, AZ, 3.05, 344.65, 346)))
     rameno = cyl(PX, PZ, 4, 343.19, 347.0).fuse(box(PX - 4, PX + 4, 343.19, 347.0, PZ, AZ - 3.6)).cut(cyl(AX, AZ, 4.2, 340, 350))
     s = s.fuse(rameno)
     s = s.fuse(S.makeCone(2.1, 3.0, 1.2, V(PX, 341.15, PZ), V(0, 1, 0))).fuse(cyl(PX, PZ, 3.0, 342.35, 343.3))
+    s = s.fuse(cyl(AX, AZ, 1.6, 344.25, 344.65))                       # blána 0,4 mm, ať se strop drážkování přemostí; propíchne ji šroub
     return s.cut(cyl(PX, PZ, 1.3, 340, 346.9))                  # M3 se do plastu zařízne
 
 def pin():

@@ -70,6 +70,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
 | **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
 | **Nohy** | [nohy_podlozka_1](05_nohy/k_vyrobe/nohy_podlozka_1.3mf) | 1 |
+|  | [odjisteni_nohou](05_nohy/k_vyrobe/odjisteni_nohou.3mf) | 1 |
 |  | [nohy_podlozka_2_patky](05_nohy/k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 |
 |  | [nohy_podlozka_3_lidar](05_nohy/k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 |
 |  | [pouzdro_pruziny_v3](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl) | 4 |

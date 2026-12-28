@@ -19,6 +19,7 @@ Nejjednodušší je otevřít v PrusaSliceru hotové projekty ze složky `k_vyro
 | Projekt | Co na něm je | Čas | PETG |
 |---|---|---|---|
 | `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 41 min | 202 g |
+| `odjisteni_nohou.3mf` | jen pin a točítko odjištění, vrstva 0,2 mm (jinak jsou i na podložce 1) | asi 10 min | 2 g |
 | `nohy_podlozka_2_patky.3mf` | 4 patky | 2 h 49 min | 84 g |
 | `nohy_podlozka_3_lidar.3mf` | držák lidaru | 53 min | 14 g |
 
@@ -78,7 +79,7 @@ Tištěný PETG po PETG odhadujeme na 0,2 až 0,4. Počítá se s polovinou mome
 Potřebuješ ložisko 3×6×2,5 mm, šroub M3×8 s půlkulatou nebo válcovou hlavou a původní šroub serva. Jeho hlava smí mít nejvýš Ø5,2 × 1,8 mm.
 
 1. Servo přišroubuj do P3 a pulz nastav na 1500 µs.
-2. Točítko nasaď tak, aby rameno mířilo kolmo na pin, na tu stranu od osy serva, kde leží vedení pinu (jako na obrázku u v1), a přitáhni ho šroubem serva.
+2. Točítko nasaď tak, aby rameno mířilo kolmo na pin, na tu stranu od osy serva, kde leží vedení pinu (jako na obrázku u v1), a přitáhni ho šroubem serva. Tenkou blánu uvnitř otvoru předtím propíchni.
 3. Pin vlož od spoje s P2 a prostrč ho zevnitř vedením ven. Musí v něm klouzat vlastní vahou, jinak ho obrus.
 4. Drážkou v pinu nasaď na točítko ložisko a zajisti ho šroubem M3×8. Šroub drží jen vnitřní kroužek, ložisko se musí volně točit.
 5. Nastav `srv.legs_stow_us` 1100 a `srv.legs_deploy_us` 1900. Pin pak vyčnívá 5,5 mm a uvolněný je 3 mm pod povrchem. S 1200 a 1800 µs je to 4,5 a 2,1 mm.

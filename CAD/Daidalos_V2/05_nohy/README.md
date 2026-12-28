@@ -9,6 +9,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
 | **nohy_podlozka_1** | [3MF](k_vyrobe/nohy_podlozka_1.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba. | nový díl |
+| **odjisteni_nohou** | [3MF](k_vyrobe/odjisteni_nohou.3mf) | 1 | podložka | Projekt pro PrusaSlicer jen s pinem a točítkem v2, vrstva 0,2 mm. Je to totéž, co je i na podložce 1. | nový díl |
 | **nohy_podlozka_2_patky** | [3MF](k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr. | nový díl |
 | **nohy_podlozka_3_lidar** | [3MF](k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr. | nový díl |
 | **pouzdro_pruziny_v3** | [STL](k_vyrobe/pouzdro_pruziny_v3.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v3.step) | 4 | 33.9 × 118.0 × 33.9 | Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`. | nový díl |

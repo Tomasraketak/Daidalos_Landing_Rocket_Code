@@ -75,6 +75,7 @@ drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
 upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v4.
 Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
 ,05_nohy/k_vyrobe/nohy_podlozka_1,1,"Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba."
+,05_nohy/k_vyrobe/odjisteni_nohou,1,"Projekt pro PrusaSlicer jen s pinem a točítkem v2, vrstva 0,2 mm. Je to totéž, co je i na podložce 1."
 ,05_nohy/k_vyrobe/nohy_podlozka_2_patky,1,"Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr."
 ,05_nohy/k_vyrobe/nohy_podlozka_3_lidar,1,"Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr."
 ,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v3."
