@@ -20,7 +20,7 @@ Nejjednodušší je otevřít v PrusaSliceru hotové projekty ze složky `k_vyro
 |---|---|---|---|
 | `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 41 min | 202 g |
 | `odjisteni_nohou.3mf` | jen pin a točítko odjištění, vrstva 0,2 mm (jinak jsou i na podložce 1) | asi 10 min | 2 g |
-| `nohy_podlozka_2_patky.3mf` | 4 patky | 2 h 49 min | 84 g |
+| `nohy_podlozka_2_patky.3mf` | 4 patky se sloupky pod rohy | asi 3 h 5 min | 90 g |
 | `nohy_podlozka_3_lidar.3mf` | držák lidaru | 56 min | 15 g |
 
 Dohromady asi 9 h 30 min a 300 g, z toho podpěry 9 g (dřív asi 11 h, 346 g a 55 g podpěr). Projekty dělá `tools/cad/nohy_tisk_podlozky.py`.
@@ -33,9 +33,11 @@ Se 4 až 5 perimetry kreslil slicer ve vrstvě stropu nad dírou smyčky do vzdu
 | Pouzdro pružiny v3 | 17,74 mm |
 | Patka v2 | 6,4, 39 a 49 mm |
 
+![Sloupek v patce](tisk_patka_sloupek.png)
+
 ![Strop díry předtím a teď](tisk_mosty.png)
 
-Modifikátory jsou vysoké 0,32 mm a počítají s touhle výškou vrstvy. U patky zůstává ve výšce 39 mm převis dvou rohů asi 2,5 mm, první vrstva tam může být ošklivá. U držáků bočních tyčí zůstaly 4 perimetry, protože smyčky na konci díry na tyč mají ve vzduchu jen 3 až 9 mm a jeden perimetr tam mosty nezlepšil. Držák lidaru má novou podpěru pod přední stěnkou, která ve výšce 36 mm začínala ve vzduchu.
+Modifikátory jsou vysoké 0,32 mm a počítají s touhle výškou vrstvy. Dva rohy patky začínají ve výšce 39 mm ve vzduchu, proto je pod nimi v otvoru na tyč sloupek 7 × 10 mm (v projektu „sloupek pod rohy, po tisku vytahni“). Od stěn je 0,5 mm a pod rohy je mezera 0,3 mm. Po tisku odřízni límec a sloupek vytáhni dolů. Pokud tiskneš patku mimo projekt, dej tam podpěry sám. U držáků bočních tyčí zůstaly 4 perimetry, protože smyčky na konci díry na tyč mají ve vzduchu jen 3 až 9 mm a jeden perimetr tam mosty nezlepšil. Držák lidaru má novou podpěru pod přední stěnkou, která ve výšce 36 mm začínala ve vzduchu.
 
 Kdo chce díly skládat sám, má je otočené v `*_poloha_tisku.stl`:
 
@@ -44,11 +46,11 @@ Kdo chce díly skládat sám, má je otočené v `*_poloha_tisku.stl`:
 | Pouzdro pružiny v3 | 4 | na boku, zub je vidět z profilu | 5 / 100 %, strop díry 1 perimetr | jen vně: pod okem, háčkem a západkou, uvnitř je zablokuj | 2018 mm² |
 | Píst v5 | 4 | na boku | 5 / 100 % | jen pod kulatým čepem (0,2 g), v díře a v zubech je zablokuj | 1147 mm² |
 | Držák boční tyče A a B v5 | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ne, límec 2 mm | asi 265 mm² (dřív 50) |
-| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid, stropy děr 1 perimetr | ne, límec 5 mm | 152 mm² + límec |
+| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid, stropy děr 1 perimetr | sloupek pod rohy ve výšce 39 mm, límec 5 mm | 152 mm² + límec |
 | Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru, límec 2 mm | |
 | Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | jen pod přední stěnkou od výšky 36 mm, límec 5 mm | |
 
-PrusaSlicer u patek může nabídnout zapnutí podpěr. U patky jde o krátké můstky 2 až 10 mm v otvorech na tyče, podpěry tam nejsou třeba. Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami.
+PrusaSlicer u patek může nabídnout zapnutí podpěr. U patky jde o krátké můstky 2 až 10 mm v otvorech na tyče, tam podpěry nejsou třeba. Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami.
 
 Patka při 500 N v hlavní tyči využije 42 % pevnosti mezi vrstvami. Když pružina dosedne na závity, síla skočí asi na 800 N a využití vychází na 67 %.
 
