@@ -1,6 +1,6 @@
 # Tisk trupů P1 až P4 s málo podpěrami
 
-Platí pro `trup_P1_v5`, `trup_P2_v5`, `trup_P3_v4` a `trup_P4_v5`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`.
+Platí pro `trup_P1_v5`, `trup_P2_v6`, `trup_P3_v5` a `trup_P4_v6`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`. Zkosení nad vložkou pak u P2, P3 a P4 opravil `tools/cad/trupy_zkoseni.py`.
 
 ![Před a po](trupy_podpery.png)
 
@@ -13,6 +13,8 @@ Nahoře jsou staré díly, dole nové, natočené tak, jak leží na podložce. 
 | P3 | konec k P2 (užší vložka) | 36 g | 11 g | 168 g | 173 g | 10 h 40 min | 10 h 3 min |
 | P4 | konec ke křidélkům | 32 g | 5 g | 212 g | 198 g | 11 h 36 min | 10 h 40 min |
 | Celkem | | 241 g | 92 g | 814 g | 816 g | 50 h 17 min | 46 h 22 min |
+
+P2 se podle Tomáše tiskne koncem k P1 dolů, kvůli větší ploše na podložce. Hotový projekt s malovanými podpěrami je `06_trup_P2_ariadna/k_vyrobe/trup_P2_v6.3mf`: 9 h 24 min, 284 g i s podpěrami. Řádek P2 v tabulce platí pro opačné otočení.
 
 Čísla jsou z PrusaSliceru 2.7.2: tryska 0,6, vrstva 0,32, 3 perimetry, gyroid 20 %, podpěry Snug s prahem 40°. Zatím nic z toho není vytištěné.
 

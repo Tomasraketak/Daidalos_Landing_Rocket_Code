@@ -142,8 +142,9 @@ uhlikova_tycka_secondary_2_1,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2,,
 uhlikova_tycka_secondary_2_2,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3,,
 uhlikova_tycka_secondary_2_3,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4,,
 trup_P2_v3,06_trup_P2_ariadna/nepouzivat/trup_P2_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
-,06_trup_P2_ariadna/k_vyrobe/trup_P2_v5,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. Větší díry na šrouby (M4×8 do spojů, M3×10 do dvířek), vložka do P1 o 0,15 mm na stranu menší, P3 už dosedne. Držák desky Ariadny má oblouky a klíny místo podpěr, čtvercová díra pod baterkou je zakrytá blánou 0,4 mm (po tisku propíchnout). Tisk koncem k P3 dolů."
-,06_trup_P2_ariadna/nepouzivat/trup_P2_v4,,"Nahrazuje ho v5, potřebuje víc podpěr."
+,06_trup_P2_ariadna/nepouzivat/trup_P2_v5,,"Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,06_trup_P2_ariadna/k_vyrobe/trup_P2_v6,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. Větší díry na šrouby (M4×8 do spojů, M3×10 do dvířek), vložka do P1 o 0,15 mm na stranu menší, P3 už dosedne. Držák desky Ariadny má oblouky a klíny místo podpěr, čtvercová díra pod baterkou je zakrytá blánou 0,4 mm (po tisku propíchnout). Tisk koncem k P1 dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
+,06_trup_P2_ariadna/nepouzivat/trup_P2_v4,,"Nahrazuje ho v6, potřebuje víc podpěr."
 upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/nepouzivat/trup_P2_v2,,Lůžko na baterku 2200 mAh. Nahrazuje ho v4.
 upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v2,,Nahrazují je dvířka v3 (v rozích bez vůle).
 ,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3,1,"K trupu P2 v5 (i v4). Vůle 0,35 mm, stěna 1,2 mm, rovné dosednutí pro 4 šrouby M3×10."
@@ -168,13 +169,15 @@ Body20,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus8,,
 Body21,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus9,,
 Body22,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus10,,
 upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/nepouzivat/trup_P3_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
-,07_trup_P3_uwb/k_vyrobe/trup_P3_v4,1,"Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů."
-,07_trup_P3_uwb/nepouzivat/trup_P3_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
+,07_trup_P3_uwb/nepouzivat/trup_P3_v4,,"Nahrazuje ho v5: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,07_trup_P3_uwb/k_vyrobe/trup_P3_v5,1,"Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
+,07_trup_P3_uwb/nepouzivat/trup_P3_v3,,"Nahrazuje ho v5, potřebuje víc podpěr."
 3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
 Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v3.
 Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
-,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v5 se žebry na kuželu."
-,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v6 se žebry na kuželu."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v5,,"Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v6,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
 ,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
 upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
 trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.

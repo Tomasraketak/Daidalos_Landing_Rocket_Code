@@ -28,7 +28,7 @@ elif co=='soused':  # sousední nohy v libovolných úhlech
             for n,m in x.items():
                 for o,w in y.items():test(m,w,(n,'soused '+o),a*1000+b)
 elif co=='lidar':
-    B={n:ry(man(tm(p)),3).trim_by_plane([1,0,0],5) for n,p in (('P1','04_trup_P1/k_vyrobe/trup_P1_v5.stl'),('P2','06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl'),('spicka','01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl'))}
+    B={n:ry(man(tm(p)),3).trim_by_plane([1,0,0],5) for n,p in (('P1','04_trup_P1/k_vyrobe/trup_P1_v5.stl'),('P2','06_trup_P2_ariadna/k_vyrobe/trup_P2_v6.stl'),('spicka','01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl'))}
     for ph in angs:
         x=noha(ph)
         for n in('lidar','držák lidaru'):

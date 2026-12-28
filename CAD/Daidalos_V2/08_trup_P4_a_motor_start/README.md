@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P4_v5** | [STL](k_vyrobe/trup_P4_v5.stl) · [STEP](k_vyrobe/trup_P4_v5.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. | nový díl |
+| **trup_P4_v6** | [STL](k_vyrobe/trup_P4_v6.stl) · [STEP](k_vyrobe/trup_P4_v6.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD. | nový díl |
 | **motor_start_trubka** | [STL](k_vyrobe/motor_start_trubka.stl) · [STEP](k_vyrobe/motor_start_trubka.step) | 1 | 45.0 × 240.0 × 45.0 | Trubka Ø 45 mm. | `trubka_45mm` |
 | **motor_start_zatka** | [STL](k_vyrobe/motor_start_zatka.stl) · [STEP](k_vyrobe/motor_start_zatka.step) | 1 | 45.0 × 21.7 × 45.0 |  | `zatka_45mm` |
 | **motor_start_tryska** | [STL](k_vyrobe/motor_start_tryska.stl) · [STEP](k_vyrobe/motor_start_tryska.step) | 1 | 40.9 × 28.9 × 40.9 |  | `tryska_45mm` |
@@ -19,7 +19,8 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **trup_P4_v4** | [STL](nepouzivat/trup_P4_v4.stl) · [STEP](nepouzivat/trup_P4_v4.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v5 se žebry na kuželu. | nový díl |
+| **trup_P4_v4** | [STL](nepouzivat/trup_P4_v4.stl) · [STEP](nepouzivat/trup_P4_v4.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v6 se žebry na kuželu. | nový díl |
+| **trup_P4_v5** | [STL](nepouzivat/trup_P4_v5.stl) · [STEP](nepouzivat/trup_P4_v5.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení. | nový díl |
 | **trup_P4_v3** | [STL](nepouzivat/trup_P4_v3.stl) · [STEP](nepouzivat/trup_P4_v3.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v4, potřebuje víc podpěr. | nový díl |
 | **trup_P4_v2** | [STL](nepouzivat/trup_P4_v2.stl) · [STEP](nepouzivat/trup_P4_v2.step) | 101.6 × 197.5 × 101.6 | Nahrazuje ho v3, díry na šrouby byly těsné. | `Trup_P4_upevneni_motoru_1p2mm` |
 | **trup_P4_v1** | [STL](nepouzivat/trup_P4_v1.stl) · [STEP](nepouzivat/trup_P4_v1.step) | 102.4 × 197.5 × 102.4 | Nahrazuje ho v3. | `Trup_P4_upevneni_motoru` |
