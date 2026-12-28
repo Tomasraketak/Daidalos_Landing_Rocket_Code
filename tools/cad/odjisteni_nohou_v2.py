@@ -1,4 +1,4 @@
-"""Odjištění nohou v2: točítko s ložiskem 3x6x2,5 na šroubu M3x8 a pin s drážkou na ložisko. Trup P3 beze změny.
+"""Odjištění nohou: točítko v3 s ložiskem 3x6x2,5 na šroubu M3x8 a pin v2 s drážkou na ložisko. Trup P3 beze změny.
 
     pip install cadquery trimesh manifold3d
     python3 tools/cad/odjisteni_nohou_v2.py CAD/Daidalos_V2
@@ -23,7 +23,9 @@ def tocitko():
     s = s.fuse(rameno)
     s = s.fuse(S.makeCone(2.1, 3.0, 1.2, V(PX, 341.15, PZ), V(0, 1, 0))).fuse(cyl(PX, PZ, 3.0, 342.35, 343.3))
     s = s.fuse(cyl(AX, AZ, 1.6, 344.25, 344.65))                       # blána 0,4 mm, ať se strop drážkování přemostí; propíchne ji šroub
-    return s.cut(cyl(PX, PZ, 1.3, 340, 346.9))                  # M3 se do plastu zařízne
+    # M3 se do plastu zařízne: Ø2,8 skrz, nahoře 1 mm Ø3,3, kam se šroub volně postaví rovně, a náběh do závitu
+    s = s.cut(cyl(PX, PZ, 1.4, 340, 348))
+    return s.cut(cyl(PX, PZ, 1.65, 340, 342.15)).cut(S.makeCone(1.65, 1.4, .8, V(PX, 342.15, PZ), V(0, 1, 0)))
 
 def pin():
     y0, ym, y1 = 338.74, 341.10, 343.64
@@ -46,5 +48,5 @@ def uloz(s, n, up):
         print(n + q, 'uzavrene', m.is_watertight, 'tela', m.body_count, m.extents.round(1), '%.2f g' % (m.volume * 1.24e-3))
 
 if __name__ == '__main__':
-    uloz(tocitko(), 'odjisteni_tocitko_v2', -1)    # otvorem na servo na podložku
+    uloz(tocitko(), 'odjisteni_tocitko_v3', -1)    # otvorem na servo na podložku
     uloz(pin(), 'odjisteni_pin_v2', 1)             # naplocho

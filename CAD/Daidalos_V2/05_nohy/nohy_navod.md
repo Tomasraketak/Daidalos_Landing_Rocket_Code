@@ -99,7 +99,10 @@ Všechno se vkládá od spoje s P2. V CADu jde tohle pořadí složit bez kolize
 1. Servo přišroubuj do P3 a pulz nastav na 1500 µs.
 2. Točítko nasaď tak, aby rameno mířilo kolmo na pin, na tu stranu od osy serva, kde leží vedení pinu (jako na obrázku), a přitáhni ho šroubem serva. Tenkou blánu uvnitř otvoru předtím propíchni.
 3. Pin vlož od spoje s P2 posunutý asi o 8 mm víc dovnitř, spusť ho okem na točítko a prostrč ho vedením ven. Ložisko ještě nenasazuj, oko pinu by přes něj neprošlo. Musí v něm klouzat vlastní vahou, jinak ho obrus.
-4. Do oka pinu vlož ložisko, ať dosedne na čep točítka, a zajisti ho šroubem M3×8 do ramene točítka. Šroub drží jen vnitřní kroužek, ložisko se musí volně točit.
+4. Do oka pinu vlož ložisko, ať dosedne na čep točítka, a zajisti ho šroubem M3×8 do ramene točítka. Točítko v3 má nahoře 1 mm díry Ø3,3 a náběh, šroub se do něj postaví rovně a závit si vyřízne sám v Ø2,8. Závit si vyřízni předem bez ložiska a pinu, šroubem jednou dovnitř a ven. Šroub drží jen vnitřní kroužek, ložisko se musí volně točit.
+
+   ![Díra pro šroub v točítku v2 a v3](tocitko_v3_dira.png)
+
 5. Nastav `srv.legs_stow_us` 1100 a `srv.legs_deploy_us` 1900. Pin pak vyčnívá 5,5 mm a uvolněný je 3 mm pod povrchem. S 1200 a 1800 µs je to 4,5 a 2,1 mm.
 6. Konce gumičky dej na pin jako utažené očko a svazek nech užší než 4 mm. Pin nemá na konci okraj a gumičky ho táhnou asi 14° ven, drží je jen tření.
 7. Před letem zkus uvolnění 20×, z toho několikrát s vybitou baterkou a s mokrou gumičkou.

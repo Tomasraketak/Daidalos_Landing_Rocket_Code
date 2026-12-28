@@ -87,8 +87,8 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [drzak_vzpery_B_v5_poloha_tisku](05_nohy/k_vyrobe/drzak_vzpery_B_v5_poloha_tisku.stl) | ? |
 |  | [podlozka_bocnice](05_nohy/k_vyrobe/podlozka_bocnice.stl) | 1 |
 |  | [podlozka_bocnice_poloha_tisku](05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? |
-|  | [odjisteni_tocitko_v2](05_nohy/k_vyrobe/odjisteni_tocitko_v2.stl) | 1 |
-|  | [odjisteni_tocitko_v2_poloha_tisku](05_nohy/k_vyrobe/odjisteni_tocitko_v2_poloha_tisku.stl) | ? |
+|  | [odjisteni_tocitko_v3](05_nohy/k_vyrobe/odjisteni_tocitko_v3.stl) | 1 |
+|  | [odjisteni_tocitko_v3_poloha_tisku](05_nohy/k_vyrobe/odjisteni_tocitko_v3_poloha_tisku.stl) | ? |
 |  | [odjisteni_pin_v2](05_nohy/k_vyrobe/odjisteni_pin_v2.stl) | 1 |
 |  | [odjisteni_pin_v2_poloha_tisku](05_nohy/k_vyrobe/odjisteni_pin_v2_poloha_tisku.stl) | ? |
 | **Trup P2 s Ariadnou** | [trup_P2_v5](06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl) | 1 |
