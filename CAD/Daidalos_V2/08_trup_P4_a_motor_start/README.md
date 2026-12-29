@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P4_v6** | [STL](k_vyrobe/trup_P4_v6.stl) · [STEP](k_vyrobe/trup_P4_v6.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD. | nový díl |
+| **trup_P4_v6** | [STL](k_vyrobe/trup_P4_v6.stl) · [STEP](k_vyrobe/trup_P4_v6.step) · [3MF](k_vyrobe/trup_P4_v6.3mf) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD. | nový díl |
 | **motor_start_trubka** | [STL](k_vyrobe/motor_start_trubka.stl) · [STEP](k_vyrobe/motor_start_trubka.step) | 1 | 45.0 × 240.0 × 45.0 | Trubka Ø 45 mm. | `trubka_45mm` |
 | **motor_start_zatka** | [STL](k_vyrobe/motor_start_zatka.stl) · [STEP](k_vyrobe/motor_start_zatka.step) | 1 | 45.0 × 21.7 × 45.0 |  | `zatka_45mm` |
 | **motor_start_tryska** | [STL](k_vyrobe/motor_start_tryska.stl) · [STEP](k_vyrobe/motor_start_tryska.step) | 1 | 40.9 × 28.9 × 40.9 |  | `tryska_45mm` |

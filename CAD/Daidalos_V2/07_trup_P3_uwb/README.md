@@ -8,7 +8,7 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
-| **trup_P3_v5** | [STL](k_vyrobe/trup_P3_v5.stl) · [STEP](k_vyrobe/trup_P3_v5.step) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD. | nový díl |
+| **trup_P3_v5** | [STL](k_vyrobe/trup_P3_v5.stl) · [STEP](k_vyrobe/trup_P3_v5.step) · [3MF](k_vyrobe/trup_P3_v5.3mf) | 1 | 101.6 × 197.5 × 101.6 | Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD. | nový díl |
 
 ## Nakoupené
 

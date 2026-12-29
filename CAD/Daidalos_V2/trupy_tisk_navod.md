@@ -14,7 +14,18 @@ Nahoře jsou staré díly, dole nové, natočené tak, jak leží na podložce. 
 | P4 | konec ke křidélkům | 32 g | 5 g | 212 g | 198 g | 11 h 36 min | 10 h 40 min |
 | Celkem | | 241 g | 92 g | 814 g | 816 g | 50 h 17 min | 46 h 22 min |
 
-P2 se podle Tomáše tiskne koncem k P1 dolů, kvůli větší ploše na podložce. Hotový projekt s malovanými podpěrami je `06_trup_P2_ariadna/k_vyrobe/trup_P2_v6.3mf`: 9 h 24 min, 284 g i s podpěrami. Řádek P2 v tabulce platí pro opačné otočení.
+## Hotové projekty 3MF
+
+Ve složkách `k_vyrobe` leží projekty pro MK4 s tryskou 0,6 (0.32mm STRUCTURAL, PETG), dělá je `tools/cad/trupy_tisk.py`. Všechny potřebné podpěry jsou v nich namalované modře a volba podpěr je „Jen pro vynucené podpěry“: co není modré, podpěru nedostane.
+
+| Projekt | Dolů na podložku | Čas | Filament | Z toho podpěry |
+|---|---|---|---|---|
+| `trup_P1_v6.3mf` | konec ke špičce | 8 h 12 min | 259 g | 8 g |
+| `trup_P2_v6.3mf` | konec k P1 (větší plocha) | 9 h 32 min | 286 g | 80 g |
+| `trup_P3_v5.3mf` | konec k P2 | 6 h 7 min | 184 g | 7 g |
+| `trup_P4_v6.3mf` | konec ke křidélkům | 7 h 12 min | 225 g | 22 g |
+
+P1 v6 patří k nové sadě TVC a do repa přichází s ní. Spojované konce mají v prvních vrstvách záporný objem, aby límec a sloní noha nepřekážely spoji. Řádek P2 v tabulce nahoře platí pro opačné otočení.
 
 Čísla jsou z PrusaSliceru 2.7.2: tryska 0,6, vrstva 0,32, 3 perimetry, gyroid 20 %, podpěry Snug s prahem 40°. Zatím nic z toho není vytištěné.
 
@@ -30,7 +41,7 @@ P2 se podle Tomáše tiskne koncem k P1 dolů, kvůli větší ploše na podlož
 - P1: jen držáky dvou serv uvnitř dole.
 - P2: horní hrana okna dvířek s bloky šroubů (sama asi 29 g), spodní rám u baterky a držák desky dole. Okno jinak nejde, klín by překážel dvířkům a matkám.
 - P3: držák u spodního konce s dlouhou tenkou stěnou.
-- P4: nic, jen kolem díry uprostřed lůžka motoru, aby se strop Ø 45 mm neprohnul.
+- P4: pod strop lůžka motoru Ø 45 mm a pod vnější hranu u podložky.
 
 ## Kontroly
 
