@@ -40,6 +40,8 @@ přeprogramování.
 16. [Audit výpočetní vytíženosti a časování (všechny 3 MCU)](#16-audit-výpočetní-vytíženosti)
 17. [Vibrační analýza za letu (0,5–500 Hz)](#17-vibrační-analýza-za-letu)
 18. [Kinematika TVC a klapky kamerou (ACTID)](#18-kinematika-tvc-a-klapky-kamerou-actid)
+19. [Předváděčka pohybu pro natáčení (SHOW)](#19-předváděčka-pohybu-pro-natáčení-show-fw-345)
+20. [Varování na zkrat](#20-varování-na-zkrat-fw-345)
 
 ---
 
@@ -927,6 +929,7 @@ OpenRocket (.ork) jsou jen v GUI LandSimu – tlačítko *Otevřít GUI LandSimu
 | `PARAM SET <id\|klíč> <hodnota>` / `SAVE` / `LOAD` / `DEFAULTS` | úprava tabulky |
 | `PADREF`, `CAL GYRO`, `FLIGHTARM 1\|0`, `HB` | viz výše |
 | `PWM`, `LIM`, `SET`, `OFF`, `IDLE`, `ARM`, `DISARM`, `FIRE` | Actuator Console, jen v TEST |
+| `SHOW 1 [maska 1 TVC, 2 křidélka, 4 klapky] [s 2..30]` / `SHOW 0` / `SHOW` | předváděčka pro natáčení (kap. 19); TEST režim, nebo IDLE se zastrčeným RBF |
 | `ACTID <X\|Y\|C> [maska] [prodleva_ms] [rozsah_°]` / `ACTID 0` / `ACTID STATUS` | identifikace aktuátoru kamerou (kap. 18); jen IDLE, RBF zastrčený; řádky `KH`/`KS`/`KE`/`KD` |
 
 Master posílá každých 100 ms pět řádků JSON: `T` (aktuátory, stejný formát jako Actuator
@@ -1520,3 +1523,35 @@ znovu sestavit z `mask` a `hold_ms` (`Diagnostics/diag_actid.py`, `build_plan()`
 s firmwarem — hlídá `make actid`). Časy jsou `micros()` Masteru (32 bit, přetéká po 71 min).
 
 Zadání pro analyzační program (prompt k jeho výrobě): [`docs/ACTID_ANALYZATOR_PROMPT.md`](docs/ACTID_ANALYZATOR_PROMPT.md).
+
+## 19. Předváděčka pohybu pro natáčení (SHOW, fw 3.45)
+
+Totéž co `Examples/Servo_RGB_Demo`, ale přímo v letovém firmwaru, takže není potřeba nic
+přehrávat. TVC (obě osy spolu, ±4° trysky), křidélka (±`fin.max_deg`) a klapky (zavřeno /
+otevřeno) jedou spolu z kraje A do kraje B:
+
+rychle na B → 5 s → rychle na A → 3 s → pomalu na B → 3 s → pomalu na A → 5 s → znovu.
+
+Spouští se v diagnostické konzoli na záložce **Aktuátory a pyro**, karta **Natáčení**
+(zaškrtávátka TVC / Křidélka / Klapky, délka pomalého přejezdu 2–30 s, výchozí 6 s), nebo
+příkazem `SHOW 1 [maska] [s]`. Stačí zapnout **TEST režim** (RBF může být zastrčený i
+vytažený); bez TEST režimu jede jen v IDLE se zastrčeným RBF. Kryt a nohy se nehýbou.
+Zastaví se tlačítkem (`SHOW 0`), vypnutím TEST režimu, ručním pohybem serva, změnou stavu
+nebo když konzole přestane komunikovat (> 1,5 s).
+
+| LED | co se děje |
+|---|---|
+| červená rychle bliká | rychlý pohyb |
+| modrá → zelená → červená | pomalý pohyb (barva sleduje polohu) |
+| zelená dýchá | čeká |
+| žlutá bliká | do sekundy vyjede |
+
+## 20. Varování na zkrat (fw 3.45)
+
+Master na zemi (IDLE, ARMED, TEST, ERROR) hlídá ampérmetr, když se 1,5 s nehýbe žádné servo
+a nepálí pyro. Proud se průměruje po 150 ms; **tři okna nad 0,8 A během 10 s** znamenají
+podezření na zkrat: LED střídá **červenou a modrou**, bzučák **kvílí dvěma tóny** a konzole
+ukáže chybu. Po 15 s bez dalšího překročení varování zmizí.
+
+Je to jen varování: neblokuje zastrčení ani start. Během odpočtu a letu nepípá.
+

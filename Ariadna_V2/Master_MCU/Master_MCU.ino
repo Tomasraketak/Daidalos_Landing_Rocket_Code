@@ -73,6 +73,8 @@
 #include "ariadna_seq.h"        // ARIADNA_EV_* event bits, for the downlink
 #include "ariadna_batt.h"       // battery state of charge and time to 20 % (fw 3.29)
 #include "ariadna_actid.h"      // actuator identification on camera, "ACTID"
+#include "ariadna_show.h"       // movement show for filming, "SHOW"
+#include "ariadna_short.h"      // suspected short circuit, from the ammeter
 #include "actcon_pyro.h"        // bench pyro bridge, TEST mode only
 #include "ariadna_breakwire.h"  // launch by the breakwire, optional
 #include "ariadna_rampa_link.h" // Rocket <-> Rampa umbilical I2C protocol (fw 3.34)
@@ -356,6 +358,7 @@ static void pyro_bridge_send(uint8_t cmd, uint8_t ch, uint16_t pulse_ms, uint8_t
 static inline bool pyro_rep_fresh(void);
 static inline bool nav_status_fresh(void);
 static void actid_stop(const char *reason);
+static void show_stop(const char *reason);
 
 static ariadna_rx_t          s_rx_pos;
 static ariadna_rx_t          s_rx_nav;
@@ -398,6 +401,8 @@ static float    s_vbat        = 0.0f;
 static float    s_current     = 0.0f;
 static batt_t   s_batt;                          // 5 min window, estimate refreshed once a minute
 static bool     s_rbf_out     = false;
+static short_watch_t s_short;                    // suspected short circuit (short_service)
+static bool     s_short_loud  = false;           // ... and LED + buzzer say so
 
 static volatile bool s_flash_ok = false;                // core 1 reads this
 static volatile bool s_lora_ok  = false;                // core 1 owns the radio
@@ -775,6 +780,7 @@ static void srvchk_start(void)
 {
     if (srvchk_active()) return;
     actid_stop("servocheck");         // the RBF tag came out mid-run: the check wins
+    show_stop("servocheck");
     memset(s_sc_res, 0, sizeof(s_sc_res));
     memset(s_sc_ma, 0, sizeof(s_sc_ma));
     servos_park();
@@ -1011,6 +1017,113 @@ static void actid_service(void)
         MASTER_PRINT("KE %lu %lu %lu %s %.4f %.1f %.4f\n",
                      (unsigned long)s_aid_seq++, (unsigned long)t_led, (unsigned long)t_cmd,
                      aid_led_name(s_aid_run.led), u, us, s_aid_phys0 + u * s_aid_phys_per_u);
+}
+
+// =====================================================================
+//  3d. MOVEMENT SHOW FOR FILMING ("SHOW")
+//
+//  Examples/Servo_RGB_Demo inside the flight firmware (ariadna_show.h): the
+//  TVC, the fins and the clamp flaps move together from one end of their
+//  travel to the other - fast, wait, fast back, wait, slow, wait, slow back -
+//  until "SHOW 0". A and B are: nozzle -4 / +4 deg on both axes, fins
+//  -/+ fin.max_deg, flaps closed / open. The commands go through
+//  servos_apply(), so the linkages, trims, signs and pulse limits are the
+//  ones that fly. The aerocover and the legs stay latched. The RGB LED is
+//  the demo's: red flashing = fast move, blue - green - red following a slow
+//  move, green breathing = waiting, yellow blinking = moves within a second.
+//
+//  Runs in TEST mode, RBF tag in or out; or in IDLE with the tag IN (pyros
+//  safe, no arming). Not in HIL / POLARITY / servo check / ACTID. Stops when
+//  the mode it was started in ends, when the GUI goes silent, and (in TEST)
+//  on any manual SET / OFF. Actuator packets of the Navigation MCU are ignored
+//  meanwhile.
+// =====================================================================
+static bool     s_show_on     = false;
+static bool     s_show_test   = false;            // started in TEST mode
+static uint8_t  s_show_mask   = SHOW_MASK_ALL;
+static float    s_show_slow_s = SHOW_SLOW_DEF_S;
+static uint32_t s_show_t0_ms  = 0;
+
+static inline bool show_active(void) { return s_show_on; }
+
+/** In TEST the outputs belong to the console's table: tell it where the flight
+ *  servos are, so the T line shows the motion and the idle-off applies after. */
+static void show_to_test_table(void)
+{
+    for (uint8_t ch = 0; ch < PCA_N_CH; ch++) {
+        if (!ch_is_flight(ch)) continue;
+        s_test_us[ch]       = counts_to_us(s_pca[ch]);
+        s_test_awake[ch]    = true;
+        s_test_moved_ms[ch] = millis();
+    }
+}
+
+static void show_stop(const char *reason)
+{
+    if (!s_show_on) return;
+    s_show_on = false;
+    servos_park();
+    servos_write();
+    if (s_show_test && s_test) show_to_test_table();
+    MASTER_PRINT("# SHOW stopped: %s\n", reason);
+}
+
+static void show_start(uint8_t mask, float slow_s)
+{
+    s_show_mask   = mask;
+    s_show_slow_s = slow_s;
+    servos_park();
+    servos_write();
+    ariadna_buzzer_stop(&s_buzz);
+    s_show_t0_ms = millis();
+    s_show_test = s_test;
+    s_show_on = true;
+}
+
+static void show_led(const show_frame_t *f)
+{
+    const uint32_t now = millis();
+    ariadna_rgb_c c = ARIADNA_C_OFF;
+    if (f->phase == SHOW_PH_FAST) {
+        c = ariadna_rgb_mk((now / 60) % 2 ? 255 : 30, 0, 0);
+    } else if (f->phase == SHOW_PH_SLOW) {                  // blue at A, green, red at B
+        const float u = f->u;
+        c = ariadna_rgb_mk((uint8_t)(u > 0.0f ? 255.0f * u : 0.0f),
+                           (uint8_t)(255.0f * (1.0f - fabsf(u))),
+                           (uint8_t)(u < 0.0f ? -255.0f * u : 0.0f));
+    } else if (f->left_ms < 1000) {
+        if ((now / 125) % 2) c = ARIADNA_C_AMBER;
+    } else {
+        const float k = 0.5f - 0.5f * cosf((float)(now % 2000u) * (6.2831853f / 2000.0f));
+        c = ariadna_rgb_mk(0, (uint8_t)(10.0f + 110.0f * k), 0);
+    }
+    ariadna_rgb_set(&s_rgb, c, ARIADNA_PAT_SOLID, 0);
+}
+
+/** One 5 ms tick. */
+static void show_service(void)
+{
+    if (!s_show_on) return;
+    if (s_test != s_show_test || s_hil || s_polarity || srvchk_active() || actid_active()) {
+        show_stop("mode"); return;
+    }
+    if (s_state != (s_test ? ARIADNA_STATE_TEST : ARIADNA_STATE_IDLE)) { show_stop("state"); return; }
+    if (!s_test && s_rbf_out) { show_stop("rbf"); return; }
+
+    const show_frame_t f = show_eval(millis() - s_show_t0_ms, s_show_slow_s);
+    ariadna_actuator_t a;
+    memset(&a, 0, sizeof(a));
+    a.flags = ARIADNA_ACT_VALID | ARIADNA_ACT_FINS_LIVE;
+    const float tvc = (s_show_mask & SHOW_TVC) ? f.u * SHOW_TVC_DEG : 0.0f;
+    a.tvc_x_deg = DG_TVC_RATIO * tvc;               // the packet's unit, as from Navigation
+    a.tvc_y_deg = DG_TVC_RATIO * tvc;
+    const float open = (s_show_mask & SHOW_CLAMP) ? 0.5f + 0.5f * f.u : 1.0f;
+    a.clamp = DG_CLAMP_MIN + open * (DG_CLAMP_MAX - DG_CLAMP_MIN);
+    if (s_show_mask & SHOW_FINS)
+        for (uint8_t i = 0; i < 4; i++) a.fin_deg[i] = f.u * PRM(G_FIN_MAX);
+    servos_apply(&a);
+    if (s_test) show_to_test_table();
+    show_led(&f);
 }
 
 // =====================================================================
@@ -1272,6 +1385,9 @@ static const ariadna_beep_step_t BEEP_RECOVERY[] = {
 static const ariadna_beep_step_t BEEP_ARMED[] = {
     { 1800,  40 }, { 0, 960 }
 };
+static const ariadna_beep_step_t BEEP_SHORT[] = {      // suspected short: a warble
+    { 3400, 90 }, { 1500, 90 }, { 3400, 90 }, { 1500, 90 }, { 0, 400 }
+};
 
 // ---------------------------------------------------------------------
 //  Start-up tune and start-up verdict (fw 3.31)
@@ -1367,6 +1483,18 @@ static void annunciate(void)
     if (millis() < next_ms) return;
     next_ms = millis() + 50;
     if (actid_active()) return;       // ACTID owns the LED (section 3c) and keeps the buzzer quiet
+    if (show_active()) return;        // so does SHOW (section 3d)
+
+    // Suspected short circuit: red / blue alternating and a warble, over
+    // whatever the ground state would show.
+    if (s_short_loud) {
+        ariadna_rgb_set(&s_rgb, (millis() / 150) % 2 ? ARIADNA_C_RED : ARIADNA_C_BLUE,
+                        ARIADNA_PAT_SOLID, 0);
+        if (!startup_tune_busy() && (!s_buzz.active || s_buzz.step[0].hz != BEEP_SHORT[0].hz))
+            ariadna_buzzer_play(&s_buzz, BEEP_SHORT, 5, 1, 0);
+        return;
+    }
+    if (s_buzz.active && s_buzz.step[0].hz == BEEP_SHORT[0].hz) ariadna_buzzer_stop(&s_buzz);
 
     switch (s_state) {
     case ARIADNA_STATE_BOOT:
@@ -1536,7 +1664,7 @@ static void poll_navigation(void)
                 s_have_act = true;
                 // In TEST the diagnostic GUI owns the servo outputs, and
                 // during the servo connection check (or ACTID) that check does.
-                if (!s_test && !srvchk_active() && !actid_active()) servos_apply(&s_act);
+                if (!s_test && !srvchk_active() && !actid_active() && !show_active()) servos_apply(&s_act);
             }
         } else if (type == ARIADNA_PKT_NAV_STATUS) {
             if (ariadna_unpack(pl, len, &s_nav_status, sizeof(s_nav_status))) {
@@ -2153,6 +2281,9 @@ static bool self_test(void)
 //    ACTID <X|Y|C> [mask] [hold_ms] [amax_deg] | ACTID 0 | STATUS
 //                                actuator identification on camera (section 3c):
 //                                KH / KS / KE / KD lines; IDLE, RBF in
+//    SHOW 1 [mask] [slow_s] | SHOW 0 | SHOW
+//                                movement show for filming (section 3d):
+//                                TVC, fins, clamp; TEST, or IDLE with RBF in
 //    HB                          heartbeat (any line counts)
 //    BUZZ <0|1>                  mute / unmute the buzzer; unmutes by itself when
 //                                the GUI disconnects ("bz" in the M line)
@@ -2709,7 +2840,8 @@ static void usb_service(void)
             servos_write();
         }
         actid_stop("gui");
-        usb_printf("# GUI silent - bench pyros disarmed, HIL/polarity/ACTID stopped, servos hold\n");
+        show_stop("gui");
+        usb_printf("# GUI silent - bench pyros disarmed, HIL/polarity/ACTID/SHOW stopped, servos hold\n");
     }
 }
 
@@ -2770,6 +2902,7 @@ static void pyro_bridge_send(uint8_t cmd, uint8_t ch, uint16_t pulse_ms, uint8_t
 static void test_enter(void)
 {
     if (s_test) return;
+    show_stop("test");                                // before the outputs go off below
     if (s_state == ARIADNA_STATE_ARMED) broadcast_cmd(ARIADNA_CMD_DISARM, 0, 0);
     const bool false_launch = s_state == ARIADNA_STATE_ASCENT || s_state == ARIADNA_STATE_APOGEE;
     s_test = true;
@@ -2795,6 +2928,7 @@ static void test_enter(void)
 static void test_leave(void)
 {
     if (!s_test) return;
+    show_stop("test");
     pyro_bridge_send(ACTCON_CMD_DISARM, 0, 0, 3);
     s_test = false;
     s_flags &= (uint8_t)~ARIADNA_MST_TEST;
@@ -2821,6 +2955,7 @@ static void test_leave(void)
 static void hil_enter(bool pyro_en)
 {
     if (s_test) test_leave();
+    show_stop("hil");
     s_hil      = true;
     s_hil_pyro = pyro_en;
     s_cover_open  = false;
@@ -3032,6 +3167,7 @@ static void console_line(char *line)
             }
             if (srvchk_active()) { usb_printf("ERR HIL servo check running\n"); return; }
             if (actid_active())  { usb_printf("ERR HIL ACTID running (send ACTID 0)\n"); return; }
+            if (show_active())   { usb_printf("ERR HIL SHOW running (send SHOW 0)\n"); return; }
             const bool pyro_en = a2 && a2[0] == '1';
             if (pyro_en && !s_rbf_out) {
                 usb_printf("ERR HIL pyro requires RBF pin removed\n");
@@ -3122,6 +3258,7 @@ static void console_line(char *line)
             }
             if (srvchk_active()) { usb_printf("ERR POLARITY servo check running\n"); return; }
             if (actid_active())  { usb_printf("ERR POLARITY ACTID running (send ACTID 0)\n"); return; }
+            if (show_active())   { usb_printf("ERR POLARITY SHOW running (send SHOW 0)\n"); return; }
             if (!(s_have_nav && link_alive(s_nav_us))) {
                 usb_printf("ERR POLARITY Position MCU link down\n");
                 return;
@@ -3178,6 +3315,7 @@ static void console_line(char *line)
         else if (!strcmp(a1, "C") || !strcmp(a1, "CLAMP")) axis = AID_AX_CLAMP;
         else { usb_printf("ERR ACTID <X|Y|C> [mask 1..31] [hold_ms 200..5000] [amax_deg] | 0 | STATUS\n"); return; }
         if (s_aid_on)                       { usb_printf("ERR ACTID already running (send ACTID 0 first)\n"); return; }
+        if (show_active())                  { usb_printf("ERR ACTID SHOW running (send SHOW 0)\n"); return; }
         if (s_state != ARIADNA_STATE_IDLE)  { usb_printf("ERR ACTID only in IDLE (state %u; leave TEST/HIL first)\n", s_state); return; }
         if (s_hil || s_test || s_polarity)  { usb_printf("ERR ACTID leave HIL/TEST/POLARITY first\n"); return; }
         if (srvchk_active())                { usb_printf("ERR ACTID servo check running\n"); return; }
@@ -3198,9 +3336,33 @@ static void console_line(char *line)
                      s_aid_plan.n, (unsigned long)s_aid_plan.total_ms);
         return;
     }
+    if (!strcmp(cmd, "SHOW")) {
+        // The movement show for filming (section 3d):
+        //   SHOW 1 [mask 1..7: 1 TVC, 2 fins, 4 clamp] [slow_s 2..30] | SHOW 0 | SHOW
+        if (a1 && a1[0] == '1') {
+            if (s_hil || s_polarity)            { usb_printf("ERR SHOW leave HIL/POLARITY first\n"); return; }
+            if (s_state != (s_test ? ARIADNA_STATE_TEST : ARIADNA_STATE_IDLE)) {
+                usb_printf("ERR SHOW only in TEST or IDLE (state %u)\n", s_state); return; }
+            if (srvchk_active() || actid_active()) { usb_printf("ERR SHOW servo check / ACTID running\n"); return; }
+            if (!s_test && s_rbf_out)           { usb_printf("ERR SHOW switch TEST mode on (or insert the RBF tag)\n"); return; }
+            if (!s_servo_ok || !s_map_ok)       { usb_printf("ERR SHOW servo bus / servo map fault\n"); return; }
+            const long  mask = a2 ? strtol(a2, nullptr, 10) : (long)SHOW_MASK_ALL;
+            const float slow = a3 ? (float)atof(a3) : SHOW_SLOW_DEF_S;
+            if (mask < 1 || mask > (long)SHOW_MASK_ALL) { usb_printf("ERR SHOW mask 1..7\n"); return; }
+            if (!(slow >= SHOW_SLOW_MIN_S && slow <= SHOW_SLOW_MAX_S)) { usb_printf("ERR SHOW slow_s 2..30\n"); return; }
+            show_start((uint8_t)mask, slow);       // again while running: restarts with the new setting
+            usb_printf("OK SHOW 1 %u %.1f\n", (unsigned)mask, (double)slow);
+        } else if (a1 && a1[0] == '0') {
+            show_stop("user");
+            usb_printf("OK SHOW 0\n");
+        } else {
+            usb_printf("OK SHOW STATUS %d %u %.1f\n", s_show_on ? 1 : 0, (unsigned)s_show_mask, (double)s_show_slow_s);
+        }
+        return;
+    }
     if (!strcmp(cmd, "SERVOCHECK")) {
-        if (s_state != ARIADNA_STATE_IDLE || s_polarity || actid_active()) {
-            usb_printf("ERR SERVOCHECK only in IDLE (leave TEST/POLARITY/ACTID first)\n");
+        if (s_state != ARIADNA_STATE_IDLE || s_polarity || actid_active() || show_active()) {
+            usb_printf("ERR SERVOCHECK only in IDLE (leave TEST/POLARITY/ACTID/SHOW first)\n");
             return;
         }
         srvchk_start();
@@ -3307,6 +3469,7 @@ static void console_line(char *line)
     }
     if (!strcmp(cmd, "SET")) {
         if (!parse_ch(a1, &ch) || !a2) { usb_printf("ERR SET <ch> <us>\n"); return; }
+        show_stop("manual");                          // the user's hand wins
         s_test_us[ch]       = test_clamp_us(ch, strtol(a2, nullptr, 10));
         s_test_awake[ch]    = true;
         s_test_moved_ms[ch] = millis();
@@ -3314,6 +3477,7 @@ static void console_line(char *line)
         return;
     }
     if (!strcmp(cmd, "OFF")) {
+        show_stop("manual");
         if (a1 && toupper((unsigned char)a1[0]) == 'A') {
             for (uint8_t i = 0; i < PCA_N_CH; i++) s_test_us[i] = 0;
             test_write_all();
@@ -3398,7 +3562,7 @@ static void diag_emit(void)
     if (millis() < next_ms) return;
     next_ms = millis() + 20;
 
-    char b[512];            // the M line alone is ~330 characters (fw 3.29: with the battery estimate)
+    char b[576];            // the M line alone is ~330 characters (fw 3.29: with the battery estimate)
     int n = 0;
     _Pragma("GCC diagnostic push")
     _Pragma("GCC diagnostic ignored \"-Wdouble-promotion\"")
@@ -3544,7 +3708,7 @@ static void diag_emit(void)
             "\"rbf\":%d,\"bw\":%d,\"post\":%d,\"servo\":%d,\"flash\":%d,\"lora\":%d,\"log\":%lu,"
             "\"logdrop\":%lu,\"tlm\":[%lu,%lu],\"pos\":[%lu,%lu,%d],\"nav\":[%lu,%lu,%d],"
             "\"pcrc\":%u,\"psync\":%d,\"peep\":%d,\"cover\":%d,\"legs\":%d,\"hl\":%u,\"usbdrop\":%lu,"
-            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"bz\":%u}\n",
+            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"show\":%d,\"short\":%d,\"bz\":%u}\n",
             (unsigned long)millis(), ARIADNA_FW_VERSION, DG_VERSION, s_state, s_flags,
             (unsigned long)s_t_launch_ms, s_vbat, s_current, s_rbf_out ? 1 : 0,
             s_breakwire.status(), s_post_pass ? 1 : 0, s_servo_ok ? 1 : 0,
@@ -3560,7 +3724,7 @@ static void diag_emit(void)
             (unsigned)s_batt.win_s, s_batt.t_avg, s_batt.cap_eff_mah, s_batt.i_avg,
             s_batt.learn, s_batt.last_k, (unsigned)s_batt.learn_events,
             (unsigned)s_su_res, (unsigned)s_su_mask, s_hil ? (s_hil_pyro ? 2 : 1) : 0,
-            s_polarity ? 1 : 0, (unsigned)s_buzz.enabled);
+            s_polarity ? 1 : 0, s_show_on ? 1 : 0, s_short.alarm ? 1 : 0, (unsigned)s_buzz.enabled);
         break;
     case 2:         // N: the navigation state
         n = snprintf(b, sizeof(b),
@@ -3737,7 +3901,7 @@ static bool rocket_ready_for_launch(void)
            (s_nav.flags & ARIADNA_NAV_VALID) != 0u &&
            s_servo_ok &&
            !(s_flags & ARIADNA_MST_ABORT) &&
-           !s_test && !s_hil && !s_polarity;
+           !s_test && !s_hil && !s_polarity && !show_active();
 }
 
 static uint8_t rocket_flags_for_rampa(void)
@@ -4258,6 +4422,40 @@ void setup()
     s_state_since = millis();
 }
 
+// =====================================================================
+//  Suspected short circuit (ariadna_short.h). Watches only while nothing is
+//  being driven: on the ground, no servo output changing, no pyro firing.
+//  It warns (LED, buzzer, "short" in the M line) and changes nothing else -
+//  arming and the flight do not care.
+// =====================================================================
+static void short_service(void)
+{
+    const bool ground = s_state == ARIADNA_STATE_IDLE || s_state == ARIADNA_STATE_ARMED ||
+                        s_state == ARIADNA_STATE_TEST || s_state == ARIADNA_STATE_ERROR;
+
+    // did any servo command move? (a few counts of jitter are not a movement)
+    static uint16_t ref[PCA_N_CH];
+    bool moved = false;
+    for (uint8_t ch = 0; ch < PCA_N_CH; ch++) {
+        uint16_t v = s_pca[ch];
+        if (s_test) v = s_test_awake[ch] ? us_to_counts((float)s_test_us[ch]) : 0u;
+        const int d = (int)v - (int)ref[ch];
+        if (d > 4 || d < -4) { ref[ch] = v; moved = true; }
+    }
+    const bool firing = (nav_status_fresh() && s_nav_status.pyro_active) ||
+                        (s_test && pyro_rep_fresh() && s_pyro_rep.firing_mask);
+    const bool quiet = ground && !moved && !firing && !s_hil && !s_polarity &&
+                       !show_active() && !actid_active() && !srvchk_active();
+
+    const bool was = s_short.alarm;
+    const bool now = short_step(&s_short, s_amps_tick, quiet, millis());
+    if (now && !was)
+        MASTER_PRINT("# SUSPECTED SHORT CIRCUIT: %.2f A with nothing moving or firing\n", (double)s_short.amps);
+    else if (was && !now)
+        MASTER_PRINT("# short circuit warning cleared\n");
+    s_short_loud = now && ground && !s_cd_active;
+}
+
 void loop()
 {
     static uint32_t next_us   = 0;
@@ -4287,6 +4485,8 @@ void loop()
     batt_service();       // battery run-time estimate, 1 Hz feed (section 7)
     srvchk_service();     // servo connection check, when one is running (section 3b)
     actid_service();      // actuator identification on camera, when running (section 3c)
+    show_service();       // movement show for filming, when running (section 3d)
+    short_service();      // suspected short circuit: warns, never blocks
     state_machine();
     rampa_and_uplink_service();
     params_stream();

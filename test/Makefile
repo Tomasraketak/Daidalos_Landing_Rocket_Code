@@ -10,6 +10,9 @@
 #   make link     Ariadna V2 inter-processor link codec
 #   make batt     Ariadna V2 battery state of charge and run-time estimate
 #   make breakwire  Ariadna V2 breakwire: parted = launch, not fitted / plugged in late = not
+#   make gpslink  Position MCU keeping the GPS receiver talking (baud, re-plug)
+#   make short    short-circuit watch on the ammeter
+#   make show     Ariadna V2 movement show for filming (SHOW)
 #   make actid    Ariadna V2 actuator identification program (ACTID: TVC / clamp on camera)
 #   make vib      Ariadna V2 vibration spectrum (tones, Parseval, overrun, 1 kHz, clock error)
 #   make syntax   compile the sketches against a stub Arduino header
@@ -113,6 +116,7 @@ batt_test: batt_test.cpp $(BATT_H)
 # and Master_MCU.ino compile the same file.
 # ---------------------------------------------------------------------
 ACTID_H = $(V2)/common/ariadna_actid.h
+SHOW_H  = $(V2)/common/ariadna_show.h
 BW_H    = $(V2)/common/ariadna_breakwire.h
 
 breakwire: breakwire_test
@@ -127,6 +131,24 @@ actid: actid_test
 
 actid_test: actid_test.cpp $(ACTID_H)
 	$(CXX) $(CXXFLAGS) -o actid_test actid_test.cpp -lm
+
+show: show_test
+	./show_test
+
+show_test: show_test.cpp $(SHOW_H)
+	$(CXX) $(CXXFLAGS) -o show_test show_test.cpp -lm
+
+short: short_test
+	./short_test
+
+short_test: short_test.cpp $(V2)/common/ariadna_short.h
+	$(CXX) $(CXXFLAGS) -o short_test short_test.cpp
+
+gpslink: gps_link_test
+	./gps_link_test
+
+gps_link_test: gps_link_test.cpp $(V2)/Position_MCU/ariadna_gps_link.h
+	$(CXX) $(CXXFLAGS) -o gps_link_test gps_link_test.cpp
 
 # ---------------------------------------------------------------------
 # Ariadna V2 navigation filter. ariadna_kf.h compiles unchanged into
@@ -203,6 +225,8 @@ SYNC_PAIRS = \
   $(V2)/common/ariadna_params_tbl.h:$(V2)/Position_MCU/ariadna_params_tbl.h \
   $(V2)/common/ariadna_params.h:$(V2)/Master_MCU/ariadna_params.h \
   $(V2)/common/ariadna_actid.h:$(V2)/Master_MCU/ariadna_actid.h \
+  $(V2)/common/ariadna_show.h:$(V2)/Master_MCU/ariadna_show.h \
+  $(V2)/common/ariadna_short.h:$(V2)/Master_MCU/ariadna_short.h \
   $(V2)/common/ariadna_linkage.h:$(V2)/Master_MCU/ariadna_linkage.h \
   $(V2)/common/ariadna_params.h:$(V2)/Position_MCU/ariadna_params.h \
   $(V2)/common/ariadna_seq.h:$(NAV_DIR)/ariadna_seq.h \
@@ -422,7 +446,7 @@ bench-sync-fix:
 	@for s in $(BENCH_SKETCHES); do cp $(BENCH_H) $(BENCH_DIR)/$$s/bench_common.h; done
 	@echo "bench_common.h re-synced into $(BENCH_SKETCHES)"
 
-check: all guid flight seq est uwb uwblink rampa link hil batt breakwire actid vib sync pyfmt hilfmt calib tvcgui syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
+check: all guid flight seq est uwb uwblink rampa link hil batt breakwire actid show gpslink short vib sync pyfmt hilfmt calib tvcgui syntax bench bench-sync actcon companion sflink sflink-sync sflink-loop
 
 # Regenerate the golden vectors from the simulation. Needs the model repo.
 MODEL ?= ../../Landing-Rocket-Sim/lander_v2.py
@@ -430,5 +454,5 @@ golden:
 	python3 gen_golden.py --model $(MODEL) > golden_vectors.h
 
 clean:
-	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test breakwire_test actid_test vib_test bench_test sflink_test sflink_loop_test
-.PHONY: all tvcgui guid flight seq tables est uwb uwblink rampa link hil batt breakwire actid vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
+	rm -f host_test guid_test flight_sim seq_test link_test hil_test est_test uwb_test uwb_link_test rampa_link_test actcon_test companion_test batt_test breakwire_test actid_test show_test gps_link_test short_test vib_test bench_test sflink_test sflink_loop_test
+.PHONY: all tvcgui guid flight seq tables est uwb uwblink rampa link hil batt breakwire actid show gpslink short vib sync sync-fix pyfmt hilfmt syntax check golden clean actcon companion bench bench-sync bench-sync-fix sflink sflink-golden sflink-sync sflink-loop
