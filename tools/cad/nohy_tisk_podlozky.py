@@ -1,11 +1,12 @@
 """Projekty pro PrusaSlicer: díly noh rozmístěné na podložce MK4, s nastavením a blokátory podpěr uvnitř děr."""
 import trimesh,numpy as np,re,zipfile,sys
 P=sys.argv[1]+'/'
+NAZEV={'SupportBlocker':'blokator podper','SupportEnforcer':'podpery jen tady','ParameterModifier':'most, 1 perimetr'}
 def threemf(objs, path):
     md = lambda t, k, v: f'<metadata type="{t}" key="{k}" value="{v}"/>'
     res = build = cfg = ''
     for i, (n, m, mod, (x, y), opt) in enumerate(objs, 1):
-        ms = [m] + ([mod] if mod is not None else []); nv = 0; v = []; f = []
+        mod = [] if mod is None else mod if isinstance(mod, list) else [(mod, 'SupportBlocker', {})]; ms = [m] + [q[0] for q in mod]; nv = 0; v = []; f = []
         for k in ms: v.append(k.vertices); f.append(k.faces + nv); nv += len(k.vertices)
         res += (f'<object id="{i}" type="model"><mesh><vertices>' + ''.join('<vertex x="%.5f" y="%.5f" z="%.5f"/>' % tuple(q) for q in np.vstack(v))
                 + '</vertices><triangles>' + ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % tuple(q) for q in np.vstack(f)) + '</triangles></mesh></object>')
@@ -13,9 +14,9 @@ def threemf(objs, path):
         k = len(m.faces)
         cfg += f'<object id="{i}" instances_count="1">' + md('object', 'name', n) + ''.join(md('object', a, b) for a, b in opt.items())
         cfg += f'<volume firstid="0" lastid="{k-1}">' + md('volume', 'name', n) + md('volume', 'volume_type', 'ModelPart') + '</volume>'
-        if mod is not None:
-            cfg += (f'<volume firstid="{k}" lastid="{k+len(mod.faces)-1}">' + md('volume', 'name', 'blokator podper') + md('volume', 'modifier', 1)
-                    + md('volume', 'volume_type', 'SupportBlocker') + '</volume>')
+        for g, typ, op in mod:
+            cfg += (f'<volume firstid="{k}" lastid="{k+len(g.faces)-1}">' + md('volume', 'name', NAZEV[typ]) + md('volume', 'modifier', 1)
+                    + md('volume', 'volume_type', typ) + ''.join(md('volume', a, b) for a, b in op.items()) + '</volume>'); k += len(g.faces)
         cfg += '</object>'
     H = '<?xml version="1.0" encoding="UTF-8"?>\n'; o = 'http://schemas.openxmlformats.org/package/2006/'
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -24,15 +25,30 @@ def threemf(objs, path):
         z.writestr('3D/3dmodel.model', H + '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06"><metadata name="slic3rpe:Version3mf">1</metadata><metadata name="Application">PrusaSlicer-2.7.2</metadata><resources>' + res + f'</resources><build>{build}</build></model>')
         z.writestr('Metadata/Slic3r_PE_model.config', H + '<config>' + cfg + '</config>')
 b=lambda a,c:trimesh.creation.box(bounds=[a,c]);L=lambda n:trimesh.load(P+n+'_poloha_tisku.stl')
+V=.32
+def most(m,z0,z1=None,p=1):   # celá vrstva stropu, který začíná v z0: přes díru jen obrysový perimetr, zbytek rovné mosty od stěny ke stěně
+    a,c=m.bounds;return (b([a[0]-1,a[1]-1,z0],[c[0]+1,c[1]+1,z1 or z0+V]),'ParameterModifier',dict(perimeters=p))
+blok=lambda g:(g,'SupportBlocker',{})
 o=np.array([92.,51.29,-10.]);bp=trimesh.util.concatenate([b(np.array([109,53.3,-8.])-o,np.array([198,69.0,9.2])-o),b(np.array([198.01,53.3,-8.])-o,np.array([214,66.,9.2])-o)])
 o=np.array([130.5,53.95,-7.34]);bi=trimesh.util.concatenate([b(np.array([148.7,56.1,-5.2])-o,np.array([224,66.5,6.3])-o),b([19,12.6,1.],[78,15.7,13.7])])   # díra na tyč a kapsy zubů
 pev=dict(fill_density='100%',fill_pattern='rectilinear');sup=dict(support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
 br=dict(brim_type='outer_only',brim_width=5)
 pz,pi,A,BB=[L(n) for n in('pouzdro_pruziny_v3','pist_v5','drzak_vzpery_A_v5','drzak_vzpery_B_v5')]
-O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,bp,(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
+O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,[blok(bp),most(pz,17.74)],(8,12+44*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('pist_v5 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('drzak_vzpery_%s_v5 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
-O+=[(n,L(n),None,(x,178),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2)) for n,x in(('odjisteni_pin',142),('odjisteni_tocitko',178),('podlozka_bocnice',205))]
+# blokátor podpěr v otvoru na hřídel serva (strop se přemostí)
+bt=trimesh.creation.cylinder(radius=3.7,height=3.6,sections=32);bt.apply_translation([6.,10.,1.8])
+dr=lambda n,x,y,**k:(n,L(n),bt if 'tocitko' in n else None,(x,y),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2,raft_first_layer_expansion=0,**k))
+O+=[dr(n,x,178) for n,x in(('odjisteni_pin_v2',142),('odjisteni_tocitko_v4',182),('podlozka_bocnice',205))]
 threemf(O,P+'nohy_podlozka_1.3mf')
-pa=L('patka_v2');threemf([('patka_v2 %d'%(k+1),pa,None,(60+65*(k%2),45+65*(k//2)),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**br)) for k in range(4)],P+'nohy_podlozka_2_patky.3mf')
-li=L('drzak_lidaru_na_tyc');threemf([('drzak_lidaru',li,None,(105,85),dict(perimeters=2,fill_density='5%',fill_pattern='gyroid',**br))],P+'nohy_podlozka_3_lidar.3mf')
+threemf([dr('odjisteni_pin_v2',100,97,layer_height=.2),dr('odjisteni_tocitko_v4',142,97,layer_height=.2)],P+'odjisteni_nohou.3mf')   # jen pin a točítko
+threemf([dr('odjisteni_tocitko_v4'+q,x,97,layer_height=.2) for q,x in(('_tesnejsi',95),('',120),('_volnejsi',145))],P+'odjisteni_tocitko_3_velikosti.3mf')   # 1, 2 a 3 tečky
+# dva rohy patky začínají ve výšce 39 mm ve vzduchu: podpěry ze sliceru jen pod nimi. Uzavírací poloměr 6 mm je spojí
+# do jednoho sloupku přes otvor na tyč, jinak by to byly dva samostatné sloupky 4 x 2 mm.
+pa=L('patka_v2');roh=[(b([-10.9,y,0],[-2,y+4.6,39.6]),'SupportEnforcer',{}) for y in(-7.2,2.8)]
+rs={**sup,'support_material_auto':0,'support_material_closing_radius':6,'support_material_spacing':.8,'support_material_with_sheath':1}
+threemf([('patka_v2 %d'%(k+1),pa,[most(pa,z) for z in(6.4,39.,49.)]+roh,(60+65*(k%2),45+65*(k//2)),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**rs,**br)) for k in range(4)],P+'nohy_podlozka_2_patky.3mf')
+# přední stěnka držáku lidaru začíná nad oknem čoček dvěma proužky, jeden z nich se ničeho nedrží: podpěra jen pod nimi
+li=L('drzak_lidaru_na_tyc');ok=b([-12.5,-1.5,0],[12.5,1.5,37.]);ok.apply_transform(trimesh.transformations.rotation_matrix(np.pi/4,[0,0,1]));ok.apply_translation([29.4,13.3,0])
+threemf([('drzak_lidaru',li,[(ok,'SupportEnforcer',{})],(105,85),dict(perimeters=2,fill_density='5%',fill_pattern='gyroid',**{**sup,'support_material_auto':0},**br))],P+'nohy_podlozka_3_lidar.3mf')
