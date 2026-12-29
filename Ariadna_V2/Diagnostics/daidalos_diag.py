@@ -1647,8 +1647,8 @@ class DiagWindow(ag.MainWindow):
         c = Card("Natáčení", "Předváděčka pohybu pro kameru (SHOW)")
         desc = QtWidgets.QLabel(
             "Servo RGB demo v letovém firmwaru: tryska (±4°), křidélka a klapky jedou spolu z kraje do kraje – "
-            "rychle, 5 s, rychle zpět, 3 s, pomalu, 3 s, pomalu zpět, 5 s, a znovu. Jede jen v IDLE (mimo TEST "
-            "režim) se zastrčeným RBF. LED: červené blikání = rychlý pohyb, modrá–zelená–červená = pomalý, "
+            "rychle, 5 s, rychle zpět, 3 s, pomalu, 3 s, pomalu zpět, 5 s, a znovu. Jede v TEST režimu (RBF může "
+            "být i vytažený), nebo v IDLE se zastrčeným RBF. LED: červené blikání = rychlý pohyb, modrá–zelená–červená = pomalý, "
             "zelené dýchání = čeká, žluté blikání = za chvíli vyjede."
         )
         desc.setWordWrap(True)
@@ -1657,7 +1657,7 @@ class DiagWindow(ag.MainWindow):
         row = QtWidgets.QHBoxLayout()
         row.setSpacing(10)
         self.show_btn = button("Spustit předváděčku", "primary",
-                               "Spustí/zastaví pohyb. Zastaví se i sám po vytažení RBF, změně stavu nebo "
+                               "Spustí/zastaví pohyb. Zastaví se i sám po vypnutí TEST režimu, ručním pohybu serva nebo "
                                "odpojení konzole.")
         self.show_btn.setCheckable(True)
         self.show_btn.setEnabled(False)
@@ -1707,8 +1707,9 @@ class DiagWindow(ag.MainWindow):
     def _refresh_show(self, M: dict, hil_mode: int) -> None:
         on = bool(M.get("show", 0))
         demo = self.port_box.currentData() == "DEMO"      # its RBF is always out
-        can_run = (self.link.is_open and self.flight_fw and hil_mode == 0 and not self.test_on
-                   and M.get("st") == 1 and (demo or M.get("rbf") == 0) and not M.get("pol", 0))
+        idle_ok = not self.test_on and M.get("st") == 1 and (demo or M.get("rbf") == 0)
+        can_run = (self.link.is_open and self.flight_fw and hil_mode == 0 and not M.get("pol", 0)
+                   and ((self.test_on and not self._test_leaving) or idle_ok))
         self.show_btn.setChecked(on)
         self.show_btn.setText("Zastavit předváděčku" if on else "Spustit předváděčku")
         self.show_btn.setEnabled(on or can_run)

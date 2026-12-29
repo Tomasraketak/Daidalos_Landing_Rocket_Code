@@ -928,7 +928,7 @@ OpenRocket (.ork) jsou jen v GUI LandSimu – tlačítko *Otevřít GUI LandSimu
 | `PARAM SET <id\|klíč> <hodnota>` / `SAVE` / `LOAD` / `DEFAULTS` | úprava tabulky |
 | `PADREF`, `CAL GYRO`, `FLIGHTARM 1\|0`, `HB` | viz výše |
 | `PWM`, `LIM`, `SET`, `OFF`, `IDLE`, `ARM`, `DISARM`, `FIRE` | Actuator Console, jen v TEST |
-| `SHOW 1 [maska 1 TVC, 2 křidélka, 4 klapky] [s 2..30]` / `SHOW 0` / `SHOW` | předváděčka pro natáčení (kap. 19); jen IDLE, RBF zastrčený |
+| `SHOW 1 [maska 1 TVC, 2 křidélka, 4 klapky] [s 2..30]` / `SHOW 0` / `SHOW` | předváděčka pro natáčení (kap. 19); TEST režim, nebo IDLE se zastrčeným RBF |
 | `ACTID <X\|Y\|C> [maska] [prodleva_ms] [rozsah_°]` / `ACTID 0` / `ACTID STATUS` | identifikace aktuátoru kamerou (kap. 18); jen IDLE, RBF zastrčený; řádky `KH`/`KS`/`KE`/`KD` |
 
 Master posílá každých 100 ms pět řádků JSON: `T` (aktuátory, stejný formát jako Actuator
@@ -1533,9 +1533,10 @@ rychle na B → 5 s → rychle na A → 3 s → pomalu na B → 3 s → pomalu n
 
 Spouští se v diagnostické konzoli na záložce **Aktuátory a pyro**, karta **Natáčení**
 (zaškrtávátka TVC / Křidélka / Klapky, délka pomalého přejezdu 2–30 s, výchozí 6 s), nebo
-příkazem `SHOW 1 [maska] [s]`. Jen v IDLE (ne v TEST režimu) a se zastrčeným RBF; kryt
-a nohy se nehýbou. Zastaví se tlačítkem (`SHOW 0`), vytažením RBF, změnou stavu nebo když
-konzole přestane komunikovat (> 1,5 s).
+příkazem `SHOW 1 [maska] [s]`. Stačí zapnout **TEST režim** (RBF může být zastrčený i
+vytažený); bez TEST režimu jede jen v IDLE se zastrčeným RBF. Kryt a nohy se nehýbou.
+Zastaví se tlačítkem (`SHOW 0`), vypnutím TEST režimu, ručním pohybem serva, změnou stavu
+nebo když konzole přestane komunikovat (> 1,5 s).
 
 | LED | co se děje |
 |---|---|

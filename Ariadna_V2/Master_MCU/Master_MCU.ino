@@ -1029,16 +1029,31 @@ static void actid_service(void)
 //  the demo's: red flashing = fast move, blue - green - red following a slow
 //  move, green breathing = waiting, yellow blinking = moves within a second.
 //
-//  IDLE only, RBF tag IN (pyros safe, no arming), not in TEST / HIL /
-//  POLARITY / servo check / ACTID. Stops on any of those and when the GUI
-//  goes silent. Actuator packets of the Navigation MCU are ignored meanwhile.
+//  Runs in TEST mode, RBF tag in or out; or in IDLE with the tag IN (pyros
+//  safe, no arming). Not in HIL / POLARITY / servo check / ACTID. Stops when
+//  the mode it was started in ends, when the GUI goes silent, and (in TEST)
+//  on any manual SET / OFF. Actuator packets of the Navigation MCU are ignored
+//  meanwhile.
 // =====================================================================
 static bool     s_show_on     = false;
+static bool     s_show_test   = false;            // started in TEST mode
 static uint8_t  s_show_mask   = SHOW_MASK_ALL;
 static float    s_show_slow_s = SHOW_SLOW_DEF_S;
 static uint32_t s_show_t0_ms  = 0;
 
 static inline bool show_active(void) { return s_show_on; }
+
+/** In TEST the outputs belong to the console's table: tell it where the flight
+ *  servos are, so the T line shows the motion and the idle-off applies after. */
+static void show_to_test_table(void)
+{
+    for (uint8_t ch = 0; ch < PCA_N_CH; ch++) {
+        if (!ch_is_flight(ch)) continue;
+        s_test_us[ch]       = counts_to_us(s_pca[ch]);
+        s_test_awake[ch]    = true;
+        s_test_moved_ms[ch] = millis();
+    }
+}
 
 static void show_stop(const char *reason)
 {
@@ -1046,6 +1061,7 @@ static void show_stop(const char *reason)
     s_show_on = false;
     servos_park();
     servos_write();
+    if (s_show_test && s_test) show_to_test_table();
     MASTER_PRINT("# SHOW stopped: %s\n", reason);
 }
 
@@ -1057,6 +1073,7 @@ static void show_start(uint8_t mask, float slow_s)
     servos_write();
     ariadna_buzzer_stop(&s_buzz);
     s_show_t0_ms = millis();
+    s_show_test = s_test;
     s_show_on = true;
 }
 
@@ -1084,9 +1101,11 @@ static void show_led(const show_frame_t *f)
 static void show_service(void)
 {
     if (!s_show_on) return;
-    if (s_state != ARIADNA_STATE_IDLE) { show_stop("state"); return; }
-    if (s_rbf_out)                     { show_stop("rbf"); return; }
-    if (s_test || s_hil || s_polarity || srvchk_active() || actid_active()) { show_stop("mode"); return; }
+    if (s_test != s_show_test || s_hil || s_polarity || srvchk_active() || actid_active()) {
+        show_stop("mode"); return;
+    }
+    if (s_state != (s_test ? ARIADNA_STATE_TEST : ARIADNA_STATE_IDLE)) { show_stop("state"); return; }
+    if (!s_test && s_rbf_out) { show_stop("rbf"); return; }
 
     const show_frame_t f = show_eval(millis() - s_show_t0_ms, s_show_slow_s);
     ariadna_actuator_t a;
@@ -1100,6 +1119,7 @@ static void show_service(void)
     if (s_show_mask & SHOW_FINS)
         for (uint8_t i = 0; i < 4; i++) a.fin_deg[i] = f.u * PRM(G_FIN_MAX);
     servos_apply(&a);
+    if (s_test) show_to_test_table();
     show_led(&f);
 }
 
@@ -2246,7 +2266,7 @@ static bool self_test(void)
 //                                KH / KS / KE / KD lines; IDLE, RBF in
 //    SHOW 1 [mask] [slow_s] | SHOW 0 | SHOW
 //                                movement show for filming (section 3d):
-//                                TVC, fins, clamp; IDLE, RBF in
+//                                TVC, fins, clamp; TEST, or IDLE with RBF in
 //    HB                          heartbeat (any line counts)
 //    BUZZ <0|1>                  mute / unmute the buzzer; unmutes by itself when
 //                                the GUI disconnects ("bz" in the M line)
@@ -2891,6 +2911,7 @@ static void test_enter(void)
 static void test_leave(void)
 {
     if (!s_test) return;
+    show_stop("test");
     pyro_bridge_send(ACTCON_CMD_DISARM, 0, 0, 3);
     s_test = false;
     s_flags &= (uint8_t)~ARIADNA_MST_TEST;
@@ -3302,10 +3323,11 @@ static void console_line(char *line)
         // The movement show for filming (section 3d):
         //   SHOW 1 [mask 1..7: 1 TVC, 2 fins, 4 clamp] [slow_s 2..30] | SHOW 0 | SHOW
         if (a1 && a1[0] == '1') {
-            if (s_state != ARIADNA_STATE_IDLE)  { usb_printf("ERR SHOW only in IDLE (state %u; leave TEST/HIL first)\n", s_state); return; }
-            if (s_hil || s_test || s_polarity)  { usb_printf("ERR SHOW leave HIL/TEST/POLARITY first\n"); return; }
+            if (s_hil || s_polarity)            { usb_printf("ERR SHOW leave HIL/POLARITY first\n"); return; }
+            if (s_state != (s_test ? ARIADNA_STATE_TEST : ARIADNA_STATE_IDLE)) {
+                usb_printf("ERR SHOW only in TEST or IDLE (state %u)\n", s_state); return; }
             if (srvchk_active() || actid_active()) { usb_printf("ERR SHOW servo check / ACTID running\n"); return; }
-            if (s_rbf_out)                      { usb_printf("ERR SHOW insert the RBF tag first (pyros safe, no arming)\n"); return; }
+            if (!s_test && s_rbf_out)           { usb_printf("ERR SHOW switch TEST mode on (or insert the RBF tag)\n"); return; }
             if (!s_servo_ok || !s_map_ok)       { usb_printf("ERR SHOW servo bus / servo map fault\n"); return; }
             const long  mask = a2 ? strtol(a2, nullptr, 10) : (long)SHOW_MASK_ALL;
             const float slow = a3 ? (float)atof(a3) : SHOW_SLOW_DEF_S;
@@ -3430,6 +3452,7 @@ static void console_line(char *line)
     }
     if (!strcmp(cmd, "SET")) {
         if (!parse_ch(a1, &ch) || !a2) { usb_printf("ERR SET <ch> <us>\n"); return; }
+        show_stop("manual");                          // the user's hand wins
         s_test_us[ch]       = test_clamp_us(ch, strtol(a2, nullptr, 10));
         s_test_awake[ch]    = true;
         s_test_moved_ms[ch] = millis();
@@ -3437,6 +3460,7 @@ static void console_line(char *line)
         return;
     }
     if (!strcmp(cmd, "OFF")) {
+        show_stop("manual");
         if (a1 && toupper((unsigned char)a1[0]) == 'A') {
             for (uint8_t i = 0; i < PCA_N_CH; i++) s_test_us[i] = 0;
             test_write_all();
