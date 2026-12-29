@@ -97,7 +97,7 @@ ODHOZ, POHYB = '#e8873a', '#4f86c6'
 # (díl, barva, [polohy]); díl je jméno souboru bez .step, nebo (jméno, funkce) u jednoduchých ložisek
 S = {
  '01_spicka': [
-  ('horni_spicka_v3', ODHOZ, [I]), ('horni_spicka_dvirka_v3', ODHOZ, [I]), ('dolni_spicka_v2_drazky25', TISK, [I]),
+  ('horni_spicka_v3', ODHOZ, [I]), ('horni_spicka_dvirka_v3', ODHOZ, [I]), ('dolni_spicka_v3', TISK, [I]),
   ('odjisteni_paka_v2', POHYB, [I]), ('01_spicka/nakoupene/odjisteni_servo', KOUP, [I]), ('odjisteni_servo_packa_v2', POHYB, [I])],
  '02_klapky': [
   ('klapka_A_v6_v_sestave', OCEL, [po(rot(-PHI, X, (0, *OA)), PUL)]),
@@ -110,14 +110,14 @@ S = {
   (('lozisko_klapek_3x6x2_5', L3x6), KOUP, [po(v_ose(x, o), PUL) for o in (OA, OB) for x in (25.9, -28.4)]
       + [po(v_ose(31, p), PUL) for p in (SP_A, SP_B)] + [po(v_ose(-24.6, TAH), PUL)])],
  '03_tvc_a_motor_pristani': [
-  ('tvc_ram_osy_Y_v3', TISK, [I]), ('tvc_drzak_motoru_v2', POHYB, [I]),
+  ('tvc_ram_osy_Y_v3', TISK, [I]), ('tvc_drzak_motoru_v3', POHYB, [I]),
   ('motor_pristani_trubka', TISK, [PUL]), ('motor_pristani_zatka', OCEL, [PUL]), ('motor_pristani_tryska', OCEL, [PUL]),
-  ('servo_X', KOUP, [SX]), ('servo_X_paka_v3', POHYB, [SX]), ('servo_X_tahlo', POHYB, [I]),
+  ('servo_X', KOUP, [SX]), ('servo_X_paka_v5', POHYB, [SX]), ('servo_X_tahlo_v2', POHYB, [I]),
   ('servo_Y', KOUP, [I]), ('servo_Y_paka_v2', POHYB, [I]), ('servo_Y_tahlo_v2', POHYB, [I]),
-  ('krytka_tahla_M3', TISK, [pos(0, 95, 32.3), pos(14, 95, 32.3), po(rot(90, (0, 1, 0)), pos(36.4, -26, 0)), po(rot(90, (0, 1, 0)), pos(23.1, -26, 34.9))]),
+  ('krytka_tahla_M3_v2', TISK, [pos(-5, 95, 31.3), pos(9, 95, 31.3), po(rot(90, (0, 1, 0)), pos(36.4, -26, 0)), po(rot(90, (0, 1, 0)), pos(23.1, -26, 34.9))]),
   ('cep_X', KOV, [I, PUL]), ('cep_Y', KOV, [I, PUL]), ('drzak_loziska_X', TISK, [I, PUL]), ('drzak_loziska_Y', TISK, [I, PUL]),
   ('lozisko_X', KOUP, [I, PUL]), ('lozisko_Y1', KOUP, [I]), ('lozisko_Y2', KOUP, [I])],
- '04_trup_P1': [('trup_P1_v5', TISK, [I])],
+ '04_trup_P1': [('trup_P1_v6', TISK, [I])],
  '05_nohy': [
   ('pouzdro_pruziny_v3', TISK, CTYRI), ('pist_v5', TISK, CTYRI), ('tyc_hlavni_karbon', KARBON, CTYRI),
   ('pruzina_stlacena', OCEL, CTYRI), ('tlumic_pruziny', KOUP, CTYRI),

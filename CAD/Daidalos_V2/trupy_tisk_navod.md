@@ -1,6 +1,6 @@
 # Tisk trupů P1 až P4 s málo podpěrami
 
-Platí pro `trup_P1_v5`, `trup_P2_v5`, `trup_P3_v4` a `trup_P4_v5`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`.
+Platí pro `trup_P1_v6`, `trup_P2_v5`, `trup_P3_v4` a `trup_P4_v5`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`. P1 v6 se tiskne stejně jako v5, k němu ho upravil `tools/cad/trup_P1_tvc5.py`.
 
 ![Před a po](trupy_podpery.png)
 

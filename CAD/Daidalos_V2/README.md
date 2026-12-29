@@ -30,7 +30,6 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
-- [`servo_X_paka_v3`](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl): zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10.
 - [`pouzdro_pruziny_v3`](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl): tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
@@ -38,7 +37,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 | Část rakety | Díl | Kusů |
 |---|---|---:|
-| **Špička** | [dolni_spicka_v2_drazky25](01_spicka/k_vyrobe/dolni_spicka_v2_drazky25.stl) | 1 |
+| **Špička** | [dolni_spicka_v3](01_spicka/k_vyrobe/dolni_spicka_v3.stl) | 1 |
 |  | [horni_spicka_v3](01_spicka/k_vyrobe/horni_spicka_v3.stl) | 1 |
 |  | [horni_spicka_dvirka_v3](01_spicka/k_vyrobe/horni_spicka_dvirka_v3.stl) | 1 |
 |  | [odjisteni_paka_v2](01_spicka/k_vyrobe/odjisteni_paka_v2.stl) | 1 |
@@ -54,13 +53,14 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [pripojeni_k_motoru_1](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl) | 1 |
 |  | [pripojeni_k_motoru_2](02_klapky/k_vyrobe/pripojeni_k_motoru_2.stl) | 1 |
 |  | [servo_vlozka_na_sroub](02_klapky/k_vyrobe/servo_vlozka_na_sroub.stl) | 1 |
-| **TVC a přistávací motor** | [tvc_drzak_motoru_v2](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2.stl) | 1 |
+| **TVC a přistávací motor** | [tvc_drzak_motoru_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3.stl) | 1 |
+|  | [tvc_osy_podlozka](03_tvc_a_motor_pristani/k_vyrobe/tvc_osy_podlozka.3mf) | 1 |
 |  | [tvc_ram_osy_Y_v3](03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3.stl) | 1 |
-|  | [servo_X_paka_v3](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3.stl) | 1 |
-|  | [servo_X_tahlo](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo.stl) | 1 |
+|  | [servo_X_paka_v5](03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v5.stl) | 1 |
+|  | [servo_X_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo_v2.stl) | 1 |
 |  | [servo_Y_paka_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2.stl) | 1 |
 |  | [servo_Y_tahlo_v2](03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2.stl) | 1 |
-|  | [krytka_tahla_M3](03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3.stl) | 4 |
+|  | [krytka_tahla_M3_v2](03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3_v2.stl) | 4 |
 |  | [cep_X](03_tvc_a_motor_pristani/k_vyrobe/cep_X.stl) | 2 |
 |  | [cep_Y](03_tvc_a_motor_pristani/k_vyrobe/cep_Y.stl) | 2 |
 |  | [drzak_loziska_X](03_tvc_a_motor_pristani/k_vyrobe/drzak_loziska_X.stl) | 2 |
@@ -68,7 +68,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [motor_pristani_trubka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_trubka.stl) | 1 |
 |  | [motor_pristani_zatka](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_zatka.stl) | 1 |
 |  | [motor_pristani_tryska](03_tvc_a_motor_pristani/k_vyrobe/motor_pristani_tryska.stl) | 1 |
-| **Trup P1** | [trup_P1_v5](04_trup_P1/k_vyrobe/trup_P1_v5.stl) | 1 |
+| **Trup P1** | [trup_P1_v6](04_trup_P1/k_vyrobe/trup_P1_v6.stl) | 1 |
 | **Nohy** | [nohy_podlozka_1](05_nohy/k_vyrobe/nohy_podlozka_1.3mf) | 1 |
 |  | [nohy_podlozka_2_patky](05_nohy/k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 |
 |  | [nohy_podlozka_3_lidar](05_nohy/k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 |
