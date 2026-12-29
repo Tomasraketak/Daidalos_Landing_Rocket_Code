@@ -1,16 +1,17 @@
-"""P4 v7: trychtýř pod startovacím motorem obrácený, od lůžka se rozšiřuje ke špičce.
+"""P4 v8: trychtýř pod startovacím motorem obrácený, vychází z horní strany lůžka a rozšiřuje se ke špičce.
 Motor tlačí k −y, takže ho stlačuje a vrstvy k sobě přitlačuje (ve v4 až v6 ho roztahoval napříč vrstvami).
-Pod trychtýřem je šest žeber se spodní hranou 45°, tisk zadním koncem dolů: ta drží lůžko, než trychtýř doroste ke stěně.
+Na lůžku stojí prstenec r 17 až 25,8 přímo nad zátkou, takže ho motor tlačí a neusmykuje. Lůžko drží do stran devět žeber
+se spodní hranou 45°, ta ho při tisku (zadním koncem dolů) nesou, než trychtýř doroste ke stěně.
 python trup_P4_trychtyr.py vstup_v3 vystup   (cesty bez přípony, čte i píše STEP a STL)"""
 import sys,trimesh,cadquery as cq,trupy_podpery as T,trupy_zkoseni as Z
-S=cq.Solid;V=cq.Vector;cy=T.cy;RI=25.8;YB=650.;TL=2.4*2**.5
-UHLY=(340,20,60,140,205,280);OKNA=((100.,23.),(245.,15.),(316.,17.5))
+S=cq.Solid;V=cq.Vector;cy=T.cy;RI=25.8;YB=643.;RP=17.;TL=2.4*2**.5
+UHLY=(345,15,45,72,128,158,188,218,275);OKNA=((100.,23.),(245.,15.),(316.,17.5))
 q=lambda r:YB-(r-RI)                                                       # zadní plocha trychtýře
 def okno(w):                                                               # rovné boky, ke stěně 45° do špičky, 5 mm rovně
     h=w/2;r0,r1=32.,37.;r2=r1+(h-2.5)/2**.5
     return S.extrudeLinear(cq.Wire.makePolygon([V(r0,600,-h),V(r0,600,h),V(r1,600,h),V(r2,600,2.5),V(r2,600,-2.5),V(r1,600,-h)],close=True),[],V(0,110,0))
-def trychtyr(g=4.):                                                        # g = klín 4 mm u stěny a u lůžka
-    R=50.1;k=T.toc([(RI-1,q(RI-1)),(R,q(R)),(R,q(49.6)-TL-g),(49.6,q(49.6)-TL-g),(49.6-g/1.5,q(49.6-g/1.5)-TL),(RI+3,q(RI+3)-TL),(RI,q(RI)-TL-g),(RI-1,q(RI)-TL-g)])
+def trychtyr(g=4.):                                                        # g = klín u stěny a prstenec na lůžku
+    R=50.1;y=q(RI+2.5)-TL;k=T.toc([(RP,641.),(24.5,641.),(24.5,650.),(RI,650.),(RI,q(RI)),(R,q(R)),(R,q(49.6)-TL-g),(49.6,q(49.6)-TL-g),(49.6-g/1.5,q(49.6-g/1.5)-TL),(RI+2.5,y),(RP+3,y+1),(RP,y+4)])
     for a,w in OKNA:k=k.cut(T.rot(okno(w),a))
     return T.one(k)
 def ctvrt(i):                                                              # síť po čtvrtinách, vcelku ji OCC do STEPu připojí jen zčásti

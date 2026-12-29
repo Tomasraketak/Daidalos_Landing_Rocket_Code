@@ -1,6 +1,6 @@
 # Pevnost uchycení startovacího a přistávacího motoru
 
-Platí pro `trup_P4_v7` (kapitola Obrácený trychtýř; tabulka pod ní je pro starší v3 až v6), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
+Platí pro `trup_P4_v8` (kapitola P4 v8; ostatní tabulky P4 jsou pro starší verze), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
 
 ![Staré a nové díly](pevnost_uchyceni_motoru.png)
 
@@ -27,6 +27,32 @@ Na obrázku je ještě rám v2 s delším čepem. Čepy už jsou ale vyrobené v
 U v4 tah motoru roztahoval kužel přesně napříč vrstvami. Kdyby se jedna vrstva odlepila dokola, nic dalšího by motor nedrželo. Ve v5 proto stojí na kuželu šest žeber, která motor opírají o stěnu na tlak. S celou vrstvou odříznutou ve výšce y = 651 nebo 656 mm unesou 300 N při využití 62 a 69 %. Při křivém dosednutí v tomhle stavu vychází 120 a 87 %, tam už záruka není.
 
 Skutečně nanesená plocha v nejslabší vrstvě podle G-kódu je u v5 asi 800 mm², u v4 590 mm².
+
+## P4 v8: trychtýř z horní strany lůžka
+
+![Řez v7 a v8](trychtyr_P4_v8.png)
+
+Na lůžku stojí prstenec r 17 až 25,8 mm přímo nad zátkou a z něj vychází trychtýř. Motor ho tak tlačí shora dolů celou plochou, nevisí na boku lůžka. Do stran drží lůžko devět žeber 2 mm.
+
+Využití pevnosti mezi vrstvami při 300 N, 3 perimetry (hrubá síť, stejná pro všechny):
+
+| Varianta | Celý lem | Čtvrtina lemu u okna | Čtvrtina u žebra | Posun při čtvrtině |
+|---|---|---|---|---|
+| v7: trychtýř z boku, 6 žeber | 15 % | 37 % | 36 % | 0,26 mm |
+| v7 s plným lůžkem | 15 % | 34 % | 25 % | 0,18 mm |
+| shora, 6 žeber | 12 % | 32 % | 36 % | 0,20 mm |
+| shora, 6 žeber, plné lůžko | 12 % | 30 % | 19 % | 0,15 mm |
+| shora, 9 žeber | 12 % | 37 % | 37 % | 0,18 mm |
+| shora, 9 žeber, stěna 2,0 / 3,0 mm | 13 / 11 % | 38 / 35 % | 34 / 33 % | 0,20 / 0,18 mm |
+| **v8: shora, 9 žeber, stěna 2,4, plné lůžko** | **11 %** | **20 %** | **18 %** | **0,13 mm** |
+
+Jemnější síť dává u v8 11, 18 a 17 %. Rezerva je tedy asi 5× i při křivém dosednutí. Tlustší stěna skoro nepomáhá, rozhoduje plná výplň lůžka a žebra.
+
+Odlepená vrstva: zkoušeno ve 12 výškách od y 619 do 676 při křivém dosednutí, vrstva přenáší jen tlak a tření. Nejhorší využití zbytku dílu je 22 %.
+
+Proražení (ruční odhad, smyk 12 MPa): vytrhnout lůžko z trychtýře i bez žeber by chtělo asi 7 kN, tj. přes 20× tah motoru. Totéž platilo i pro v7.
+
+Výpočet je lineární, bez isogridu, rázu a ohřevu.
 
 ## Obrácený trychtýř (P4 v7)
 
