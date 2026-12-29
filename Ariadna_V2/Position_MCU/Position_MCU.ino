@@ -197,6 +197,7 @@ bool core1_separate_stack = true;
 #include <math.h>
 
 #include "ariadna_imu_compat.h"   // imu_lib_fifo_safe(), imu_fifo_resyncs()
+#include "ariadna_gps_link.h"     // keeping the GPS receiver talking
 
 // =====================================================================
 //  1. HARDWARE CONFIGURATION
@@ -4846,6 +4847,14 @@ static void gps_open(uint32_t baud)
     delay(50);
 }
 
+// PCAS command bodies. Field order for PCAS03 is
+// GGA,GLL,GSA,GSV,RMC,VTG,ZDA,ANT,DHV,LPS,res,res,UTC,GST,res,res,res,TIM
+static const char *PCAS_BAUD_115200  = "PCAS01,5";
+static const char *PCAS_RATE_1HZ     = "PCAS02,1000";
+static const char *PCAS_RATE_5HZ     = "PCAS02,200";
+static const char *PCAS_NMEA_MINIMAL = "PCAS03,1,0,0,0,1,0,0,0,0,0,,,0,0,,,,0";
+static const char *PCAS_NMEA_DEFAULT = "PCAS03,1,1,1,1,1,1,0,0,0,0,,,0,0,,,,0";
+
 /**
  * Bring the receiver up at a useful rate.
  *
@@ -4873,23 +4882,15 @@ static void gps_open(uint32_t baud)
  * costs the horizontal channel its only absolute reference, so it is
  * worth this much care to avoid.
  */
-static void gps_configure(void)
+static bool gps_configure(void)
 {
-    // PCAS command bodies. Field order for PCAS03 is
-    // GGA,GLL,GSA,GSV,RMC,VTG,ZDA,ANT,DHV,LPS,res,res,UTC,GST,res,res,res,TIM
-    static const char *PCAS_BAUD_115200  = "PCAS01,5";
-    static const char *PCAS_RATE_1HZ     = "PCAS02,1000";
-    static const char *PCAS_RATE_5HZ     = "PCAS02,200";
-    static const char *PCAS_NMEA_MINIMAL = "PCAS03,1,0,0,0,1,0,0,0,0,0,,,0,0,,,,0";
-    static const char *PCAS_NMEA_DEFAULT = "PCAS03,1,1,1,1,1,1,0,0,0,0,,,0,0,,,,0";
-
     gps_open(GPS_FAST_BAUD);
     if (!gps_listening(1500)) {
         gps_open(GPS_BAUD);
         if (!gps_listening(1500)) {
             POS_PRINT("# GPS silent at %lu and %lu - check TX/RX and antenna\n",
                       (unsigned long)GPS_BAUD, (unsigned long)GPS_FAST_BAUD);
-            return;
+            return false;                // gps_keep_talking() carries on
         }
         gps_send(PCAS_BAUD_115200);
         delay(200);
@@ -4898,7 +4899,7 @@ static void gps_configure(void)
             gps_open(GPS_BAUD);
             gps_send(PCAS_RATE_1HZ);
             POS_PRINT("# GPS stayed at %lu, 1 Hz\n", (unsigned long)GPS_BAUD);
-            return;
+            return false;
         }
     }
 
@@ -4913,6 +4914,24 @@ static void gps_configure(void)
     }
 
     POS_PRINT("# GPS at %lu baud, 5 Hz\n", (unsigned long)GPS_FAST_BAUD);
+    return true;
+}
+
+// Afterwards: keep it talking (ariadna_gps_link.h). Nothing here waits.
+static gps_link_t s_gps_link;
+
+static void gps_keep_talking(bool heard)
+{
+    const gps_link_action_t a = gps_link_step(&s_gps_link, heard, millis());
+    switch (a) {
+    case GPS_DO_OPEN_SLOW:   GpsPort.end(); GpsPort.begin(GPS_BAUD);      break;
+    case GPS_DO_OPEN_FAST:   GpsPort.end(); GpsPort.begin(GPS_FAST_BAUD); break;
+    case GPS_DO_ASK_FAST:    gps_send(PCAS_BAUD_115200);                  break;
+    case GPS_DO_SET_RATE:    gps_send(PCAS_RATE_5HZ); gps_send(PCAS_NMEA_MINIMAL); break;
+    case GPS_DO_SET_SLOW:    gps_send(PCAS_RATE_1HZ);                     break;
+    case GPS_DO_DEFAULT_SET: gps_send(PCAS_NMEA_DEFAULT);                 break;
+    default: break;
+    }
 }
 
 void setup1()
@@ -4921,8 +4940,9 @@ void setup1()
     // ring. Wait for it rather than racing it.
     while (!s_core0_ready) tight_loop_contents();
 
-    gps_configure();
+    const bool fast = gps_configure();
     s_nmea.begin();
+    gps_link_init(&s_gps_link, fast, fast, millis());
 }
 
 void loop1()
@@ -4931,10 +4951,14 @@ void loop1()
     // Bounded per pass so a burst of sentences cannot monopolise the core.
     // At 9600 baud the module cannot produce more than about one byte per
     // millisecond anyway; the bound is insurance, not throughput.
+    bool heard = false;
     for (int i = 0; i < 64 && GpsPort.available(); i++) {
-        if (s_nmea.feed((char)GpsPort.read()))
+        if (s_nmea.feed((char)GpsPort.read())) {
             gps_publish(&s_nmea.fix());
+            heard = true;
+        }
     }
+    gps_keep_talking(heard);
 
     // ---- inbound from the Master -------------------------------------------
     link_poll();

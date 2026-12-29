@@ -350,7 +350,11 @@ def open_sketch_in_arduino_ide2(
     if not cmd:
         return False, "NOT_FOUND"
     full_cmd = [*cmd, abs_ino]
-    kwargs: dict[str, object] = {"close_fds": True}
+    # The IDE is an Electron app: started from a VS Code terminal it would
+    # inherit ELECTRON_RUN_AS_NODE, run as plain Node and show no window.
+    env = {k: v for k, v in os.environ.items() if k != "ELECTRON_RUN_AS_NODE"}
+    kwargs: dict[str, object] = {"close_fds": True, "env": env, "stdin": subprocess.DEVNULL,
+                                 "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if sys.platform != "win32":
         kwargs["start_new_session"] = True
     try:

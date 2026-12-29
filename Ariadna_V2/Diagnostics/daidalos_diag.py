@@ -421,6 +421,7 @@ class FlightSimBoard(ag.SimBoard):
         self._hil_lock = threading.Lock()
         self.hil = False
         self.hil_pyro = False
+        self.show = False
         self.polarity = False
         self.buzz = True
         self._pol_uz = -1.0
@@ -734,6 +735,11 @@ class FlightSimBoard(ag.SimBoard):
             return
         if c == "ACTID":
             self._actid_cmd(p)
+            return
+        if c == "SHOW":                          # Master section 3d; the demo has no mechanics to move
+            if len(p) > 1:
+                self.show = p[1] == "1"
+            self.q.put(f"OK SHOW {1 if self.show else 0}")
             return
         if c == "SERVOCHECK":
             self.srv_t0, self.srv_last = time.monotonic(), -1
@@ -1055,7 +1061,8 @@ class FlightSimBoard(ag.SimBoard):
                  "peep": 1, "cover": out["cover_open"] if hil_on else 0,
                  "legs": out.get("legs_open", 0) if hil_on else 0, "hl": 0xEF, "usbdrop": 0,
                  "bat": self._demo_bat(t), "su": [1, 0], "hil": (2 if hil_pyro else 1) if hil_on else 0,
-                 "pol": 1 if self.polarity else 0, "bz": 1 if self.buzz else 0}
+                 "pol": 1 if self.polarity else 0, "show": 1 if self.show else 0,
+                 "bz": 1 if self.buzz else 0}
             return "M " + json.dumps(d, separators=(",", ":"))
         if which == 2:
             if pos_hil:
@@ -1436,6 +1443,7 @@ class DiagWindow(ag.MainWindow):
         act_v = QtWidgets.QVBoxLayout(act_wrap)
         act_v.setContentsMargins(20, 16, 20, 0)
         act_v.setSpacing(0)
+        act_v.addWidget(self._build_show_card())
         act_v.addWidget(self._build_polarity_card())
         if act_body is not None:
             act_v.addWidget(act_body, 1)
@@ -1633,6 +1641,77 @@ class DiagWindow(ag.MainWindow):
             return
         self._cancel_test_leave()
         self._cmd("TEST 0")
+
+    # ------------------------------------------------------------ movement show card
+    def _build_show_card(self) -> QtWidgets.QWidget:
+        c = Card("Natáčení", "Předváděčka pohybu pro kameru (SHOW)")
+        desc = QtWidgets.QLabel(
+            "Servo RGB demo v letovém firmwaru: tryska (±4°), křidélka a klapky jedou spolu z kraje do kraje – "
+            "rychle, 5 s, rychle zpět, 3 s, pomalu, 3 s, pomalu zpět, 5 s, a znovu. Jede jen v IDLE (mimo TEST "
+            "režim) se zastrčeným RBF. LED: červené blikání = rychlý pohyb, modrá–zelená–červená = pomalý, "
+            "zelené dýchání = čeká, žluté blikání = za chvíli vyjede."
+        )
+        desc.setWordWrap(True)
+        desc.setStyleSheet(f"color: {ag.C['muted']};")
+        c.lay.addWidget(desc)
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(10)
+        self.show_btn = button("Spustit předváděčku", "primary",
+                               "Spustí/zastaví pohyb. Zastaví se i sám po vytažení RBF, změně stavu nebo "
+                               "odpojení konzole.")
+        self.show_btn.setCheckable(True)
+        self.show_btn.setEnabled(False)
+        self.show_btn.clicked.connect(self._toggle_show)
+        row.addWidget(self.show_btn)
+        self.show_parts = []
+        for bit, text in ((1, "TVC"), (2, "Křidélka"), (4, "Klapky")):
+            chk = QtWidgets.QCheckBox(text)
+            chk.setChecked(True)
+            chk.clicked.connect(self._show_changed)
+            self.show_parts.append((bit, chk))
+            row.addWidget(chk)
+        row.addWidget(QtWidgets.QLabel("Pomalý pohyb:"))
+        self.show_spin = QtWidgets.QDoubleSpinBox()
+        self.show_spin.setRange(2.0, 30.0)
+        self.show_spin.setValue(6.0)
+        self.show_spin.setSingleStep(0.5)
+        self.show_spin.setDecimals(1)
+        self.show_spin.setSuffix(" s")
+        self.show_spin.setKeyboardTracking(False)
+        self.show_spin.setToolTip("Jak dlouho trvá pomalý přejezd z kraje do kraje")
+        self.show_spin.valueChanged.connect(self._show_changed)
+        row.addWidget(self.show_spin)
+        row.addStretch(1)
+        c.lay.addLayout(row)
+        return c
+
+    def _show_mask(self) -> int:
+        return sum(bit for bit, chk in self.show_parts if chk.isChecked())
+
+    def _toggle_show(self) -> None:
+        if not self.show_btn.isChecked():
+            self._cmd("SHOW 0")
+        elif self._show_mask():
+            self._cmd(f"SHOW 1 {self._show_mask()} {self.show_spin.value():.1f}")
+        else:
+            self.show_btn.setChecked(False)
+            self.log("# předváděčka: zaškrtněte aspoň jednu část (TVC, křidélka, klapky)")
+
+    def _show_changed(self, *_) -> None:
+        """A new selection or speed while running restarts the show with it."""
+        if not self.show_btn.isChecked() or not self.link.is_open:
+            return
+        mask = self._show_mask()
+        self._cmd(f"SHOW 1 {mask} {self.show_spin.value():.1f}" if mask else "SHOW 0")
+
+    def _refresh_show(self, M: dict, hil_mode: int) -> None:
+        on = bool(M.get("show", 0))
+        demo = self.port_box.currentData() == "DEMO"      # its RBF is always out
+        can_run = (self.link.is_open and self.flight_fw and hil_mode == 0 and not self.test_on
+                   and M.get("st") == 1 and (demo or M.get("rbf") == 0) and not M.get("pol", 0))
+        self.show_btn.setChecked(on)
+        self.show_btn.setText("Zastavit předváděčku" if on else "Spustit předváděčku")
+        self.show_btn.setEnabled(on or can_run)
 
     # ------------------------------------------------------------ polarity test card
     def _build_polarity_card(self) -> QtWidgets.QWidget:
@@ -3013,13 +3092,14 @@ class DiagWindow(ag.MainWindow):
                 msg = f"Zastaralý firmware ({reason})"
                 if self.board_fw_msg[key].text() != msg:
                     self.board_fw_msg[key].setText(msg)
-                if not box.isVisible():
-                    box.setVisible(True)
+                box.setVisible(True)
                 bname, _, ino_name = fw_tools.MCU_SKETCHES[key]
                 problems.append(
                     (WARN, f"{bname} má zastaralý firmware ({reason}) – otevřete {ino_name} a nahrajte.")
                 )
-            elif box.isVisible():
+            else:
+                # not isVisible(): that is False for every widget on a tab that is
+                # not open, and the warning would stay after a reflash
                 box.setVisible(False)
 
         exp_ref = EXPECTED_FW.get("M") or peer_max_fw
@@ -3071,6 +3151,7 @@ class DiagWindow(ag.MainWindow):
             self.test_btn.setChecked(bool(self.test_on and self.flight_fw))
             self.test_btn.setEnabled(self.link.is_open and self.flight_fw and hil_mode == 0 and not pol_on)
         self._refresh_polarity(M, N, G, hil_mode)
+        self._refresh_show(M, hil_mode)
 
         # ---- boards
         kv = self.board_kv["M"]
