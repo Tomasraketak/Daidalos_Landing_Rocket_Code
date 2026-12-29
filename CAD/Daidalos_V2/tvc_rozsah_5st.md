@@ -1,6 +1,6 @@
 # TVC ±5° na obou osách, v libovolné kombinaci
 
-Platí pro `trup_P1_v6`, `servo_X_paka_v5`, `servo_X_tahlo_v2`, `tvc_drzak_motoru_v3`, `krytka_tahla_M3_v2` a `dolni_spicka_v3`. Všechny patří k sobě. Je to výpočet z CADu, nic z toho není vytištěné.
+Platí pro `trup_P1_v6`, `servo_X_paka_v5`, `servo_X_tahlo_v2`, `tvc_drzak_motoru_v3`, `krytka_tahla_M3_v2` a `dolni_spicka_v3` (nahrazuje ji `dolni_spicka_v4`, uvnitř stejná). Všechny patří k sobě. Je to výpočet z CADu, nic z toho není vytištěné.
 
 ![Nejhorší roh před úpravou a po ní](tvc_ctverec_5st.png)
 
@@ -89,7 +89,7 @@ Projekty pro PrusaSlicer mají uvnitř celé nastavení: MK4 Input Shaper, trysk
 |---|---|---|---|---|
 | `trup_P1_v6.3mf` | P1 špičkovým koncem dolů, 3 perimetry, 20 % | 8 h 17 min | 260 g | 9 g |
 | `tvc_osy_podlozka.3mf` | rám (5 perimetrů, 60 %), držák motoru (4, 60 %), páky, táhla, 4 krytky a 4 držáky ložisek (vrstva 0,2 mm, plné) | 7 h 12 min | 196 g | 49 g |
-| `dolni_spicka_v3.3mf` | špička koncem k horní špičce dolů, 4 perimetry, 40 % | 1 h 35 min | 59 g | 9 g |
+| `dolni_spicka_v3.3mf` (platí `2_dolni_spicka_paka_packy.3mf`) | špička koncem k horní špičce dolů, 4 perimetry, 40 % | 1 h 35 min | 59 g | 9 g |
 
 Rám leží na boku, aby tah motoru šel podél vrstev. Stojí to asi 37 g organických podpěr, nastojato by jich nebylo o moc míň a vrstvy by tah odtrhával od sebe. Čísla jsou z PrusaSliceru 2.7.2, nic zatím není vytištěné.
 

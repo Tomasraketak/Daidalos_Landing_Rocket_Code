@@ -66,5 +66,5 @@ if __name__=='__main__':
     objs+=[(f'drzak_loziska_X {i+1}',lx,(110+34*i,110),pm) for i in range(2)]+[(f'drzak_loziska_Y {i+1}',ly,(110+34*i,130),pm) for i in range(2)]
     projekt(objs,O+'/tvc_osy_podlozka.3mf',profil(ini,pod))
     # 2) dolní špička stranou k horní špičce dolů   3) trup P1 koncem ke špičce dolů
-    projekt([('dolni_spicka_v3',dil('01_spicka/k_vyrobe/dolni_spicka_v3',90),(74,54),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**lim(3)))],O+'/dolni_spicka_v3.3mf',profil(ini,pod))
+    projekt([('dolni_spicka_v3',dil('01_spicka/nepouzivat/dolni_spicka_v3',90),(74,54),dict(perimeters=4,fill_density='40%',fill_pattern='gyroid',**lim(3)))],O+'/dolni_spicka_v3.3mf',profil(ini,pod))
     projekt([('trup_P1_v6',dil('04_trup_P1/k_vyrobe/trup_P1_v6',90),(56.5,36.5),dict(perimeters=3,fill_density='20%',fill_pattern='gyroid',**lim(3)))],O+'/trup_P1_v6.3mf',profil(ini,pod))

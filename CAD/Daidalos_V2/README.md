@@ -37,11 +37,17 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 | Část rakety | Díl | Kusů |
 |---|---|---:|
-| **Špička** | [dolni_spicka_v3](01_spicka/k_vyrobe/dolni_spicka_v3.stl) | 1 |
-|  | [horni_spicka_v3](01_spicka/k_vyrobe/horni_spicka_v3.stl) | 1 |
-|  | [horni_spicka_dvirka_v3](01_spicka/k_vyrobe/horni_spicka_dvirka_v3.stl) | 1 |
-|  | [odjisteni_paka_v2](01_spicka/k_vyrobe/odjisteni_paka_v2.stl) | 1 |
-|  | [odjisteni_servo_packa_v2](01_spicka/k_vyrobe/odjisteni_servo_packa_v2.stl) | 1 |
+| **Špička** | [odjisteni_paka_v2](01_spicka/k_vyrobe/odjisteni_paka_v2.stl) | 1 |
+|  | [horni_spicka_v4](01_spicka/k_vyrobe/horni_spicka_v4.stl) | 1 |
+|  | [dolni_spicka_v4](01_spicka/k_vyrobe/dolni_spicka_v4.stl) | 1 |
+|  | [horni_spicka_dvirka_v4](01_spicka/k_vyrobe/horni_spicka_dvirka_v4.stl) | 1 |
+|  | [odjisteni_servo_packa_v3](01_spicka/k_vyrobe/odjisteni_servo_packa_v3.stl) | 1 |
+|  | [odjisteni_servo_packa_v3_1_tecka_poloha_tisku](01_spicka/k_vyrobe/odjisteni_servo_packa_v3_1_tecka_poloha_tisku.stl) | ? |
+|  | [odjisteni_servo_packa_v3_2_tecky_poloha_tisku](01_spicka/k_vyrobe/odjisteni_servo_packa_v3_2_tecky_poloha_tisku.stl) | ? |
+|  | [odjisteni_servo_packa_v3_3_tecky_poloha_tisku](01_spicka/k_vyrobe/odjisteni_servo_packa_v3_3_tecky_poloha_tisku.stl) | ? |
+|  | [1_horni_spicka](01_spicka/k_vyrobe/1_horni_spicka.3mf) | ? |
+|  | [2_dolni_spicka_paka_packy](01_spicka/k_vyrobe/2_dolni_spicka_paka_packy.3mf) | ? |
+|  | [3_dvirka](01_spicka/k_vyrobe/3_dvirka.3mf) | ? |
 | **Klapky** | [klapka_A_v6_poloha_tisku](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl) | 1 |
 |  | [klapka_B_v6_poloha_tisku](02_klapky/k_vyrobe/klapka_B_v6_poloha_tisku.stl) | 1 |
 |  | [klapka_A_v6_zkouska_z_plastu](02_klapky/k_vyrobe/klapka_A_v6_zkouska_z_plastu.stl) | 1 |

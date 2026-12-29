@@ -97,8 +97,8 @@ ODHOZ, POHYB = '#e8873a', '#4f86c6'
 # (díl, barva, [polohy]); díl je jméno souboru bez .step, nebo (jméno, funkce) u jednoduchých ložisek
 S = {
  '01_spicka': [
-  ('horni_spicka_v3', ODHOZ, [I]), ('horni_spicka_dvirka_v3', ODHOZ, [I]), ('dolni_spicka_v3', TISK, [I]),
-  ('odjisteni_paka_v2', POHYB, [I]), ('01_spicka/nakoupene/odjisteni_servo', KOUP, [I]), ('odjisteni_servo_packa_v2', POHYB, [I])],
+  ('horni_spicka_v4', ODHOZ, [I]), ('horni_spicka_dvirka_v4', ODHOZ, [I]), ('dolni_spicka_v4', TISK, [I]),
+  ('odjisteni_paka_v2', POHYB, [I]), ('01_spicka/nakoupene/odjisteni_servo', KOUP, [I]), ('odjisteni_servo_packa_v3', POHYB, [I])],
  '02_klapky': [
   ('klapka_A_v6_v_sestave', OCEL, [po(rot(-PHI, X, (0, *OA)), PUL)]),
   ('klapka_B_v6_v_sestave', OCEL, [po(rot(QB, X, (0, *OB)), PUL)]),
