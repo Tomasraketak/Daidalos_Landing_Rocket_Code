@@ -175,9 +175,10 @@ upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/nepouzivat/trup_P3_v2,,"
 3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
 Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v3.
 Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
-,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v6 se žebry na kuželu."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v7."
 ,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v5,,"Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
-,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v6,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
+,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v7,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Trychtýř motoru 2,4 mm se rozšiřuje ke špičce, takže ho tah stlačuje a vrstvy přitlačuje k sobě. Má tři okna na dráty a pod sebou šest žeber 2 mm. Tisk zadním koncem dolů, podpěra jen pod lůžkem motoru, v drážce a pod vnější hranou."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v6,,"Nahrazuje ho v7: tah motoru tu trychtýř roztahoval napříč vrstvami."
 ,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
 upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
 trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.

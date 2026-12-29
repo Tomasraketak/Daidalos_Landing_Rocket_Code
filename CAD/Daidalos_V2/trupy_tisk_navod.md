@@ -1,6 +1,6 @@
 # Tisk trupů P1 až P4 s málo podpěrami
 
-Platí pro `trup_P1_v5`, `trup_P2_v6`, `trup_P3_v5` a `trup_P4_v6`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`. Zkosení nad vložkou pak u P2, P3 a P4 opravil `tools/cad/trupy_zkoseni.py`.
+Platí pro `trup_P1_v5`, `trup_P2_v6`, `trup_P3_v5` a `trup_P4_v7`. Skript, který je udělal ze starších verzí, je `tools/cad/trupy_podpery.py`. Zkosení nad vložkou pak u P2, P3 a P4 opravil `tools/cad/trupy_zkoseni.py`.
 
 ![Před a po](trupy_podpery.png)
 
@@ -23,7 +23,7 @@ Ve složkách `k_vyrobe` leží projekty pro MK4 s tryskou 0,6 (0.32mm STRUCTURA
 | `trup_P1_v6.3mf` | konec ke špičce | 8 h 12 min | 259 g | 8 g |
 | `trup_P2_v6.3mf` | konec k P1 (větší plocha) | 9 h 32 min | 286 g | 80 g |
 | `trup_P3_v5.3mf` | konec k P2 | 6 h 7 min | 184 g | 7 g |
-| `trup_P4_v6.3mf` | konec ke křidélkům | 7 h 12 min | 225 g | 22 g |
+| `trup_P4_v7.3mf` | konec ke křidélkům | 7 h 20 min | 230 g | 27 g |
 
 P1 v6 patří k nové sadě TVC a do repa přichází s ní. Spojované konce mají v prvních vrstvách záporný objem, aby límec a sloní noha nepřekážely spoji. Řádek P2 v tabulce nahoře platí pro opačné otočení.
 
@@ -34,7 +34,8 @@ P1 v6 patří k nové sadě TVC a do repa přichází s ní. Spojované konce ma
 - **P1:** ucha horních vzpěr mají zespodu klín 45° ke stěně. Bloky ložisek kardanu a prstenec kolem nich taky, bloky mají navíc sraženou hranu 5 mm.
 - **P2:** příčky a rohy držáku desky Ariadny mají oblouky a klíny. Dva zobáčky nad horní hranou desky jsou kratší o 2,8 mm, desku pořád překrývají. Čtvercová díra pod baterkou je zakrytá blánou 0,4 mm, **po tisku ji propíchni**.
 - **P3:** pod policí jsou tři žebra 1,3 mm, takže se netiskne přes 95 mm do vzduchu. Prostřední má okno na stahovací pásku. Držáky mají klíny s volnou drážkou na matku. Dvě díry na pásku jsou zakryté blánou 0,4 mm, **po tisku je propíchni**.
-- **P4:** rovná přepážka 8 mm s pěti žebry je nahrazená kuželem 2,4 mm. Tři okna na dráty zůstala ve stejných směrech. Na kuželu stojí šest žeber 2 mm (v5), tiskni ho aspoň se 3 perimetry.
+- **P4 v7:** trychtýř pod motorem je obrácený, rozšiřuje se ke špičce, takže ho motor stlačuje. Pod ním je šest žeber se spodní hranou 45°. Dělá ho `tools/cad/trup_P4_trychtyr.py`, výpočet je v `pevnost_uchyceni_motoru.md`. Tabulka nahoře a další odstavec popisují verze v4 až v6.
+- **P4 v4 až v6:** rovná přepážka 8 mm s pěti žebry je nahrazená kuželem 2,4 mm. Tři okna na dráty zůstala ve stejných směrech. Na kuželu stojí šest žeber 2 mm (v5), tiskni ho aspoň se 3 perimetry.
 
 ## Kam dát podpěry, když je maluješ ručně
 

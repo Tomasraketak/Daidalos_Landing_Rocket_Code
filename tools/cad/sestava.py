@@ -132,7 +132,7 @@ S = {
   ('dvirka_micro_usb', TISK, [I]), ('rbf_kryt', TISK, [I]), ('rbf_pin', ODHOZ, [I]), ('ariadna_deska', DESKA, [I]),
   ('ariadna_konektor', KOUP, [pos(0, y, 0) for y in [round((k - 3) * 5.08, 2) for k in range(10)]]), ('baterka_2S_900mAh', POHYB, [I])],
  '07_trup_P3_uwb': [('trup_P3_v5', TISK, [I]), ('uwb_deska', DESKA, [I])],
- '08_trup_P4_a_motor_start': [('trup_P4_v6', TISK, [I]), ('motor_start_trubka', TISK, [I]), ('motor_start_zatka', OCEL, [I]), ('motor_start_tryska', OCEL, [I])],
+ '08_trup_P4_a_motor_start': [('trup_P4_v7', TISK, [I]), ('motor_start_trubka', TISK, [I]), ('motor_start_zatka', OCEL, [I]), ('motor_start_tryska', OCEL, [I])],
  '09_kridelka_a_aerokryt': [
   ('trup_kridelek_v11', TISK, [I]), ('aerokryt_v*', TISK, [I]), ('kridelko_v2', ODHOZ, CTYRI),
   ('kridelko_v2_rozperka_vnejsi_3_15mm', TISK, CTYRI), ('kridelko_v2_rozperka_vnitrni_2_6mm', TISK, CTYRI),

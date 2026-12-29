@@ -1,6 +1,6 @@
 # Pevnost uchycení startovacího a přistávacího motoru
 
-Platí pro `trup_P4_v5` (a `trup_P4_v6`, který se liší jen zkosením na vložce), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
+Platí pro `trup_P4_v7` (kapitola Obrácený trychtýř; tabulka pod ní je pro starší v3 až v6), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
 
 ![Staré a nové díly](pevnost_uchyceni_motoru.png)
 
@@ -27,6 +27,23 @@ Na obrázku je ještě rám v2 s delším čepem. Čepy už jsou ale vyrobené v
 U v4 tah motoru roztahoval kužel přesně napříč vrstvami. Kdyby se jedna vrstva odlepila dokola, nic dalšího by motor nedrželo. Ve v5 proto stojí na kuželu šest žeber, která motor opírají o stěnu na tlak. S celou vrstvou odříznutou ve výšce y = 651 nebo 656 mm unesou 300 N při využití 62 a 69 %. Při křivém dosednutí v tomhle stavu vychází 120 a 87 %, tam už záruka není.
 
 Skutečně nanesená plocha v nejslabší vrstvě podle G-kódu je u v5 asi 800 mm², u v4 590 mm².
+
+## Obrácený trychtýř (P4 v7)
+
+![Řez v6 a v7](trychtyr_P4.png)
+
+Ve v4 až v6 se trychtýř rozšiřoval k motoru a tah ho roztahoval napříč vrstvami. Ve v7 se rozšiřuje ke špičce, takže tah vrstvy trychtýře přitlačuje k sobě. Stejná síť a stejné zadání pro obě verze (3 perimetry):
+
+| 300 N | v6 (počítáno jako v5) | v7 |
+|---|---|---|
+| Celý díl, dosednutí po celém lemu | 15 % | 16 % |
+| Celý díl, dosednutí na čtvrtině | 38 % | 38 % |
+| Průměrné napětí napříč vrstvami v trychtýři | tah 0,17 MPa | tlak 0,12 MPa |
+| Odlepená vrstva v polovině trychtýře: kolik se jí rozevře | 94 % | 2 % |
+| Totéž, využití zbytku při celém lemu / čtvrtině | 24 / 54 % | 15 / 40 % |
+| Posun lůžka | 0,10 mm | 0,12 mm |
+
+U nepoškozeného dílu jsou verze stejně pevné, rozdíl je až při špatně spojené vrstvě. Odlepená vrstva v modelu přenáší jen tlak (a tření), hrubší síť. Místní tah zůstává v lůžku při křivém dosednutí zátky a v žebrech pod trychtýřem. Oproti modelu má díl rovný spodek lemu lůžka. Hmotnost dílu je stejná (214,8 g plného materiálu proti 214,2 g).
 
 ## Přistávací motor a kardan
 

@@ -98,7 +98,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
 | **Trup P3 s UWB** | [trup_P3_v5](07_trup_P3_uwb/k_vyrobe/trup_P3_v5.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v6](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v6.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v7](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v7.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |
