@@ -90,15 +90,15 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [odjisteni_tocitko_poloha_tisku](05_nohy/k_vyrobe/odjisteni_tocitko_poloha_tisku.stl) | ? |
 |  | [odjisteni_pin](05_nohy/k_vyrobe/odjisteni_pin.stl) | 1 |
 |  | [odjisteni_pin_poloha_tisku](05_nohy/k_vyrobe/odjisteni_pin_poloha_tisku.stl) | ? |
-| **Trup P2 s Ariadnou** | [trup_P2_v5](06_trup_P2_ariadna/k_vyrobe/trup_P2_v5.stl) | 1 |
+| **Trup P2 s Ariadnou** | [trup_P2_v6](06_trup_P2_ariadna/k_vyrobe/trup_P2_v6.stl) | 1 |
 |  | [dvirka_ariadna_v3](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3.stl) | 1 |
 |  | [dvirka_usb_c_1](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1.stl) | 1 |
 |  | [dvirka_usb_c_2](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2.stl) | 1 |
 |  | [dvirka_micro_usb](06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb.stl) | 1 |
 |  | [rbf_kryt](06_trup_P2_ariadna/k_vyrobe/rbf_kryt.stl) | 1 |
 |  | [rbf_pin](06_trup_P2_ariadna/k_vyrobe/rbf_pin.stl) | 1 |
-| **Trup P3 s UWB** | [trup_P3_v4](07_trup_P3_uwb/k_vyrobe/trup_P3_v4.stl) | 1 |
-| **Trup P4 a startovací motor** | [trup_P4_v5](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5.stl) | 1 |
+| **Trup P3 s UWB** | [trup_P3_v5](07_trup_P3_uwb/k_vyrobe/trup_P3_v5.stl) | 1 |
+| **Trup P4 a startovací motor** | [trup_P4_v8](08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v8.stl) | 1 |
 |  | [motor_start_trubka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka.stl) | 1 |
 |  | [motor_start_zatka](08_trup_P4_a_motor_start/k_vyrobe/motor_start_zatka.stl) | 1 |
 |  | [motor_start_tryska](08_trup_P4_a_motor_start/k_vyrobe/motor_start_tryska.stl) | 1 |

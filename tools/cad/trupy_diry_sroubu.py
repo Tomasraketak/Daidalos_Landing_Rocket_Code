@@ -36,6 +36,7 @@ if kdo == 'P2':   # bloky šroubů dvířek přečnívaly 2,7 mm do drážky pro
     for z in (12, -25): nuz.append(cq.Solid.makeCylinder(49.6, 2.8, o, y).cut(cq.Solid.makeCylinder(46.7, 2.8, o, y)).intersect(cq.Solid.makeBox(20, 2.8, 13, V(-55, 316.5, z))))
 if kdo in ('P2', 'P3', 'P4', 'K'):   # vložka i objímka měly přesně Ø99,2 mm, vložka je teď o 0,15 mm na stranu menší
     y0 = {'P2': 134.0, 'P3': 316.5, 'P4': 499.0, 'K': 681.5}[kdo]
+    # POZOR: řez končí o 0,5 mm výš, než začíná zkosení 45°, a nechá tam rovný schod; opravuje ho trupy_zkoseni.py
     for a, b in ((49.45, 51.5),): nuz.append(cq.Solid.makeCylinder(b, 14.9, V(0, y0, 0), V(0, 1, 0)).cut(cq.Solid.makeCylinder(a, 14.9, V(0, y0, 0), V(0, 1, 0))))
 if __name__ == '__main__':
     t = cq.importers.importStep(src).val().Solids()[0]; v0 = t.Volume(); r = t
