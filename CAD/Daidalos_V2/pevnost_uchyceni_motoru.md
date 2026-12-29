@@ -32,7 +32,7 @@ Skutečně nanesená plocha v nejslabší vrstvě podle G-kódu je u v5 asi 800 
 
 ![Řez v7 a v8](trychtyr_P4_v8.png)
 
-Na lůžku stojí prstenec r 17 až 25,8 mm přímo nad zátkou a z něj vychází trychtýř. Motor ho tak tlačí shora dolů celou plochou, nevisí na boku lůžka. Do stran drží lůžko devět žeber 2 mm.
+Na lůžku stojí prstenec r 17 až 25,8 mm přímo nad zátkou a z něj vychází trychtýř. Motor tak tlačí přímo do něj, trychtýř nevisí jen na boku lůžka. Do stran drží lůžko devět žeber 2 mm.
 
 Využití pevnosti mezi vrstvami při 300 N, 3 perimetry (hrubá síť, stejná pro všechny):
 
