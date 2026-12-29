@@ -9,7 +9,8 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | Díl | Soubory | Kusů | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---:|---|---|---|
 | **nohy_podlozka_1** | [3MF](k_vyrobe/nohy_podlozka_1.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba. | nový díl |
-| **odjisteni_nohou** | [3MF](k_vyrobe/odjisteni_nohou.3mf) | 1 | podložka | Projekt pro PrusaSlicer jen s pinem a točítkem v2, vrstva 0,2 mm. Je to totéž, co je i na podložce 1. | nový díl |
+| **odjisteni_nohou** | [3MF](k_vyrobe/odjisteni_nohou.3mf) | 1 | podložka | Projekt pro PrusaSlicer jen s pinem v2 a točítkem v4, vrstva 0,2 mm. Je to totéž, co je i na podložce 1. | nový díl |
+| **odjisteni_tocitko_3_velikosti** | [3MF](k_vyrobe/odjisteni_tocitko_3_velikosti.3mf) | ? | podložka | Projekt pro PrusaSlicer: točítko v4 ve třech vůlích na hřídel serva, 1 tečka těsné, 2 střed, 3 volné. | nový díl |
 | **nohy_podlozka_2_patky** | [3MF](k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr. | nový díl |
 | **nohy_podlozka_3_lidar** | [3MF](k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr. | nový díl |
 | **pouzdro_pruziny_v3** | [STL](k_vyrobe/pouzdro_pruziny_v3.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v3.step) | 4 | 33.9 × 118.0 × 33.9 | Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`. | nový díl |
@@ -26,9 +27,11 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | **drzak_vzpery_B_v5_poloha_tisku** | [STL](k_vyrobe/drzak_vzpery_B_v5_poloha_tisku.stl) | ? | 35.1 × 11.2 × 11.4 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **podlozka_bocnice** | [STL](k_vyrobe/podlozka_bocnice.stl) · [STEP](k_vyrobe/podlozka_bocnice.step) | 1 | 5.4 × 3.0 × 5.4 | V CADu je jen jeden kus, skutečný počet ověř. | `spacer_bocnice` |
 | **podlozka_bocnice_poloha_tisku** | [STL](k_vyrobe/podlozka_bocnice_poloha_tisku.stl) | ? | 5.4 × 5.4 × 3.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
-| **odjisteni_tocitko_v3** | [STL](k_vyrobe/odjisteni_tocitko_v3.stl) · [STEP](k_vyrobe/odjisteni_tocitko_v3.step) | 1 | 12.0 × 7.3 × 16.0 | Klika na servo odjištění nohou, na čepu má ložisko 3×6×2,5 mm se šroubem M3×8, díra má nahoře náběh. Jen společně s pinem v2, montáž je v `nohy_navod.md`. | nový díl |
-| **odjisteni_tocitko_v3_poloha_tisku** | [STL](k_vyrobe/odjisteni_tocitko_v3_poloha_tisku.stl) | ? | 12.0 × 16.0 × 7.3 | Stejný díl otočený na podložku (jen STL). | nový díl |
-| **odjisteni_pin_v2** | [STL](k_vyrobe/odjisteni_pin_v2.stl) · [STEP](k_vyrobe/odjisteni_pin_v2.step) | 1 | 32.6 × 4.9 × 17.3 | Pin, na kterém jsou zaháknuté oba konce gumičky kolem nohou. Drážka je na ložisko točítka v3. | nový díl |
+| **odjisteni_tocitko_v4** | [STL](k_vyrobe/odjisteni_tocitko_v4.stl) · [STEP](k_vyrobe/odjisteni_tocitko_v4.step) | 1 | 12.0 × 7.3 × 16.0 | Klika na servo odjištění nohou, na čepu má ložisko 3×6×2,5 mm se šroubem M3×8, díra má nahoře náběh. Na hřídel serva má vůli 0,14 mm na stranu a náběh (2 tečky). Jen společně s pinem v2, montáž je v `nohy_navod.md`. | nový díl |
+| **odjisteni_tocitko_v4_poloha_tisku** | [STL](k_vyrobe/odjisteni_tocitko_v4_poloha_tisku.stl) | ? | 12.0 × 16.0 × 7.3 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **odjisteni_tocitko_v4_tesnejsi_poloha_tisku** | [STL](k_vyrobe/odjisteni_tocitko_v4_tesnejsi_poloha_tisku.stl) | ? | 12.0 × 16.0 × 7.3 | Točítko v4 s vůlí jen 0,08 mm (1 tečka), když se 2 tečky na hřídeli viklají. | nový díl |
+| **odjisteni_tocitko_v4_volnejsi_poloha_tisku** | [STL](k_vyrobe/odjisteni_tocitko_v4_volnejsi_poloha_tisku.stl) | ? | 12.0 × 16.0 × 7.3 | Točítko v4 s vůlí 0,20 mm (3 tečky), když 2 tečky na hřídel nejdou. | nový díl |
+| **odjisteni_pin_v2** | [STL](k_vyrobe/odjisteni_pin_v2.stl) · [STEP](k_vyrobe/odjisteni_pin_v2.step) | 1 | 32.6 × 4.9 × 17.3 | Pin, na kterém jsou zaháknuté oba konce gumičky kolem nohou. Drážka je na ložisko točítka v4. | nový díl |
 | **odjisteni_pin_v2_poloha_tisku** | [STL](k_vyrobe/odjisteni_pin_v2_poloha_tisku.stl) | ? | 32.6 × 17.3 × 4.9 | Stejný díl otočený na podložku (jen STL). | nový díl |
 
 ## Nakoupené
@@ -66,8 +69,9 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 | **drzak_vzpery_B_v2** | [STL](nepouzivat/drzak_vzpery_B_v2.stl) · [STEP](nepouzivat/drzak_vzpery_B_v2.step) | 14.8 × 35.3 × 14.2 | Těsně před zaklapnutím nohy narazí do trupu P1, nahrazuje ho v5. | nový díl |
 | **drzak_vzpery_B_v3** | [STL](nepouzivat/drzak_vzpery_B_v3.stl) · [STEP](nepouzivat/drzak_vzpery_B_v3.step) | 14.5 × 34.8 × 13.7 | Krček asi dvakrát víc namáhaný než u původního držáku, nahrazuje ho v5. | nový díl |
 | **drzak_vzpery_B_v4** | [STL](nepouzivat/drzak_vzpery_B_v4.stl) · [STEP](nepouzivat/drzak_vzpery_B_v4.step) | 14.5 × 34.8 × 13.8 | Pevný dost, ale vybrání bylo zubaté a tvar složitý, nahrazuje ho v5. | nový díl |
-| **odjisteni_tocitko_v1** | [STL](nepouzivat/odjisteni_tocitko_v1.stl) · [STEP](nepouzivat/odjisteni_tocitko_v1.step) | 12.0 × 8.7 × 14.0 | Hlava šroubu serva se vedle pinu nevešla, nahrazuje ho v3. | `tocidlo_landing_legs_deploy` |
-| **odjisteni_tocitko_v2** | [STL](nepouzivat/odjisteni_tocitko_v2.stl) · [STEP](nepouzivat/odjisteni_tocitko_v2.step) | 12.0 × 7.3 × 16.0 | Šroub M3×8 se do díry Ø2,6 bez náběhu těžko chytal, nahrazuje ho v3. | nový díl |
+| **odjisteni_tocitko_v1** | [STL](nepouzivat/odjisteni_tocitko_v1.stl) · [STEP](nepouzivat/odjisteni_tocitko_v1.step) | 12.0 × 8.7 × 14.0 | Hlava šroubu serva se vedle pinu nevešla, nahrazuje ho v4. | `tocidlo_landing_legs_deploy` |
+| **odjisteni_tocitko_v2** | [STL](nepouzivat/odjisteni_tocitko_v2.stl) · [STEP](nepouzivat/odjisteni_tocitko_v2.step) | 12.0 × 7.3 × 16.0 | Šroub M3×8 se do díry Ø2,6 bez náběhu těžko chytal, nahrazuje ho v4. | nový díl |
+| **odjisteni_tocitko_v3** | [STL](nepouzivat/odjisteni_tocitko_v3.stl) · [STEP](nepouzivat/odjisteni_tocitko_v3.step) | 12.0 × 7.3 × 16.0 | Díra byla na hřídel serva těsná, nešlo nasadit, nahrazuje ho v4. | nový díl |
 | **odjisteni_pin_v1** | [STL](nepouzivat/odjisteni_pin_v1.stl) · [STEP](nepouzivat/odjisteni_pin_v1.step) | 30.4 × 5.0 × 14.4 | Mohl se ve vedení v P3 vzpříčit, nahrazuje ho v2. | `pin_labdung_legs_deploy` |
 
 ## Další kusy

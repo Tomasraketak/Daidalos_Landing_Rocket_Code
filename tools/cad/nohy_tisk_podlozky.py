@@ -38,11 +38,12 @@ O=[('pouzdro_pruziny_v3 %d'%(k+1),pz,[blok(bp),most(pz,17.74)],(8,12+44*k),dict(
 O+=[('pist_v5 %d'%(k+1),pi,bi,(142,12+21*k),dict(perimeters=5,**pev,**sup)) for k in range(4)]
 O+=[('drzak_vzpery_%s_v5 %d'%(n,k+1),m,None,(142+48*c,102+18*k),dict(perimeters=4,**pev,brim_type='outer_only',brim_width=2)) for c,(n,m) in enumerate((('A',A),('B',BB))) for k in range(4)]
 # blokátor podpěr v otvoru na hřídel serva (strop se přemostí)
-bt=trimesh.creation.cylinder(radius=3.2,height=3.6,sections=32);bt.apply_translation([6.,10.,1.8])
+bt=trimesh.creation.cylinder(radius=3.7,height=3.6,sections=32);bt.apply_translation([6.,10.,1.8])
 dr=lambda n,x,y,**k:(n,L(n),bt if 'tocitko' in n else None,(x,y),dict(perimeters=4,**pev,**sup,brim_type='outer_only',brim_width=2,raft_first_layer_expansion=0,**k))
-O+=[dr(n,x,178) for n,x in(('odjisteni_pin_v2',142),('odjisteni_tocitko_v3',182),('podlozka_bocnice',205))]
+O+=[dr(n,x,178) for n,x in(('odjisteni_pin_v2',142),('odjisteni_tocitko_v4',182),('podlozka_bocnice',205))]
 threemf(O,P+'nohy_podlozka_1.3mf')
-threemf([dr('odjisteni_pin_v2',100,97,layer_height=.2),dr('odjisteni_tocitko_v3',142,97,layer_height=.2)],P+'odjisteni_nohou.3mf')   # jen pin a točítko
+threemf([dr('odjisteni_pin_v2',100,97,layer_height=.2),dr('odjisteni_tocitko_v4',142,97,layer_height=.2)],P+'odjisteni_nohou.3mf')   # jen pin a točítko
+threemf([dr('odjisteni_tocitko_v4'+q,x,97,layer_height=.2) for q,x in(('_tesnejsi',95),('',120),('_volnejsi',145))],P+'odjisteni_tocitko_3_velikosti.3mf')   # 1, 2 a 3 tečky
 # dva rohy patky začínají ve výšce 39 mm ve vzduchu: podpěry ze sliceru jen pod nimi. Uzavírací poloměr 6 mm je spojí
 # do jednoho sloupku přes otvor na tyč, jinak by to byly dva samostatné sloupky 4 x 2 mm.
 pa=L('patka_v2');roh=[(b([-10.9,y,0],[-2,y+4.6,39.6]),'SupportEnforcer',{}) for y in(-7.2,2.8)]
