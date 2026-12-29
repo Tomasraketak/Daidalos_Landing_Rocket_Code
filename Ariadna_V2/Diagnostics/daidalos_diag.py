@@ -3153,6 +3153,9 @@ class DiagWindow(ag.MainWindow):
             self.test_btn.setEnabled(self.link.is_open and self.flight_fw and hil_mode == 0 and not pol_on)
         self._refresh_polarity(M, N, G, hil_mode)
         self._refresh_show(M, hil_mode)
+        if M.get("short"):
+            problems.append((BAD, "Podezření na zkrat: proud přes 0,8 A, i když se nic nehýbe ani nepálí. "
+                                  "Odpojte napájení a zkontrolujte kabely."))
 
         # ---- boards
         kv = self.board_kv["M"]

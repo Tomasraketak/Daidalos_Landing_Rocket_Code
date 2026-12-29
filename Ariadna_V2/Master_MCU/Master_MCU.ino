@@ -74,6 +74,7 @@
 #include "ariadna_batt.h"       // battery state of charge and time to 20 % (fw 3.29)
 #include "ariadna_actid.h"      // actuator identification on camera, "ACTID"
 #include "ariadna_show.h"       // movement show for filming, "SHOW"
+#include "ariadna_short.h"      // suspected short circuit, from the ammeter
 #include "actcon_pyro.h"        // bench pyro bridge, TEST mode only
 #include "ariadna_breakwire.h"  // launch by the breakwire, optional
 #include "ariadna_rampa_link.h" // Rocket <-> Rampa umbilical I2C protocol (fw 3.34)
@@ -400,6 +401,8 @@ static float    s_vbat        = 0.0f;
 static float    s_current     = 0.0f;
 static batt_t   s_batt;                          // 5 min window, estimate refreshed once a minute
 static bool     s_rbf_out     = false;
+static short_watch_t s_short;                    // suspected short circuit (short_service)
+static bool     s_short_loud  = false;           // ... and LED + buzzer say so
 
 static volatile bool s_flash_ok = false;                // core 1 reads this
 static volatile bool s_lora_ok  = false;                // core 1 owns the radio
@@ -1382,6 +1385,9 @@ static const ariadna_beep_step_t BEEP_RECOVERY[] = {
 static const ariadna_beep_step_t BEEP_ARMED[] = {
     { 1800,  40 }, { 0, 960 }
 };
+static const ariadna_beep_step_t BEEP_SHORT[] = {      // suspected short: a warble
+    { 3400, 90 }, { 1500, 90 }, { 3400, 90 }, { 1500, 90 }, { 0, 400 }
+};
 
 // ---------------------------------------------------------------------
 //  Start-up tune and start-up verdict (fw 3.31)
@@ -1478,6 +1484,17 @@ static void annunciate(void)
     next_ms = millis() + 50;
     if (actid_active()) return;       // ACTID owns the LED (section 3c) and keeps the buzzer quiet
     if (show_active()) return;        // so does SHOW (section 3d)
+
+    // Suspected short circuit: red / blue alternating and a warble, over
+    // whatever the ground state would show.
+    if (s_short_loud) {
+        ariadna_rgb_set(&s_rgb, (millis() / 150) % 2 ? ARIADNA_C_RED : ARIADNA_C_BLUE,
+                        ARIADNA_PAT_SOLID, 0);
+        if (!startup_tune_busy() && (!s_buzz.active || s_buzz.step[0].hz != BEEP_SHORT[0].hz))
+            ariadna_buzzer_play(&s_buzz, BEEP_SHORT, 5, 1, 0);
+        return;
+    }
+    if (s_buzz.active && s_buzz.step[0].hz == BEEP_SHORT[0].hz) ariadna_buzzer_stop(&s_buzz);
 
     switch (s_state) {
     case ARIADNA_STATE_BOOT:
@@ -3691,7 +3708,7 @@ static void diag_emit(void)
             "\"rbf\":%d,\"bw\":%d,\"post\":%d,\"servo\":%d,\"flash\":%d,\"lora\":%d,\"log\":%lu,"
             "\"logdrop\":%lu,\"tlm\":[%lu,%lu],\"pos\":[%lu,%lu,%d],\"nav\":[%lu,%lu,%d],"
             "\"pcrc\":%u,\"psync\":%d,\"peep\":%d,\"cover\":%d,\"legs\":%d,\"hl\":%u,\"usbdrop\":%lu,"
-            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"show\":%d,\"bz\":%u}\n",
+            "\"bat\":[%u,%.1f,%.1f,%.1f,%u,%.1f,%.0f,%.2f,%.3f,%.2f,%u],\"su\":[%u,%u],\"hil\":%d,\"pol\":%d,\"show\":%d,\"short\":%d,\"bz\":%u}\n",
             (unsigned long)millis(), ARIADNA_FW_VERSION, DG_VERSION, s_state, s_flags,
             (unsigned long)s_t_launch_ms, s_vbat, s_current, s_rbf_out ? 1 : 0,
             s_breakwire.status(), s_post_pass ? 1 : 0, s_servo_ok ? 1 : 0,
@@ -3707,7 +3724,7 @@ static void diag_emit(void)
             (unsigned)s_batt.win_s, s_batt.t_avg, s_batt.cap_eff_mah, s_batt.i_avg,
             s_batt.learn, s_batt.last_k, (unsigned)s_batt.learn_events,
             (unsigned)s_su_res, (unsigned)s_su_mask, s_hil ? (s_hil_pyro ? 2 : 1) : 0,
-            s_polarity ? 1 : 0, s_show_on ? 1 : 0, (unsigned)s_buzz.enabled);
+            s_polarity ? 1 : 0, s_show_on ? 1 : 0, s_short.alarm ? 1 : 0, (unsigned)s_buzz.enabled);
         break;
     case 2:         // N: the navigation state
         n = snprintf(b, sizeof(b),
@@ -4405,6 +4422,40 @@ void setup()
     s_state_since = millis();
 }
 
+// =====================================================================
+//  Suspected short circuit (ariadna_short.h). Watches only while nothing is
+//  being driven: on the ground, no servo output changing, no pyro firing.
+//  It warns (LED, buzzer, "short" in the M line) and changes nothing else -
+//  arming and the flight do not care.
+// =====================================================================
+static void short_service(void)
+{
+    const bool ground = s_state == ARIADNA_STATE_IDLE || s_state == ARIADNA_STATE_ARMED ||
+                        s_state == ARIADNA_STATE_TEST || s_state == ARIADNA_STATE_ERROR;
+
+    // did any servo command move? (a few counts of jitter are not a movement)
+    static uint16_t ref[PCA_N_CH];
+    bool moved = false;
+    for (uint8_t ch = 0; ch < PCA_N_CH; ch++) {
+        uint16_t v = s_pca[ch];
+        if (s_test) v = s_test_awake[ch] ? us_to_counts((float)s_test_us[ch]) : 0u;
+        const int d = (int)v - (int)ref[ch];
+        if (d > 4 || d < -4) { ref[ch] = v; moved = true; }
+    }
+    const bool firing = (nav_status_fresh() && s_nav_status.pyro_active) ||
+                        (s_test && pyro_rep_fresh() && s_pyro_rep.firing_mask);
+    const bool quiet = ground && !moved && !firing && !s_hil && !s_polarity &&
+                       !show_active() && !actid_active() && !srvchk_active();
+
+    const bool was = s_short.alarm;
+    const bool now = short_step(&s_short, s_amps_tick, quiet, millis());
+    if (now && !was)
+        MASTER_PRINT("# SUSPECTED SHORT CIRCUIT: %.2f A with nothing moving or firing\n", (double)s_short.amps);
+    else if (was && !now)
+        MASTER_PRINT("# short circuit warning cleared\n");
+    s_short_loud = now && ground && !s_cd_active;
+}
+
 void loop()
 {
     static uint32_t next_us   = 0;
@@ -4435,6 +4486,7 @@ void loop()
     srvchk_service();     // servo connection check, when one is running (section 3b)
     actid_service();      // actuator identification on camera, when running (section 3c)
     show_service();       // movement show for filming, when running (section 3d)
+    short_service();      // suspected short circuit: warns, never blocks
     state_machine();
     rampa_and_uplink_service();
     params_stream();

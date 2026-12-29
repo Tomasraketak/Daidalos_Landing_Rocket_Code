@@ -41,6 +41,7 @@ přeprogramování.
 17. [Vibrační analýza za letu (0,5–500 Hz)](#17-vibrační-analýza-za-letu)
 18. [Kinematika TVC a klapky kamerou (ACTID)](#18-kinematika-tvc-a-klapky-kamerou-actid)
 19. [Předváděčka pohybu pro natáčení (SHOW)](#19-předváděčka-pohybu-pro-natáčení-show-fw-345)
+20. [Varování na zkrat](#20-varování-na-zkrat-fw-345)
 
 ---
 
@@ -1544,3 +1545,13 @@ nebo když konzole přestane komunikovat (> 1,5 s).
 | modrá → zelená → červená | pomalý pohyb (barva sleduje polohu) |
 | zelená dýchá | čeká |
 | žlutá bliká | do sekundy vyjede |
+
+## 20. Varování na zkrat (fw 3.45)
+
+Master na zemi (IDLE, ARMED, TEST, ERROR) hlídá ampérmetr, když se 1,5 s nehýbe žádné servo
+a nepálí pyro. Proud se průměruje po 150 ms; **tři okna nad 0,8 A během 10 s** znamenají
+podezření na zkrat: LED střídá **červenou a modrou**, bzučák **kvílí dvěma tóny** a konzole
+ukáže chybu. Po 15 s bez dalšího překročení varování zmizí.
+
+Je to jen varování: neblokuje zastrčení ani start. Během odpočtu a letu nepípá.
+
