@@ -22,8 +22,8 @@ def add(g,n,T=I,name=None,m=None): P[name or n]=(g,m if m is not None else L(n,T
 P1=os.environ.get('P1','trup_P1_v6')
 P['P1']=('B',trimesh.load(P1) if P1.endswith('.stl') else L(P1))
 P2=os.environ.get('P2','trup_P2_v5'); P['P2']=('B',trimesh.load(P2) if P2.endswith('.stl') else L(P2))
-for n in('dolni_spicka_v3','odjisteni_paka_v2','servo_Y','dvirka_ariadna_v3','rbf_kryt','rbf_pin'): add('B',n)
-add('B','01_spicka/nakoupene/odjisteni_servo',name='servo_spicky'); add('B','odjisteni_servo_packa_v2')
+for n in('dolni_spicka_v4','odjisteni_paka_v2','servo_Y','dvirka_ariadna_v3','rbf_kryt','rbf_pin'): add('B',n)
+add('B','01_spicka/nakoupene/odjisteni_servo',name='servo_spicky'); add('B','odjisteni_servo_packa_v3')
 del P['odjisteni_paka_v2']                                   # odletí se špičkou
 for n in('cep_Y','drzak_loziska_Y'): add('J',n); add('J',n,PUL,n+'_2')
 add('J','lozisko_Y1');add('J','lozisko_Y2')

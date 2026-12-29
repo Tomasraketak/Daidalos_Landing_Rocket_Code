@@ -10,17 +10,17 @@ W,H,FPS=1600,900,25; BG='#f4f2ee'
 SEDA,TMAVA='#b9bec5','#6d747d'
 C3='03_tvc_a_motor_pristani/nepouzivat/'
 ZMENA={'P1':('#e8873a','trup P1: plytké vybrání zevnitř'),'servo_X_paka_v5':('#2f6fc4','páka serva X: čep o 5 mm vedle'),'servo_X_tahlo_v2':('#3fa34d','táhlo X: o 1 mm níž'),
- 'tvc_drzak_motoru_v3':('#17a2b8','držák motoru: čep o 5 mm vedle'),'krytka_motor':('#8e44ad','krytky táhel: nižší'),'dolni_spicka_v3':('#d4b02a','dolní špička: oblé vybrání')}
+ 'tvc_drzak_motoru_v3':('#17a2b8','držák motoru: čep o 5 mm vedle'),'krytka_motor':('#8e44ad','krytky táhel: nižší'),'dolni_spicka_v4':('#d4b02a','dolní špička: oblé vybrání')}
 for k in('krytka_pakaX','krytka_ram','krytka_pakaY'): ZMENA[k]=('#8e44ad',None)
 CEP='#d6336c'
-NIC={'P2','dvirka_ariadna_v3','rbf_kryt','rbf_pin','hlava_X','hlava_Y','servo_spicky','odjisteni_servo_packa_v2'}
+NIC={'P2','dvirka_ariadna_v3','rbf_kryt','rbf_pin','hlava_X','hlava_Y','servo_spicky','odjisteni_servo_packa_v3'}
 def barva(n):
     if n in ZMENA: return ZMENA[n][0]
     if n.startswith('cep_'): return CEP
     return TMAVA if n.startswith(('motor_','servo_klapek','pripojeni','servo_X','servo_Y')) and 'paka' not in n and 'tahlo' not in n else SEDA
 def stare():
     D={n:P[n] for n in P}; D['servo_X_paka_v5']=('XH',L(C3+'servo_X_paka_v4',SX)); D['servo_X_tahlo_v2']=('XL',L(C3+'servo_X_tahlo_v1')); D['tvc_drzak_motoru_v3']=('M',L(C3+'tvc_drzak_motoru_v2'))
-    D['dolni_spicka_v3']=('B',L('01_spicka/nepouzivat/dolni_spicka_v2_drazky25'))
+    D['dolni_spicka_v4']=('B',L('01_spicka/nepouzivat/dolni_spicka_v2_drazky25'))
     for k in('krytka_motor','krytka_pakaX'): D[k]=(P[k][0],P[k][1].copy().apply_transform(tr(5,0,1)))
     return D
 def poseold(x,y):
@@ -50,7 +50,7 @@ class Pohled:
 F=lambda v,t='Regular':ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{t}.otf',v)
 Q=lambda s:'Bold' if s else 'Regular'
 D1={'P1','servo_X_paka_v5','servo_X_tahlo_v2','tvc_drzak_motoru_v3','krytka_motor','krytka_pakaX'}
-D2={'dolni_spicka_v3','servo_klapek','pripojeni_k_motoru_1','pripojeni_k_motoru_2','motor_pristani_trubka'}
+D2={'dolni_spicka_v4','servo_klapek','pripojeni_k_motoru_1','pripojeni_k_motoru_2','motor_pristani_trubka'}
 def rez_plny(m,o,n):
     import trimesh; return trimesh.intersections.slice_mesh_plane(m,n,o,cap=True)
 def detail(D,o,n,co):
@@ -76,7 +76,7 @@ def prunik(T,co):
     if 'kus' not in _v:
         a=P['P1'][1]
         for o,n in (((0,70,0),(0,1,0)),((0,130,0),(0,-1,0)),((0,0,15),(0,0,1))): a=trimesh.intersections.slice_mesh_plane(a,n,o,cap=True)
-        _v['kus']={'1':a,'2':D['dolni_spicka_v3'][1]}
+        _v['kus']={'1':a,'2':D['dolni_spicka_v4'][1]}
     o=[]
     for k in (('servo_X_paka_v5','servo_X_tahlo_v2','krytka_pakaX','krytka_motor') if co=='1' else ('servo_klapek',)):
         g,m=D[k]; r=trimesh.boolean.intersection([m.copy().apply_transform(T[g]),_v['kus'][co]],engine='manifold',check_volume=False)
