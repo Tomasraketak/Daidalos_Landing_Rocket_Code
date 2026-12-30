@@ -91,7 +91,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 |  | [odjisteni_pin](05_nohy/k_vyrobe/odjisteni_pin.stl) | 1 |
 |  | [odjisteni_pin_poloha_tisku](05_nohy/k_vyrobe/odjisteni_pin_poloha_tisku.stl) | ? |
 | **Trup P2 s Ariadnou** | [trup_P2_v6](06_trup_P2_ariadna/k_vyrobe/trup_P2_v6.stl) | 1 |
-|  | [dvirka_ariadna_v3](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3.stl) | 1 |
+|  | [dvirka_ariadna_v4](06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v4.stl) | 1 |
 |  | [dvirka_usb_c_1](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1.stl) | 1 |
 |  | [dvirka_usb_c_2](06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2.stl) | 1 |
 |  | [dvirka_micro_usb](06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb.stl) | 1 |
