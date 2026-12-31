@@ -1,6 +1,6 @@
 # Pevnost uchycení startovacího a přistávacího motoru
 
-Platí pro `trup_P4_v8` i `trup_P4_v9`, který má navíc jen lůžko konektoru 10 cm od přepážky (kapitola P4 v8; ostatní tabulky P4 jsou pro starší verze), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
+Platí pro `trup_P4_v8` i `trup_P4_v9`, který má navíc jen lůžko konektoru 10 cm od přepážky (kapitola P4 v8; ostatní tabulky P4 jsou pro starší verze), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` (v3 vychází u ložisek stejně) a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
 
 ![Staré a nové díly](pevnost_uchyceni_motoru.png)
 
@@ -94,7 +94,7 @@ Zátka se má o lůžko opřít celým obvodem. Když je plast nerovný nebo mot
 
 ## Pojištění táhel os X a Y
 
-Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
+Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3_v2` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
 
 ![Krytky na táhlech](03_tvc_a_motor_pristani/tahla_pojistka.png)
 

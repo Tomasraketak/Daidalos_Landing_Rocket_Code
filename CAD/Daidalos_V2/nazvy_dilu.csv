@@ -2,7 +2,8 @@ puvodni_nazev,nova_cesta,kusu,popis
 upravy/spicka/horni_spicka_spicata,01_spicka/nepouzivat/horni_spicka_v2,,Nahrazuje ji v3. Horní roh výřezu při odhozu zavadil o klapky v6.
 upravy/spicka/horni_spicka_dvere_spicata,01_spicka/nepouzivat/horni_spicka_dvirka_v2,,Nahrazují je dvířka v3.
 dolni_spicka,01_spicka/nepouzivat/dolni_spicka_v1_drazky23,,"Nahrazuje ji v2. Drážky 23 mm stlačí pružiny o 1,6 mm víc, než výrobce dovoluje."
-upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1,Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi.
+upravy/spicka/dolni_spicka_drazky25,01_spicka/nepouzivat/dolni_spicka_v2_drazky25,,"Nahrazuje ji v3. Při TVC X −5° a Y +5° do ní narazilo servo klapek."
+,01_spicka/nepouzivat/dolni_spicka_v3,,"Nahrazuje ji v4. Do P1 měla vůli jen 0,05 mm na stranu a jazýčkem se opírala o dvířka."
 lever_odjistovac,01_spicka/nepouzivat/odjisteni_paka_v1,,Nahrazuje ji v2. Při odjištění narazila do klapky.
 areokryt_servo_packa,01_spicka/nepouzivat/odjisteni_servo_packa_v1,,Nahrazuje ji v2. Z čepu by gumička nesklouzla.
 Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjišťuje špičku."
@@ -38,18 +39,24 @@ paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
 ,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 ,02_klapky/dalsi_kusy/klapka_B_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 inner_tube,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v1,,"Nahrazuje ho v2 s dírou na šroub v čepu táhla."
-,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Do čepu táhla patří krytka_tahla_M3 a šroub M3×10."
+,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v2,,"Nahrazuje ho v3 s čepem táhla posunutým o 5 mm."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Čep táhla je 5 mm vedle osy, patří do něj krytka_tahla_M3_v2 a kratší šroub M3×8. Patří k servo_X_paka_v5 a servo_X_tahlo_v2."
 osa_Y,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v1,,"Nahrazuje ho v3, čep X v něm držel jen v 5 mm plastu."
 ,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v2,,"Nahrazuje ho v3, k v2 by byl potřeba delší čep, než jaký je vyrobený."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_osy_podlozka,1,"Hotová podložka pro PrusaSlicer (MK4, tryska 0,6 mm, PETG): rám kardanu, držák motoru, páky a táhla obou serv, 4 krytky a 4 držáky ložisek na jednu raketu."
 ,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3,1,"Rám kardanu na hotové čepy cep_X. Hlava čepu je zapuštěná v těsné kapse Ø10,1 na obou stranách. V čepu táhla je díra na šroub M3×10."
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v2,,Nahrazuje ji páka v3 s dírou na šroub v čepu.
-,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10."
-AX_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo,1,Táhlo od serva X.
+,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v3,,"Nahrazuje ji v4. Nad drážkováním serva zbývalo jen 0,1 mm a s hlavou šroubu došla TVC Y jen na 3,8°."
+,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v4,,"Nahrazuje ji v5. Při TVC X −5° a Y +5° narazila do trupu P1."
+,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v5,1,"Páka serva X k trupu P1 v6. Na servo ji drží zápustný šroub M3 (DIN 7991), hlava musí sedět v rovině páky. Do čepu patří krytka_tahla_M3_v2 a šroub M3×8, delší by narazil do držáku motoru. Viz tvc_rozsah_5st.md."
+AX_konektor,03_tvc_a_motor_pristani/nepouzivat/servo_X_tahlo_v1,,Nahrazuje ho v2.
+,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo_v2,1,"Táhlo od serva X, o 1 mm nižší. Patří k servo_X_paka_v5 a tvc_drzak_motoru_v3."
 Servo_paka_Y,03_tvc_a_motor_pristani/nepouzivat/servo_Y_paka_v1,,Nahrazuje ji v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2,1,"Místo zářezu na pojistku má v čepu díru na šroub M3×10."
 AY_konektor,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_v1,,Nahrazuje ho v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2,1,"Táhlo od serva Y, u páky má ubraný kousek ohybu, aby se vešla krytka."
-,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3,4,"Krytka Ø10,6 × 1,8 mm na konec každého čepu táhel X a Y, drží ji zápustný šroub M3×10 (DIN 7991). Tisk plochou stranou dolů."
+,03_tvc_a_motor_pristani/nepouzivat/krytka_tahla_M3_v1,,"Nahrazuje ji v2 se sraženou hranou, při TVC Y −5° měla od trupu P1 jen 0,4 mm."
+,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3_v2,4,"Krytka Ø10,6 × 1,8 mm se sraženou hranou na konec každého čepu táhel X a Y, drží ji zápustný šroub M3 (DIN 7991): na dvou čepech táhla X délka 8 mm, na dvou čepech táhla Y 10 mm. Tisk plochou stranou dolů."
 pojistka_na_Ay,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_pojistka,,Nahrazuje ji krytka_tahla_M3 se šroubem.
 pin_X1,03_tvc_a_motor_pristani/k_vyrobe/cep_X,2,"Hliník, hotové kusy. Dřík Ø5 × 12 mm, hlava Ø10 × 1,9 mm. V CADu je jen jeden kus."
 ,03_tvc_a_motor_pristani/nepouzivat/cep_X_v2,,"Delší čep k rámu v2, nevyrábět."
@@ -70,7 +77,8 @@ pin_Y2,03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2,,
 drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
 drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
 ,04_trup_P1/nepouzivat/trup_P1_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
-,04_trup_P1/k_vyrobe/trup_P1_v5,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
+,04_trup_P1/nepouzivat/trup_P1_v5,,"Nahrazuje ho v6, TVC Y v něm narazí před +5°."
+,04_trup_P1/k_vyrobe/trup_P1_v6,1,"Zevnitř ubrané místo pro TVC ±5°, patří k němu servo_X_paka_v5 a krytka_tahla_M3_v2, viz tvc_rozsah_5st.md. Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
 ,04_trup_P1/nepouzivat/trup_P1_v4,,"Nahrazuje ho v5, potřebuje víc podpěr."
 upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v4.
 Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
@@ -234,7 +242,17 @@ kulickove_lozisko_Kridelko1_3,09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka
 kridelko_1,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus2,,
 kridelko_2,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus3,,
 kridelko_3,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus4,,
-,01_spicka/k_vyrobe/horni_spicka_v3,1,"Ostrý hrot, stěna 1,2 mm, výřez dvířek nahoře širší a o 3 mm vyšší kvůli klapkám v6. Tisk hrotem nahoru."
-,01_spicka/k_vyrobe/horni_spicka_dvirka_v3,1,"Dvířka k horní špičce v3, po obvodu vůle 0,3 mm, magnety Ø4 × 2 mm."
+,01_spicka/nepouzivat/horni_spicka_v3,,Nahrazuje ji v4. Čep odjišťovací páky do ní nešel zasunout.
+,01_spicka/nepouzivat/horni_spicka_dvirka_v3,,"Nahrazují je dvířka v4, která se tisknou bez podpěr."
 ,01_spicka/k_vyrobe/odjisteni_paka_v2,1,"Páka, která pustí horní špičku. Rameno dál od klapek, na konci háček na gumičku."
-,01_spicka/k_vyrobe/odjisteni_servo_packa_v2,1,"Rovná páčka na servo odjištění špičky, gumička z ní otočením sklouzne. Viz odhoz_spicky.md."
+,01_spicka/nepouzivat/odjisteni_servo_packa_v2,,"Nahrazuje ji v3. Měla hladkou díru bez drážkování, na servu by se protočila."
+,01_spicka/k_vyrobe/horni_spicka_v4,1,"Ostrý hrot, stěna 1,2 mm, dole 3,4 mm. Vedle ucha páky je vybrání, aby šel zasunout čep Ø3 × 16 až 18 mm (stěna v něm 2,4 mm). Tisk hrotem nahoru, projekt 1_horni_spicka.3mf."
+,01_spicka/k_vyrobe/dolni_spicka_v4,1,"Patří k trup_P1_v6. Do P1 vůle 0,2 mm na stranu, díry na M4 Ø4,6, drážky pro pružiny 25 mm. Kolejničky namaž a odhoz vyzkoušej na zemi."
+,01_spicka/k_vyrobe/horni_spicka_dvirka_v4,1,"Dvířka k horní špičce, po obvodu vůle 0,3 mm, magnety Ø4 × 2 mm. Tisk horní hranou dolů bez podpěr."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3,1,"Rovná páčka s drážkováním 25 zubů a dírou na šroub serva M3, tady v poloze v raketě (vůle 0,14 mm). K tisku jsou tři velikosti níž."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_1_tecka_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,08 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_2_tecky_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,14 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_3_tecky_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,20 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/1_horni_spicka,,"Projekt pro PrusaSlicer (MK4, 0,6 mm, PETG), podpěry namalované. 3 h 5 min, 99 g."
+,01_spicka/k_vyrobe/2_dolni_spicka_paka_packy,,"Projekt pro PrusaSlicer: dolní špička v4, páka v2 a tři velikosti páčky serva. 2 h, 70 g."
+,01_spicka/k_vyrobe/3_dvirka,,"Projekt pro PrusaSlicer: dvířka v4, bez podpěr. 45 min, 12 g."

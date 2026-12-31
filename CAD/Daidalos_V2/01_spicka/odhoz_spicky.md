@@ -1,4 +1,6 @@
-# Odhoz špičky: díly v3 a jak je složit
+# Odhoz špičky: jak funguje a jak ho složit
+
+Platné díly a tisk jsou v [spicka_tisk_navod.md](spicka_tisk_navod.md).
 
 ![Zajištěno, odjištěno, odjezd](odhoz_spicky.png)
 
@@ -10,4 +12,4 @@
 
 Poloha 90 a 270° nevyšla: servo klapek naráží do dolní špičky a při TVC ±5° by z ní bylo potřeba vybrat asi 1 cm³ přímo ve vedení kolejničky a pružiny.
 
-Díly dělá `tools/cad/spicka_odhoz_v3.py` z předchozích verzí.
+Tvar pro odhoz dělá `tools/cad/spicka_odhoz_v3.py`, poslední úpravy `tools/cad/spicka_tisk_dily.py`.
