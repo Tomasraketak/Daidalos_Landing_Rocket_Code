@@ -77,19 +77,20 @@ Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
 ,05_nohy/k_vyrobe/nohy_podlozka_1,1,"Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba. Pouzdra a písty v ní jsou staré (v3, v5): smaž je a vytiskni `zapadka_4_nohy`."
 ,05_nohy/k_vyrobe/nohy_podlozka_2_patky,1,"Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr."
 ,05_nohy/k_vyrobe/nohy_podlozka_3_lidar,1,"Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr."
-,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v5."
+,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v6."
 ,05_nohy/k_vyrobe/zapadka_4_nohy,1,"Podložka pro PrusaSlicer: 4 pouzdra v4 a 4 písty v6."
 ,05_nohy/k_vyrobe/zapadka_zkusebni_par,1,"Podložka pro PrusaSlicer: jedno pouzdro v4 a jeden píst v6 na zkoušku."
-,05_nohy/k_vyrobe/pouzdro_pruziny_v5,4,"Pružina projde volně kolem zubu západky, drží jako v4 a uvolňuje se šroubovákem pod háčkem. Pozor: tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`."
-,05_nohy/nepouzivat/pouzdro_pruziny_v4,,"Zub západky stál pružině v cestě a skoro nešla zasunout, nahrazuje ho v5."
-,05_nohy/nepouzivat/pouzdro_pruziny_v3,,"Vytištěná západka se sama uvolňovala, nahrazuje ho v5."
-,05_nohy/k_vyrobe/pouzdro_pruziny_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v5.
+,05_nohy/k_vyrobe/pouzdro_pruziny_v6,4,"Pružina projde volně kolem zubu západky, rohy zubu jsou silnější než u v5, uvolňuje se šroubovákem pod háčkem. Pozor: tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`."
+,05_nohy/nepouzivat/pouzdro_pruziny_v5,,"Užší rohy zubu, při opření o jediný roh by asi praskl, nahrazuje ho v6."
+,05_nohy/nepouzivat/pouzdro_pruziny_v4,,"Zub západky stál pružině v cestě a skoro nešla zasunout, nahrazuje ho v6."
+,05_nohy/nepouzivat/pouzdro_pruziny_v3,,"Vytištěná západka se sama uvolňovala, nahrazuje ho v6."
+,05_nohy/k_vyrobe/pouzdro_pruziny_v6_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v6.
 ,05_nohy/nepouzivat/pist_v2,,"Kulatá díra na tyč, nahrazuje ho v7."
 ,05_nohy/nepouzivat/pist_v3,,"Lemy zubů přerušovaly zářezy na hranách, nahrazuje ho v7."
 ,05_nohy/nepouzivat/pist_v4,,"Zuby přes celou šířku bez postranních lemů, méně pevné, nahrazuje ho v7."
-,05_nohy/k_vyrobe/pist_v7,4,"Píst pod pružinou, drží hlavní tyč. Kapsy zubů přes celou šířku, jen k pouzdru v5."
-,05_nohy/nepouzivat/pist_v6,,"Kapsy široké jen 11 mm, do pouzdra v5 nepasuje, nahrazuje ho v7."
+,05_nohy/k_vyrobe/pist_v7,4,"Píst pod pružinou, drží hlavní tyč. Kapsy zubů přes celou šířku, k pouzdru v6 (pasuje i do v5)."
+,05_nohy/nepouzivat/pist_v6,,"Kapsy široké jen 11 mm, do pouzdra v5 a v6 nepasuje, nahrazuje ho v7."
 ,05_nohy/nepouzivat/pist_v5,,"Sražené hrany zubů, po kterých západka sklouzla, nahrazuje ho v7."
 ,05_nohy/k_vyrobe/pist_v7_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v7."
@@ -123,9 +124,9 @@ pruzina_stlacena,05_nohy/nakoupene/pruzina_stlacena,4,"Pružina nohy ve stlačen
 spring_damper,05_nohy/nakoupene/tlumic_pruziny,4,"Tlumič uvnitř pružiny, v CADu jen jednou."
 lidar_tf_luna,05_nohy/nakoupene/lidar_tf_luna,1,"Lidar TF-Luna, 35 × 21,25 × 13,5 mm přes ouška, konektor a čočky. Detaily jsou odečtené z fotek."
 landig_legs_servo,05_nohy/nakoupene/odjisteni_servo,1,"Malé servo, které pouští nohy. Sedí v trupu P3."
-pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_v5_kus2,,
-pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_v5_kus3,,
-pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_v5_kus4,,
+pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus2,,
+pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus3,,
+pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus4,,
 pist_1,05_nohy/dalsi_kusy/pist_v7_kus2,,
 pist_2,05_nohy/dalsi_kusy/pist_v7_kus3,,
 pist_3,05_nohy/dalsi_kusy/pist_v7_kus4,,

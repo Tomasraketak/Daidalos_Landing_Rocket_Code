@@ -28,6 +28,7 @@ if __name__=='__main__':
     for f in sys.argv[1:]:
         o=rezy(f);U=unary_union(list(o.values()));a=volno(U);kde=min(o,key=lambda x:o[x].distance(Point(a[1])) if a[1] else 9) if a[1] else None
         bez=volno(unary_union([g for x,g in o.items() if not 194<x<208.2]))
-        # odchylky: průchod Ø d, stěny se posunou dovnitř o smr z každé strany, strop navíc o pru (snižuje průměr o polovinu)
-        ok=lambda D:np.mean(2*D-2*smr-pru*.5>od)*100
-        print(f.split('/')[-1],'| projde Ø %.2f (mimo zub %.2f) nejužší u x=%s | náhodné tisky: projde volně %.0f %%, bez zubu %.0f %%'%(2*a[0],2*bez[0],kde,ok(a[0]),ok(bez[0])),flush=True)
+        # stěny se posunou dovnitř o smr z každé strany; průvěs stropu pru zmenší průměr o polovinu, u zubu ho neomezuje (zub je na boku, strop je tam výš)
+        ok=lambda D,q=1:2*D-2*smr-q*pru*.5>od
+        vse=np.mean(ok(a[0],0)&ok(bez[0]))*100;pris=np.mean(ok(a[0]))*100
+        print(f.split('/')[-1],'| projde Ø %.2f (mimo zub %.2f) nejužší u x=%s | náhodné tisky: projde volně %.1f %% (s průvěsem i u zubu %.1f %%)'%(2*a[0],2*bez[0],kde,vse,pris),flush=True)

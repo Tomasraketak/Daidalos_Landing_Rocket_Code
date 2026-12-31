@@ -84,7 +84,7 @@ def sim(v,pv,R=.3,d=0.,vule=.4,fr=.2,F=400.,E=1800.,ned=0.,ns=90000,h=.3,shift=0
     z,k,w=zapadka(v);z=tisk(z,R,d);p=tisk(pist(pv),R,d)
     tip={1:203,3:202.64,4:196.14}[v];X,T=mesh(z,tip,h);nu=.38;mu=E/2/(1+nu);lam=E*nu/(1-nu*nu)
     D=np.stack([X[T[:,1]]-X[T[:,0]],X[T[:,2]]-X[T[:,0]]],2);Bi=np.linalg.inv(D).reshape(-1,4);Q=np.linalg.det(D)/2;y=X[T].mean(1)[:,1];Q0=Q
-    if w>12:Q=Q*np.where(y<69.05,2*np.maximum(.6,7.3+sir-np.sqrt(np.maximum(0,7.75**2-(y-61.3)**2))),np.where(y>75.4,10,14.6))/w   # v5: skutečná šířka zubu (jen rohy)
+    if w>12:Q=Q*np.where(y<69.05,2*np.maximum(.6,7.3+sir-np.sqrt(np.maximum(0,7.6**2-(y-60.92)**2))),np.where(y>75.4,10,14.6))/w   # v6: skutečná šířka zubu (jen rohy)
     ed=np.linalg.norm(X[T]-X[np.roll(T,1,1)],axis=2);hm=(2*Q0/ed.max(1))
     rho=1.;c=np.sqrt(E/(1-nu*nu)/rho);dt=1.;ms=np.zeros(len(X))
     # hmotnosti elementů škálované, aby krok byl 1 pro všechny

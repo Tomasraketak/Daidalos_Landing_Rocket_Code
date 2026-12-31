@@ -1,4 +1,4 @@
-"""Projekty 3MF pro pouzdro v5 a píst v7 (MK4, tryska 0,6 mm, PETG): zkušební pár a celá sada 4 + 4.
+"""Projekty 3MF pro pouzdro v6 a píst v7 (MK4, tryska 0,6 mm, PETG): zkušební pár a celá sada 4 + 4.
     python3 nohy_zapadka_projekt.py slozka_s_STL [PrusaResearch.ini]"""
 import trimesh,numpy as np,zipfile,sys,re
 P=sys.argv[1]+'/';INI=sys.argv[2] if len(sys.argv)>2 else '/usr/share/PrusaSlicer/profiles/PrusaResearch.ini'
@@ -57,8 +57,8 @@ vp=blok(A([109,53.3,-8.],[195.6,69.,9.2]),A([195.61,53.3,-8.],[204.5,65.1,9.2]),
 vr=[(A(*q),'SupportEnforcer',{}) for q in(([189.8,69.05,-10.],[216.2,76.3,-4.9]),([195.2,65.6,-10.],[203.7,69.04,-7.2]))]   # rameno s háčkem a široký zub, obojí rovnou z podložky
 vi=blok(Q([148.7,56.1,-5.2],[224,66.5,6.3]),Q([148.5,66.51,-5.6],[210,69.5,6.]),Q([148.5,66.51,-7.3],[210,69.5,-5.61]),Q([148.5,66.51,6.01],[210,69.5,7.4]))           # díra na tyč a kapsy
 S=dict(perimeters=5,fill_density='100%',fill_pattern='rectilinear',support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
-pz,pi=L('pouzdro_pruziny_v5'),L('pist_v7')
-oz=lambda k,x,y:('pouzdro_pruziny_v5 %d'%k,pz,[vp,*vr,most(pz,17.74),(A([196.5,53.,8.07],[225.5,69.,8.45]),'ParameterModifier',dict(perimeters=1))],(x,y),S)
+pz,pi=L('pouzdro_pruziny_v6'),L('pist_v7')
+oz=lambda k,x,y:('pouzdro_pruziny_v6 %d'%k,pz,[vp,*vr,most(pz,17.74),(A([196.5,53.,8.07],[225.5,69.,8.45]),'ParameterModifier',dict(perimeters=1))],(x,y),S)
 op=lambda k,x,y:('pist_v7 %d'%k,pi,[vi],(x,y),S)
 C=profil(INI,{})
 threemf([oz(1,40,80),op(1,65,125)],P+'zapadka_zkusebni_par.3mf',C)

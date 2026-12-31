@@ -1,8 +1,8 @@
-"""MKP pouzdra v5 při 254 N, ve složce s STEPem: python3 mkp5.py 0 obe|jedna (zatížené oba rohy zubu, nebo jeden)"""
+"""MKP pouzdra v6 při 254 N, ve složce s STEPem: python3 mkp6.py 0 obe|jedna (zatížené oba rohy zubu, nebo jeden)"""
 import gmsh,sys,numpy as np,subprocess,os,math
-F=254.;N=float(sys.argv[1]);E=1800;STR=sys.argv[2];tag='f5'+STR
+F=254.;N=float(sys.argv[1]);E=1800;STR=sys.argv[2];tag='f6'+STR
 gmsh.initialize();gmsh.option.setNumber("General.Terminal",0);gmsh.option.setString("Geometry.OCCTargetUnit","MM")
-gmsh.model.occ.importShapes('./pouzdro_pruziny_v5.step');gmsh.model.occ.rotate(gmsh.model.occ.getEntities(3),0,0,0,0,1,0,math.pi/4);gmsh.model.occ.synchronize();f=gmsh.model.mesh.field
+gmsh.model.occ.importShapes('./pouzdro_pruziny_v6.step');gmsh.model.occ.rotate(gmsh.model.occ.getEntities(3),0,0,0,0,1,0,math.pi/4);gmsh.model.occ.synchronize();f=gmsh.model.mesh.field
 f.add('Box',1)
 for k,v in dict(VIn=.9,VOut=2.6,XMin=66,XMax=76.5,YMin=190,YMax=234,ZMin=-10,ZMax=10,Thickness=6).items():f.setNumber(1,k,v)
 f.setAsBackgroundMesh(1)

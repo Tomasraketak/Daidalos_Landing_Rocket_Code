@@ -13,9 +13,9 @@ Složka `k_vyrobe/`: platná verze: vytisknout, objednat nebo vyrobit.
 | **nohy_podlozka_3_lidar** | [3MF](k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 | podložka | Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr. | nový díl |
 | **zapadka_4_nohy** | [3MF](k_vyrobe/zapadka_4_nohy.3mf) | 1 | podložka | Podložka pro PrusaSlicer: 4 pouzdra v4 a 4 písty v6. | nový díl |
 | **zapadka_zkusebni_par** | [3MF](k_vyrobe/zapadka_zkusebni_par.3mf) | 1 | podložka | Podložka pro PrusaSlicer: jedno pouzdro v4 a jeden píst v6 na zkoušku. | nový díl |
-| **pouzdro_pruziny_v5** | [STL](k_vyrobe/pouzdro_pruziny_v5.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v5.step) | 4 | 33.9 × 142.0 × 33.9 | Pružina projde volně kolem zubu západky, drží jako v4 a uvolňuje se šroubovákem pod háčkem. Pozor: tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`. | nový díl |
-| **pouzdro_pruziny_v5_poloha_tisku** | [STL](k_vyrobe/pouzdro_pruziny_v5_poloha_tisku.stl) | ? | 142.0 × 33.0 × 20.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
-| **pist_v7** | [STL](k_vyrobe/pist_v7.stl) · [STEP](k_vyrobe/pist_v7.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Kapsy zubů přes celou šířku, jen k pouzdru v5. | nový díl |
+| **pouzdro_pruziny_v6** | [STL](k_vyrobe/pouzdro_pruziny_v6.stl) · [STEP](k_vyrobe/pouzdro_pruziny_v6.step) | 4 | 33.9 × 142.0 × 33.9 | Pružina projde volně kolem zubu západky, rohy zubu jsou silnější než u v5, uvolňuje se šroubovákem pod háčkem. Pozor: tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`. | nový díl |
+| **pouzdro_pruziny_v6_poloha_tisku** | [STL](k_vyrobe/pouzdro_pruziny_v6_poloha_tisku.stl) | ? | 142.0 × 33.0 × 20.0 | Stejný díl otočený na podložku (jen STL). | nový díl |
+| **pist_v7** | [STL](k_vyrobe/pist_v7.stl) · [STEP](k_vyrobe/pist_v7.step) | 4 | 20.8 × 92.0 × 20.8 | Píst pod pružinou, drží hlavní tyč. Kapsy zubů přes celou šířku, k pouzdru v6 (pasuje i do v5). | nový díl |
 | **pist_v7_poloha_tisku** | [STL](k_vyrobe/pist_v7_poloha_tisku.stl) | ? | 92.0 × 14.7 × 14.7 | Stejný díl otočený na podložku (jen STL). | nový díl |
 | **patka_v2** | [STL](k_vyrobe/patka_v2.stl) · [STEP](k_vyrobe/patka_v2.step) | 4 | 35.7 × 61.7 × 35.7 | Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %. | nový díl |
 | **patka_v2_poloha_tisku** | [STL](k_vyrobe/patka_v2_poloha_tisku.stl) | ? | 25.9 × 32.6 × 62.4 | Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL). | nový díl |
@@ -52,14 +52,15 @@ Složka `nepouzivat/`: stará verze nebo díl, který v raketě nebude.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **pouzdro_pruziny_v2** | [STL](nepouzivat/pouzdro_pruziny_v2.stl) · [STEP](nepouzivat/pouzdro_pruziny_v2.step) | 33.9 × 118.0 × 33.9 | Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v5. | nový díl |
-| **pouzdro_pruziny_v4** | [STL](nepouzivat/pouzdro_pruziny_v4.stl) · [STEP](nepouzivat/pouzdro_pruziny_v4.step) | 33.9 × 142.0 × 33.9 | Zub západky stál pružině v cestě a skoro nešla zasunout, nahrazuje ho v5. | nový díl |
-| **pouzdro_pruziny_v3** | [STL](nepouzivat/pouzdro_pruziny_v3.stl) · [STEP](nepouzivat/pouzdro_pruziny_v3.step) | 33.9 × 118.0 × 33.9 | Vytištěná západka se sama uvolňovala, nahrazuje ho v5. | nový díl |
-| **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v5. | `pouzdro_pruziny` |
+| **pouzdro_pruziny_v2** | [STL](nepouzivat/pouzdro_pruziny_v2.stl) · [STEP](nepouzivat/pouzdro_pruziny_v2.step) | 33.9 × 118.0 × 33.9 | Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v6. | nový díl |
+| **pouzdro_pruziny_v5** | [STL](nepouzivat/pouzdro_pruziny_v5.stl) · [STEP](nepouzivat/pouzdro_pruziny_v5.step) | 33.9 × 142.0 × 33.9 | Užší rohy zubu, při opření o jediný roh by asi praskl, nahrazuje ho v6. | nový díl |
+| **pouzdro_pruziny_v4** | [STL](nepouzivat/pouzdro_pruziny_v4.stl) · [STEP](nepouzivat/pouzdro_pruziny_v4.step) | 33.9 × 142.0 × 33.9 | Zub západky stál pružině v cestě a skoro nešla zasunout, nahrazuje ho v6. | nový díl |
+| **pouzdro_pruziny_v3** | [STL](nepouzivat/pouzdro_pruziny_v3.stl) · [STEP](nepouzivat/pouzdro_pruziny_v3.step) | 33.9 × 118.0 × 33.9 | Vytištěná západka se sama uvolňovala, nahrazuje ho v6. | nový díl |
+| **pouzdro_pruziny_v1** | [STL](nepouzivat/pouzdro_pruziny_v1.stl) · [STEP](nepouzivat/pouzdro_pruziny_v1.step) | 33.9 × 118.0 × 33.9 | Západku drží jen tření. Nahrazuje ho v6. | `pouzdro_pruziny` |
 | **pist_v2** | [STL](nepouzivat/pist_v2.stl) · [STEP](nepouzivat/pist_v2.step) | 20.8 × 92.0 × 20.8 | Kulatá díra na tyč, nahrazuje ho v7. | nový díl |
 | **pist_v3** | [STL](nepouzivat/pist_v3.stl) · [STEP](nepouzivat/pist_v3.step) | 20.8 × 92.0 × 20.8 | Lemy zubů přerušovaly zářezy na hranách, nahrazuje ho v7. | nový díl |
 | **pist_v4** | [STL](nepouzivat/pist_v4.stl) · [STEP](nepouzivat/pist_v4.step) | 20.8 × 92.0 × 20.8 | Zuby přes celou šířku bez postranních lemů, méně pevné, nahrazuje ho v7. | nový díl |
-| **pist_v6** | [STL](nepouzivat/pist_v6.stl) · [STEP](nepouzivat/pist_v6.step) | 20.8 × 92.0 × 20.8 | Kapsy široké jen 11 mm, do pouzdra v5 nepasuje, nahrazuje ho v7. | nový díl |
+| **pist_v6** | [STL](nepouzivat/pist_v6.stl) · [STEP](nepouzivat/pist_v6.step) | 20.8 × 92.0 × 20.8 | Kapsy široké jen 11 mm, do pouzdra v5 a v6 nepasuje, nahrazuje ho v7. | nový díl |
 | **pist_v5** | [STL](nepouzivat/pist_v5.stl) · [STEP](nepouzivat/pist_v5.step) | 20.8 × 92.0 × 20.8 | Sražené hrany zubů, po kterých západka sklouzla, nahrazuje ho v7. | nový díl |
 | **pist_v1** | [STL](nepouzivat/pist_v1.stl) · [STEP](nepouzivat/pist_v1.step) | 20.8 × 92.0 × 20.8 | Rovné zuby, nahrazuje ho v7. | `pist` |
 | **patka_v1** | [STL](nepouzivat/patka_v1.stl) · [STEP](nepouzivat/patka_v1.step) | 38.0 × 59.3 × 37.9 | Nahrazuje ji hladší v2. | `Noha_konec` |
@@ -80,9 +81,9 @@ Složka `dalsi_kusy/`: modely jen pro sestavu, znovu je netiskni.
 
 | Díl | Soubory | Rozměry X×Y×Z [mm] | Popis | Dřív |
 |---|---|---|---|---|
-| **pouzdro_pruziny_v5_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_v5_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v5_kus2.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_1` |
-| **pouzdro_pruziny_v5_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_v5_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v5_kus3.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_2` |
-| **pouzdro_pruziny_v5_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_v5_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v5_kus4.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_3` |
+| **pouzdro_pruziny_v6_kus2** | [STL](dalsi_kusy/pouzdro_pruziny_v6_kus2.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v6_kus2.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_1` |
+| **pouzdro_pruziny_v6_kus3** | [STL](dalsi_kusy/pouzdro_pruziny_v6_kus3.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v6_kus3.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_2` |
+| **pouzdro_pruziny_v6_kus4** | [STL](dalsi_kusy/pouzdro_pruziny_v6_kus4.stl) · [STEP](dalsi_kusy/pouzdro_pruziny_v6_kus4.step) | 33.9 × 142.0 × 33.9 |  | `pouzdro_pruziny_3` |
 | **pist_v7_kus2** | [STL](dalsi_kusy/pist_v7_kus2.stl) · [STEP](dalsi_kusy/pist_v7_kus2.step) | 20.8 × 92.0 × 20.8 |  | `pist_1` |
 | **pist_v7_kus3** | [STL](dalsi_kusy/pist_v7_kus3.stl) · [STEP](dalsi_kusy/pist_v7_kus3.step) | 20.8 × 92.0 × 20.8 |  | `pist_2` |
 | **pist_v7_kus4** | [STL](dalsi_kusy/pist_v7_kus4.stl) · [STEP](dalsi_kusy/pist_v7_kus4.step) | 20.8 × 92.0 × 20.8 |  | `pist_3` |
