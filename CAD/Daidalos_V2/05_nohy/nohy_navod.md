@@ -1,6 +1,8 @@
 # Nohy: tisk a zkouška pouzdra s pístem
 
-[Zpět na díly](README.md). Všechno je to jen výpočet, vytištěné ani vyzkoušené to zatím není.
+[Zpět na díly](README.md). **Pouzdro v3 a píst v5 popsané níž už neplatí, vytištěné se samy uvolňovaly. Nahrazují je pouzdro v6 a píst v7: [zapadka_navod.md](zapadka_navod.md).**
+
+ Všechno je to jen výpočet, vytištěné ani vyzkoušené to zatím není.
 
 ## Co se změnilo proti v1
 Pružina stlačená na 33 mm tlačí silou 254 N. U původního pouzdra by se západka pod touto silou bez tření odklonila asi o 4,5 mm, zub má ale jen 2 mm. Pouzdro v2 má proto silnější západku a zuby s podkosem 10°, které se silou vtahují do sebe. Nejslabší zůstává kořen zubu, vychází asi 33 MPa, tedy zhruba 1,5násobná rezerva.

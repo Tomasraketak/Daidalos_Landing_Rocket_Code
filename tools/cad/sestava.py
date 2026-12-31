@@ -119,7 +119,7 @@ S = {
   ('lozisko_X', KOUP, [I, PUL]), ('lozisko_Y1', KOUP, [I]), ('lozisko_Y2', KOUP, [I])],
  '04_trup_P1': [('trup_P1_v6', TISK, [I])],
  '05_nohy': [
-  ('pouzdro_pruziny_v3', TISK, CTYRI), ('pist_v5', TISK, CTYRI), ('tyc_hlavni_karbon', KARBON, CTYRI),
+  ('pouzdro_pruziny_v6', TISK, CTYRI), ('pist_v7', TISK, CTYRI), ('tyc_hlavni_karbon', KARBON, CTYRI),
   ('pruzina_stlacena', OCEL, CTYRI), ('tlumic_pruziny', KOUP, CTYRI),
   ('patka_v2', TISK, [po(DP, t) for t in CTYRI]),
   ('drzak_vzpery_A_v5', TISK, [po(DA, t) for t in CTYRI]), ('tyc_vzpera_B_karbon', KARBON, [po(DA, t) for t in CTYRI]),

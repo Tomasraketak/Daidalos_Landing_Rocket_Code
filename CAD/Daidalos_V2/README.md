@@ -30,7 +30,7 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 
 - [`klapka_A_v6_poloha_tisku`](02_klapky/k_vyrobe/klapka_A_v6_poloha_tisku.stl): před objednáním přečti `klapky_v6_navod.md`, je v něm poznámka pro výrobce a úpravy po vytištění.
 - [`pripojeni_k_motoru_1`](02_klapky/k_vyrobe/pripojeni_k_motoru_1.stl): čepy mají v CADu Ø 2,5 mm, ale ložisko má díru 3 mm. Nasaď na ně mosaznou trubku Ø 3 mm převrtanou na 2,5 mm a na ni rozpěrný kroužek, postup je v `klapky_v6_navod.md`.
-- [`pouzdro_pruziny_v3`](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl): tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`.
+- [`pouzdro_pruziny_v6`](05_nohy/k_vyrobe/pouzdro_pruziny_v6.stl): tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`.
 - [`kridelko_v2`](09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2.stl): do každého patří závitová tyč M4 × 51 a epoxid, bez tyče je čep mezi vrstvami na hranici pevnosti. Postup je v souboru `kridelko_v2_navod.md`.
 
 ## Všechno k výrobě
@@ -78,10 +78,12 @@ Díly jsou seřazené **od špičky dolů**, každá část rakety má svou slo�
 | **Nohy** | [nohy_podlozka_1](05_nohy/k_vyrobe/nohy_podlozka_1.3mf) | 1 |
 |  | [nohy_podlozka_2_patky](05_nohy/k_vyrobe/nohy_podlozka_2_patky.3mf) | 1 |
 |  | [nohy_podlozka_3_lidar](05_nohy/k_vyrobe/nohy_podlozka_3_lidar.3mf) | 1 |
-|  | [pouzdro_pruziny_v3](05_nohy/k_vyrobe/pouzdro_pruziny_v3.stl) | 4 |
-|  | [pouzdro_pruziny_v3_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v3_poloha_tisku.stl) | ? |
-|  | [pist_v5](05_nohy/k_vyrobe/pist_v5.stl) | 4 |
-|  | [pist_v5_poloha_tisku](05_nohy/k_vyrobe/pist_v5_poloha_tisku.stl) | ? |
+|  | [zapadka_4_nohy](05_nohy/k_vyrobe/zapadka_4_nohy.3mf) | 1 |
+|  | [zapadka_zkusebni_par](05_nohy/k_vyrobe/zapadka_zkusebni_par.3mf) | 1 |
+|  | [pouzdro_pruziny_v6](05_nohy/k_vyrobe/pouzdro_pruziny_v6.stl) | 4 |
+|  | [pouzdro_pruziny_v6_poloha_tisku](05_nohy/k_vyrobe/pouzdro_pruziny_v6_poloha_tisku.stl) | ? |
+|  | [pist_v7](05_nohy/k_vyrobe/pist_v7.stl) | 4 |
+|  | [pist_v7_poloha_tisku](05_nohy/k_vyrobe/pist_v7_poloha_tisku.stl) | ? |
 |  | [patka_v2](05_nohy/k_vyrobe/patka_v2.stl) | 4 |
 |  | [patka_v2_poloha_tisku](05_nohy/k_vyrobe/patka_v2_poloha_tisku.stl) | ? |
 |  | [drzak_vzpery_A_v5](05_nohy/k_vyrobe/drzak_vzpery_A_v5.stl) | 4 |
