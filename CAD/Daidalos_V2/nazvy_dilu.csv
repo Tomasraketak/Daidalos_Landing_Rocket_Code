@@ -226,7 +226,8 @@ Trup_P4_upevneni_motoru,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v1,,Nahrazuj
 ,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm,4,Mezi list a ložisko. Je už i v 3MF křidélka.
 upravy/kridelka/kridelka_trup_2_posunuty,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_predni_v2,,Je součástí trupu křidélek v11.
 kridelka_trup_3,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_zadni,,Je součástí trupu křidélek v11.
-upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2,1,"Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka."
+,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v3,1,"Dutá skořepina 1,3 mm se zaobleným tvarem, o 16,5 mm delší než v2, asi 41 g. Sedí na trup křidélek v11 beze změny, šrouby M3 do zatavovacích vložek (díra Ø4) mezi křidélky. Tisk užším koncem dolů, s límcem (brim) 5 mm."
+upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/nepouzivat/aerokryt_v2,,"Nahrazuje ho v3: ostrý kužel 48° neubíral odpor a plné těleso bylo těžší."
 paka_u_kridelka_1,09_kridelka_a_aerokryt/k_vyrobe/paka_na_kridelku,4,
 kridelka_1_spojovnik,09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka,4,Táhlo mezi pákou serva a pákou na křidélku.
 kridelko_1_servo_paka,09_kridelka_a_aerokryt/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v2: tahle má od stěny trupu jen 0,16 mm.
