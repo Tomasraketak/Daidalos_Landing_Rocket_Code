@@ -1,4 +1,4 @@
-"""Projekty 3MF pro pouzdro v4 a píst v6 (MK4, tryska 0,6 mm, PETG): zkušební pár a celá sada 4 + 4.
+"""Projekty 3MF pro pouzdro v5 a píst v7 (MK4, tryska 0,6 mm, PETG): zkušební pár a celá sada 4 + 4.
     python3 nohy_zapadka_projekt.py slozka_s_STL [PrusaResearch.ini]"""
 import trimesh,numpy as np,zipfile,sys,re
 P=sys.argv[1]+'/';INI=sys.argv[2] if len(sys.argv)>2 else '/usr/share/PrusaSlicer/profiles/PrusaResearch.ini'
@@ -53,13 +53,13 @@ blok=lambda *g:(trimesh.util.concatenate(g),'SupportBlocker',{})
 def ob(o): return lambda a,c:b(np.array(a)-o,np.array(c)-o)
 def most(m,z,p=1): a,c=m.bounds;return (b([a[0]-1,a[1]-1,z],[c[0]+1,c[1]+1,z+.32]),'ParameterModifier',dict(perimeters=p))
 A=ob(np.array([92.,51.29,-10.]));Q=ob(np.array([130.5,53.95,-7.34]))
-vp=blok(A([109,53.3,-8.],[195.6,69.,9.2]),A([195.61,53.3,-8.],[202.3,65.9,9.2]),A([195.61,65.91,4.6],[202.3,69.,9.2]),A([202.31,53.3,-8.],[235,69.,9.2]))   # díra na pružinu a píst, volno jen pod zubem
-vr=(A([189.8,69.05,-10.],[226.,76.3,-4.9]),'SupportEnforcer',{})   # rameno a háček západky visí ve vzduchu
-vi=blok(Q([148.7,56.1,-5.2],[224,66.5,6.3]),Q([148.5,66.51,-5.6],[210,69.5,6.]))           # díra na tyč a kapsy
+vp=blok(A([109,53.3,-8.],[195.6,69.,9.2]),A([195.61,53.3,-8.],[204.5,65.1,9.2]),A([195.61,65.11,-5.],[204.5,69.,9.2]),A([204.51,53.3,-8.],[235,69.,9.2]),A([216.3,68.,-10.],[225.9,76.,-5.5]))   # díra na pružinu a píst; pod kořenem ramene stačí most
+vr=[(A(*q),'SupportEnforcer',{}) for q in(([189.8,69.05,-10.],[216.2,76.3,-4.9]),([195.2,65.6,-10.],[203.7,69.04,-7.2]))]   # rameno s háčkem a široký zub, obojí rovnou z podložky
+vi=blok(Q([148.7,56.1,-5.2],[224,66.5,6.3]),Q([148.5,66.51,-5.6],[210,69.5,6.]),Q([148.5,66.51,-7.3],[210,69.5,-5.61]),Q([148.5,66.51,6.01],[210,69.5,7.4]))           # díra na tyč a kapsy
 S=dict(perimeters=5,fill_density='100%',fill_pattern='rectilinear',support_material=1,support_material_auto=1,support_material_threshold=40,support_material_style='snug',support_material_buildplate_only=0)
-pz,pi=L('pouzdro_pruziny_v4'),L('pist_v6')
-oz=lambda k,x,y:('pouzdro_pruziny_v4 %d'%k,pz,[vp,vr,most(pz,17.74)],(x,y),S)
-op=lambda k,x,y:('pist_v6 %d'%k,pi,[vi],(x,y),S)
+pz,pi=L('pouzdro_pruziny_v5'),L('pist_v7')
+oz=lambda k,x,y:('pouzdro_pruziny_v5 %d'%k,pz,[vp,*vr,most(pz,17.74),(A([196.5,53.,8.07],[225.5,69.,8.45]),'ParameterModifier',dict(perimeters=1))],(x,y),S)
+op=lambda k,x,y:('pist_v7 %d'%k,pi,[vi],(x,y),S)
 C=profil(INI,{})
 threemf([oz(1,40,80),op(1,65,125)],P+'zapadka_zkusebni_par.3mf',C)
 threemf([oz(k+1,5,14+46*k) for k in range(4)]+[op(k+1,153,14+30*k) for k in range(4)],P+'zapadka_4_nohy.3mf',C)

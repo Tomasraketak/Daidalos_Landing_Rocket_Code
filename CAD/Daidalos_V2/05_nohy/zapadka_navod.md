@@ -1,6 +1,55 @@
-# Západka pružiny v noze: pouzdro v4 a píst v6
+# Západka pružiny v noze: pouzdro v5 a píst v7
 
-[Zpět na díly](README.md). Je to výpočet a kontrola ve sliceru, vytištěné to zatím není.
+[Zpět na díly](README.md). Je to výpočet a kontrola ve sliceru, vytištěné to zatím není. Pouzdro v5 a píst v7 patří k sobě, píst v6 do pouzdra v5 nepasuje.
+
+![Pouzdro v4 a v5, řez zubem](zapadka_v4_v5.png)
+
+## Proč do v4 nešla zasunout pružina
+Zub západky zasahoval 2,3 mm do dráhy pružiny (u v3 1,7 mm). Každý závit musel tuhé rameno zvednout a zub pak zapadl mezi závity. Kolem zubu prošel jen válec Ø11,7, pružina má Ø14,5.
+
+## Co je jinak ve v5
+- Zub drží píst jen za rohy a střed má vybraný do oblouku. Pružina projde, aniž se západka pohne.
+- Ústí a hrana stropu mají zkosený náběh, kulatá díra na konci má průměr 15,8 mm a nad ní větší rezervu na průvěs mostu.
+- Rameno je širší a tenčí (14,6 × 3,9 mm), takže se zvedá asi stejnou silou jako dřív. Klíny u ústí zmenšují napětí v kořeni.
+- Píst v7 má kapsy přes celou šířku. Princip západky, rozteč zubů 7,5 mm i uvolnění zůstaly z v4.
+
+## Co vyšlo v simulacích
+| Zkouška | v4 | v5 s pístem v7 |
+|---|---|---|
+| Největší válec, který projde (pružina Ø14,5) | Ø11,7 | Ø15,3 |
+| Pružina projde volně, 400 náhodných tisků a pružin | 0 % | 100 % |
+| Průchod podle drah trysky ze sliceru | nepočítáno | Ø15,1 projde |
+| Drží 254 N, náhodné odchylky tisku | 40 ze 40 | 200 z 200 |
+| Obrys ze sliceru bez tření, zub nedosedl o 1 mm | drží přes 400 N | drží přes 400 N |
+| Páčení pod háčkem: volná / stlačená pružina | 40 až 50 / 100 až 150 N | 50 / 100 až 145 N |
+| Napětí v zubu / kořeni ramene při 254 N | 28 / 25 MPa | 31 / 14 MPa |
+
+Odchylky pro v5 byly tvrdší než u v4: obrys ±0,15 mm, rohy 0,2 až 0,4 mm, vůle pístu 0,2 až 0,65 mm, zub nedosedlý až o 1 mm, tření 0 až 0,35. PETG vydrží odhadem 45 MPa.
+
+**Slabé místo:** kdyby celou sílu nesl jen jeden roh zubu, vyjde v něm 54 MPa, tedy víc než odhad pevnosti. Při rozdílu 0,3 mm mezi rohy vychází asi 41 MPa. Proto prvních pár stlačení dělej zub po zubu a po nich se na oba rohy podívej.
+
+## Uvolnění
+Zasuň plochý šroubovák (čepel do 1,2 mm, šířka 5 až 6 mm) pod háček a pootoč. Když píst nejdřív trochu přitlačíš dovnitř, jde to lehčeji. Háček nezvedej víc než asi o 3 mm. Píst při uvolnění vystřelí, miř jím od sebe.
+
+## Tisk
+`zapadka_zkusebni_par.3mf` je jedno pouzdro a jeden píst (1 h 16 min, 46 g), `zapadka_4_nohy.3mf` celá sada (5 h 5 min, 185 g). MK4 s tryskou 0,6 mm, PETG, vrstva 0,32 mm, nastavení i podpěry jsou uvnitř. Díly leží na boku. Podpěry pod ramenem a zubem stojí rovnou na podložce, malá je i v mezeře u ústí. Než západku zkusíš, vylom je všechny a ověř, že se rameno volně hýbe.
+
+## Zkouška
+1. Zasuň do pouzdra samotnou pružinu. Má dojet až na konec bez páčení a zase vypadnout.
+2. Bez pružiny zacvakni píst na každý zub a zkus ho vytáhnout rukou.
+3. S pružinou ho ve svěráku stlačuj zub po zubu a na každém ho nech chvíli stát. Stůj mimo osu pístu.
+4. Na posledním zubu ho nech aspoň hodinu. PETG pod stálou silou povoluje, a to výpočet neobsahuje.
+
+Píst nepouštěj najednou z polohy mezi zuby. Západka ho většinou zachytí o další zub, ale náraz vychází přes 1000 N a na ten pevnost spočítaná není. Samotný píst (22 g) puštěný 16 mm před zubem v simulaci přeskočil všechny zuby, u v4 i v5.
+
+## Kolize
+Mezery pouzdra a pístu k trupu a bočním tyčím jsou při vyklápění stejné jako u v4 (0,7 a 3,8 mm). Pod pouzdrem platí dál červík místo šroubu s hlavou, viz [nohy_navod.md](nohy_navod.md).
+
+Díly dělá `tools/cad/nohy_zapadka_v5.py`, projekty `nohy_zapadka_projekt.py`, simulace jsou v `tools/cad/zapadka_nohou/`.
+
+---
+
+# Historie: pouzdro v4 a píst v6
 
 ![Původní a nová západka](zapadka_v3_v4.png)
 
@@ -28,21 +77,3 @@ Při 40 náhodných kombinacích odchylek tisku (obrys ±0,12 mm, rohy 0,2 až 0
 - Pouzdro je o 24 mm delší a asi o 3 g těžší. Zuby jsou po 7,5 mm jako dřív, volná pružina má píst na 2. kapse od zasunutého konce a stlačená (34,5 mm) na 7.
 
 Pouzdro v4 a píst v6 patří k sobě. Se starým pístem v5 v4 při nepřesném tisku taky povolí (v jednom ze 40 případů).
-
-## Uvolnění
-Zasuň plochý šroubovák (čepel do 1,2 mm, šířka 5 až 6 mm) pod háček a pootoč. Podle simulace je potřeba pod háčkem 40 až 50 N bez pružiny a 100 až 150 N s pružinou stlačenou naplno. Když píst nejdřív trochu přitlačíš dovnitř, jde to lehčeji. Háček nezvedej víc než asi o 3 mm. Píst při uvolnění vystřelí, miř jím od sebe.
-
-## Tisk
-`zapadka_zkusebni_par.3mf` je jedno pouzdro a jeden píst (1 h 17 min, 47 g), `zapadka_4_nohy.3mf` celá sada (5 h 9 min, 189 g). MK4 s tryskou 0,6 mm, PETG, vrstva 0,32 mm, nastavení i podpěry jsou uvnitř. Díly leží na boku. Pod ramenem a zubem jsou vynucené podpěry. Než západku poprvé zkusíš, vylom je všechny, i ze štěrbiny pod ramenem, a ověř, že se rameno volně hýbe.
-
-## Zkouška
-1. Bez pružiny zacvakni píst na každý zub a zkus ho vytáhnout rukou.
-2. S pružinou ho ve svěráku stlačuj zub po zubu a na každém ho nech chvíli stát. Stůj mimo osu pístu.
-3. Na posledním zubu ho nech aspoň hodinu. PETG pod stálou silou povoluje, a to výpočet neobsahuje.
-
-Píst nepouštěj najednou z polohy mezi zuby. Západka ho zachytí o nejbližší zub, ale náraz vychází přes 1000 N a na ten pevnost spočítaná není.
-
-## Pevnost a kolize
-MKP při 254 N: zub asi 28 MPa, kořen ramene 25 MPa (průměr v 0,75 mm kolem špičky), PETG vydrží odhadem 45 MPa. Pouzdro při vyklápění nenaráží do ničeho nového, mezery k trupu a bočním tyčím jsou stejné jako u v3 (0,7 a 3,8 mm). Pod pouzdrem platí dál červík místo šroubu s hlavou, viz [nohy_navod.md](nohy_navod.md).
-
-Díly dělá `tools/cad/nohy_zapadka_v4.py`, projekty `nohy_zapadka_projekt.py`, simulace jsou v `tools/cad/zapadka_nohou/`.

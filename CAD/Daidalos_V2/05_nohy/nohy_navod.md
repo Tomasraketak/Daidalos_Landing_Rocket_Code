@@ -1,6 +1,6 @@
 # Nohy: tisk a zkouška pouzdra s pístem
 
-[Zpět na díly](README.md). **Pouzdro v3 a píst v5 popsané níž už neplatí, vytištěné se samy uvolňovaly. Nahrazují je pouzdro v4 a píst v6: [zapadka_navod.md](zapadka_navod.md).**
+[Zpět na díly](README.md). **Pouzdro v3 a píst v5 popsané níž už neplatí, vytištěné se samy uvolňovaly. Nahrazují je pouzdro v5 a píst v7: [zapadka_navod.md](zapadka_navod.md).**
 
  Všechno je to jen výpočet, vytištěné ani vyzkoušené to zatím není.
 
