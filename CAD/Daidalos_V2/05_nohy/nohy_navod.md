@@ -21,23 +21,38 @@ Nejjednodušší je otevřít v PrusaSliceru hotové projekty ze složky `k_vyro
 | Projekt | Co na něm je | Čas | PETG |
 |---|---|---|---|
 | `nohy_podlozka_1.3mf` | 4 pouzdra, 4 písty, 8 držáků bočních tyčí, drobné díly odjištění | 5 h 41 min | 202 g |
-| `nohy_podlozka_2_patky.3mf` | 4 patky | 2 h 49 min | 84 g |
-| `nohy_podlozka_3_lidar.3mf` | držák lidaru | 53 min | 14 g |
+| `odjisteni_nohou.3mf` | jen pin a točítko odjištění, vrstva 0,2 mm (jinak jsou i na podložce 1) | asi 10 min | 2 g |
+| `nohy_podlozka_2_patky.3mf` | 4 patky s podpěrou pod rohy | asi 3 h | 87 g |
+| `nohy_podlozka_3_lidar.3mf` | držák lidaru | 56 min | 15 g |
 
 Dohromady asi 9 h 30 min a 300 g, z toho podpěry 9 g (dřív asi 11 h, 346 g a 55 g podpěr). Projekty dělá `tools/cad/nohy_tisk_podlozky.py`.
+
+### Mosty
+Se 4 až 5 perimetry kreslil slicer ve vrstvě stropu nad dírou smyčky do vzduchu a mosty se neměly čeho chytit. U pouzdra pružiny kvůli tomu vedly podél díry přes 80 mm. Projekty proto mají v té jedné vrstvě modifikátor „most, 1 perimetr“: mosty jdou napříč od stěny ke stěně, u pouzdra asi 14 mm. Všechny ostatní vrstvy mají perimetry jako dřív.
+
+| Díl | Vrstva s jedním perimetrem začíná ve výšce |
+|---|---|
+| Pouzdro pružiny v3 | 17,74 mm |
+| Patka v2 | 6,4, 39 a 49 mm |
+
+![Podpěra v patce](tisk_patka_sloupek.png)
+
+![Strop díry předtím a teď](tisk_mosty.png)
+
+Modifikátory jsou vysoké 0,32 mm a počítají s touhle výškou vrstvy. Dva rohy patky začínají ve výšce 39 mm ve vzduchu. Projekt má pod nimi vynucené podpěry ze sliceru, jinde na patce žádné nejsou. Uzavírací poloměr podpěr je 6 mm a mají obvodovou linku, aby se obě spojily do jednoho sloupku přes otvor na tyč. Sloupek stojí na límci a odlomí se s ním. Pokud tiskneš patku mimo projekt, dej tam podpěry sám. U držáků bočních tyčí zůstaly 4 perimetry, protože smyčky na konci díry na tyč mají ve vzduchu jen 3 až 9 mm a jeden perimetr tam mosty nezlepšil. Držák lidaru má novou podpěru pod přední stěnkou, která ve výšce 36 mm začínala ve vzduchu.
 
 Kdo chce díly skládat sám, má je otočené v `*_poloha_tisku.stl`:
 
 | Díl | Kusů | Poloha | Perimetry / výplň | Podpěry | Plocha na podložce |
 |---|---|---|---|---|---|
-| Pouzdro pružiny v3 | 4 | na boku, zub je vidět z profilu | 5 / 100 % | jen vně: pod okem, háčkem a západkou, uvnitř je zablokuj | 2018 mm² |
+| Pouzdro pružiny v3 | 4 | na boku, zub je vidět z profilu | 5 / 100 %, strop díry 1 perimetr | jen vně: pod okem, háčkem a západkou, uvnitř je zablokuj | 2018 mm² |
 | Píst v5 | 4 | na boku | 5 / 100 % | jen pod kulatým čepem (0,2 g), v díře a v zubech je zablokuj | 1147 mm² |
 | Držák boční tyče A a B v5 | 4 + 4 | na boku, díra na šroub nahoru | 4 / 100 % | ne, límec 2 mm | asi 265 mm² (dřív 50) |
-| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid | ne, límec 5 mm | 152 mm² + límec |
+| Patka v2 | 4 | nastojato, otvory na tyče dole | 4 / 40 % gyroid, stropy děr 1 perimetr | jen pod rohy ve výšce 39 mm, límec 5 mm | 152 mm² + límec |
 | Drobné díly odjištění a podložka | po 1 | naplocho | 4 / 100 % | podle sliceru, límec 2 mm | |
-| Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | ne, límec 5 mm | |
+| Držák lidaru | 1 | nastojato, špičkou nahoru | 2 / 5 % | jen pod přední stěnkou od výšky 36 mm, límec 5 mm | |
 
-PrusaSlicer u patek a držáku lidaru nabídne zapnutí podpěr. U patky jde o krátké můstky 2 až 10 mm v otvorech na tyče, podpěry tam nejsou třeba. Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami.
+PrusaSlicer u patek může nabídnout zapnutí podpěr. U patky jde o krátké můstky 2 až 10 mm v otvorech na tyče, tam podpěry nejsou třeba. Nastojato by se západka pouzdra mohla utrhnout mezi vrstvami.
 
 Patka při 500 N v hlavní tyči využije 42 % pevnosti mezi vrstvami. Když pružina dosedne na závity, síla skočí asi na 800 N a využití vychází na 67 %.
 
@@ -61,6 +76,40 @@ Boční tyče jdou asi 42 mm do patky a 24 mm do držáku u trupu. Tyč B měla 
 2. Karbonová tyč má v CADu v pístu pod sebou 24 mm prázdna, sílu by tak drželo jen lepidlo. Dej tam vložku, nebo tyč zasuň až na dno a nech ji o 24 mm delší.
 3. Před letem stlač pružinu v pouzdru ve svěráku a nech ji zajištěnou aspoň hodinu. Stůj mimo osu pístu.
 4. Nohy skládej s volnou pružinou. Se stlačenou je tyč asi o 41 mm krátká a nedosedne do patky.
+
+## Odjištění gumičky v P3
+Gumička má oba konce zaháknuté na pinu a obtáčí všechny čtyři patky. Servo pin zatáhne pod povrch trupu a stěna z něj konce stáhne.
+
+![Pin a točítko v1 a v2](odjisteni_v2.png)
+
+U v1 se pin mohl ve vedení vzpříčit, i když se tahy obou konců vyrovnaly: servo ho tlačí mimo osu a čep navíc drhnul v drážce. V2 má na čepu ložisko a trup P3 zůstává stejný. Je to výpočet, ne zkouška:
+
+| Největší tření pinu ve vedení, při kterém se zasune | v1 | v2 |
+|---|---|---|
+| gumička 5 N | 0,28 | přes 1 |
+| gumička 10 N | 0,24 | 0,92 |
+| gumička 16 N | 0,18 | 0,61 |
+
+Tištěný PETG po PETG odhadujeme na 0,2 až 0,4. Počítá se s polovinou momentu serva při 7,4 V.
+
+Potřebuješ ložisko 3×6×2,5 mm, šroub M3×8 s půlkulatou nebo válcovou hlavou a původní šroub serva. Jeho hlava smí mít nejvýš Ø5,2 × 1,8 mm.
+
+![Pořadí montáže](odjisteni_montaz.png)
+
+Všechno se vkládá od spoje s P2. V CADu jde tohle pořadí složit bez kolize, na skutečných dílech vyzkoušené není.
+
+1. Servo přišroubuj do P3 a pulz nastav na 1500 µs.
+2. Točítko nasaď tak, aby rameno mířilo kolmo na pin, na tu stranu od osy serva, kde leží vedení pinu (jako na obrázku), a přitáhni ho šroubem serva. Tenkou blánu uvnitř otvoru předtím propíchni. Vytiskni `odjisteni_tocitko_3_velikosti.3mf` a použij nejtěsnější kus, který jde na hřídel natlačit a neprotáčí se: 1 tečka má vůli 0,08 mm na stranu, 2 tečky 0,14 mm a 3 tečky 0,20 mm. Starší verze měly vůli jen asi 0,05 mm a po vytištění na servo nešly.
+3. Pin vlož od spoje s P2 posunutý asi o 8 mm víc dovnitř, spusť ho okem na točítko a prostrč ho vedením ven. Ložisko ještě nenasazuj, oko pinu by přes něj neprošlo. Musí v něm klouzat vlastní vahou, jinak ho obrus.
+4. Do oka pinu vlož ložisko, ať dosedne na čep točítka, a zajisti ho šroubem M3×8 do ramene točítka. Točítko (od v3) má nahoře 1 mm díry Ø3,3 a náběh, šroub se do něj postaví rovně a závit si vyřízne sám v Ø2,8. Závit si vyřízni předem bez ložiska a pinu, šroubem jednou dovnitř a ven. Šroub drží jen vnitřní kroužek, ložisko se musí volně točit.
+
+   ![Díra pro šroub v točítku v2 a v3](tocitko_v3_dira.png)
+
+5. Nastav `srv.legs_stow_us` 1100 a `srv.legs_deploy_us` 1900. Pin pak vyčnívá 5,5 mm a uvolněný je 3 mm pod povrchem. S 1200 a 1800 µs je to 4,5 a 2,1 mm.
+6. Konce gumičky dej na pin jako utažené očko a svazek nech užší než 4 mm. Pin nemá na konci okraj a gumičky ho táhnou asi 14° ven, drží je jen tření.
+7. Před letem zkus uvolnění 20×, z toho několikrát s vybitou baterkou a s mokrou gumičkou.
+
+Díly dělá `tools/cad/odjisteni_nohou_v2.py`.
 
 ## Kolize při vyklápění
 Prošel jsem pohyb všech čtyř nohou od složení po zaklapnutí proti trupům P1 až P4, dvířkům, dolní špičce, motoru s klapkami (vychýlenému o ±5°), gumičce, lidaru a sousední noze v jiném úhlu. Je to výpočet z CADu, ne zkouška.
