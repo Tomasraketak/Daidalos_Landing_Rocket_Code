@@ -128,7 +128,7 @@ S = {
   ('05_nohy/nakoupene/odjisteni_servo', KOUP, [I]), ('odjisteni_pin*', POHYB, [I]), ('odjisteni_tocitko*', POHYB, [I]),
   (('lozisko_odjisteni_3x6x2_5', L3x6), KOUP, [po(rot(90, (0, 0, 1)), pos(25.01, 338.65, -4.95))])],
  '06_trup_P2_ariadna': [
-  ('trup_P2_v6', TISK, [I]), ('dvirka_ariadna_v3', ODHOZ, [I]), ('dvirka_usb_c_1', TISK, [I]), ('dvirka_usb_c_2', TISK, [I]),
+  ('trup_P2_v6', TISK, [I]), ('dvirka_ariadna_v5', ODHOZ, [I]), ('dvirka_usb_c_1', TISK, [I]), ('dvirka_usb_c_2', TISK, [I]),
   ('dvirka_micro_usb', TISK, [I]), ('rbf_kryt', TISK, [I]), ('rbf_pin', ODHOZ, [I]), ('ariadna_deska', DESKA, [I]),
   ('ariadna_konektor', KOUP, [pos(0, y, 0) for y in [round((k - 3) * 5.08, 2) for k in range(10)]]), ('baterka_2S_900mAh', POHYB, [I])],
  '07_trup_P3_uwb': [('trup_P3_v5', TISK, [I]), ('uwb_deska', DESKA, [I])],
