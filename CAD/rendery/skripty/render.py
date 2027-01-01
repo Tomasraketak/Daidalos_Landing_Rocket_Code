@@ -11,7 +11,7 @@ for g, k, d in (('LAYER_MM', 'layer', 1.5), ('LAYER_DEPTH', 'depth', .3), ('TOW_
     bpy.data.node_groups[g].nodes['val'].outputs[0].default_value = c.get(k, d)
 def srgb(h):
     q = [int(h[i:i+2], 16)/255 for i in (1, 3, 5)]; return [((x+.055)/1.055)**2.4 if x > .04045 else x/12.92 for x in q]
-for p in c.get('hide', []):
+for p in c.get('hide', []) + ['rbf_pin']:   # pojistka RBF v letu není
     for o in [o for o in bpy.data.objects if o.name.startswith(p)]: bpy.data.objects.remove(o)
 
 # poloha dílů: 'nohy' = nohy vyklopené, klapky otevřené, horní špička pryč; jinak raketa jako na rampě (při hoření přistávacího motoru mají klapky taky být otevřené)

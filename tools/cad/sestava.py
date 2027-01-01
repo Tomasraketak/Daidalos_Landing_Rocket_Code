@@ -10,7 +10,7 @@ Každý díl je samostatná pojmenovaná komponenta, díly jsou v podsestavách 
 stejné kusy (nohy, křidélka) sdílejí jeden model. Soubor ze složky s novějšími díly má přednost.
 
 Poloha: na rampě, nohy složené, klapky zavřené, TVC a křidélka v nule. Osa rakety je Y, hrot v záporném Y.
-S --pristani jsou nohy vyklopené a zaklapnuté, klapky otevřené na 17° (plný tah) a horní špička s dvířky a odjišťovací pákou je pryč.
+S --pristani jsou nohy vyklopené a zaklapnuté, klapky otevřené na 17° (plný tah) a horní špička s dvířky a odjišťovací pákou i pojistka RBF jsou pryč.
 Proti původnímu STEPu z Fusionu je opravené:
 - přistávací motor s klapkami je otočený o 180° kolem osy rakety
 - servo X s pákou je narovnané o 5°
@@ -171,7 +171,7 @@ S = {
   ('tahlo_kridelka', POHYB, [po(FIN_P, t) for t in CTYRI])],
 }
 
-ODHOZENE = ('horni_spicka', 'odjisteni_paka')      # před přistáním odletí horní špička, dvířka a páka
+ODHOZENE = ('horni_spicka', 'odjisteni_paka', 'rbf_pin')   # před přistáním odletí horní špička, dvířka a páka; pojistka RBF se vytáhne už před startem
 NA_VZPERE = ('pouzdro_pruziny', 'pist', 'tyc_hlavni', 'pruzina', 'tlumic')
 NA_NOZE = ('patka', 'drzak_vzpery', 'tyc_vzpera', 'drzak_lidaru', 'lidar')
 def pristani(s):
