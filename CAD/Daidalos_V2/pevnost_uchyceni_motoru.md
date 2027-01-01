@@ -1,6 +1,6 @@
 # Pevnost uchycení startovacího a přistávacího motoru
 
-Platí pro `trup_P4_v5`, `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
+Platí pro `trup_P4_v8` i `trup_P4_v9`, který má navíc jen lůžko konektoru 10 cm od přepážky (kapitola P4 v8; ostatní tabulky P4 jsou pro starší verze), `tvc_ram_osy_Y_v3`, hotové čepy `cep_X` a `cep_Y`, `tvc_drzak_motoru_v2` (v3 vychází u ložisek stejně) a `trup_P1_v5`. Je to výpočet, nic z toho není vytištěné ani zatížené.
 
 ![Staré a nové díly](pevnost_uchyceni_motoru.png)
 
@@ -28,6 +28,49 @@ U v4 tah motoru roztahoval kužel přesně napříč vrstvami. Kdyby se jedna vr
 
 Skutečně nanesená plocha v nejslabší vrstvě podle G-kódu je u v5 asi 800 mm², u v4 590 mm².
 
+## P4 v8: trychtýř z horní strany lůžka
+
+![Řez v7 a v8](trychtyr_P4_v8.png)
+
+Na lůžku stojí prstenec r 17 až 25,8 mm přímo nad zátkou a z něj vychází trychtýř. Motor tak tlačí přímo do něj, trychtýř nevisí jen na boku lůžka. Do stran drží lůžko devět žeber 2 mm.
+
+Využití pevnosti mezi vrstvami při 300 N, 3 perimetry (hrubá síť, stejná pro všechny):
+
+| Varianta | Celý lem | Čtvrtina lemu u okna | Čtvrtina u žebra | Posun při čtvrtině |
+|---|---|---|---|---|
+| v7: trychtýř z boku, 6 žeber | 15 % | 37 % | 36 % | 0,26 mm |
+| v7 s plným lůžkem | 15 % | 34 % | 25 % | 0,18 mm |
+| shora, 6 žeber | 12 % | 32 % | 36 % | 0,20 mm |
+| shora, 6 žeber, plné lůžko | 12 % | 30 % | 19 % | 0,15 mm |
+| shora, 9 žeber | 12 % | 37 % | 37 % | 0,18 mm |
+| shora, 9 žeber, stěna 2,0 / 3,0 mm | 13 / 11 % | 38 / 35 % | 34 / 33 % | 0,20 / 0,18 mm |
+| **v8: shora, 9 žeber, stěna 2,4, plné lůžko** | **11 %** | **20 %** | **18 %** | **0,13 mm** |
+
+Jemnější síť dává u v8 11, 18 a 17 %. Rezerva je tedy asi 5× i při křivém dosednutí. Tlustší stěna skoro nepomáhá, rozhoduje plná výplň lůžka a žebra.
+
+Odlepená vrstva: zkoušeno ve 12 výškách od y 619 do 676 při křivém dosednutí, vrstva přenáší jen tlak a tření. Nejhorší využití zbytku dílu je 22 %.
+
+Proražení (ruční odhad, smyk 12 MPa): vytrhnout lůžko z trychtýře i bez žeber by chtělo asi 7 kN, tj. přes 20× tah motoru. Totéž platilo i pro v7.
+
+Výpočet je lineární, bez isogridu, rázu a ohřevu.
+
+## Obrácený trychtýř (P4 v7)
+
+![Řez v6 a v7](trychtyr_P4.png)
+
+Ve v4 až v6 se trychtýř rozšiřoval k motoru a tah ho roztahoval napříč vrstvami. Ve v7 se rozšiřuje ke špičce, takže tah vrstvy trychtýře přitlačuje k sobě. Stejná síť a stejné zadání pro obě verze (3 perimetry):
+
+| 300 N | v6 (počítáno jako v5) | v7 |
+|---|---|---|
+| Celý díl, dosednutí po celém lemu | 15 % | 16 % |
+| Celý díl, dosednutí na čtvrtině | 38 % | 38 % |
+| Průměrné napětí napříč vrstvami v trychtýři | tah 0,17 MPa | tlak 0,12 MPa |
+| Odlepená vrstva v polovině trychtýře: kolik se jí rozevře | 94 % | 2 % |
+| Totéž, využití zbytku při celém lemu / čtvrtině | 24 / 54 % | 15 / 40 % |
+| Posun lůžka | 0,10 mm | 0,12 mm |
+
+U nepoškozeného dílu jsou verze stejně pevné, rozdíl je až při špatně spojené vrstvě. Odlepená vrstva v modelu přenáší jen tlak (a tření), hrubší síť. Místní tah zůstává v lůžku při křivém dosednutí zátky a v žebrech pod trychtýřem. Oproti modelu má díl rovný spodek lemu lůžka. Hmotnost dílu je stejná (214,8 g plného materiálu proti 214,2 g).
+
 ## Přistávací motor a kardan
 
 | Místo | Výsledek při 300 N | Rezerva |
@@ -51,7 +94,7 @@ Zátka se má o lůžko opřít celým obvodem. Když je plast nerovný nebo mot
 
 ## Pojištění táhel os X a Y
 
-Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
+Táhla dosud držela na čepech jen třením a táhlo Y nemělo u rámu žádnou pojistku. Na konec každého ze čtyř čepů teď patří `krytka_tahla_M3_v2` a zápustný šroub M3×10 (DIN 7991) do díry Ø2,6 mm.
 
 ![Krytky na táhlech](03_tvc_a_motor_pristani/tahla_pojistka.png)
 

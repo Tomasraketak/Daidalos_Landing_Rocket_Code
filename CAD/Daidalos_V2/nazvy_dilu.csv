@@ -2,7 +2,8 @@ puvodni_nazev,nova_cesta,kusu,popis
 upravy/spicka/horni_spicka_spicata,01_spicka/nepouzivat/horni_spicka_v2,,Nahrazuje ji v3. Horní roh výřezu při odhozu zavadil o klapky v6.
 upravy/spicka/horni_spicka_dvere_spicata,01_spicka/nepouzivat/horni_spicka_dvirka_v2,,Nahrazují je dvířka v3.
 dolni_spicka,01_spicka/nepouzivat/dolni_spicka_v1_drazky23,,"Nahrazuje ji v2. Drážky 23 mm stlačí pružiny o 1,6 mm víc, než výrobce dovoluje."
-upravy/spicka/dolni_spicka_drazky25,01_spicka/k_vyrobe/dolni_spicka_v2_drazky25,1,Drážky pro pružiny 25 mm. Kolejničky horní špičky namaž a odhoz vyzkoušej na zemi.
+upravy/spicka/dolni_spicka_drazky25,01_spicka/nepouzivat/dolni_spicka_v2_drazky25,,"Nahrazuje ji v3. Při TVC X −5° a Y +5° do ní narazilo servo klapek."
+,01_spicka/nepouzivat/dolni_spicka_v3,,"Nahrazuje ji v4. Do P1 měla vůli jen 0,05 mm na stranu a jazýčkem se opírala o dvířka."
 lever_odjistovac,01_spicka/nepouzivat/odjisteni_paka_v1,,Nahrazuje ji v2. Při odjištění narazila do klapky.
 areokryt_servo_packa,01_spicka/nepouzivat/odjisteni_servo_packa_v1,,Nahrazuje ji v2. Z čepu by gumička nesklouzla.
 Areokryt_servo,01_spicka/nakoupene/odjisteni_servo,1,"Malé servo, které odjišťuje špičku."
@@ -38,18 +39,24 @@ paka_throttle,02_klapky/nepouzivat/servo_tahlo_v1,,Nahrazuje ho táhlo v3.
 ,02_klapky/dalsi_kusy/klapka_A_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 ,02_klapky/dalsi_kusy/klapka_B_v6_v_sestave,,Stejná klapka v poloze pro sestavu ve Fusion.
 inner_tube,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v1,,"Nahrazuje ho v2 s dírou na šroub v čepu táhla."
-,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v2,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Do čepu táhla patří krytka_tahla_M3 a šroub M3×10."
+,03_tvc_a_motor_pristani/nepouzivat/tvc_drzak_motoru_v2,,"Nahrazuje ho v3 s čepem táhla posunutým o 5 mm."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_drzak_motoru_v3,1,"Vnitřní trubka, ve které drží přistávací motor (osa X). Čep táhla je 5 mm vedle osy, patří do něj krytka_tahla_M3_v2 a kratší šroub M3×8. Patří k servo_X_paka_v5 a servo_X_tahlo_v2."
 osa_Y,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v1,,"Nahrazuje ho v3, čep X v něm držel jen v 5 mm plastu."
 ,03_tvc_a_motor_pristani/nepouzivat/tvc_ram_osy_Y_v2,,"Nahrazuje ho v3, k v2 by byl potřeba delší čep, než jaký je vyrobený."
+,03_tvc_a_motor_pristani/k_vyrobe/tvc_osy_podlozka,1,"Hotová podložka pro PrusaSlicer (MK4, tryska 0,6 mm, PETG): rám kardanu, držák motoru, páky a táhla obou serv, 4 krytky a 4 držáky ložisek na jednu raketu."
 ,03_tvc_a_motor_pristani/k_vyrobe/tvc_ram_osy_Y_v3,1,"Rám kardanu na hotové čepy cep_X. Hlava čepu je zapuštěná v těsné kapse Ø10,1 na obou stranách. V čepu táhla je díra na šroub M3×10."
 upravy/servo_paka_X_upravena,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v2,,Nahrazuje ji páka v3 s dírou na šroub v čepu.
-,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v3,1,"Pozor: zkušební kus. Sražená vnější hrana, TVC Y tak dojde na 4,6° místo 3,8°, když z páky nevyčnívá hlava šroubu serva. Nad drážkováním serva zbývá jen asi 0,1 mm a pevnost není spočítaná. Do čepu patří krytka_tahla_M3 a šroub M3×10."
-AX_konektor,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo,1,Táhlo od serva X.
+,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v3,,"Nahrazuje ji v4. Nad drážkováním serva zbývalo jen 0,1 mm a s hlavou šroubu došla TVC Y jen na 3,8°."
+,03_tvc_a_motor_pristani/nepouzivat/servo_X_paka_v4,,"Nahrazuje ji v5. Při TVC X −5° a Y +5° narazila do trupu P1."
+,03_tvc_a_motor_pristani/k_vyrobe/servo_X_paka_v5,1,"Páka serva X k trupu P1 v6. Na servo ji drží zápustný šroub M3 (DIN 7991), hlava musí sedět v rovině páky. Do čepu patří krytka_tahla_M3_v2 a šroub M3×8, delší by narazil do držáku motoru. Viz tvc_rozsah_5st.md."
+AX_konektor,03_tvc_a_motor_pristani/nepouzivat/servo_X_tahlo_v1,,Nahrazuje ho v2.
+,03_tvc_a_motor_pristani/k_vyrobe/servo_X_tahlo_v2,1,"Táhlo od serva X, o 1 mm nižší. Patří k servo_X_paka_v5 a tvc_drzak_motoru_v3."
 Servo_paka_Y,03_tvc_a_motor_pristani/nepouzivat/servo_Y_paka_v1,,Nahrazuje ji v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_paka_v2,1,"Místo zářezu na pojistku má v čepu díru na šroub M3×10."
 AY_konektor,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_v1,,Nahrazuje ho v2.
 ,03_tvc_a_motor_pristani/k_vyrobe/servo_Y_tahlo_v2,1,"Táhlo od serva Y, u páky má ubraný kousek ohybu, aby se vešla krytka."
-,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3,4,"Krytka Ø10,6 × 1,8 mm na konec každého čepu táhel X a Y, drží ji zápustný šroub M3×10 (DIN 7991). Tisk plochou stranou dolů."
+,03_tvc_a_motor_pristani/nepouzivat/krytka_tahla_M3_v1,,"Nahrazuje ji v2 se sraženou hranou, při TVC Y −5° měla od trupu P1 jen 0,4 mm."
+,03_tvc_a_motor_pristani/k_vyrobe/krytka_tahla_M3_v2,4,"Krytka Ø10,6 × 1,8 mm se sraženou hranou na konec každého čepu táhel X a Y, drží ji zápustný šroub M3 (DIN 7991): na dvou čepech táhla X délka 8 mm, na dvou čepech táhla Y 10 mm. Tisk plochou stranou dolů."
 pojistka_na_Ay,03_tvc_a_motor_pristani/nepouzivat/servo_Y_tahlo_pojistka,,Nahrazuje ji krytka_tahla_M3 se šroubem.
 pin_X1,03_tvc_a_motor_pristani/k_vyrobe/cep_X,2,"Hliník, hotové kusy. Dřík Ø5 × 12 mm, hlava Ø10 × 1,9 mm. V CADu je jen jeden kus."
 ,03_tvc_a_motor_pristani/nepouzivat/cep_X_v2,,"Delší čep k rámu v2, nevyrábět."
@@ -70,23 +77,33 @@ pin_Y2,03_tvc_a_motor_pristani/dalsi_kusy/cep_Y_kus2,,
 drzic_loziska_X2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_X_kus2,,
 drzic_loziska_Y2,03_tvc_a_motor_pristani/dalsi_kusy/drzak_loziska_Y_kus2,,
 ,04_trup_P1/nepouzivat/trup_P1_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
-,04_trup_P1/k_vyrobe/trup_P1_v5,1,"Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
+,04_trup_P1/nepouzivat/trup_P1_v5,,"Nahrazuje ho v6, TVC Y v něm narazí před +5°."
+,04_trup_P1/k_vyrobe/trup_P1_v6,1,"Zevnitř ubrané místo pro TVC ±5°, patří k němu servo_X_paka_v5 a krytka_tahla_M3_v2, viz tvc_rozsah_5st.md. Stěna 1,2 mm, silnější ucha nohou, výztuha 2 mm za uchy vzpěr. Spodních 18 mm zůstává Ø 102,4 mm. U nohy s lidarem má díru 4,5 × 13 mm na kabel. Díry spoje na P2 Ø4,6 mm, šrouby M4×8. Ucha horních vzpěr a bloky ložisek kardanu mají zespodu klín, tisk špičkovým koncem dolů potřebuje podpěry jen u držáků serv."
 ,04_trup_P1/nepouzivat/trup_P1_v4,,"Nahrazuje ho v5, potřebuje víc podpěr."
 upravy/trupy/Horni_trup_P1_upraveny,04_trup_P1/nepouzivat/trup_P1_v2,,Bez díry na kabel k lidaru. Nahrazuje ho v4.
 Horni_trup_P1,04_trup_P1/nepouzivat/trup_P1_v1,,Nahrazuje ho v4.
-,05_nohy/k_vyrobe/nohy_podlozka_1,1,"Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba."
+,05_nohy/k_vyrobe/nohy_podlozka_1,1,"Hotová podložka pro PrusaSlicer: pouzdra, písty, držáky bočních tyčí a drobné díly na jednu sadu, podpěry jsou zablokované tam, kde nejsou třeba. Pouzdra a písty v ní jsou staré (v3, v5): smaž je a vytiskni `zapadka_4_nohy`."
+,05_nohy/k_vyrobe/odjisteni_nohou,1,"Projekt pro PrusaSlicer jen s pinem v2 a točítkem v4, vrstva 0,2 mm. Je to totéž, co je i na podložce 1."
+,05_nohy/k_vyrobe/odjisteni_tocitko_3_velikosti,,"Projekt pro PrusaSlicer: točítko v4 ve třech vůlích na hřídel serva, 1 tečka těsné, 2 střed, 3 volné."
 ,05_nohy/k_vyrobe/nohy_podlozka_2_patky,1,"Hotová podložka pro PrusaSlicer: čtyři patky s límcem 5 mm, bez podpěr."
 ,05_nohy/k_vyrobe/nohy_podlozka_3_lidar,1,"Hotová podložka pro PrusaSlicer: držák lidaru s límcem 5 mm, bez podpěr."
-,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v3."
-,05_nohy/k_vyrobe/pouzdro_pruziny_v3,4,"Jako v2 (západka 7,1 mm, zuby s podkosem 10°), díra na pružinu má strop tisknutelný bez podpěr. Pozor: tiskni na boku a jen společně s pístem v5, postup je v `nohy_navod.md`."
-,05_nohy/k_vyrobe/pouzdro_pruziny_v3_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v3.
-,05_nohy/nepouzivat/pist_v2,,"Kulatá díra na tyč, nahrazuje ho v5."
-,05_nohy/nepouzivat/pist_v3,,"Lemy zubů přerušovaly zářezy na hranách, nahrazuje ho v5."
-,05_nohy/nepouzivat/pist_v4,,"Zuby přes celou šířku bez postranních lemů, méně pevné, nahrazuje ho v5."
-,05_nohy/k_vyrobe/pist_v5,4,"Píst pod pružinou, drží hlavní tyč. Zuby západky v kapsách s plnými lemy po stranách, bez zářezů na hranách."
-,05_nohy/k_vyrobe/pist_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v5."
+,05_nohy/nepouzivat/pouzdro_pruziny_v2,,"Kulatá díra na pružinu chtěla podpěry uvnitř, nahrazuje ho v6."
+,05_nohy/k_vyrobe/zapadka_4_nohy,1,"Podložka pro PrusaSlicer: 4 pouzdra v6 a 4 písty v7."
+,05_nohy/k_vyrobe/zapadka_zkusebni_par,1,"Podložka pro PrusaSlicer: jedno pouzdro v6 a jeden píst v7 na zkoušku."
+,05_nohy/k_vyrobe/pouzdro_pruziny_v6,4,"Pružina projde volně kolem zubu západky, rohy zubu jsou silnější než u v5, uvolňuje se šroubovákem pod háčkem. Pozor: tiskni na boku a jen společně s pístem v7, postup je v `zapadka_navod.md`."
+,05_nohy/nepouzivat/pouzdro_pruziny_v5,,"Užší rohy zubu, při opření o jediný roh by asi praskl, nahrazuje ho v6."
+,05_nohy/nepouzivat/pouzdro_pruziny_v4,,"Zub západky stál pružině v cestě a skoro nešla zasunout, nahrazuje ho v6."
+,05_nohy/nepouzivat/pouzdro_pruziny_v3,,"Vytištěná západka se sama uvolňovala, nahrazuje ho v6."
+,05_nohy/k_vyrobe/pouzdro_pruziny_v6_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+pouzdro_pruziny,05_nohy/nepouzivat/pouzdro_pruziny_v1,,Západku drží jen tření. Nahrazuje ho v6.
+,05_nohy/nepouzivat/pist_v2,,"Kulatá díra na tyč, nahrazuje ho v7."
+,05_nohy/nepouzivat/pist_v3,,"Lemy zubů přerušovaly zářezy na hranách, nahrazuje ho v7."
+,05_nohy/nepouzivat/pist_v4,,"Zuby přes celou šířku bez postranních lemů, méně pevné, nahrazuje ho v7."
+,05_nohy/k_vyrobe/pist_v7,4,"Píst pod pružinou, drží hlavní tyč. Kapsy zubů přes celou šířku, k pouzdru v6 (pasuje i do v5)."
+,05_nohy/nepouzivat/pist_v6,,"Kapsy široké jen 11 mm, do pouzdra v5 a v6 nepasuje, nahrazuje ho v7."
+,05_nohy/nepouzivat/pist_v5,,"Sražené hrany zubů, po kterých západka sklouzla, nahrazuje ho v7."
+,05_nohy/k_vyrobe/pist_v7_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+pist,05_nohy/nepouzivat/pist_v1,,"Rovné zuby, nahrazuje ho v7."
 Noha_konec,05_nohy/nepouzivat/patka_v1,,Nahrazuje ji hladší v2.
 ,05_nohy/k_vyrobe/patka_v2,4,"Spodní konec nohy, hladký tvar. Otvory na tyče jsou stejné jako u v1. 4 perimetry, výplň 40 %."
 ,05_nohy/k_vyrobe/patka_v2_poloha_tisku,,"Stejný díl otočený na podložku, stačí tisknout tenhle soubor (jen STL)."
@@ -106,10 +123,16 @@ drzic_secondary_rod_2,05_nohy/nepouzivat/drzak_vzpery_B_v1,,"Na podložce držel
 ,05_nohy/k_vyrobe/drzak_vzpery_B_v5_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 spacer_bocnice,05_nohy/k_vyrobe/podlozka_bocnice,1,"V CADu je jen jeden kus, skutečný počet ověř."
 ,05_nohy/k_vyrobe/podlozka_bocnice_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-tocidlo_landing_legs_deploy,05_nohy/k_vyrobe/odjisteni_tocitko,1,Kolečko na serva odjištění nohou.
-,05_nohy/k_vyrobe/odjisteni_tocitko_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
-pin_labdung_legs_deploy,05_nohy/k_vyrobe/odjisteni_pin,1,"Pin, který drží složené nohy."
-,05_nohy/k_vyrobe/odjisteni_pin_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+tocidlo_landing_legs_deploy,05_nohy/nepouzivat/odjisteni_tocitko_v1,,"Hlava šroubu serva se vedle pinu nevešla, nahrazuje ho v4."
+,05_nohy/nepouzivat/odjisteni_tocitko_v2,,"Šroub M3×8 se do díry Ø2,6 bez náběhu těžko chytal, nahrazuje ho v4."
+,05_nohy/nepouzivat/odjisteni_tocitko_v3,,"Díra byla na hřídel serva těsná, nešlo nasadit, nahrazuje ho v4."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v4,1,"Klika na servo odjištění nohou, na čepu má ložisko 3×6×2,5 mm se šroubem M3×8, díra má nahoře náběh. Na hřídel serva má vůli 0,14 mm na stranu a náběh (2 tečky). Jen společně s pinem v2, montáž je v `nohy_navod.md`."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v4_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v4_tesnejsi_poloha_tisku,,"Točítko v4 s vůlí jen 0,08 mm (1 tečka), když se 2 tečky na hřídeli viklají."
+,05_nohy/k_vyrobe/odjisteni_tocitko_v4_volnejsi_poloha_tisku,,"Točítko v4 s vůlí 0,20 mm (3 tečky), když 2 tečky na hřídel nejdou."
+pin_labdung_legs_deploy,05_nohy/nepouzivat/odjisteni_pin_v1,,"Mohl se ve vedení v P3 vzpříčit, nahrazuje ho v2."
+,05_nohy/k_vyrobe/odjisteni_pin_v2,1,"Pin, na kterém jsou zaháknuté oba konce gumičky kolem nohou. Drážka je na ložisko točítka v4."
+,05_nohy/k_vyrobe/odjisteni_pin_v2_poloha_tisku,,"Stejný díl otočený na podložku (jen STL)."
 carbon_rod1,05_nohy/nakoupene/tyc_hlavni_karbon,4,Karbonová tyč Ø 10 × 375 mm.
 uhlikova_tycka_secondary_1,05_nohy/nakoupene/tyc_vzpera_A_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako B."
 uhlikova_tycka_secondary_2,05_nohy/nakoupene/tyc_vzpera_B_karbon,4,"Boční tyč Ø6 × 405 mm, stejná jako A. Původní CAD ji měl omylem 369 mm, do patky by šla jen 5 mm."
@@ -117,12 +140,12 @@ pruzina_stlacena,05_nohy/nakoupene/pruzina_stlacena,4,"Pružina nohy ve stlačen
 spring_damper,05_nohy/nakoupene/tlumic_pruziny,4,"Tlumič uvnitř pružiny, v CADu jen jednou."
 lidar_tf_luna,05_nohy/nakoupene/lidar_tf_luna,1,"Lidar TF-Luna, 35 × 21,25 × 13,5 mm přes ouška, konektor a čočky. Detaily jsou odečtené z fotek."
 landig_legs_servo,05_nohy/nakoupene/odjisteni_servo,1,"Malé servo, které pouští nohy. Sedí v trupu P3."
-pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus2,,
-pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus3,,
-pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_v3_kus4,,
-pist_1,05_nohy/dalsi_kusy/pist_v5_kus2,,
-pist_2,05_nohy/dalsi_kusy/pist_v5_kus3,,
-pist_3,05_nohy/dalsi_kusy/pist_v5_kus4,,
+pouzdro_pruziny_1,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus2,,
+pouzdro_pruziny_2,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus3,,
+pouzdro_pruziny_3,05_nohy/dalsi_kusy/pouzdro_pruziny_v6_kus4,,
+pist_1,05_nohy/dalsi_kusy/pist_v7_kus2,,
+pist_2,05_nohy/dalsi_kusy/pist_v7_kus3,,
+pist_3,05_nohy/dalsi_kusy/pist_v7_kus4,,
 ,05_nohy/dalsi_kusy/patka_v2_kus2,,
 ,05_nohy/dalsi_kusy/patka_v2_kus3,,
 ,05_nohy/dalsi_kusy/patka_v2_kus4,,
@@ -142,11 +165,14 @@ uhlikova_tycka_secondary_2_1,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus2,,
 uhlikova_tycka_secondary_2_2,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus3,,
 uhlikova_tycka_secondary_2_3,05_nohy/dalsi_kusy/tyc_vzpera_B_karbon_kus4,,
 trup_P2_v3,06_trup_P2_ariadna/nepouzivat/trup_P2_v3,,"Nahrazuje ho v4, díry na šrouby byly těsné."
-,06_trup_P2_ariadna/k_vyrobe/trup_P2_v5,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. Větší díry na šrouby (M4×8 do spojů, M3×10 do dvířek), vložka do P1 o 0,15 mm na stranu menší, P3 už dosedne. Držák desky Ariadny má oblouky a klíny místo podpěr, čtvercová díra pod baterkou je zakrytá blánou 0,4 mm (po tisku propíchnout). Tisk koncem k P3 dolů."
-,06_trup_P2_ariadna/nepouzivat/trup_P2_v4,,"Nahrazuje ho v5, potřebuje víc podpěr."
+,06_trup_P2_ariadna/nepouzivat/trup_P2_v5,,"Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,06_trup_P2_ariadna/k_vyrobe/trup_P2_v6,1,"Stěna 1,2 mm, výztuhy jako v2. Lůžko na baterku 2S 900 mAh 30 × 15,5 × 51 mm + 5 mm vývody, zasouvá se od P3 a drží ji zip tie. Větší díry na šrouby (M4×8 do spojů, M3×10 do dvířek), vložka do P1 o 0,15 mm na stranu menší, P3 už dosedne. Držák desky Ariadny má oblouky a klíny místo podpěr, čtvercová díra pod baterkou je zakrytá blánou 0,4 mm (po tisku propíchnout). Tisk koncem k P1 dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
+,06_trup_P2_ariadna/nepouzivat/trup_P2_v4,,"Nahrazuje ho v6, potřebuje víc podpěr."
 upravy/trupy/Trup_P2_el_bay_Ariadna_V2_4_1_1p2mm,06_trup_P2_ariadna/nepouzivat/trup_P2_v2,,Lůžko na baterku 2200 mAh. Nahrazuje ho v4.
-upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v2,,Nahrazují je dvířka v3 (v rozích bez vůle).
-,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v3,1,"K trupu P2 v5 (i v4). Vůle 0,35 mm, stěna 1,2 mm, rovné dosednutí pro 4 šrouby M3×10."
+upravy/trupy/Ariadna_Dvere_1p2mm,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v2,,Nahrazují je dvířka v5 (v rozích bez vůle).
+,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v3,,"Nahrazují je dvířka v5: naležato stála na podložce jen na špičkách žeber, nastojato má na podložce jen dva úzké jazýčky."
+,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v4,,"Nahrazují je dvířka v5: naležato jsou na vnější straně moc vidět vrstvy."
+,06_trup_P2_ariadna/k_vyrobe/dvirka_ariadna_v5,1,"K trupu P2 v6 (i v4 a v5). Jako v3 (vůle 0,35 mm, stěna 1,2 mm, 4 šrouby M3×10), podél jedné dlouhé hrany mají zevnitř přírubu 2 mm rovnoběžnou se stěnou výřezu. Tisk postavené na přírubě (15 cm² na podložce), podpěry jen zevnitř a pod jazýčky, jsou v 3MF."
 USB_C_Dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_1,1,
 USB_C_dvere_2,06_trup_P2_ariadna/k_vyrobe/dvirka_usb_c_2,1,
 Mikro_USB_dvere,06_trup_P2_ariadna/k_vyrobe/dvirka_micro_usb,1,
@@ -157,7 +183,7 @@ Body13,06_trup_P2_ariadna/nakoupene/ariadna_konektor,10,"Drobný díl v řadě u
 baterka_2S_900mAh,06_trup_P2_ariadna/nakoupene/baterka_2S_900mAh,1,"Zjednodušený tvar 30 × 15,5 × 51 mm + 5 mm vývody; jejich šířka 36 mm je odhad."
 baterka_2S_2200mAh,06_trup_P2_ariadna/nepouzivat/baterka_2S_2200mAh,,Nahrazuje ji 900 mAh.
 Trup_P2_el_bay_Ariadna_V2_4_1,06_trup_P2_ariadna/nepouzivat/trup_P2_v1,,Nahrazuje ho v4.
-Ariadna_Dvere,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1,,Nahrazují je dvířka v3.
+Ariadna_Dvere,06_trup_P2_ariadna/nepouzivat/dvirka_ariadna_v1,,Nahrazují je dvířka v5.
 Body14,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus2,,
 Body15,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus3,,
 Body16,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus4,,
@@ -168,13 +194,18 @@ Body20,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus8,,
 Body21,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus9,,
 Body22,06_trup_P2_ariadna/dalsi_kusy/ariadna_konektor_kus10,,
 upravy/trupy/Trup_P3_prazdny_s_UWB_1p2mm,07_trup_P3_uwb/nepouzivat/trup_P3_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
-,07_trup_P3_uwb/k_vyrobe/trup_P3_v4,1,"Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů."
-,07_trup_P3_uwb/nepouzivat/trup_P3_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
+,07_trup_P3_uwb/nepouzivat/trup_P3_v4,,"Nahrazuje ho v5: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,07_trup_P3_uwb/k_vyrobe/trup_P3_v5,1,"Stěna 1,2 mm, s místem pro UWB. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P2 o 0,15 mm na stranu menší. Police má zespodu tři žebra, držáky klíny; dvě díry na stahovací pásku jsou zakryté blánou 0,4 mm (po tisku propíchnout). Tisk špičkovým koncem dolů. Spodek osazení nad vložkou má zase plynulé zkosení 45° jako původní CAD."
+,07_trup_P3_uwb/nepouzivat/trup_P3_v3,,"Nahrazuje ho v5, potřebuje víc podpěr."
 3D_Anchor_PCB_2026_11_12,07_trup_P3_uwb/nakoupene/uwb_deska,1,Deska UWB.
 Trup_P3_prazdny_s_UWB,07_trup_P3_uwb/nepouzivat/trup_P3_v1,,Nahrazuje ho v3.
 Trup_P3_prazdny_2,07_trup_P3_uwb/nepouzivat/trup_prazdny_navic,,"Prázdný trup navíc, v raketě nebude. V CADu leží na stejném místě jako P3."
-,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v5 se žebry na kuželu."
-,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v5,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Přepážka motoru je kužel 2,4 mm se třemi okny na dráty a nad ním šest žeber 2 mm, která motor podrží, i kdyby se kužel po vrstvě utrhl. Tisk zadním koncem dolů skoro bez podpěr."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v4,,"Nahrazuje ho v8."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v5,,"Nahrazuje ho v6: nad vložkou tu byl rovný schod 0,65 mm místo zkosení."
+,08_trup_P4_a_motor_start/k_vyrobe/trup_P4_v9,1,"Stěna 1,2 mm, uvnitř upevnění startovacího motoru. Díry spojů Ø4,6 mm, šrouby M4×8, vložka do P3 o 0,15 mm na stranu menší. Trychtýř motoru 2,4 mm vychází z horní strany lůžka a rozšiřuje se ke špičce, takže ho tah stlačuje a vrstvy přitlačuje k sobě. Má tři okna na dráty a lůžko drží do stran devět žeber 2 mm, tiskne se s plnou výplní. Tisk zadním koncem dolů, podpěra jen pod lůžkem motoru, v drážce a pod vnější hranou. Na straně dvířek Ariadny (−X), 25 mm pod spojem s P3, je lůžko magnetického pogo konektoru 4 piny pro pupeční šňůru, drží ho dva šroubky M1,4×5."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v8,,"Nahrazuje ho v9 s dírou na konektor pupeční šňůry, jinak je stejný."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v7,,"Nahrazuje ho v8: trychtýř tu vychází z boku lůžka a má jen šest žeber."
+,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v6,,"Nahrazuje ho v8: tah motoru tu trychtýř roztahoval napříč vrstvami."
 ,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v3,,"Nahrazuje ho v4, potřebuje víc podpěr."
 upravy/trupy/Trup_P4_upevneni_motoru_1p2mm,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v2,,"Nahrazuje ho v3, díry na šrouby byly těsné."
 trubka_45mm,08_trup_P4_a_motor_start/k_vyrobe/motor_start_trubka,1,Trubka Ø 45 mm.
@@ -195,7 +226,8 @@ Trup_P4_upevneni_motoru,08_trup_P4_a_motor_start/nepouzivat/trup_P4_v1,,Nahrazuj
 ,09_kridelka_a_aerokryt/k_vyrobe/kridelko_v2_rozperka_vnejsi_3_15mm,4,Mezi list a ložisko. Je už i v 3MF křidélka.
 upravy/kridelka/kridelka_trup_2_posunuty,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_predni_v2,,Je součástí trupu křidélek v11.
 kridelka_trup_3,09_kridelka_a_aerokryt/nepouzivat/stredici_krouzek_zadni,,Je součástí trupu křidélek v11.
-upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v2,1,"Ø 101,6 mm, šrouby pootočené o 45° mezi křidélka."
+,09_kridelka_a_aerokryt/k_vyrobe/aerokryt_v3,1,"Dutá skořepina 1,3 mm se zaobleným tvarem, o 16,5 mm delší než v2, asi 41 g. Sedí na trup křidélek v11 beze změny, šrouby M3 do zatavovacích vložek (díra Ø4) mezi křidélky. Tisk užším koncem dolů, s límcem (brim) 5 mm."
+upravy/kridelka/motor_aerocover_101p6,09_kridelka_a_aerokryt/nepouzivat/aerokryt_v2,,"Nahrazuje ho v3: ostrý kužel 48° neubíral odpor a plné těleso bylo těžší."
 paka_u_kridelka_1,09_kridelka_a_aerokryt/k_vyrobe/paka_na_kridelku,4,
 kridelka_1_spojovnik,09_kridelka_a_aerokryt/k_vyrobe/tahlo_kridelka,4,Táhlo mezi pákou serva a pákou na křidélku.
 kridelko_1_servo_paka,09_kridelka_a_aerokryt/nepouzivat/servo_paka_v1,,Nahrazuje ji páka v2: tahle má od stěny trupu jen 0,16 mm.
@@ -226,7 +258,17 @@ kulickove_lozisko_Kridelko1_3,09_kridelka_a_aerokryt/dalsi_kusy/lozisko_kridelka
 kridelko_1,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus2,,
 kridelko_2,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus3,,
 kridelko_3,09_kridelka_a_aerokryt/dalsi_kusy/kridelko_v1_kus4,,
-,01_spicka/k_vyrobe/horni_spicka_v3,1,"Ostrý hrot, stěna 1,2 mm, výřez dvířek nahoře širší a o 3 mm vyšší kvůli klapkám v6. Tisk hrotem nahoru."
-,01_spicka/k_vyrobe/horni_spicka_dvirka_v3,1,"Dvířka k horní špičce v3, po obvodu vůle 0,3 mm, magnety Ø4 × 2 mm."
+,01_spicka/nepouzivat/horni_spicka_v3,,Nahrazuje ji v4. Čep odjišťovací páky do ní nešel zasunout.
+,01_spicka/nepouzivat/horni_spicka_dvirka_v3,,"Nahrazují je dvířka v4, která se tisknou bez podpěr."
 ,01_spicka/k_vyrobe/odjisteni_paka_v2,1,"Páka, která pustí horní špičku. Rameno dál od klapek, na konci háček na gumičku."
-,01_spicka/k_vyrobe/odjisteni_servo_packa_v2,1,"Rovná páčka na servo odjištění špičky, gumička z ní otočením sklouzne. Viz odhoz_spicky.md."
+,01_spicka/nepouzivat/odjisteni_servo_packa_v2,,"Nahrazuje ji v3. Měla hladkou díru bez drážkování, na servu by se protočila."
+,01_spicka/k_vyrobe/horni_spicka_v4,1,"Ostrý hrot, stěna 1,2 mm, dole 3,4 mm. Vedle ucha páky je vybrání, aby šel zasunout čep Ø3 × 16 až 18 mm (stěna v něm 2,4 mm). Tisk hrotem nahoru, projekt 1_horni_spicka.3mf."
+,01_spicka/k_vyrobe/dolni_spicka_v4,1,"Patří k trup_P1_v6. Do P1 vůle 0,2 mm na stranu, díry na M4 Ø4,6, drážky pro pružiny 25 mm. Kolejničky namaž a odhoz vyzkoušej na zemi."
+,01_spicka/k_vyrobe/horni_spicka_dvirka_v4,1,"Dvířka k horní špičce, po obvodu vůle 0,3 mm, magnety Ø4 × 2 mm. Tisk horní hranou dolů bez podpěr."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3,1,"Rovná páčka s drážkováním 25 zubů a dírou na šroub serva M3, tady v poloze v raketě (vůle 0,14 mm). K tisku jsou tři velikosti níž."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_1_tecka_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,08 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_2_tecky_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,14 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/odjisteni_servo_packa_v3_3_tecky_poloha_tisku,,"Stejná páčka natočená na podložku, vůle drážkování 0,20 mm na stranu. Vezmi stejný počet teček, jaký sedne u točítka nohou."
+,01_spicka/k_vyrobe/1_horni_spicka,,"Projekt pro PrusaSlicer (MK4, 0,6 mm, PETG), podpěry namalované. 3 h 5 min, 99 g."
+,01_spicka/k_vyrobe/2_dolni_spicka_paka_packy,,"Projekt pro PrusaSlicer: dolní špička v4, páka v2 a tři velikosti páčky serva. 2 h, 70 g."
+,01_spicka/k_vyrobe/3_dvirka,,"Projekt pro PrusaSlicer: dvířka v4, bez podpěr. 45 min, 12 g."

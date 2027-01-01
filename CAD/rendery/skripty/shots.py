@@ -18,24 +18,23 @@ SHOTS = {
  'detail-spicka': dict(bg='jantar', hdri='studio', hdri_str=.6, layer=.6, depth=.13, tow=1, axis=(-.35, -.75, .75), roll=15, cy=0, pos=(.12, 0, -.06), lens=40, cam=(-.05, -.8, .02), look=(.02, 0, .0), dof=8, focus=(.05, -.2, .05),
     lights=[((-.9, -1.0, 1.0), .5, 22, KEY), ((.9, .3, .7), .4, 18, '#ffffff')]),
  'pristani': dict(bg='zapad', hdri='sunset', hdri_str=.8, axis=(-.14, -.08, -1), roll=30, cy=370, pos=(.33, 0, .14), lens=50, cam=(-.1, -3.3, -.25), look=(0, 0, .03),
-    hide=['horni_spicka', 'lever_odj', 'Areokryt', 'areokryt'], flame='pristani', smoke=None, lights=[((-1.8, .9, -.1), .7, 110, '#ff9a45'), ((-1.2, -2.0, 1.2), 1.2, 45, '#ffd9b8'), ((1.6, 1.0, 1.0), .8, 16, '#b07cff')]),
+    hide=['horni_spicka', 'odjisteni_paka'], flame='pristani', smoke=None, lights=[((-1.8, .9, -.1), .7, 110, '#ff9a45'), ((-1.2, -2.0, 1.2), 1.2, 45, '#ffd9b8'), ((1.6, 1.0, 1.0), .8, 16, '#b07cff')]),
  'pruhledne': dict(bg=None, aspect=1.1, hdri='studio', hdri_str=.8, axis=(.7, -.4, 1), roll=20, cy=350, lens=50, cam=(0, -2.05, 0), look=(0, 0, 0),
     lights=[((-1.4, -1.7, 1.6), 1, 85, KEY), ((1.5, .9, 1.1), .6, 50, '#ffe2b0')]),
 }
 SHOTS['pristani'].pop('smoke')
 
 # --- vyklopené nohy: špička a odjišťovač jsou pryč, raketa letí špičkou (motorem pro přistání) dolů
-_H = ['horni_spicka', 'lever_odj', 'Areokryt', 'areokryt']
 _ZAP = [((-1.8, .9, -.1), .7, 110, '#ff9a45'), ((-1.2, -2.0, 1.2), 1.2, 45, '#ffd9b8'), ((1.6, 1.0, 1.0), .8, 16, '#b07cff')]
 _ST = [((-1.4, -1.7, 1.6), .8, 75, KEY), ((1.5, .9, 1.1), .6, 60, '#ffe2b0'), ((-1.2, 1.2, .2), .8, 40, AZU)]
 SHOTS.update({
- 'nohy-zapad': dict(nohy=1, hide=_H, bg='zapad', hdri='sunset', hdri_str=.8, axis=(-.10, -.10, -1), roll=22, cy=330, pos=(.28, 0, .12), lens=46, cam=(-.1, -3.3, -.45), look=(0, 0, .0), flame='pristani', lights=_ZAP),
- 'nohy-obloha': dict(nohy=1, hide=_H, bg='obloha', hdri='courtyard', hdri_str=.8, axis=(-.12, -.28, -1), roll=18, cy=120, pos=(.16, 0, .02), lens=32, cam=(-.35, -1.75, -.75), look=(-.02, 0, .0), flame='pristani',
+ 'nohy-zapad': dict(nohy=1, bg='zapad', hdri='sunset', hdri_str=.8, axis=(-.10, -.10, -1), roll=22, cy=330, pos=(.28, 0, .12), lens=46, cam=(-.1, -3.3, -.45), look=(0, 0, .0), flame='pristani', lights=_ZAP),
+ 'nohy-obloha': dict(nohy=1, bg='obloha', hdri='courtyard', hdri_str=.8, axis=(-.12, -.28, -1), roll=18, cy=120, pos=(.16, 0, .02), lens=32, cam=(-.35, -1.75, -.75), look=(-.02, 0, .0), flame='pristani',
     lights=[((-1.5, -1.6, 2.2), .5, 95, '#fff6e8'), ((1.6, 1.0, .8), 1, 25, '#bfe2ff'), ((-.5, -1.4, -1.3), 1, 32, '#dcecff')]),
- 'nohy-noc': dict(nohy=1, hide=_H, bg='noc', hdri='night', hdri_str=.5, axis=(.10, -.12, -1), roll=30, cy=200, pos=(.26, 0, .08), lens=36, cam=(-.1, -2.4, -.5), look=(0, 0, .02), flame='pristani', flame_light=8,
+ 'nohy-noc': dict(nohy=1, bg='noc', hdri='night', hdri_str=.5, axis=(.10, -.12, -1), roll=30, cy=200, pos=(.26, 0, .08), lens=36, cam=(-.1, -2.4, -.5), look=(0, 0, .02), flame='pristani', flame_light=8,
     lights=[((-1.6, 1.2, 1.4), .8, 70, '#6fa8ff'), ((1.5, 1.0, .4), .7, 60, AMB), ((-1.2, -1.8, .6), 1.2, 38, '#c9d8ff')]),
- 'nohy-studio': dict(nohy=1, hide=_H, bg='tyrkys', hdri='studio', hdri_str=.6, axis=(.12, -.25, -1), roll=24, cy=250, pos=(.24, 0, .0), lens=42, cam=(0, -2.5, .25), look=(0, 0, 0), lights=_ST),
- 'nohy-detail': dict(nohy=1, hide=_H, bg='tmave', hdri='studio', hdri_str=.5, layer=.6, depth=.13, tow=1, axis=(0, -.12, -1), roll=0, cy=20, pos=(-.16, 0, 0), lens=48, cam=(.25, -1.15, .12), look=(0, 0, -.03), dof=8, focus=(.02, -.12, 0),
+ 'nohy-studio': dict(nohy=1, bg='tyrkys', hdri='studio', hdri_str=.6, axis=(.12, -.25, -1), roll=24, cy=250, pos=(.24, 0, .0), lens=42, cam=(0, -2.5, .25), look=(0, 0, 0), lights=_ST),
+ 'nohy-detail': dict(nohy=1, bg='tmave', hdri='studio', hdri_str=.5, layer=.6, depth=.13, tow=1, axis=(0, -.12, -1), roll=0, cy=20, pos=(-.16, 0, 0), lens=48, cam=(.25, -1.15, .12), look=(0, 0, -.03), dof=8, focus=(.02, -.12, 0),
     lights=[((-.9, -1.1, 1.0), .5, 22, KEY), ((.9, .5, .6), .4, 26, AMB), ((-.8, .7, .1), .4, 16, AZU), ((.2, -1.4, .2), .8, 9, KEY)], gain=2.2),
 })
 
@@ -48,9 +47,12 @@ _u('nohy-detail', cy=40, pos=(-.10, 0, -.02), roll=25, lens=40, cam=(.2, -1.15, 
 _u('nohy-zapad', cy=325, lens=51)
 _u('nohy-detail', roll=5, pos=(-.14, 0, -.0), cy=20, lens=42)
 
-# --- louka na Vysočině. Země je z=0, pata nohy (CAD y=-262) stojí v počátku; pos z = výška nad zemí
+# zaoblený aerokryt v3 a špička v4 jsou delší, ať se vejdou do záběru
+_u('start-obloha', lens=28.7); _u('studio-tyrkys', lens=43.2); _u('nohy-zapad', lens=49.3)
+
+# --- louka na Vysočině. Země je z=0, pata nohy (CAD y=-268) stojí v počátku; pos z = výška nad zemí
 SHOTS.update({
- 'louka-dosed': dict(louka=dict(blast=1, sun_az=205), nohy=1, hide=_H, axis=(-.02, -.01, -1), roll=20, cy=-262, pos=(0, 0, .12), lens=32, cam=(-.75, -2.55, .42), look=(-.42, 0, .62), flame='pristani', flame_len=.27, lights=[]),
+ 'louka-dosed': dict(louka=dict(blast=1, sun_az=205), nohy=1, axis=(-.02, -.01, -1), roll=20, cy=-268, pos=(0, 0, .12), lens=32, cam=(-.75, -2.55, .42), look=(-.42, 0, .62), flame='pristani', flame_len=.27, lights=[]),
 })
 
 SHOTS['louka-dosed'].update(louka=dict(blast=1, sun_az=228, sun_el=40, sun=5.2, gap=(-22, 40), prach=5), pos=(0, 0, .03), cam=(-.75, -2.55, .5), exp=.15, dof=5.6, focus=(0, 0, .4))
