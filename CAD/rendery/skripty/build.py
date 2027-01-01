@@ -1,9 +1,9 @@
-"""Sestaví raketu z STL dílů, přiřadí materiály (3D tisk, karbonová tkanina) a uloží rocket.blend.
-python build.py <slozka CAD/Daidalos_V2> <kridelko.stl> <rocket.blend>
-Objekty mají původní názvy z CADu (file v parts.json), cestu k STL dává path."""
+"""Sestaví raketu z dílů, přiřadí materiály (3D tisk, karbonová tkanina) a uloží rocket.blend.
+python build.py <slozka z tools/cad/sestava.py --stl> <rocket.blend>
+Objekt se jmenuje jako díl, další kusy mají _2 až _n. Polohy na rampě a při přistání má ve vlastnostech, vybírá je render.py."""
 import bpy, sys, os, json, math
 import numpy as np
-CAD, FIN, OUT = sys.argv[-3:]
+CAD, OUT = sys.argv[-2:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 col = bpy.context.scene.collection
 
@@ -108,26 +108,30 @@ M = dict(orange=printed('orange', '#ff6410', .38), black=printed('black', '#2627
          fin=printed('fin', '#26272b', .42, flat=True), carbon=carbon(),
          alu=base('alu', '#c9ccd1', .3, 1), steel=base('steel', '#9a9ea5', .25, 1),
          graphite=base('graphite', '#2c2d30', .5, .4), servo=base('servo', '#1d1f24', .4))
-def pick(n):
-    l = n.lower()
-    if n.startswith(('Trup_P4', 'Trup_P3', 'horni_spicka')): return 'orange'
-    if n.startswith(('carbon_rod', 'uhlikova')): return 'carbon'
-    if n.startswith(('pin_X', 'pin_Y', 'trubka', 'zatka', 'pruzina', 'spring')): return 'alu'
-    if 'lozisk' in l or n.startswith('adon'): return 'steel'
-    if n.startswith('tryska'): return 'graphite'
-    if 'servo' in l and 'pa' not in l.split('servo')[1] and 'kryt' not in l: return 'servo'
+def pick(n, cast):
+    if n.startswith(('trup_P3', 'trup_P4', 'horni_spicka')): return 'orange'
+    if n.startswith('tyc_'): return 'carbon'
+    if n.startswith('kridelko_v'): return 'fin' if 'rozperka' not in n else 'black'
+    if n.endswith('tryska'): return 'graphite'
+    if n.startswith(('klapka', 'lozisko')): return 'steel'
+    if cast == '02_klapky' and not n.startswith('servo_klapek'): return 'alu'
+    if n.startswith(('cep_', 'pruzina', 'rbf_pin')) or (n.startswith('motor_') and 'trubka' in n) or n.endswith('zatka'): return 'alu'
+    if n.startswith(('servo_X_', 'servo_Y_', 'servo_paka', 'odjisteni_servo_packa')): return 'black'
+    if 'servo' in n or n.startswith(('baterka', 'lidar', 'ariadna', 'uwb')): return 'servo'
     return 'black'
 root = bpy.data.objects.new('rocket', None); col.objects.link(root)
-def add(path, name, mat):
-    bpy.ops.wm.stl_import(filepath=path); o = bpy.context.selected_objects[0]; o.name = name
-    o.data.materials.append(M[mat]); o.parent = root
-    if mat == 'carbon': print(name, 'R', round(float(tube_uv(o.data)), 1))
-    return o
-for r in sorted(json.load(open(CAD+'/parts.json', encoding='utf-8')), key=lambda r: r['file']):
-    n, f = r['file'], f"{CAD}/{r['path']}.stl"
-    if n in ('Trup_P3_prazdny_s_UWB', 'GD_servo') or n in ('kridelko', 'kridelko_1', 'kridelko_2', 'kridelko_3'): continue
-    add(f, n, pick(n))
-for k in range(4): add(FIN, f'kridelko110_{k}', 'fin').rotation_euler = (0, k*math.pi/2, 0)
+for d in json.load(open(CAD+'/sestava.json', encoding='utf-8')):
+    n, mat = d['dil'], pick(d['dil'], d['cast'])
+    bpy.ops.wm.stl_import(filepath=f'{CAD}/{n}.stl'); o = bpy.context.selected_objects[0]
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=1e-4); bpy.ops.object.mode_set(mode='OBJECT')
+    o.data.materials.append(M[mat])
+    if mat == 'carbon': print(n, 'R', round(float(tube_uv(o.data)), 1))
+    for k in range(len(d['rampa'])):
+        q = o if k == 0 else o.copy()
+        if k: col.objects.link(q)
+        q.name = n if k == 0 else f'{n}_{k+1}'; q.parent = root
+        q['cast'] = d['cast']; q['rampa'] = json.dumps(d['rampa'][k])
+        if d['pristani']: q['pristani'] = json.dumps(d['pristani'][k])
 bpy.ops.object.select_all(action='DESELECT')
 for o in root.children: o.select_set(True)
 bpy.context.view_layer.objects.active = root.children[0]

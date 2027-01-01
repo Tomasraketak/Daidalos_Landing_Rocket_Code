@@ -6,7 +6,6 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from shots import SHOTS
 NAME, RES, SPP, OUT = sys.argv[-4], int(sys.argv[-3]), int(sys.argv[-2]), sys.argv[-1]
 c = SHOTS[NAME]
-PHB = ((0, 30, 60, 90, 110, 115, 116.5), (.7, 46, 82.5, 112, 129.2, 133.2, 135.5))   # úhel noh -> úhel vzpěry (kinematika)
 bpy.ops.wm.open_mainfile(filepath=HERE+'/rocket.blend'); sc = bpy.context.scene; col = sc.collection
 for g, k, d in (('LAYER_MM', 'layer', 1.5), ('LAYER_DEPTH', 'depth', .3), ('TOW_SCALE', 'tow', .5)):
     bpy.data.node_groups[g].nodes['val'].outputs[0].default_value = c.get(k, d)
@@ -15,27 +14,12 @@ def srgb(h):
 for p in c.get('hide', []):
     for o in [o for o in bpy.data.objects if o.name.startswith(p)]: bpy.data.objects.remove(o)
 
-# nohy: 'nohy' = vyklopení 0..1 (1 = zajištěno), pružina ve volné délce
-if 'nohy' in c:
-    import numpy as np
-    def ctr(o):
-        v = np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); return (v.min(0)+v.max(0))/2
-    phi = 116.5*c['nohy']; bet = np.interp(phi, *PHB) if phi < 116 else 135.5
-    H, S = (47.19, -48.), (58., 97.); FREE = 37.5
-    for o in [o for o in bpy.data.objects if o.name.startswith('pruzina_stlacena')]: bpy.data.objects.remove(o)
-    bpy.ops.wm.stl_import(filepath=HERE+'/pruzina_volna.stl'); s0 = bpy.context.selected_objects[0]; s0.data.materials.append(bpy.data.materials['alu']); s0.parent = bpy.data.objects['rocket']; s0.name = 'pruzina_volna'
-    bpy.ops.object.shade_smooth()
-    dm = bpy.data.objects['spring_damper']
-    for src in (s0, dm):
-        for k in range(1, 4):
-            q = src.copy(); q.data = src.data.copy(); q.name = src.name+f'_{k}'; q.data.transform(Matrix.Rotation(k*math.pi/2, 4, 'Y')); col.objects.link(q)
-    for o in list(bpy.data.objects):
-        n = o.name; leg = n.startswith(('drzic_secondary_rod', 'uhlikova_tycka', 'Noha_konec')); st = n.startswith(('pouzdro_pruziny', 'pist', 'carbon_rod1', 'spring_damper', 'pruzina_volna'))
-        if not (leg or st): continue
-        x = ctr(o); th = math.pi/4+math.pi/2*round((math.atan2(x[2], x[0])-math.pi/4)/(math.pi/2))
-        C, a, sh = (H, phi, 0) if leg else (S, bet, FREE if n.startswith(('pist', 'carbon_rod1')) else 0)
-        p = Vector((C[0]*math.cos(th), C[1], C[0]*math.sin(th))); t = Vector((-math.sin(th), 0, math.cos(th)))
-        o.matrix_local = Matrix.Translation(p) @ Matrix.Rotation(-math.radians(a), 4, t) @ Matrix.Translation(-p) @ Matrix.Translation((0, sh, 0))
+# poloha dílů: 'nohy' = nohy vyklopené, klapky otevřené, horní špička pryč; jinak raketa jako na rampě (při hoření přistávacího motoru mají klapky taky být otevřené)
+import json
+for o in list(bpy.data.objects['rocket'].children):
+    p = o.get('pristani' if c.get('nohy') or (c.get('flame') == 'pristani' and o['cast'] == '02_klapky') else 'rampa')
+    if p: o.matrix_local = Matrix(json.loads(p)+[[0, 0, 0, 1]])
+    else: bpy.data.objects.remove(o)
 
 # poloha: bod CADu y=cy (mm) leží v počátku, osa špičky míří do 'axis', 'roll' otáčí kolem osy
 root = bpy.data.objects['rocket']; ax = Vector(c['axis']).normalized()
@@ -135,7 +119,7 @@ sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposu
 if os.environ.get('CROP'):                      # náhled výřezu v plném rozlišení: x0,y0,x1,y1 (0-1, zdola)
     r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = map(float, os.environ['CROP'].split(','))
 if '_flame' in c:                               # poloha plamene v obraze pro glow.py
-    import json; from bpy_extras.object_utils import world_to_camera_view as wv
+    from bpy_extras.object_utils import world_to_camera_view as wv
     bpy.context.view_layer.update(); json.dump([[v[0], 1-v[1]] for v in (wv(sc, o, Vector(p)) for p in c['_flame'])], open(OUT+'.json', 'w'))
 if os.environ.get('DBG'):
     for n in os.environ['DBG'].split(','):
