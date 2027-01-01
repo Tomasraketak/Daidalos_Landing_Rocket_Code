@@ -50,6 +50,9 @@ def printed(name, h, rough, flat=False):
     wn = N.new('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '1D'; L.new(idx, wn.inputs['W'])
     hgt = math_('ADD', prof, math_('MULTIPLY', wn.outputs[0], .45))
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1
+    if not flat:   # plocha rovnoběžná s vrstvou je hladká, jinak by se na ní vlnění vrstev ukázalo jako roztavený povrch
+        nn = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Normal'], nn.inputs[0])
+        L.new(math_('MINIMUM', math_('MAXIMUM', math_('MULTIPLY', math_('SUBTRACT', .98, math_('ABSOLUTE', nn.outputs[1])), 8.0), 0.0), 1.0), bp.inputs['Strength'])
     L.new(val(G_DEPTH), bp.inputs['Distance']); L.new(hgt, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     # vrstvy se nepatrně liší odstínem, ve spárách je tmavší
     hs = N.new('ShaderNodeHueSaturation'); hs.inputs['Color'].default_value = lin(h)
